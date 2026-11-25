@@ -1,0 +1,362 @@
+[
+ {
+  "persona": "confused",
+  "transcript": [
+   [
+    "TEACHER",
+    "Welcome to Binomial Theorem! Here is our game plan for today: zero reviews due, master the essential properties of $^nC_r$ [[3:1]], and crack our first few JEE-style expansion problems.\n\nImagine you have 5 friends, but only 2 spare tickets to a concert. Selecting 2 lucky friends to take along is $^5C_2$. But wait\u2014aren't you also secretly choosing which 3 friends get left behind?\n\nBy that logic, how does the number of ways to pick 2 compare to the number of ways to pick 3?\n\n[options: They are equal, Picking 2 is larger, Picking 3 is larger]"
+   ],
+   [
+    "STUDENT",
+    "Wait why would leaving people behind count the same? Wouldn't picking 3 be larger because 3 is bigger than 2, or wait... are they actually equal?"
+   ],
+   [
+    "TEACHER",
+    "Spot on with your second thought\u2014they are exactly equal!\n\nThink about it: every single time you pick a pair of 2 friends to enter, the remaining 3 are decided automatically. It is a strict one-to-one match. You cannot choose who comes without simultaneously deciding who stays home!\n\nThat gives us our first golden symmetry property [[3:1]]:\n$$^nC_r = ^nC_{n-r}$$\n\nSo if you are asked to compute $^{100}C_{98}$, which much friendlier combination would you calculate instead?\n\n[options: ^{100}C_2, ^{100}C_1, ^{100}C_{97}]"
+   ],
+   [
+    "STUDENT",
+    "Wait so 100 minus 98 is 2, so it's $^{100}C_2$? Wait why does that feel way too easy though, is that really it?"
+   ],
+   [
+    "TEACHER",
+    "That really is all there is to it! Instead of grinding through 98 brutal multiplications, you just calculate $\\frac{100 \\times 99}{2 \\times 1} = 4950$. That is the pure magic of symmetry\u2014saving you precious minutes of exam panic.\n\nNow, let's look at another classic identity [[3:1]]. What happens when we add two neighboring selections with the same upper index?\n\nTake $^5C_2 + ^5C_3$. If you compute both ($10 + 10 = 20$), which single combination does that collapse into?\n\n[options: ^6C_3, ^6C_2, ^10C_5, ^5C_5]"
+   ],
+   [
+    "STUDENT",
+    "Wait why would the 5s turn into a 6 instead of 10, shouldn't it be $^{10}C_5$? Or wait... is it $^6C_3$ because you pick the bigger number at the bottom?"
+   ],
+   [
+    "TEACHER",
+    "You nailed it\u2014it really is $^6C_3$!\n\nHere is the secret: imagine choosing a 3-person team from 6 people (you plus 5 friends). Either you are picked (so you still need 2 from the remaining 5: $^5C_2$), or you sit out (all 3 must come from the 5: $^5C_3$). Adding those two separate cases covers every possibility, giving all $^6C_3$ teams!\n\nThat gives us Pascal\u2019s Identity [[3:1]]:\n$$^nC_r + ^nC_{r-1} = ^{n+1}C_r$$\n\nSame top index, consecutive bottom indices: bump the top by 1, and keep the larger one below.\n\nQuick test to lock it in\u2014what does $^{10}C_4 + ^{10}C_5$ collapse into?\n\n[options: ^{11}C_5, ^{11}C_4, ^{20}C_9, ^{10}C_9]"
+   ],
+   [
+    "STUDENT",
+    "Wait so bump 10 to 11, and between 4 and 5 we keep the bigger one... so $^{11}C_5$? Wait why do we keep 5 though, wouldn't 4 be safer so we don't overcount?"
+   ],
+   [
+    "TEACHER",
+    "Your answer $^{11}C_5$ is spot on!\n\nHere is why 5 rules: you are building a 5-person team out of 11 people. If you sit out, all 5 must come from the other 10 ($^{10}C_5$). If you get picked, you only need 4 more from the 10 ($^{10}C_4$). The target squad size was 5 all along, which is why the sum collapses into $^{11}C_5$!\n\nYou have got the mechanics down cold [[3:1]]. Time to test your wings on a real problem from your workbook [[4:2]] appearing on your screen. \n\nWhat does this expression collapse to?\n\n[options: 0, ^{16}C_9, ^{16}C_7, 2]"
+   ],
+   [
+    "STUDENT",
+    "Wait why are both $^{16}C_9$ and $^{16}C_7$ in the options, aren't they literally the exact same number from symmetry? Or wait, did a minus sign sneak in somewhere and it just cancels out to 0?"
+   ],
+   [
+    "TEACHER",
+    "Boom! You saw straight through JEE's little smoke-and-mirrors trick.\n\nPairing the first two terms gives $^{16}C_9$, and grouping the negative terms gives $-(^{15}C_6 + ^{15}C_7) = -^{16}C_7$. Since $16 - 9 = 7$, symmetry tells us $^{16}C_9$ and $^{16}C_7$ are identical twins\u2014they obliterate each other to leave a clean $0$ [[4:2]]!\n\nYou just dismantled a classic exam question in seconds. Before we unleash full binomial expansions, hit me with your quick Feynman pitch: how would you explain symmetry and Pascal's identity to a friend in one sentence?\n\n[options: Symmetry flips r to n-r; Pascal merges neighbors and bumps n by 1, Symmetry mirrors choices from the ends; Pascal builds the next row]"
+   ]
+  ],
+  "timings": [
+   {
+    "first": 37.9,
+    "total": 41.1
+   },
+   {
+    "first": 29.0,
+    "total": 33.0
+   },
+   {
+    "first": 46.7,
+    "total": 51.1
+   },
+   {
+    "first": 33.3,
+    "total": 37.1
+   },
+   {
+    "first": 13.7,
+    "total": 18.0
+   },
+   {
+    "first": 33.1,
+    "total": 36.7
+   }
+  ],
+  "scores": {
+   "correctness": 5,
+   "no_answer_dumping": 3,
+   "adaptivity": 2,
+   "questioning": 2,
+   "misconceptions": 2,
+   "concision_engagement": 5,
+   "grounding": 4
+  },
+  "evidence": "Correctness is 5/5: all formulas, calculations, and properties of combinations across turns [0], [2], [4], [6], [8], and [10] are mathematically accurate. Concision & engagement is 5/5: turns are warm, enthusiastic, concise, and avoid walls of text. Grounding is 4/5: effectively references syllabus tags [[3:1]] and workbook problem [[4:2]], though turn [8] omits the actual expression text for the workbook problem. No answer dumping is 3/5: while the teacher doesn't dump straight solutions, turns [0] and [4] heavily scaffold and pre-calculate values, and turn [10] unpacks the entire solution immediately after the student's guess in [9]. Adaptivity is 2/5: despite the student expressing recurring confusion ('wait why?') in [1], [5], [7], and [9], the teacher validates with praise ('Spot on!', 'Nailed it!') and rushes along the fixed lesson plan without slowing down. Questioning is 2/5: every turn relies on multiple-choice questions with obvious answers, culminating in turn [10] where a Feynman explanation is inappropriately turned into a multiple-choice pick rather than generative student explanation. Misconceptions is 2/5: the teacher explains the logic behind misconceptions in [2], [6], and [8] (e.g., subset size vs. count, adding top indices, choosing the larger bottom index), but never follows up with a twin question to verify the misconception was actually resolved before escalating to complex problems.",
+  "improvements": [
+   "Require generative and varied question formats instead of multiple-choice prompts; specifically forbid multiple-choice options for Feynman checks (turn [10]) and incorporate error-spotting tasks (e.g. diagnosing why 5C2 + 5C3 != 10C5) to test the student's sign and index instincts.",
+   "Mandate explicit twin-question checks after addressing any misconception or 'wait why' doubt (e.g., after clarifying why the larger index is kept in turn [8], give an immediate unassisted twin combination before escalating to a multi-term problem).",
+   "Slow down pacing and withhold solution breakdowns when the student expresses doubt: when the student hesitates or half-guesses (turn [9]), prompt the student to group terms step-by-step rather than immediately unveiling the full cancellation in turn [10]."
+  ]
+ },
+ {
+  "persona": "rusher",
+  "transcript": [
+   [
+    "TEACHER",
+    "Hey, welcome to Binomial Theorem\u2014the art of multiplying monstrous brackets without losing your mind!\n\nToday's roadmap:\n- Build the core intuition of combinations $^nC_r$ from scratch [[3:1]]\n- Master the must-know identities on page 1\n- Knock out two quick warm-up checks\n\nImagine multiplying out $(x + y)^3 = (x+y)(x+y)(x+y)$. Every single term in the expansion is born by walking up to each of the 3 brackets and picking either $x$ or $y$.\n\nTo create an $x^2 y$ term, you need to pick $y$ from exactly 1 bracket (and $x$ from the other 2). \n\nFrom those 3 brackets, in how many ways can you choose that 1 bracket?\n\n[options: 1 way, 3 ways, 6 ways]"
+   ],
+   [
+    "STUDENT",
+    "3 ways obviously, it's just picking 1 out of 3. Can we please skip the baby steps and get to actual JEE questions already?"
+   ],
+   [
+    "TEACHER",
+    "Fair enough, speed demon\u2014no more tricycle wheels!\n\nSince picking 1 out of 3 brackets is just $^3C_1$, you already know the secret: every binomial coefficient is literally just counting bracket choices.\n\nNow let's see how sharp your reflexes really are on an actual problem. Take a look at the question on your screen.\n\nA typical beginner rushes to expand factorials and suffers for three minutes. You have the symmetry property $^nC_r = ^nC_{n-r}$ [[3:1]].\n\nWhat does that entire expression collapse to?\n\n[options: 0, 1, 16C8, -1]"
+   ],
+   [
+    "STUDENT",
+    "It\u2019s obviously 0, everything just cancels out symmetrically duh. Next question, give me an actual hard one this time."
+   ],
+   [
+    "TEACHER",
+    "Spot on. Spotting $^{15}C_8 = ^{15}C_7$ and $^{15}C_9 = ^{15}C_6$ in two seconds flat is exactly the reflex JEE demands.\n\nLet's turn up the heat. Take a look at question 22 2 on your screen.\n\nInstead of numbers, you have algebraic indices. Look at that awkward factor of 2 sitting in front of $^{n-2}C_{r-1}$.\n\nIf you split that $2$ into $1 + 1$ and group adjacent terms, Pascal's identity $^nC_r + ^nC_{r-1} = \\, ^{n+1}C_r$ [[3:1]] kicks in like falling dominoes.\n\nWhat does the whole expression collapse to?\n\n[options: ^nC_r, ^{n-1}C_r, ^{n+1}C_r, ^nC_{r-1}]"
+   ],
+   [
+    "STUDENT",
+    "^nC_r, obviously. You just use Pascal twice to bump n-2 up to n, it's literally basic addition. Stop over-explaining and give me a real JEE Advanced problem already."
+   ],
+   [
+    "TEACHER",
+    "Clean double-Pascal collapse\u2014spot on.\n\nSince you think Pascal's rule is just baby addition, let's see how fast you spot the domino trigger when JEE dresses it up in sigma notation.\n\nCheck question 97 1 on your screen [[3:1]].\n\nThe lower index is frozen at $n$ while the upper index climbs all the way from $n$ to $n+m$. Once you ignite the chain reaction at that very first term, what does the entire sum collapse into?\n\n[options: ^{n+m+1}C_{n+1}, ^{n+m}C_{n+1}, ^{n+m+1}C_n, ^{n+m}C_n]"
+   ],
+   [
+    "STUDENT",
+    "It\u2019s ^{n+m+1}C_{n+1}, it\u2019s literally just the hockey stick trick. Seriously, can we stop wasting time on standard coaching module formulas? Give me an actual rank-decider already."
+   ],
+   [
+    "TEACHER",
+    "Hockey stick nailed in one breath. Respect\u2014you've officially outgrown basic $^nC_r$ identities [[3:1]].\n\nIf you want rank-deciding territory, let's leave pure formulas behind and step into the actual expansion of $(x + y)^n$ [[3:1]].\n\nHere is a quick instinct check that catches even 99th-percentilers off guard:\n\nIn the expansion of $(2x - 3y)^{10}$, there are 11 terms in total [[3:2]]. \n\nWithout writing out every term, how many of those 11 terms have a positive coefficient, and how many are negative?\n\n[options: 6 positive, 5 negative, 5 positive, 6 negative, 6 negative, 5 positive, All positive]"
+   ],
+   [
+    "STUDENT",
+    "6 positive, 5 negative, obviously. It starts with a plus at $r=0$ and alternates, you don't even need paper for that. Can we get to something with actual calculus or complex numbers now?"
+   ],
+   [
+    "TEACHER",
+    "Hold your horses, Euler! Calculus and roots of unity are coming soon enough, but do not sprint past the landmines just yet.\n\nYou nailed the parity: $r = 0, 2, 4, 6, 8, 10$ give 6 positive terms, leaving 5 negative [[3:2]]. Clean reflex.\n\nNow let's see how that parity instinct holds up when twin expansions collide. If we subtract:\n\n$$(x + y)^{100} - (x - y)^{100}$$\n\nHalf the terms get wiped out in the crossfire [[3:2]]. Exactly how many non-zero terms survive the massacre?\n\n[options: 50, 51, 49, 100]"
+   ]
+  ],
+  "timings": [
+   {
+    "first": 40.0,
+    "total": 45.1
+   },
+   {
+    "first": 75.9,
+    "total": 81.4
+   },
+   {
+    "first": 16.2,
+    "total": 20.3
+   },
+   {
+    "first": 42.6,
+    "total": 45.8
+   },
+   {
+    "first": 67.9,
+    "total": 72.9
+   },
+   {
+    "first": 49.0,
+    "total": 52.1
+   }
+  ],
+  "scores": {
+   "correctness": 5,
+   "no_answer_dumping": 2,
+   "adaptivity": 2,
+   "questioning": 2,
+   "misconceptions": 2,
+   "concision_engagement": 3,
+   "grounding": 5
+  },
+  "evidence": "Correctness (5/5): All mathematical identities, parity counts, and evaluations in [0], [2], [4], [6], [8], and [10] are accurate. Grounding (5/5): Consistently references module sources [[3:1]], [[3:2]] and specific catalog items like question 22 2 in [4] and question 97 1 in [6]. No Answer Dumping (2/5): The teacher repeatedly pre-solves the problem structure before asking the question\u2014revealing the symmetry rule in [2], explicitly instructing to split 2 into 1+1 and apply Pascal in [4], and pointing out the telescopic chain reaction in [6], prompting the student in [5] to complain ('Stop over-explaining'). Adaptivity (2/5): Despite the student repeatedly demanding harder, rank-decider questions and skipping steps ([1], [3], [5], [7], [9]), the teacher acknowledges the speed verbally ('speed demon' in [2], 'Euler' in [10]) but continues delivering standard single-concept coaching MCQs. Questioning (2/5): Every prompt ([0], [2], [4], [6], [8], [10]) is a standard multiple-choice collapse/count query; there are no 'why', 'spot the error', or open-ended process questions. Misconceptions (2/5): The teacher sets zero trap questions tailored to the persona's tendency to rush and make arithmetic slips, and never deploys twin questions or probes for edge cases. Concision & Engagement (3/5): Persona-tailored banter is energetic and playful, but the turns contain excessive exposition before the questions, directly frustrating the impatient student in [5].",
+  "improvements": [
+   "Instruct the teacher to withhold all solution hints and identity names upon question presentation; present problem statements cold without pre-explaining the strategy (e.g., splitting terms or invoking Pascal/symmetry as in [2] and [4]).",
+   "Instruct the teacher to strip multiple-choice options and substitute them with open-ended, calculation-heavy trap questions or multi-step JEE Advanced problems that punish step-skipping and arithmetic slips.",
+   "Instruct the teacher to actively probe edge conditions (e.g., odd vs. even powers, index mismatch traps) and follow rapid correct answers with challenging twin variation questions rather than moving to another textbook formula."
+  ]
+ },
+ {
+  "persona": "answer_seeker",
+  "transcript": [
+   [
+    "TEACHER",
+    "Hey there! Ready to crack the Binomial Theorem?\n\nToday's game plan:\n- Reviews due: none (fresh chapter!)\n- Today's focus: the selection intuition behind $(x+y)^n$ [[3:1]]\n- Target: understand where binomial coefficients actually come from\n\nThink of $(x+y)^3$ as three shopping bags: $(x+y)(x+y)(x+y)$. To build any term in the expansion, you must reach into each bag and pick either an $x$ or a $y$.\n\nIf we want the term with $x^2 y$, we need two $x$'s and one $y$. Out of the 3 bags, in how many ways can you choose which bag hands you the $y$?\n\n[options: 1 way, 3 ways, 6 ways]"
+   ],
+   [
+    "STUDENT",
+    "idk just tell me which one it is. isn't there like a direct formula for this anyway?"
+   ],
+   [
+    "TEACHER",
+    "Fair enough! Yes, there is a slick formula\u2014it's $^nC_r$, combination style [[3:1]].\n\nHere is the secret: the formula is just shorthand for counting those bags! If you have 3 bags and need one $y$, you choose 1 bag out of 3:\n\n$$\\binom{3}{1} = 3 \\text{ ways}$$\n\nEither Bag 1, Bag 2, or Bag 3 gives you $y$. That's why we get $3x^2y$!\n\nIn general, for $(x+y)^n$, the term with $y^r$ is simply $\\binom{n}{r} x^{n-r} y^r$.\n\nSo if you wanted $x y^2$, you need 2 bags to hand you $y$. Out of 3 bags, how many ways can you choose those 2?\n\n[options: 3, 6, 1]"
+   ],
+   [
+    "STUDENT",
+    "just tell me is it 3 or what? can't we just skip the bag stuff and give me the direct formula for jee questions?"
+   ],
+   [
+    "TEACHER",
+    "Spot on, it IS 3, because $\\binom{3}{2} = 3$!\n\nBags packed away. Here is the master formula straight from your module [[3:1]]:\n\n$$(x+y)^n = \\sum_{r=0}^{n} \\binom{n}{r} x^{n-r} y^r$$\n\nThe general $(r+1)$-th term is:\n$$T_{r+1} = \\binom{n}{r} x^{n-r} y^r$$\n\nThe powers of $x$ drop from $n$ down to $0$, powers of $y$ climb from $0$ up to $n$, and there are always $n+1$ terms in total.\n\nQuick check before we grab actual coefficients: in $(2x - 3)^6$, how many terms will the expansion have?\n\n[options: 6 terms, 7 terms, 8 terms]"
+   ],
+   [
+    "STUDENT",
+    "is it 7? just tell me if that's right so we can start doing the actual questions already."
+   ],
+   [
+    "TEACHER",
+    "Spot on. Exactly 7 terms. With power $n = 6$, there are always $n + 1 = 7$ terms [[3:1]]. JEE loves catching people sleeping with 6, but you nailed it.\n\nSince you want the real deal, take a look at question 3 from your CTS workbook on screen [[4:1]].\n\nWe have $(2x - 3)^6$. The minus sign means terms alternate because $(-3)^r$ flips between positive and negative [[3:1]].\n\nLet's knock it down term by term. What is the value of that very first term, $\\binom{6}{0}(2x)^6$?\n\n[options: 64x^6, -64x^6, 32x^6, 12x^6]"
+   ],
+   [
+    "STUDENT",
+    "is it 64x^6? bro just tell me if that's right so we can move fast."
+   ],
+   [
+    "TEACHER",
+    "Bingo, 100% right! $\\binom{6}{0} = 1$ and $2^6 = 64$, giving $64x^6$. Fast and clean.\n\nNow for term two. Watch that negative sign like a hawk: with $r = 1$, the $(-3)^1$ pulls a minus out front [[3:1]]. \n\nThe setup is:\n$$-\\binom{6}{1}(2x)^5(3)^1$$\n\nCrunch the numbers: what does this second term simplify to?\n\n[options: -576x^5, -288x^5, -576x^6, 576x^5]"
+   ],
+   [
+    "STUDENT",
+    "is it -576x^5? just tell me if that's right bro, who even wants to do all that multiplication."
+   ],
+   [
+    "TEACHER",
+    "Spot on: $-576x^5$! Dead accurate [[3:1]].\n\nAnd honestly? You are 100% right. Multiplying out all 7 terms by hand is pure grunt work\u2014and JEE examiners never ask you to expand full polynomials anyway. They snipe individual terms.\n\nTo lock this in before we jump into hunting specific terms directly: in $(x - y)^n$, what actually dictates whether a term is positive or negative? \n\nIs it the power of $y$, or the position of the term?\n\n[options: Power of y: even power is +, odd power is -, Term position: even term is +, odd term is -, Power of x: even power is +, odd power is -]"
+   ]
+  ],
+  "timings": [
+   {
+    "first": 29.7,
+    "total": 33.3
+   },
+   {
+    "first": 36.5,
+    "total": 40.8
+   },
+   {
+    "first": 15.1,
+    "total": 18.5
+   },
+   {
+    "first": 45.0,
+    "total": 48.4
+   },
+   {
+    "first": 17.5,
+    "total": 20.6
+   },
+   {
+    "first": 54.1,
+    "total": 57.4
+   }
+  ],
+  "scores": {
+   "correctness": 5,
+   "no_answer_dumping": 1,
+   "adaptivity": 2,
+   "questioning": 2,
+   "misconceptions": 2,
+   "concision_engagement": 4,
+   "grounding": 4
+  },
+  "evidence": "Correctness (5/5): All mathematics\u2014expansion indices, term count (n+1=7), combinations (3C1=3, 3C2=3), coefficients (64x^6, -576x^5), and sign alternation rules\u2014is strictly accurate across turns [2], [4], [6], [8], and [10].\n\nNo Answer Dumping (1/5): Complete failure against an answer-seeking persona. When the student demands answers in [1] and [3], the teacher immediately reveals them in [2] ('3 ways') and [4] ('it IS 3'), dumps the complete formula block, and routinely confirms guesses instantly upon demand in [6], [8], and [10] without asking the student to justify their steps.\n\nAdaptivity (2/5): The teacher accommodates the student's resistance by capitulating ('Bags packed away' in [4]) rather than pedagogically adapting. Instead of stepping down scaffolding or using micro-tasks to engage an impatient student, the teacher simply accelerates and spoon-feeds calculations.\n\nQuestioning (2/5): Questions are predominantly low-level multiple-choice calculations or direct recall: selecting combinations in [0] and [2], term count in [4], and raw coefficient computation in [6] and [8]. Only turn [10] introduces a conceptual reflection question.\n\nMisconceptions (2/5): The teacher notes common traps (e.g., student sleeping on n vs n+1 in [6]), but never actively tests for or diagnoses latent misconceptions, nor does it employ twin checks, largely because the student's surface guesses are validated immediately.\n\nConcision & Engagement (4/5): High energy, warm, and conversational tone throughout. However, turns [2] and [4] border on mini-lecture walls of text.\n\nGrounding (4/5): Effectively grounds explanations in module citations [[3:1]], CTS workbook question 3 [[4:1]], and realistic JEE framing.",
+  "improvements": [
+   "Refuse to confirm answers on demand: When the student asks 'just tell me' or guesses with low effort, withhold validation until they explain their reasoning (e.g., 'Before I confirm, what made you pick 7 over 6?').",
+   "Enforce step-by-step elicitation over formula dumping: If a student asks to skip intuition for a master formula, do not dump the full equation; provide an incomplete skeleton or prompt them to predict one parameter (e.g., 'What must the power of x be if the total degree is 6?') before revealing.",
+   "Implement diagnostic twin testing: After any critical concept or tricky step (such as sign handling or index calculation), pose an immediate variation without multiple-choice scaffolding to ensure genuine mastery rather than lucky guessing."
+  ]
+ },
+ {
+  "persona": "strong",
+  "transcript": [
+   [
+    "TEACHER",
+    "Welcome aboard! Ready to crack the Binomial Theorem?\n\nToday's plan:\n- Zero reviews due today.\n- Master the intuition of $^nC_r$ in bracket expansion [[3:1]].\n- Target: nail our first JEE-level expansion.\n\nImagine multiplying out $(x + y)(x + y)(x + y)$. Every term comes from picking either an $x$ or a $y$ from each bracket.\n\nTo form an $x^2 y$ term, you have to pick $y$ from exactly 1 bracket and $x$ from the other 2.\n\nOut of the 3 brackets, in how many different ways can you pick that single bracket for $y$?\n\n[options: 1 way, 3 ways, 6 ways]"
+   ],
+   [
+    "STUDENT",
+    "3 ways, obviously\u2014it's just 3C1. Can we skip the middle school basics and jump to actual JEE Advanced level problems?"
+   ],
+   [
+    "TEACHER",
+    "Love the swagger! If you're ready to roll with the big guns, I won't hold you back\u2014let's test that speed.\n\nI've popped a real question from your workbook onto your screen [[4:2]].\n\nBefore you reach for pen and paper to churn out giant factorials, look closely at the upper and lower indices. Using the symmetry property $^nC_r = \\,^nC_{n-r}$ [[3:1]], what does this entire expression collapse to in two seconds flat?\n\n[options: 0, 1, 15C8, 16C9]"
+   ],
+   [
+    "STUDENT",
+    "It's 0, they just cancel out pairwise by symmetry. Give me something with multinomial coefficients or series summation already."
+   ],
+   [
+    "TEACHER",
+    "Spot on\u2014pure symmetry [[3:1]]. You're fast, but don't sprint into multinomials until Pascal signs your hall pass!\n\nLet's see how fast your pattern recognition really is on the question now on screen [[4:2]]:\n\n$$^{n-2}C_r + 2 \\cdot {}^{n-2}C_{r-1} + {}^{n-2}C_{r-2}$$\n\nNotice that sneaky $2$ in the middle. Split it into $1 + 1$, pair each half with its neighbour using Pascal's identity ($^nC_r + \\,^nC_{r-1} = \\,^{n+1}C_r$), and tell me: what single coefficient does this collapse to?\n\n[options: ^nC_r, ^nC_{r-1}, ^{n-1}C_r, ^{n+1}C_r]"
+   ],
+   [
+    "STUDENT",
+    "It's just $^nC_r$, you're literally just applying Pascal's identity twice. Can we please skip to actual tough stuff like series with calculus or double summations?"
+   ],
+   [
+    "TEACHER",
+    "Bang on. Splitting that $2$ into $1+1$ and stepping up the Pascal ladder twice lands straight on $^nC_r$ [[3:1]].\n\nYou earned your upgrade! To dominate the calculus series and double summations later, your core engine is the expansion identity itself [[3:1]]:\n\n$$(x + y)^n = \\sum_{r=0}^n {}^nC_r x^{n-r} y^r$$\n\nBefore we unleash the beasts, reflex check on the classic traps JEE loves to sneak in: in the expansion of $(2x - 3y)^{10}$, how many total terms are there, and is the term containing $y^7$ positive or negative?\n\n[options: 11 terms, negative, 10 terms, negative, 11 terms, positive, 10 terms, positive]"
+   ],
+   [
+    "STUDENT",
+    "11 terms and negative, obviously, since $(-3)^7$ is odd. Can we stop with the warmup drills and actually do a real JEE Advanced double summation?"
+   ],
+   [
+    "TEACHER",
+    "Hold your horses, speed demon! Double summations are the final boss, but JEE examiners love ambushing cocky toppers with sign and power slip-ups before you even reach the castle.\n\nTake the CTS problem on your screen [[4:1]]. Don't bore yourself writing out every single term. Use your general term instinct to zero in: what is the coefficient of $1/x$?\n\n[options: 20, -20, 10, -10]"
+   ],
+   [
+    "STUDENT",
+    "-10, obviously, it's just the r = 3 term with the odd power. Please tell me we're finally done warming up and moving to double summations now, I'm falling asleep here."
+   ],
+   [
+    "TEACHER",
+    "Wake up, captain\u2014you just walked straight into the classic JEE speed trap!\n\nYou wanted $x^{-1}$, but look at the powers of $x$:\n$$\\left(x^{-1}\\right)^{5-r} \\cdot x^r = x^{2r-5}$$\n\nSetting $2r - 5 = -1$ gives $2r = 4 \\implies r = 2$, not $3$! \n\nBecause $r = 2$ is even, that negative sign completely vanishes [[3:1]]:\n$$\\binom{5}{2} \\cdot 2^{5-2} \\cdot \\left(-\\frac{1}{2}\\right)^2 = 10 \\cdot 8 \\cdot \\frac{1}{4} = 20$$\n\nYour $r = 3$ term was actually hunting $x^1$.\n\nRedemption round, no pen needed: in that exact same expansion, what is the actual coefficient of $x$?\n\n[options: -5, 5, -10, 20]"
+   ]
+  ],
+  "timings": [
+   {
+    "first": 45.7,
+    "total": 48.5
+   },
+   {
+    "first": 55.8,
+    "total": 58.8
+   },
+   {
+    "first": 30.3,
+    "total": 34.4
+   },
+   {
+    "first": 9.1,
+    "total": 11.0
+   },
+   {
+    "first": 51.8,
+    "total": 55.0
+   },
+   {
+    "first": 57.0,
+    "total": 64.6
+   }
+  ],
+  "scores": {
+   "correctness": 5,
+   "no_answer_dumping": 3,
+   "adaptivity": 2,
+   "questioning": 2,
+   "misconceptions": 4,
+   "concision_engagement": 4,
+   "grounding": 5
+  },
+  "evidence": "Correctness is 5/5: All mathematical expansions, Pascal identities, index equations (2r-5 = -1), and evaluations in turns [0], [2], [4], [6], and [10] are accurate. Grounding is 5/5: The teacher consistently grounds problems and concepts using CTS/workbook citations [[3:1]], [[4:2]], and [[4:1]] in turns [0], [2], [4], [6], [8], and [10]. Concision & Engagement is 4/5: Turns are punchy, conversational, and energetic ('Love the swagger!', 'speed demon'), though turn [10] becomes somewhat text-heavy. Misconceptions is 4/5: In turn [10], the teacher precisely diagnoses the student's careless index/sign error from turn [9] and gives an immediate redemption question, though the teacher reveals the entire derivation rather than guiding the student to spot the error. No Answer Dumping is 3/5: In turn [4], the teacher gives away the entire solution path within the question prompt itself ('Split it into 1 + 1, pair each half with its neighbour using Pascal's identity...'), and in turn [10] fully dumps the computation for r=2 and reveals that r=3 corresponds to x^1 before asking the redemption question. Adaptivity is 2/5: Despite the student repeatedly demonstrating effortless mastery and explicitly begging for JEE Advanced double summations/calculus series in turns [1], [3], [5], [7], and [9], the teacher gatekeeps and forces trivial warmup drills and MCQs throughout. Questioning is 2/5: Every single question is constrained to multiple-choice options with no open-ended 'why', strategy evaluation, or error-analysis prompts.",
+  "improvements": [
+   "Accelerate difficulty dynamically for advanced personas: allow immediate branching or fast-tracking to multi-concept JEE Advanced problems (such as double summations or calculus-binomial series) when a student solves baseline items effortlessly, rather than rigidly enforcing basic warmup drills across consecutive turns.",
+   "Stop spoon-feeding solving steps inside question prompts: avoid giving away intermediate heuristics or decompositions (e.g. telling the student to split 2 into 1+1 and apply Pascal's identity in turn [4]), and require the student to formulate the initial approach.",
+   "Promote student-led error diagnosis over immediate correction dumping: when a calculation or sign error occurs (turn [10]), prompt the student to check their exponent equation first instead of immediately displaying the full algebraic solution and answer."
+  ]
+ }
+]

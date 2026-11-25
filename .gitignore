@@ -1,0 +1,18 @@
+.env
+.venv/
+__pycache__/
+node_modules/
+data/
+# never publish: your database, PDFs, chats, renders, builds
+*.db
+*.db-*
+*.sqlite
+*.pdf
+*.mp4
+*.log
+frontend/dist/
+manim/media/
+.pytest_cache/
+*.tsbuildinfo
+.DS_Store
+.claude/

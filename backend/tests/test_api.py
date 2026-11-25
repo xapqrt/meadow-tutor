@@ -1,0 +1,145 @@
+"""Every HTTP endpoint the app uses, against the database copy, Gemini faked."""
+import json
+
+import pytest
+from fastapi.testclient import TestClient
+
+from conftest import BINOMIAL
+from app import ledger, main
+
+
+@pytest.fixture
+def client(fake_llm):
+    return TestClient(main.app)
+
+
+COMPLEX = 1
+GETS = ["/api/library", "/api/chapters", "/api/today", "/api/stats", "/api/settings", "/api/goal"]
+PER_DOC = ["messages", "notebook", "covered", "sources", "map", "ledger", "mistakes", "progress"]
+
+
+def test_global_pages_load(client):
+    for u in GETS:
+        r = client.get(u)
+        assert r.status_code == 200, (u, r.text[:200])
+
+
+@pytest.mark.parametrize("doc", [BINOMIAL, COMPLEX])
+def test_chapter_pages_load(client, doc):
+    for part in PER_DOC:
+        r = client.get(f"/api/doc/{doc}/{part}")
+        assert r.status_code == 200, (doc, part, r.text[:200])
+
+
+def test_jobs_list(client):
+    assert client.get(f"/api/jobs/{BINOMIAL}").status_code == 200
+
+
+def test_ledger_payload_shape(client):
+    d = client.get(f"/api/doc/{BINOMIAL}/ledger").json()
+    assert d["total"] > 0 and 0 <= d["taught"] <= d["total"]
+    first = next(iter(d["concepts"].values()))[0]
+    assert set(first) >= {"id", "name", "statement", "status"}
+
+
+def test_unknown_chapter_ledger_is_empty_not_an_error(client):
+    d = client.get("/api/doc/987654/ledger").json()
+    assert d == {"concepts": {}, "taught": 0, "total": 0}
+
+
+def test_page_image(client):
+    r = client.get(f"/api/doc/{BINOMIAL}/page/1/image")
+    assert r.status_code == 200 and r.headers["content-type"] == "image/png"
+
+
+def test_messages_have_timestamps_for_day_dividers(client):
+    msgs = client.get(f"/api/doc/{BINOMIAL}/messages").json()
+    assert msgs and all("ts" in m for m in msgs)
+
+
+def test_teach_streams_and_saves(client, fake_llm):
+    fake_llm.reply = "Hello there.\n\n```meta\n{\"move\":\"chat\"}\n```"
+    with client.stream("POST", f"/api/teach/{BINOMIAL}", json={"message": "api test message", "images": []}) as r:
+        events = [json.loads(l) for l in r.iter_lines() if l]
+    assert events[-1]["t"] == "done" and any(e["t"] == "delta" for e in events)
+    msgs = client.get(f"/api/doc/{BINOMIAL}/messages").json()
+    assert msgs[-2]["text"] == "api test message" and msgs[-1]["text"].startswith("Hello there.")
+
+
+def test_settings_round_trip(client):
+    old = client.get("/api/settings").json()
+    new = client.put("/api/settings", json={**old, "length": "detailed"}).json()
+    assert new["length"] == "detailed"
+    client.put("/api/settings", json=old)
+
+
+def test_sheet_crud(client, db):
+    sid = db.execute("INSERT INTO sheets(doc_id,title,markdown,kind) VALUES(?,?,?,?)", (BINOMIAL, "T", "# hi", "notes")).lastrowid
+    db.commit()
+    assert client.get(f"/api/sheet/{sid}").json()["title"] == "T"
+    assert client.put(f"/api/sheet/{sid}", json={"title": "T2", "markdown": "# yo"}).status_code == 200
+    assert client.get(f"/api/sheet/{sid}").json()["markdown"] == "# yo"
+    assert client.delete(f"/api/sheet/{sid}").status_code == 200
+
+
+def test_cached_animation_served_and_bad_names_refused(client):
+    from app import animate
+    vids = sorted(animate.OUT.glob("*.mp4"))
+    assert vids, "expected prerendered concept animations"
+    assert client.get(f"/api/anim/{vids[0].name}").status_code == 200
+    for bad in ["../tutor.db", "x.mp4", "0123456789abcdef.mov"]:
+        assert client.get(f"/api/anim/{bad}").status_code == 404
+
+
+def test_cached_spec_renders_instantly(client, db):
+    row = db.execute("SELECT spec FROM concept_media WHERE doc_id=? LIMIT 1", (BINOMIAL,)).fetchone()
+    r = client.post("/api/animate", json=json.loads(row[0]))
+    assert r.status_code == 200 and r.json()["url"].endswith(".mp4")
+
+
+def test_sim_repair_strips_fences(client, fake_llm, monkeypatch):
+    async def ask(prompt, **k):
+        return "```html\n<canvas></canvas>\n```"
+    monkeypatch.setattr(main.llm, "ask", ask)
+    assert client.post("/api/sim/repair", json={"code": "<x>", "error": "blank"}).json()["code"] == "<canvas></canvas>"
+
+
+def test_exam_create_and_submit(client):
+    r = client.post("/api/exam", json={"doc_ids": [BINOMIAL], "n": 3, "minutes": 5})
+    assert r.status_code == 200, r.text[:300]
+    ex = r.json()
+    qs = ex["questions"]
+    assert len(qs) == 3
+    res = client.post(f"/api/exam/{ex['id']}/submit", json={"answers": {str(qs[0]["id"]): "A"}, "times": {}})
+    assert res.status_code == 200
+
+
+def test_unknown_chapter_is_404_never_500(client):
+    for part in PER_DOC:
+        assert client.get(f"/api/doc/987654/{part}").status_code in (200, 404), part
+    assert client.get("/api/doc/987654/map").status_code == 404
+    assert client.get("/api/doc/987654/sources").status_code == 404
+    assert client.post("/api/teach/987654", json={"message": "x", "images": []}).status_code == 404
+
+
+def test_a_chapter_without_a_module_named_pdf_still_gets_one(db):
+    """Regression: 'energy and momentum.pdf' was filed as 'other', so the new chapter never appeared."""
+    import os
+    from app import library, tutor
+    ids = []
+    for name, kind, pages in (("cts x.pdf", "cts", 30), ("energy and momentum.pdf", "other", 32), ("sol.pdf", "solution", 20)):
+        ids.append(db.execute("INSERT INTO documents(sha,name,path,kind,subject,chapter,pages) VALUES(?,?,?,?,?,?,?)",
+                              (os.urandom(8).hex(), name, "/x.pdf", kind, "Physics", "Test WPE", pages)).lastrowid)
+    db.commit()
+    assert library.ensure_module("Physics", "Test WPE") == ids[1]
+    assert any(c["chapter"] == "Test WPE" for c in tutor.chapters())
+    assert library.ensure_module("Physics", "Test WPE") is None  # already has one
+
+
+def test_animation_without_template_name_is_inferred():
+    """Regression: {"rows": 6, "highlight": [[4,2],[5,3]]} had no template and rendered the default nonsense scene."""
+    from app.animate import infer_template
+    assert infer_template({"rows": 6, "highlight": [[4, 2]]})["template"] == "pascal"
+    assert infer_template({"lines": ["a"]})["template"] == "steps"
+    assert infer_template({"n": 4, "r": 2})["template"] == "brackets"
+    assert infer_template({"template": "graph", "rows": 3})["template"] == "graph"  # an explicit one is kept

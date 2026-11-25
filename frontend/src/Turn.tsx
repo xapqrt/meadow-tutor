@@ -1,0 +1,156 @@
+import { useState } from 'react'
+import { motion } from 'motion/react'
+import { Maximize2, X } from 'lucide-react'
+import type { Block, Diagram as D } from './types'
+import { Md, Tex } from './Md'
+import { Diagram } from './Diagram'
+import { SimFrame } from './Sim'
+import { ManimVideo } from './Manim'
+import { QuestionCard, answered, splitOptions, type Expect } from './QuestionCard'
+import { KINDS, StructuredCard, cardDone, type CardExpect } from './Cards'
+
+type Seg =
+  | { k: 'md'; text: string }
+  | { k: 'diagram'; d: D }
+  | { k: 'steps'; steps: { say: string; latex?: string }[] }
+  | { k: 'choices'; options: string[] }
+  | { k: 'sheet' }
+  | { k: 'sim'; code: string }
+  | { k: 'manim'; spec: Record<string, unknown> }
+  | { k: 'pending'; kind: string }
+
+const json = <T,>(s: string): T | null => { try { return JSON.parse(s) as T } catch { return null } }
+
+/** Split a teacher turn into prose and inline visuals. Works on half-streamed text too. */
+export function parse(text: string): Seg[] {
+  const out: Seg[] = []
+  const re = /```(\w+)\s*\n?([\s\S]*?)```/g
+  let last = 0
+  let m: RegExpExecArray | null
+  while ((m = re.exec(text))) {
+    if (m.index > last) out.push({ k: 'md', text: text.slice(last, m.index) })
+    const [, kind, body] = m
+    if (kind === 'diagram') { const d = json<D>(body); if (d) out.push({ k: 'diagram', d }) }
+    else if (kind === 'steps') { const s = json<{ steps: { say: string; latex?: string }[] }>(body); if (s?.steps) out.push({ k: 'steps', steps: s.steps }) }
+    else if (kind === 'choices') { const c = json<{ options: string[] }>(body); if (c?.options) out.push({ k: 'choices', options: c.options }) }
+    else if (kind === 'sheet') out.push({ k: 'sheet' })
+    else if (kind === 'sim' || kind === 'html') out.push({ k: 'sim', code: body })
+    else if (kind === 'manim') { const m = json<Record<string, unknown>>(body); if (m) out.push({ k: 'manim', spec: m }) }
+    else if (kind !== 'meta') out.push({ k: 'md', text: m[0] })
+    last = re.lastIndex
+  }
+  const rest = text.slice(last)
+  const open = rest.indexOf('```')
+  if (open >= 0) {  // a block is still streaming in
+    if (open > 0) out.push({ k: 'md', text: rest.slice(0, open) })
+    const kind = (rest.slice(open + 3).match(/^\w+/) ?? [''])[0]
+    if (kind && kind !== 'meta') out.push({ k: 'pending', kind })
+  } else if (rest.trim()) out.push({ k: 'md', text: rest })
+  return out
+}
+
+const mathify = (t: string) => (!t.includes('$') && /\\[a-zA-Z]+|[\^_]/.test(t) ? `$${t}$` : t)
+
+const metaOf = (text: string): { expect?: Expect & CardExpect; concept?: string } | null => {
+  const m = text.match(/```meta\s*([\s\S]*?)```/)
+  return m ? json(m[1]) : null
+}
+
+export function TeacherTurn({ text, live, latest, onPick, docId, onAnswer }: {
+  text: string; live: boolean; latest: boolean; onPick: (t: string) => void
+  docId?: number; onAnswer?: (text: string, confidence: string | null) => void
+}) {
+  const segs = parse(text)
+  const cardId = `${docId}:${text.length}:${text.slice(0, 40)}`
+  const meta = !live && docId && onAnswer && (latest || answered.has(cardId) || cardDone(cardId)) ? metaOf(text) : null
+  const kind = (KINDS as readonly string[]).includes(meta?.expect?.kind ?? '') ? meta!.expect!.kind : null
+  const card = !!kind || !!meta?.expect?.answer  // a question with a known answer: a game card (kept once answered)
+  let options: { k: string; text: string }[] = []
+  if (card) {  // the "(A) ..." lines become tiles on the card instead of plain text
+    for (const s of segs) if (s.k === 'md' && !options.length) { const r = splitOptions(s.text); if (r.options.length) { s.text = r.rest; options = r.options } }
+  }
+  return (
+    <div className={`turn ${live ? 'live' : ''}`}>
+      {segs.map((s, i) => {
+        if (s.k === 'md') return <Md key={i}>{s.text}</Md>
+        if (s.k === 'diagram') return <Diagram key={i} d={s.d} />
+        if (s.k === 'steps') return <Steps key={i} steps={s.steps} />
+        if (s.k === 'choices') return card ? null : <Choices key={i} options={s.options} enabled={latest && !live} onPick={onPick} />  // the card has the tiles
+        if (s.k === 'sheet') return null
+        if (s.k === 'sim') return <SimFrame key={'sim' + s.code.length + s.code.slice(0, 40)} code={s.code} onSay={latest ? (t) => onPick(t) : undefined} />
+        if (s.k === 'manim') return <ManimVideo key={i} spec={s.spec} />
+        return <p key={i} className="drawing">{s.kind === 'diagram' ? 'Drawing…' : s.kind === 'sim' ? 'Coding an interactive visual…' : s.kind === 'manim' ? 'Planning an animation…' : s.kind === 'sheet' ? 'Writing the document…' : '…'}</p>
+      })}
+      {live && <span className="caret" />}
+      {card && kind && <StructuredCard key={cardId} id={cardId} docId={docId!} concept={meta?.concept ?? ''} expect={meta!.expect!} options={options}
+        onAnswer={onAnswer!} onHint={() => onPick('Give me a small hint, without giving the answer away.')} />}
+      {card && !kind && <QuestionCard key={cardId} id={cardId} docId={docId!} concept={meta?.concept ?? ''} options={options}
+        onAnswer={onAnswer!} onHint={() => onPick('Give me a small hint, without giving the answer away.')} />}
+    </div>
+  )
+}
+
+function Steps({ steps }: { steps: { say: string; latex?: string }[] }) {
+  const [n, setN] = useState(1)
+  return (
+    <ol className="steps">
+      {steps.slice(0, n).map((s, k) => (
+        <motion.li key={k} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}>
+          <Md inline>{s.say}</Md>
+          {s.latex && <Tex display>{s.latex}</Tex>}
+        </motion.li>
+      ))}
+      {n < steps.length && <li className="more"><button className="link" onClick={() => setN(n + 1)}>Show the next step</button></li>}
+    </ol>
+  )
+}
+
+function Choices({ options, enabled, onPick }: { options: string[]; enabled: boolean; onPick: (t: string) => void }) {
+  const [picked, setPicked] = useState<string | null>(null)
+  return (
+    <div className="choices">
+      {options.map((o) => (
+        <button key={o} className={`choice ${picked === o ? 'on' : ''}`} disabled={!enabled || !!picked}
+          onClick={() => { setPicked(o); onPick(o) }}>
+          <Md inline>{mathify(o)}</Md>
+        </button>
+      ))}
+    </div>
+  )
+}
+
+/** A question from the student's own CTS sheet, shown as the real page. */
+export function CtsInline({ item }: { item: Block; latest?: boolean; onPick?: (t: string) => void }) {
+  const [zoom, setZoom] = useState(false)
+  if (!item.image) return null
+  const src = `/api/doc/${item.image.doc_id}/page/${item.image.page}/image`
+  return (
+    <figure className="cts">
+      <figcaption>From your CTS · {item.label} · page {item.image.page}</figcaption>
+      <button className="ctsimg" onClick={() => setZoom(true)} aria-label="Enlarge"><img src={src} alt="" loading="lazy" /><span><Maximize2 size={13} /></span></button>
+      {/* options are answered on the question card above the page (shown once, not twice) */}
+      {zoom && (
+        <div className="lightbox" onClick={() => setZoom(false)}>
+          <img src={src} alt="" /><button className="icon" aria-label="Close"><X size={18} /></button>
+        </div>
+      )}
+    </figure>
+  )
+}
+
+
+/** Long documents (agent notes, study guides) with the same live visuals as the chat. */
+export function RichDoc({ text }: { text: string }) {
+  return (
+    <div className="richdoc">
+      {parse(text).map((s, i) => {
+        if (s.k === 'md') return <Md key={i}>{s.text}</Md>
+        if (s.k === 'diagram') return <Diagram key={i} d={s.d} />
+        if (s.k === 'steps') return <Steps key={i} steps={s.steps} />
+        if (s.k === 'sim') return <SimFrame key={'sim' + s.code.length + s.code.slice(0, 40)} code={s.code} />
+        if (s.k === 'manim') return <ManimVideo key={i} spec={s.spec} />
+        return null
+      })}
+    </div>
+  )
+}

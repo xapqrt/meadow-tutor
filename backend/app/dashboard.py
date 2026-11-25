@@ -1,0 +1,37 @@
+"""Today screen and weak-spots dashboard: everything worth doing today, across all chapters."""
+from __future__ import annotations
+
+import time
+
+from . import curriculum, studio, teacher, tutor
+
+
+def today() -> dict:
+    con = teacher.db()
+    curriculum.db()
+    now = time.time()
+    chapters = []
+    for c in tutor.chapters():
+        cmap = curriculum.concept_map(c["id"])
+        nxt = next((x for x in cmap if x["status"] != "mastered"), None)
+        chapters.append({**c,
+                         "map_total": len(cmap), "map_mastered": sum(x["status"] == "mastered" for x in cmap),
+                         "next": nxt["name"] if nxt else None,
+                         "due": con.execute("SELECT COUNT(*) FROM reviews WHERE doc_id=? AND due<=?", (c["id"], now)).fetchone()[0],
+                         "bank": con.execute("SELECT COUNT(*) FROM questions WHERE chapter_doc=?", (c["id"],)).fetchone()[0]})
+    week = []
+    for d in range(6, -1, -1):
+        day = time.strftime("%Y-%m-%d", time.localtime(now - d * 86400))
+        right = con.execute("SELECT COUNT(*) FROM events WHERE kind IN ('answer_right','cts_done','review_done','concept_done') "
+                            "AND date(ts,'unixepoch','localtime')=?", (day,)).fetchone()[0]
+        msgs = con.execute("SELECT COUNT(*) FROM messages WHERE role='student' AND date(ts,'unixepoch','localtime')=?", (day,)).fetchone()[0]
+        week.append({"day": day, "label": time.strftime("%a", time.localtime(now - d * 86400)), "right": right, "messages": msgs})
+    names = {c["id"]: c["chapter"] for c in chapters}
+    weak = [{**dict(r), "chapter": names.get(r["doc_id"], "")} for r in con.execute(
+        "SELECT doc_id, name, evidence, count FROM misconceptions WHERE resolved=0 ORDER BY count DESC, ts DESC LIMIT 8")]
+    tags = [dict(r) for r in con.execute(
+        "SELECT COALESCE(NULLIF(tag,''),'Untagged') tag, COUNT(*) n FROM mistakes GROUP BY 1 ORDER BY n DESC LIMIT 8")]
+    shaky = [{**dict(r), "chapter": names.get(r["doc_id"], "")} for r in con.execute(
+        "SELECT doc_id, concept, p FROM skills WHERE p < 0.6 ORDER BY p LIMIT 6")]
+    return {"chapters": chapters, "week": week, "weak": weak, "tags": tags, "shaky": shaky,
+            "due_total": sum(c["due"] for c in chapters), "goal": tutor.goal_status().get("goal"), **studio.stats()}

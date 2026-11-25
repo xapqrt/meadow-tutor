@@ -1,0 +1,275 @@
+import { useEffect, useRef, useState } from 'react'
+import { motion } from 'motion/react'
+import { ArrowRight, Clock, Flame, Gauge, Mail, Plus, Repeat, Route, Target, Timer, TriangleAlert, Trophy, X } from 'lucide-react'
+import { api, type Insights, type SessionPlan } from './api'
+import { Garden } from './Garden'
+import { T } from './copy'
+import { GoalPanel } from './Widgets'
+import { Md } from './Md'
+import type { Goal } from './types'
+
+export type TodayData = {
+  chapters: { id: number; subject: string | null; chapter: string; pages: number; map_total: number; map_mastered: number; next: string | null; due: number; bank: number; mistakes: number }[]
+  week: { day: string; label: string; right: number; messages: number }[]
+  weak: { doc_id: number; name: string; evidence: string; count: number; chapter: string }[]
+  tags: { tag: string; n: number }[]
+  shaky: { doc_id: number; concept: string; p: number; chapter: string }[]
+  due_total: number
+  streak: number
+  today: number
+}
+
+/** The start screen: what to do today, how the week went, and where you are weak. */
+export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, onReview }: {
+  data: TodayData | null; goal: Goal | null; onGoal: (g: Goal) => void
+  onOpen: (id: number) => void; onAsk: (docId: number, text: string) => void
+  onExam: (docIds: number[]) => void; onUploaded: () => void; onReview: () => void
+}) {
+  const input = useRef<HTMLInputElement>(null)
+  const [busy, setBusy] = useState(false)
+  const [ins, setIns] = useState<Insights | null>(null)
+  const [letterOpen, setLetterOpen] = useState(true)
+  useEffect(() => { api.insights().then(setIns).catch(() => {}) }, [data])
+  if (!data) return <div className="today"><p className="muted">{T.loadingDesk}</p></div>
+  const hello = T.hello()
+  const max = Math.max(1, ...data.week.map((w) => w.right))
+  const examable = data.chapters.filter((c) => c.bank > 0)
+  const upload = async (files: FileList | null) => {
+    if (!files) return
+    setBusy(true)
+    for (const f of Array.from(files).filter((f) => f.name.toLowerCase().endsWith('.pdf'))) await api.upload(f).catch(() => null)
+    setBusy(false); onUploaded()
+  }
+  return (
+    <div className="today">
+      <header className="thead">
+        <div>
+          <h1>{hello}.</h1>
+          <p className="muted">
+            {T.dueLine(data.due_total)}
+            {data.streak ? ` · ${data.streak}-day streak` : ''}{data.today ? ` · ${data.today} right answers today` : ''}
+          </p>
+        </div>
+        <div className="tactions">
+        {data.due_total > 0 && <button className="btn primary" onClick={onReview}><Repeat size={16} /> {T.reviewNow(data.due_total)}</button>}
+        {examable.length > 0 && (
+          <button className="btn" onClick={() => onExam(examable.map((c) => c.id))}><Timer size={16} /> Start a timed test</button>
+        )}
+        </div>
+      </header>
+
+      {ins?.letter && letterOpen && (
+        <motion.section className="letter" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>
+          <div className="ch2"><Mail size={16} /><h3>A note from your teacher</h3>
+            <button className="icon" aria-label="Dismiss" onClick={() => { setLetterOpen(false); api.dismissLetter().catch(() => {}) }}><X size={15} /></button></div>
+          <Md>{ins.letter.text}</Md>
+        </motion.section>
+      )}
+      <Planner onReview={onReview} onAsk={onAsk} />
+      {ins && <Garden data={ins.garden} onReview={onReview} onLearn={(id, idea) => onAsk(id, `Let's learn "${idea}" now.`)} />}
+
+      <div className="tgrid">
+        <section className="tcol">
+          <h2>Your chapters</h2>
+          {data.chapters.map((c, i) => (
+            <motion.button key={c.id} className="plan" onClick={() => onOpen(c.id)} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04, duration: 0.25 }}>
+              <span className="ring" style={{ '--p': c.map_total ? (c.map_mastered / c.map_total) * 100 : 0 } as React.CSSProperties}><i>{c.map_total ? `${c.map_mastered}/${c.map_total}` : '–'}</i></span>
+              <span className="pt">
+                <small>{c.subject}</small>
+                <b>{c.chapter}</b>
+                <span>{c.next ? <>Next: {c.next}</> : c.map_total ? 'Every concept mastered' : 'Mapping the chapter…'}</span>
+              </span>
+              <span className="pmeta">
+                {c.due > 0 && <em><Repeat size={12} /> {c.due} due</em>}
+                {c.mistakes > 0 && <em className="bad"><TriangleAlert size={12} /> {c.mistakes}</em>}
+                <ArrowRight size={16} />
+              </span>
+            </motion.button>
+          ))}
+          <button className="plan add" onClick={() => input.current?.click()}>
+            <span className="ring add"><Plus size={16} /></span>
+            <span className="pt"><b>{busy ? 'Adding…' : T.newChapter}</b><span>{T.newChapterHint}</span></span>
+          </button>
+          <input ref={input} type="file" accept="application/pdf" multiple hidden onChange={(e) => upload(e.target.files)} />
+
+          <h2>Weak spots</h2>
+          {!data.weak.length && !data.shaky.length && <p className="muted small">Nothing yet. As you learn, the ideas you trip on collect here with a one-tap fix.</p>}
+          {data.weak.map((w) => (
+            <div key={w.doc_id + w.name} className="weak">
+              <div><b>{w.name}</b><small>{w.chapter} · seen {w.count}×{w.evidence ? ` · “${w.evidence.slice(0, 70)}”` : ''}</small></div>
+              <button className="btn" onClick={() => onAsk(w.doc_id, `Help me fix this misconception: ${w.name}`)}>Fix this</button>
+            </div>
+          ))}
+          {data.shaky.map((w) => (
+            <div key={w.doc_id + w.concept} className="weak">
+              <div><b>{w.concept}</b><small>{w.chapter} · mastery {Math.round(w.p * 100)}%</small></div>
+              <button className="btn" onClick={() => onAsk(w.doc_id, `I'm shaky on ${w.concept}. Rebuild it for me from intuition and test me.`)}>Strengthen</button>
+            </div>
+          ))}
+        </section>
+
+        <aside className="tcol side2">
+          <GoalPanel docId={data.chapters[0]?.id ?? null} goal={goal} onChange={onGoal}
+            example={T.goalExample({ chapter: data.chapters[0]?.chapter, next: data.chapters[0]?.next })} />
+          {ins && ins.calibration.total > 0 && <Calibration c={ins.calibration} />}
+          {ins?.patterns?.patterns.length ? (
+            <section className="card2">
+              <div className="ch2"><Route size={16} /><h3>Habits to fix</h3></div>
+              {ins.patterns.patterns.map((p) => (
+                <div key={p.name} className="habit">
+                  <b>{p.name}</b><small>{p.why}</small><p>{p.fix}</p>
+                  <button className="btn" onClick={() => onAsk(p.doc_id, p.drill)}>Drill this</button>
+                </div>
+              ))}
+            </section>
+          ) : null}
+          <section className="card2">
+            <div className="ch2"><Trophy size={16} /><h3>This week</h3></div>
+            <div className="bars">
+              {data.week.map((w, i) => (
+                <div key={w.day} className="bar1" title={`${w.right} right · ${w.messages} messages`}>
+                  <motion.i initial={{ height: 0 }} animate={{ height: `${Math.max(4, (w.right / max) * 100)}%` }} transition={{ delay: 0.05 * i, duration: 0.5, ease: [0.23, 1, 0.32, 1] }} />
+                  <span>{w.label}</span>
+                </div>
+              ))}
+            </div>
+            <p className="muted small">Bars show right answers per day.</p>
+          </section>
+          {data.tags.length > 0 && (
+            <section className="card2">
+              <div className="ch2"><Target size={16} /><h3>Why answers go wrong</h3></div>
+              {data.tags.map((t) => (
+                <div key={t.tag} className="tagrow"><span>{t.tag}</span><i style={{ width: `${(t.n / data.tags[0].n) * 100}%` }} /><b>{t.n}</b></div>
+              ))}
+            </section>
+          )}
+          <p className="muted small streakline"><Flame size={13} /> Study a little every day to keep your streak.</p>
+        </aside>
+      </div>
+    </div>
+  )
+}
+
+/** "I have 40 minutes": a session built from what is due, what is next and which CTS questions you are ready for. */
+function Planner({ onReview, onAsk }: { onReview: () => void; onAsk: (docId: number, text: string) => void }) {
+  const [plan, setPlan] = useState<SessionPlan | null>(null)
+  const [done, setDone] = useState<number[]>([])
+  return (
+    <section className="planner">
+      <div className="ch2"><Clock size={16} /><h3>{T.planTitle}</h3><span className="muted small">{T.planHint}</span>
+        {[20, 40, 60, 90].map((m) => <button key={m} className={`btn ${plan?.minutes === m ? 'primary' : ''}`} onClick={() => { setDone([]); api.plan(m).then(setPlan).catch(() => {}) }}>{m} min</button>)}
+      </div>
+      {plan && (plan.steps.length ? (
+        <ol className="psteps">
+          {plan.steps.map((s, i) => (
+            <li key={i} className={done.includes(i) ? 'done' : ''}>
+              <span className="pm">{s.minutes} min</span><span className="pt">{s.text}</span>
+              <button className="btn primary" onClick={() => { setDone((d) => [...d, i]); if (s.kind === 'review') onReview(); else if (s.doc_id && s.ask) onAsk(s.doc_id, s.ask) }}>Start</button>
+            </li>
+          ))}
+          {plan.spare > 0 && <li className="spare"><span className="pm">{plan.spare} min</span><span className="pt">Spare: ask your teacher anything, or take a break.</span></li>}
+        </ol>
+      ) : <p className="muted small">Nothing to plan yet: add a chapter and start learning.</p>)}
+    </section>
+  )
+}
+
+/** Sure vs guessing, and what it means under JEE marking (+4 / -1). */
+function Calibration({ c }: { c: Insights['calibration'] }) {
+  const row = (k: string, label: string) => {
+    const v = c.by[k]
+    if (!v) return null
+    return <div key={k} className="tagrow"><span>{label}</span><i style={{ width: `${v.rate * 100}%` }} /><b>{Math.round(v.rate * 100)}%</b></div>
+  }
+  return (
+    <section className="card2">
+      <div className="ch2"><Gauge size={16} /><h3>How sure vs how right</h3></div>
+      {row('sure', `${T.sure.sure} (${c.by.sure?.n ?? 0})`)}{row('unsure', `${T.sure.unsure} (${c.by.unsure?.n ?? 0})`)}{row('guess', `${T.sure.guess} (${c.by.guess?.n ?? 0})`)}
+      <p className="muted small">{c.advice ?? 'Tell your teacher how sure you are when you answer; after a few answers this shows whether guessing pays under JEE marking.'}</p>
+    </section>
+  )
+}
+
+/* ---------------- timed exam ---------------- */
+type ExamQ = { id: number; doc_id: number; chapter_doc: number; page: number; label: string; text: string; options: string[]; format: string; concept: string }
+type ExamResult = { score: number; max: number; results: (ExamQ & { given: string; answer: string; explain: string; right: boolean | null; points: number })[] }
+
+export function ExamView({ exam, onExit, onDiscuss }: {
+  exam: { id: number; minutes: number; questions: ExamQ[] }; onExit: () => void; onDiscuss: (docId: number, text: string) => void
+}) {
+  const [i, setI] = useState(0)
+  const [ans, setAns] = useState<Record<string, string>>({})
+  const [left, setLeft] = useState(exam.minutes * 60)
+  const [res, setRes] = useState<ExamResult | null>(null)
+  const times = useRef<Record<string, number>>({})
+  const since = useRef(Date.now())
+  useEffect(() => {
+    if (res) return
+    const t = setInterval(() => setLeft((s) => s - 1), 1000)
+    return () => clearInterval(t)
+  }, [res])
+  const q = exam.questions[i]
+  const track = () => { times.current[q.id] = (times.current[q.id] ?? 0) + (Date.now() - since.current) / 1000; since.current = Date.now() }
+  const go = (n: number) => { track(); setI(n) }
+  const submit = async () => { track(); setRes(await api.submitExam(exam.id, ans, times.current)) }
+  useEffect(() => { if (left <= 0 && !res) submit() })  // time up
+
+  if (res) {
+    return (
+      <div className="exam">
+        <div className="exhead"><h2>Test result</h2><button className="btn" onClick={onExit}>Back to desk</button></div>
+        <div className="score"><b>{res.score}</b><span>/ {res.max}</span><small>+4 right · −1 wrong · 0 skipped</small></div>
+        {res.results.map((r, k) => (
+          <article key={r.id} className={`exres ${r.right ? 'ok' : r.right === false ? 'bad' : 'skip'}`}>
+            <header><span>Q{k + 1} · {r.label} · {r.concept}</span><em>{r.points > 0 ? '+4' : r.points < 0 ? '−1' : '0'}</em></header>
+            <Md>{r.text}</Md>
+            <p className="yours"><b>You:</b> {r.given || 'skipped'} · <b>Answer:</b> {r.answer}</p>
+            {r.explain && <details><summary>Solution</summary><Md>{r.explain}</Md></details>}
+            {!r.right && <button className="link" onClick={() => onDiscuss(r.chapter_doc, `I got this test question wrong, help me understand it: ${r.label} — ${r.text.slice(0, 300)}`)}>Go over this with my teacher</button>}
+          </article>
+        ))}
+      </div>
+    )
+  }
+  const mm = String(Math.max(0, Math.floor(left / 60))).padStart(2, '0')
+  const ss = String(Math.max(0, left % 60)).padStart(2, '0')
+  return (
+    <div className="exam">
+      <div className="exhead">
+        <h2>Timed test</h2>
+        <span className={`extime ${left < 120 ? 'low' : ''}`}><Clock size={15} /> {mm}:{ss}</span>
+        <button className="btn primary" onClick={submit}>Submit</button>
+      </div>
+      <div className="dots">
+        {exam.questions.map((x, k) => (
+          <button key={x.id} className={`${k === i ? 'on' : ''} ${ans[x.id] ? 'done' : ''}`} onClick={() => go(k)}>{k + 1}</button>
+        ))}
+      </div>
+      <motion.div key={q.id} className="exq" initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.2 }}>
+        <small>{q.label} · {q.concept}</small>
+        <Md>{q.text}</Md>
+        {q.format === 'mcq' ? (
+          <div className="qopts">
+            {(q.options.length ? q.options : ['A', 'B', 'C', 'D']).map((o, k) => {
+              const L = 'ABCD'[k]
+              const on = (ans[q.id] ?? '').includes(L)
+              return (
+                <button key={k} className={`qopt ${on ? 'right' : ''}`} onClick={() => setAns((a) => ({ ...a, [q.id]: on ? (a[q.id] ?? '').replace(L, '') : (a[q.id] ?? '') + L }))}>
+                  <span className="k">{L}</span><Md inline>{o.replace(/^\(?[A-D][).:]\s*/, '')}</Md>
+                </button>
+              )
+            })}
+            <p className="muted small">Tap more than one if it's multi-correct.</p>
+          </div>
+        ) : (
+          <input className="exin" value={ans[q.id] ?? ''} placeholder="Your answer (a number or expression)" onChange={(e) => setAns((a) => ({ ...a, [q.id]: e.target.value }))} />
+        )}
+        <a className="link" href={`/api/doc/${q.doc_id}/page/${q.page}/image`} target="_blank" rel="noreferrer">See the original page</a>
+        <div className="exnav">
+          <button className="btn" disabled={i === 0} onClick={() => go(i - 1)}>Previous</button>
+          {i < exam.questions.length - 1 ? <button className="btn primary" onClick={() => go(i + 1)}>Next</button> : <button className="btn primary" onClick={submit}>Submit test</button>}
+        </div>
+      </motion.div>
+    </div>
+  )
+}

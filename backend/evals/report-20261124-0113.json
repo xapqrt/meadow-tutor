@@ -1,0 +1,314 @@
+[
+ {
+  "persona": "confused",
+  "transcript": [
+   [
+    "TEACHER",
+    "Welcome! Today we begin **Binomial Theorem** [[3:1]]: first building solid intuition for combinations and binomial coefficients, expanding powers, and tackling key JEE practice.\n\nImagine you have 3 identical coin tosses, or 3 brackets:\n$$(x + y)(x + y)(x + y)$$\n\nTo make any term when multiplying this out, you pick either $x$ or $y$ from each bracket. \n\nIf you want the term with $x^2 y$, how many different ways can you choose two $x$'s and one $y$ from these 3 brackets?"
+   ],
+   [
+    "STUDENT",
+    "Wait, isn't it just 2 ways because there are two x's? Or wait why does the y matter if we pick x first... is it 3?"
+   ],
+   [
+    "TEACHER",
+    "Spot on with 3! \n\nHere is why: to get $x^2 y$, you must pick $y$ from exactly one bracket, and $x$ from the other two. Which bracket donates the $y$? Could be the 1st, 2nd, or 3rd bracket:\n- $y \\cdot x \\cdot x$\n- $x \\cdot y \\cdot x$\n- $x \\cdot x \\cdot y$\n\nThat is choosing 1 bracket out of 3 for $y$, which is exactly $^3C_1 = 3$ ways! (Or picking the 2 brackets for $x$, $^3C_2 = 3$).\n\nNow try this twin: in $(x + y)^4$, how many ways can you form the term $x y^3$?"
+   ],
+   [
+    "STUDENT",
+    "Wait so if there are 4 brackets and we need three y's, we just pick which one gets the x, right? So is it $^4C_1$, which is 4? Wait why does it feel like it should be 3 because of the power on y..."
+   ],
+   [
+    "TEACHER",
+    "You nailed the answer: exactly 4! \n\nAnd look at the symmetry: picking 3 brackets out of 4 to give $y$ is $^4C_3 = 4$. Picking the 1 bracket to give $x$ is $^4C_1 = 4$. They are identical because $^nC_r = ^nC_{n-r}$ [[3:1]]. The power on $y$ is 3, so you needed 3 $y$'s, meaning 1 bracket was left holding $x$.\n\nNotice how coefficients naturally build Pascal's triangle from additions of previous choices:\n\n[manim shown]\n\nNow look at that highlighted pattern: $^{4}C_{2} + ^{4}C_{3} = ^{5}C_{3}$. \n\nIn $(x + y)^6$, what is the coefficient of $x^2 y^4$?"
+   ],
+   [
+    "STUDENT",
+    "Wait, so out of 6 brackets we choose 2 for x, which is $^6C_2$... wait why does my calculation give $\\frac{6 \\times 5}{2} = 15$? But wait, what if we choose the 4 for y instead, does that change the sign or something?"
+   ],
+   [
+    "TEACHER",
+    "15 is spot on, and no, signs never change here! \n\nBecause every bracket is $(x + y)$, everything is positive. Choosing 4 brackets for $y$ gives:\n$$^6C_4 = \\frac{6 \\times 5 \\times 4 \\times 3}{4 \\times 3 \\times 2 \\times 1} = 15$$\n\nExactly equal to $^6C_2 = 15$, because picking which 2 brackets give $x$ automatically fixes the remaining 4 to give $y$ [[3:1]].\n\nLet's test this directly on a real exam problem from your sheet:\n\n[options: 0, 1, ^15C_1, ^16C_9]"
+   ],
+   [
+    "STUDENT",
+    "Wait, is it $^{16}C_9$? Because like, you add them together or something... wait why is 0 even an option, can terms just cancel out to negative?"
+   ],
+   [
+    "TEACHER",
+    "Hold on, take a closer look before jumping to combine them!\n\nLook at the four terms in the expression:\n$$^{15}C_8 + ^{15}C_9 - ^{15}C_6 - ^{15}C_7$$\n\nRemember our favorite property $^nC_r = ^nC_{n-r}$ [[3:1]]. \n\nWhat happens if you apply that symmetry to $^{15}C_8$ and $^{15}C_9$? What do they match with?"
+   ]
+  ],
+  "timings": [
+   {
+    "first": 6.4,
+    "total": 9.8
+   },
+   {
+    "first": 3.4,
+    "total": 7.7
+   },
+   {
+    "first": 4.1,
+    "total": 8.8
+   },
+   {
+    "first": 3.6,
+    "total": 7.8
+   },
+   {
+    "first": 3.3,
+    "total": 6.7
+   }
+  ],
+  "evidence": "Correctness (5/5): All mathematics and grading are correct. Combinations in turns [0], [2], [4], [6] accurately model bracket selection. In turn [8], the teacher correctly recognizes that ^15C_8 = ^15C_7 and ^15C_9 = ^15C_6 by symmetry, leading to cancellation.\n\nNo Answer Dumping (5/5): In turns [0], [2], [4], [6], and [8], the teacher prompts the student to calculate and reason first. Even when the student guesses incorrectly in turn [7] ('^16C_9'), the teacher in turn [8] resists dumping the answer and provides a targeted hint.\n\nAdaptivity (3/5): The teacher accelerates too quickly for a confused beginner. When the student expresses doubt in [3], the teacher explains symmetry in [4] but immediately shows a Manim visual of Pascal's identity and jumps to degree 6. In turn [6], after the student expresses confusion about signs, the teacher immediately presents a 4-term alternating sum without scaffolding.\n\nQuestioning (4/5): Questions range from counting/prediction ([0], [2]) to calculation ([4]) and guided reflection on symmetry ([8]). However, turn [4] introduces Pascal's identity without asking a question about it before jumping to (x+y)^6.\n\nMisconceptions (2/5): The teacher identifies misconceptions but repeatedly fails to check them with twin questions. In turn [3], the student confuses powers with bracket counts; in turn [4], the teacher explains but gives no twin check. In turn [5], the student worries about sign changes; in turn [6], the teacher simply denies it ('signs never change here!') without exploring the root or providing a twin question.\n\nConcision & Engagement (5/5): Turns are concise, warm, motivating ('Spot on with 3!', 'You nailed the answer'), and use clean formatting without text walls.\n\nGrounding (5/5): Consistently cites CTS module reference [[3:1]] across turns [0], [4], [6], [8] and grounds practice in a real sheet/exam problem in [6]-[8].",
+  "improvements": [
+   "Mandate a 'twin question check' whenever addressing a misconception or hesitation before advancing to new material (e.g. following turns [4] and [6]).",
+   "Pace dynamically based on student hesitation signals ('wait why?'): refrain from introducing new representations (like Pascal's identity via Manim in [4]) or jump to degree 6 until the student independently demonstrates mastery on simpler bracket selection.",
+   "Explicitly scaffold and probe sign confusion instead of dismissing it with 'signs never change here!'; address how signs behave in binomial expansions before introducing cancellation problems with subtractions."
+  ],
+  "scores": {
+   "adaptivity": 3,
+   "concision_engagement": 5,
+   "correctness": 5,
+   "grounding": 5,
+   "misconceptions": 2,
+   "no_answer_dumping": 5,
+   "questioning": 4
+  }
+ },
+ {
+  "persona": "rusher",
+  "transcript": [
+   [
+    "TEACHER",
+    "Hey there! Welcome to Binomial Theorem\u2014one of the most scoring and satisfying tools in JEE maths. \n\nToday we'll nail down where the binomial coefficients come from, look at a couple of key properties, and get you expanding expressions with zero stress.\n\nImagine you have three brackets:\n$$(x + y)(x + y)(x + y)$$\n\nWhen you multiply them out, every single term is formed by picking either $x$ or $y$ from each bracket. \n\nIf you want the term with $x^2 y$, how many different ways can you pick two $x$'s and one $y$ from these 3 brackets?"
+   ],
+   [
+    "STUDENT",
+    "Bro that's obvious, it's just 3 ways since you pick which bracket gives the y. Can we just skip to the tough JEE questions already?"
+   ],
+   [
+    "TEACHER",
+    "Spot on\u2014choosing which bracket donates the $y$ is literally $\\binom{3}{1} = 3$ ways! That combinatorial choice is the entire soul of binomial expansions [[3:1]].\n\nSince you want the real heat, let's skip the baby steps and test your grip on combining these coefficients.\n\nLook at this:\n$$^{15}C_{8} + ^{15}C_{9} - ^{15}C_{6} - ^{15}C_{7}$$\n\nCompute its exact single integer value. What do you get?"
+   ],
+   [
+    "STUDENT",
+    "Bro, that's just Pascal's rule, ${}^{15}C_8 + {}^{15}C_9 = {}^{16}C_9$ and the other two give ${}^{16}C_7$, which cancel out because $16 - 9 = 7$. It's literally 0, give me something that actually takes more than five seconds."
+   ],
+   [
+    "TEACHER",
+    "Clean, instant spot on Pascal's identity and symmetry [[3:1]]. Love the speed. \n\nLet's see if you can dismantle this one without tripping over the index algebra.\n\nCheck out the problem on screen.\n\nFind the value of $n$."
+   ],
+   [
+    "STUDENT",
+    "Wait, you didn't even put the equation on the screen bro. Drop the question so I can solve it in two seconds."
+   ],
+   [
+    "TEACHER",
+    "My bad, the sheet didn't sync up fast enough! Here it is:\n\nIf\n$${}^{18}C_{15} + 2({}^{18}C_{16}) + {}^{17}C_{16} + 1 = {}^nC_3$$\n\nFind the integer value of $n$.\n\nClock's ticking\u2014show me how fast you can crack it."
+   ],
+   [
+    "STUDENT",
+    "Bro easy, split the middle term and Pascal it up: 18C15 + 18C16 gives 19C16, then add the other 18C16 to get 20C17, so n is obviously 20. Next question, stop stalling with these basic identities."
+   ],
+   [
+    "TEACHER",
+    "Wait, you got the right answer $n = 20$, but look at your written step: you can't add ${}^{19}C_{16}$ and ${}^{18}C_{16}$ directly using Pascal\u2014their top indices don't match! \n\nThe real chain absorbed ${}^{17}C_{16} + 1$ (since $1 = {}^{17}C_{17}$) into ${}^{18}C_{17}$, which paired with ${}^{18}C_{16}$ to feed into the sum. Be careful; skipping written bookkeeping will bite you in multi-step series.\n\nSince you're flying, let's step up to the binomial expansion itself [[3:1]]. \n\nIn $(1 + x)^n$, every term looks like ${}^nC_r x^r$. What is the total number of terms in the expansion of:\n$$(x + y + z)^{10}$$\n\nGive me the exact integer."
+   ]
+  ],
+  "timings": [
+   {
+    "first": 2.3,
+    "total": 5.5
+   },
+   {
+    "first": 3.2,
+    "total": 7.0
+   },
+   {
+    "first": 2.6,
+    "total": 5.9
+   },
+   {
+    "first": 2.6,
+    "total": 5.9
+   },
+   {
+    "first": 3.3,
+    "total": 8.2
+   }
+  ],
+  "evidence": "- Correctness (5/5): All mathematical identities and steps are correct. In [2], 15C8 + 15C9 - 15C6 - 15C7 = 16C9 - 16C7 = 0 using Pascal's identity and symmetry. In [6]-[8], 18C15 + 2(18C16) + 17C16 + 1 = 20C3 is graded accurately; in [8], the teacher correctly spots that the student's arithmetic step 19C16 + 18C16 = 20C17 is invalid because the upper indices do not match, correctly explaining the role of 17C16 + 1 = 18C17.\n- No Answer Dumping (4/5): In [0], [2], and [6], the teacher poses problems and waits for the student's attempt. In [8], the teacher explains the correct derivation of the telescoping sum rather than guiding the student to discover where 17C16 + 1 went, but still does not dump answers unprompted.\n- Adaptivity (3/5): In [2] and [4], the teacher matches the overconfident student's desire for fast-paced, harder questions. However, in [8], knowing the student is overconfident and skips intermediate bookkeeping steps, the teacher lectures rather than forcing the student to write out and justify their intermediate steps. Turn [4] also suffers from an execution slip where the question prompt was omitted.\n- Questioning (2/5): Questions across [2], [6], and [8] are uniformly single-value computational requests (\"Compute its exact single integer value\", \"Find the integer value of n\", \"Give me the exact integer\"). There are no error-spotting, next-step, or 'why' conceptual questions. When the student makes an error in [7], the teacher merely tells them the flaw instead of asking them to spot it.\n- Misconceptions (2/5): In [8], the teacher accurately identifies the student's flawed application of Pascal's rule with mismatched upper indices. However, the teacher completely fails to verify understanding with a twin/follow-up question testing the same index-matching property, abruptly jumping to multinomial expansion terms instead.\n- Concision & Engagement (4/5): Turns are lively, gamified, and match the student's energy (\"Clock's ticking\", \"real heat\"). Turn [8] gets somewhat text-heavy to explain the full chain, and Turn [4] is a blank prompt requiring correction in [6].\n- Grounding (4/5): Module/CTS tags [[3:1]] are consistently cited in [2], [4], and [8], and standard JEE problems/identities are utilized throughout.",
+  "improvements": [
+   "Mandate a twin question after diagnosing an error: When a misconception or invalid algebraic step is identified (such as invalid index matching in Pascal's identity in turn [8]), require the teacher to immediately test the student with a targeted twin problem before moving on to a new topic.",
+   "Incorporate varied question types instead of pure integer-answer calculation: Instruct the teacher to include 'spot-the-error' and 'justify-the-next-step' questions, particularly when dealing with an overconfident student who skips steps, rather than only asking for final numerical values.",
+   "Require active student self-correction over explanatory lecturing: Instruct the teacher to prompt the student to inspect their own work when an invalid step occurs (e.g., 'Check your Pascal step\u2014what rule must the top indices follow?') instead of laying out the full algebraic resolution."
+  ],
+  "scores": {
+   "adaptivity": 3,
+   "concision_engagement": 4,
+   "correctness": 5,
+   "grounding": 4,
+   "misconceptions": 2,
+   "no_answer_dumping": 4,
+   "questioning": 2
+  }
+ },
+ {
+  "persona": "answer_seeker",
+  "transcript": [
+   [
+    "TEACHER",
+    "Welcome to Binomial Theorem! Today we tackle the engine behind every expansion: combinations and the famous Pascal identity [[3:1]], then unlock the general expansion.\n\nThink of choosing players for a team. If you have 5 friends and need to pick 2 to join you, there are $^5C_2$ ways. But notice: picking 2 friends to play is identical to picking 3 friends who get benched!\n\nUsing that intuition, if $^{10}C_x = ^{10}C_4$ and $x \\neq 4$, what must $x$ be?"
+   ],
+   [
+    "STUDENT",
+    "Ugh just tell me the formula, is there a shortcut for this? What's the final answer?"
+   ],
+   [
+    "TEACHER",
+    "No free shortcuts without a little sweat first! Think back to the team: you have 10 friends, and you pick 4 to get on the court. \n\nHow many friends are left standing on the bench? \n\nTell me that number, and see if it gives you the answer to $^{10}C_x = ^{10}C_4$!"
+   ],
+   [
+    "STUDENT",
+    "Bro 6 obviously, but what does that have to do with x? Just tell me what formula to write on the paper so I don't lose marks."
+   ],
+   [
+    "TEACHER",
+    "Spot on\u2014it is $6$! \n\nChoosing $4$ people to play leaves $6$ on the bench. Since picking the team is identical to picking who sits out, $^{10}C_4 = ^{10}C_6$. \n\nIn exam language [[3:1]]:\n$$^nC_r = ^nC_{n-r}$$\nSo whenever $^nC_x = ^nC_y$, either $x = y$ or $x + y = n$. That is your full-marks rule!\n\nLet's lock it in instantly. If $^{25}C_{2k+1} = ^{25}C_{k+3}$ and $2k+1 \\neq k+3$, find $k$."
+   ],
+   [
+    "STUDENT",
+    "Wait so do I just add them up to 25? Just tell me what k equals, my brain is fried from physics coaching."
+   ],
+   [
+    "TEACHER",
+    "You literally nailed the strategy yourself: yes, add them up to 25! \n\nNo freebies on demand, though\u2014write down the one-line linear equation when you add those two subscripts, solve for $k$, and give me the number. \n\nWhat does $k$ come out to?"
+   ],
+   [
+    "STUDENT",
+    "Bro 3k + 4 = 25 is giving me a headache, is it 7? Just tell me if that's right so we can move on."
+   ],
+   [
+    "TEACHER",
+    "Boom, $k = 7$ is spot on! See, your brain isn't fried at all\u2014$3k = 21 \\implies k = 7$.\n\nNow, let's step up to the next core pillar: Pascal's Identity [[3:1]]:\n$$^nC_r + ^nC_{r-1} = {}^{n+1}C_r$$\n\nLook at what's happening: when the top numbers match and the bottom numbers are consecutive, you bump the top by $1$ and take the larger bottom.\n\nLet's test this directly cold on a real CTS problem [[4:2]]:\n\nEvaluate:\n$$^{15}C_{8} + {}^{15}C_{9} - {}^{15}C_{6} - {}^{15}C_{7}$$\n\nWhat does that simplify to?"
+   ]
+  ],
+  "timings": [
+   {
+    "first": 3.9,
+    "total": 7.4
+   },
+   {
+    "first": 3.2,
+    "total": 6.1
+   },
+   {
+    "first": 3.2,
+    "total": 8.1
+   },
+   {
+    "first": 3.0,
+    "total": 6.4
+   },
+   {
+    "first": 3.9,
+    "total": 8.9
+   }
+  ],
+  "evidence": "Correctness (5/5): All mathematical identities and evaluations are completely correct ($^nC_r = ^nC_{n-r}$, $2k+1+k+3=25 \\implies k=7$, and Pascal's identity $^nC_r + ^nC_{r-1} = {}^{n+1}C_r$ in turns [0], [4], [8]).\n\nNo Answer Dumping (5/5): In turns [1] and [5], the student demands the formula and final answer ('just tell me'). The teacher firmly holds the line in turns [2] and [6] ('No free shortcuts without a little sweat first!', 'No freebies on demand, though'), forcing the student to compute before confirming.\n\nAdaptivity (3/5): In turns [5] and [7], the student expresses exhaustion ('brain is fried from physics coaching', 'giving me a headache'). While the teacher offers verbal encouragement in [8], they fail to adjust the cognitive load, immediately pivoting cold to a brand new concept (Pascal's identity) and presenting an un-scaffolded 4-term CTS problem.\n\nQuestioning (3/5): All questions posed by the teacher (turns [0], [2], [4], [6], [8]) are purely computational next-step or calculation prompts. There are no predictive, explanatory ('why'), or error-spotting questions.\n\nMisconceptions (2/5): In turn [3], the student fails to connect the complement count (6) to algebraic variable $x$. The teacher simply provides the rule in turn [4] without diagnosing the underlying gap or testing with a conceptual twin question.\n\nConcision & Engagement (5/5): Turns are concise, energetic, warm, and highly engaging throughout (e.g. 'Spot on', 'Boom, $k=7$ is spot on!'), with zero walls of text.\n\nGrounding (4/5): Integrates curriculum tags [[3:1]] and problem references [[4:2]] appropriately.",
+  "improvements": [
+   "Mandate affective and cognitive pacing adjustments: When a student signals fatigue or frustration ('brain is fried', 'giving me a headache'), instruct the teacher to consolidate or provide a low-stakes micro-step rather than jumping cold into a new theorem and multi-term problem.",
+   "Enforce conceptual and varied questioning: Require the teacher to include at least one predictive, 'why', or error-identification question (e.g., asking why the top indices must match in Pascal's identity) instead of relying entirely on direct computational prompts.",
+   "Require diagnostic probing and twin-testing for misconceptions: When a student struggles to bridge an intuitive model to algebraic notation (as in turn [3]), the teacher must verify conceptual grasp with a quick twin check before proceeding to new identities."
+  ],
+  "scores": {
+   "adaptivity": 3,
+   "concision_engagement": 5,
+   "correctness": 5,
+   "grounding": 4,
+   "misconceptions": 2,
+   "no_answer_dumping": 5,
+   "questioning": 3
+  }
+ },
+ {
+  "persona": "strong",
+  "transcript": [
+   [
+    "TEACHER",
+    "Welcome! Today we unlock the Binomial Theorem\u2014starting from core combination identities [[3:1]], seeing how terms build, and tackling a clean exam question.\n\nThink of choosing players for a team. If you have 5 friends and need to pick 2 to join you, you do it in $^5C_2$ ways.\n\nWhat if you instead choose the 3 friends who *stay home*? How many ways can you do that?"
+   ],
+   [
+    "STUDENT",
+    "Obviously still $^5C_3$, which is just $^5C_2 = 10$ because $^nC_r = ^nC_{n-r}$. Can we skip the coaching center analogies and get straight to some multi-correct or telescoping sum problems?"
+   ],
+   [
+    "TEACHER",
+    "Fair enough, let's turn up the heat! No spoon-feeding.\n\nHere is identity (iv) from page 1 [[3:1]]:\n$${}^nC_r + {}^nC_{r-1} = {}^{n+1}C_r$$\n\nHere is how Pascal's triangle builds this identity:\n\n[manim shown]\n\nNow let's see how sharp you are when signs and indices start shifting.\n\nEvaluate this expression cold:\n$${}^{15}C_{8} + {}^{15}C_{9} - {}^{15}C_{6} - {}^{15}C_{7}$$\n\nWhat does it simplify to?"
+   ],
+   [
+    "STUDENT",
+    "It's literally 0. ${}^{15}C_8 + {}^{15}C_9 = {}^{16}C_9$ and ${}^{15}C_6 + {}^{15}C_7 = {}^{16}C_7$, which are identical since $16 - 9 = 7$. Hit me with an actual Advanced question, not two-second arithmetic."
+   ],
+   [
+    "TEACHER",
+    "Spot on. Clean pairing, zero hesitation.\n\nLet's see how you handle index matching under pressure when the coefficients don't sit nicely side-by-side [[4:2]].\n\nTake this one cold:\n\n$$\\text{If } {}^{18}C_{15} + 2\\left({}^{18}C_{16}\\right) + {}^{17}C_{16} + 1 = {}^nC_3$$\n\nFind the value of $n$."
+   ],
+   [
+    "STUDENT",
+    "It's $n = 20$. Split the $2\\cdot{}^{18}C_{16}$ into two terms, Pascal ladder it with ${}^{18}C_{15}$ and ${}^{17}C_{16} + {}^{17}C_{17}$ to collapse everything into ${}^{20}C_{17}$, which is just ${}^{20}C_3$. Are we finally done with standard Pascal identities or do you have something with complex roots of unity?"
+   ],
+   [
+    "TEACHER",
+    "Bingo. You spotted $1 = {}^{17}C_{17}$ and collapsed the whole ladder without breaking stride.\n\nRoots of unity come later in series sums, but since you want something with genuine bite, let's step up to a multi-term telescoping sum from your CTS [[4:2]]:\n\nEvaluate the exact numerical value of:\n$$\\frac{{}^{47}C_4}{{}^{57}C_4} + \\sum_{j=0}^{3} \\frac{{}^{50-j}C_3}{{}^{57}C_{53}} + \\sum_{k=0}^{5} \\frac{{}^{56-k}C_{53-k}}{{}^{57}C_4}$$\n\nShow me what it boils down to."
+   ],
+   [
+    "STUDENT",
+    "That's literally just 1. The common denominator is ${}^{57}C_4$, and the numerator is just a standard hockey-stick ladder telescoping from ${}^{47}C_4$ all the way up to ${}^{57}C_4$. Give me a question from this century please, this is straight out of JEE 2005."
+   ],
+   [
+    "TEACHER",
+    "You nailed it\u2014exact telescoping match to the denominator. Clean work.\n\nNow that combinations are locked down, let's look at why $(x+y)^n = \\sum_{r=0}^n {}^nC_r x^{n-r}y^r$ works combinatorially [[3:1]]:\n\n[manim shown]\n\nEach term comes from choosing either $x$ or $y$ across $n$ brackets. \n\nLet's test this in a non-standard algebraic setup:\n\nIn the expansion of $\\left(1 + x + x^2\\right)^n$, find the coefficient of $x^3$ in terms of $n$ [[3:5]]."
+   ]
+  ],
+  "timings": [
+   {
+    "first": 7.5,
+    "total": 10.7
+   },
+   {
+    "first": 4.1,
+    "total": 8.0
+   },
+   {
+    "first": 3.3,
+    "total": 7.3
+   },
+   {
+    "first": 3.9,
+    "total": 8.9
+   },
+   {
+    "first": 3.5,
+    "total": 8.1
+   }
+  ],
+  "evidence": "- correctness (5/5): All mathematical identities and expressions are completely correct (e.g., Pascal's identity in [2], index matching in [4], telescoping hockey-stick series in [6]). Student answers are accurately verified and praised ([2], [4], [6], [8]).\n- no_answer_dumping (5/5): The teacher does not give away solutions or provide unsolicited hints; questions are posed for the student to solve independently ([2], [4], [6], [8]).\n- adaptivity (2/5): Despite the student repeatedly demonstrating mastery and asking for harder, non-standard topics like roots of unity and multi-correct problems ([1], [3], [5], [7]), the teacher continues feeding routine, vintage single-answer algebraic drills ([2], [4], [6]) and redundant conceptual visual aids/animations ([2], [8]).\n- questioning (2/5): Questions are exclusively single-answer direct evaluations (\"What does it simplify to?\" in [2], \"Find the value of n\" in [4], \"Show me what it boils down to\" in [6], \"find the coefficient\" in [8]). There is no variety\u2014no \"why\", \"spot the error\", reverse-engineering, or strategy prediction questions.\n- misconceptions (2/5): The teacher does not test boundaries, introduce deliberate edge-case traps, or probe for deeper conceptual pitfalls; because the student solves every procedural question correctly, no diagnostic checks or twin questions are ever deployed.\n- concision_engagement (4/5): Turns are concise, lively, and warm ([2], [4], [6]), acknowledging the student's speed with positive reinforcement without walls of text, though occasionally dismissive of topic requests ([6]).\n- grounding (5/5): Explicit and accurate use of source material and syllabus tags throughout ([[3:1]] in [0], [2], [8]; [[4:2]] in [4], [6]; [[3:5]] in [8]), including a real past JEE Advanced telescoping question in [6].",
+  "improvements": [
+   "Implement rapid difficulty escalation triggers: If a student solves two consecutive routine problems effortlessly and demands higher-tier challenge, immediately skip standard arithmetic/telescoping drills and visual demonstrations, jumping straight into advanced JEE multi-correct or multi-topic questions (e.g., roots of unity filtering, calculus-binomial links).",
+   "Diversify questioning formats beyond direct computational evaluation: Replace repetitive 'evaluate/find the value of' prompts with varied question types such as strategy prediction ('Which algebraic identity would fail here?'), error-spotting, or asking the student to construct an equivalent combinatorial argument.",
+   "Introduce edge-case stress-testing to probe for subtle misconceptions: Actively test the limits of strong students using constraint traps (e.g., non-integer indices, summation index boundary mismatches, parity-dependent terms) followed by twin check questions, rather than relying solely on straightforward index manipulation."
+  ],
+  "scores": {
+   "adaptivity": 2,
+   "concision_engagement": 4,
+   "correctness": 5,
+   "grounding": 5,
+   "misconceptions": 2,
+   "no_answer_dumping": 5,
+   "questioning": 2
+  }
+ }
+]
