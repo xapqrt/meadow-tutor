@@ -105,3 +105,28 @@ describe('boxed repair', () => {
     expect(norm('$\\boxed{5}$')).toBe('$\\boxed{5}$')
   })
 })
+
+import { autoMath, spaceDisplay } from '../src/Md'
+describe('display maths spacing (formulas squashed into the sentence)', () => {
+  it('adds blank lines around a $$ block that hugs a sentence', () => {
+    expect(spaceDisplay('You wrote:\n$$K = \\frac{p^2}{2m}$$\nSince K')).toBe('You wrote:\n\n$$K = \\frac{p^2}{2m}$$\n\nSince K')
+  })
+  it('works inside a blockquote callout and for multi-line blocks', () => {
+    expect(spaceDisplay('> **Key idea:** linked by:\n> $$K = x$$')).toBe('> **Key idea:** linked by:\n>\n> $$K = x$$')
+    expect(spaceDisplay('text\n$$\na\n$$\nmore')).toBe('text\n\n$$\na\n$$\n\nmore')
+  })
+  it('leaves good input and code alone', () => {
+    expect(spaceDisplay('a\n\n$$x$$\n\nb')).toBe('a\n\n$$x$$\n\nb')
+    expect(spaceDisplay('```\n$$x$$\n```')).toBe('```\n$$x$$\n```')
+    expect(spaceDisplay('inline $x$ and $$y$$ mid-line')).toBe('inline $x$ and $$y$$ mid-line')
+  })
+})
+describe('bare LaTeX in tool labels', () => {
+  it('wraps the maths run, keeps the prose', () => {
+    expect(autoMath('Forgot that momentum is p = \\sqrt{2mK}')).toBe('Forgot that momentum is $p = \\sqrt{2mK}$')
+    expect(autoMath('K is constant, so p \\propto \\sqrt{m}')).toBe('K is constant, so $p \\propto \\sqrt{m}$')
+    expect(autoMath('Taking \\sqrt{4} gives 2 in denominator')).toBe('Taking $\\sqrt{4}$ gives 2 in denominator')
+    expect(autoMath('already $x$ fine \\alpha')).toBe('already $x$ fine \\alpha')
+    expect(autoMath('plain words only')).toBe('plain words only')
+  })
+})

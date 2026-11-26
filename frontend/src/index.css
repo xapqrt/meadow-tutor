@@ -1336,3 +1336,6 @@ body.resizing .app { transition: none; }
 }
 .mprev small { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
 .gspark { flex: none; opacity: .9; }
+
+/* nothing in a lesson may push the chat sideways (cite pop-ups; wide visuals scroll inside themselves) */
+.viewport { overflow-x: hidden; }
