@@ -296,7 +296,7 @@ def db():
 def _state(con, doc_id: int) -> dict:
     r = con.execute("SELECT * FROM progress WHERE doc_id=?", (doc_id,)).fetchone()
     if not r:
-        con.execute("INSERT INTO progress(doc_id,page) VALUES(?,1)", (doc_id,))
+        con.execute("INSERT OR IGNORE INTO progress(doc_id,page) VALUES(?,1)", (doc_id,))
         con.commit()
         return {"page": 1, "concept": None, "pending": [], "expect": None, "gate_note": None, "ledger_block": None}
     return {"page": r["page"] or 1, "concept": r["concept"], "pending": json.loads(r["pending"] or "[]"),
