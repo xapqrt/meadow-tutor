@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 
 from fsrs import Card
 
-from . import curriculum, ledger, llm, review, teacher
+from . import library, curriculum, ledger, llm, review, teacher
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS calibration(id INTEGER PRIMARY KEY, doc_id INTEGER, source TEXT, confidence TEXT,
@@ -34,10 +34,13 @@ CONFIDENCE = ("sure", "unsure", "guess")
 JEE_RIGHT, JEE_WRONG = 4, -1  # marks: attempting pays when p*4 - (1-p) > 0, i.e. p > 20%
 
 
-def db():
-    con = review.db()
+def _init_insights(con):
     con.executescript(SCHEMA)
-    return con
+    con.execute("CREATE INDEX IF NOT EXISTS idx_calibration_ts ON calibration(ts)")
+
+
+def db():
+    return library.db_init("insights", _init_insights, review.db)
 
 
 # ---------------- garden ----------------
@@ -189,7 +192,7 @@ async def build_letter() -> None:
     cal = calibration()
     facts = (f"Last 7 days: {msgs} messages, {right} right answers/reviews. Ideas learned: "
              f"{', '.join(f'{t[1]} ({t[0]})' for t in taught) or 'none'}. Mistake types: "
-             f"{', '.join(f'{m[0] or 'untagged'} x{m[1]}' for m in miss) or 'none'}. Fading from memory: "
+            ', '.join((m[0] or 'untagged') + ' x' + str(m[1]) for m in miss) + '. Fading from memory: '
              f"{', '.join(wilting) or 'nothing'}. Next up: {'; '.join(nxt) or 'unknown'}. Calibration: {cal.get('advice') or 'not enough data'}.")
     text = await llm.ask("You are this JEE student's teacher. Write them a short, warm, specific note for the start of "
                          "their week (90-140 words, Markdown, no heading): one thing they did well (cite it), one thing "

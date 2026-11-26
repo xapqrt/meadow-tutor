@@ -1,15 +1,15 @@
 /** Quick actions on cmdk (open source command menu): Cmd/Ctrl+K from anywhere. Typing also searches every chat. */
 import { useEffect, useState } from 'react'
 import { Command } from 'cmdk'
-import { BookOpen, Bot, FilePlus2, FileUp, Home, MessageSquareText, Sparkles, Timer } from 'lucide-react'
+import { BookOpen, Bot, FilePlus2, FileUp, Home, MessageSquareText, Moon, Sparkles, Sun, Timer } from 'lucide-react'
 import { api, type SearchHit } from './api'
 import { T } from './copy'
 import type { Chapter, Doc } from './types'
 
-export function Palette({ chapters, doc, onClose, onOpen, onHome, onAgent, onAsk, onStudio, onUpload, onJump, onNewChapter }: {
+export function Palette({ chapters, doc, onClose, onOpen, onHome, onAgent, onAsk, onStudio, onUpload, onJump, onNewChapter, onTheme }: {
   chapters: Chapter[]; doc: Doc | null; onClose: () => void; onOpen: (id: number) => void; onHome: () => void
   onAgent: (task: string) => void; onAsk: (text: string) => void; onStudio: () => void; onUpload: () => void
-  onJump: (docId: number, msgId: number) => void; onNewChapter: () => void
+  onJump: (docId: number, msgId: number) => void; onNewChapter: () => void; onTheme?: (t: 'meadow' | 'dark' | 'playful') => void
 }) {
   const [q, setQ] = useState('')
   const [hits, setHits] = useState<SearchHit[]>([])
@@ -58,6 +58,13 @@ export function Palette({ chapters, doc, onClose, onOpen, onHome, onAgent, onAsk
             <Command.Group heading="Ask your teacher">
               <Command.Item onSelect={run(() => onAsk('Quiz me on what I learned last time'))}><Timer size={15} /> Quick recall quiz</Command.Item>
               <Command.Item onSelect={run(() => onAsk('Show me an interactive visual that explains the current concept'))}><Sparkles size={15} /> Show me a visual</Command.Item>
+            </Command.Group>
+          )}
+          {onTheme && (
+            <Command.Group heading={T.themes.heading}>
+              <Command.Item value="theme meadow paper light" onSelect={run(() => onTheme('meadow'))}><Sun size={15} /> {T.themes.meadow}</Command.Item>
+              <Command.Item value="theme midnight botanical dark" onSelect={run(() => onTheme('dark'))}><Moon size={15} /> {T.themes.dark}</Command.Item>
+              <Command.Item value="theme playful bright" onSelect={run(() => onTheme('playful'))}><Sparkles size={15} /> {T.themes.playful}</Command.Item>
             </Command.Group>
           )}
         </Command.List>

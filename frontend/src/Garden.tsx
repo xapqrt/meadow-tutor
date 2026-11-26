@@ -1,5 +1,6 @@
-import { motion } from 'motion/react'
-import { Droplet } from 'lucide-react'
+import { useState } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
+import { ArrowRight, Droplet, Sparkles, X } from 'lucide-react'
 import type { Insights, Plant } from './api'
 import { subjectColor } from './copy'
 
@@ -31,6 +32,7 @@ function PlantSvg({ p, color }: { p: Plant; color: string }) {
 }
 
 export function Garden({ data, onReview, onLearn }: { data: Insights['garden']; onReview: () => void; onLearn: (docId: number, idea: string) => void }) {
+  const [picked, setPicked] = useState<{ docId: number; chapter: string; plant: Plant } | null>(null)
   const all = data.flatMap((g) => g.plants)
   if (!all.length) return null
   const bloom = all.filter((p) => p.status === 'checked').length
@@ -40,21 +42,56 @@ export function Garden({ data, onReview, onLearn }: { data: Insights['garden']; 
     <section className="garden">
       <div className="ghead">
         <h2>Your garden</h2>
-        <span className="muted small">{bloom} in bloom · {all.length - bloom - seeds} growing · {seeds} seeds{wilting ? ` · ${wilting} wilting` : ''}</span>
+        <span className="muted small">{bloom} in bloom · {all.length - bloom - seeds} growing · {seeds} {seeds === 1 ? 'seed' : 'seeds'}{wilting ? ` · ${wilting} wilting` : ''}</span>
         {wilting > 0 && <button className="btn" onClick={onReview}><Droplet size={14} /> Water the wilting ones</button>}
       </div>
+
+      <AnimatePresence>
+        {picked && (
+          <motion.div className="gcard" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }}>
+            <div className="gcard-main">
+              <div className="gcard-meta">
+                <span className="gbadge">{picked.chapter}</span>
+                <span className="muted small">{picked.plant.concept}</span>
+              </div>
+              <strong>{picked.plant.name}</strong>
+              {picked.plant.health != null && (
+                <div className="ghealth">
+                  <span className="gbar"><i className={picked.plant.health < WILT ? 'wilt' : ''} style={{ width: `${Math.round(picked.plant.health * 100)}%` }} /></span>
+                  <svg viewBox="0 0 80 22" width="80" height="22" className="gspark" aria-hidden>
+                    <line x1="0" y1="8" x2="80" y2="8" stroke="var(--line-strong)" strokeDasharray="2 2" strokeWidth="1" />
+                    <path d="M 2 3 Q 28 7 78 20" fill="none" stroke={picked.plant.health < WILT ? '#B85D3B' : 'var(--accent)'} strokeWidth="1.6" />
+                    <circle cx={Math.round((1 - picked.plant.health) * 70 + 6)} cy={Math.round((1 - picked.plant.health) * 16 + 3)} r="2.8" fill={picked.plant.health < WILT ? '#B85D3B' : 'var(--accent)'} />
+                  </svg>
+                  <span className="muted small">{Math.round(picked.plant.health * 100)}% recall{picked.plant.health < WILT ? ' · fading' : ' · strong'}</span>
+                </div>
+              )}
+            </div>
+            <div className="gcard-acts">
+              {picked.plant.status !== 'todo' && (picked.plant.due || (picked.plant.health != null && picked.plant.health < WILT)) && (
+                <button className="btn primary" onClick={() => { setPicked(null); onReview() }}><Droplet size={14} /> Water now</button>
+              )}
+              <button className="btn" onClick={() => { const { docId, plant } = picked; setPicked(null); onLearn(docId, plant.name) }}>
+                <Sparkles size={14} /> {picked.plant.status === 'todo' ? 'Learn this' : 'Practice'} <ArrowRight size={13} />
+              </button>
+              <button className="icon" aria-label="Close" onClick={() => setPicked(null)}><X size={14} /></button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {data.map((g) => (
         <div key={g.id} className="plot">
           <small>{g.chapter}</small>
           <div className="plants">
             {g.plants.filter((p) => p.status !== 'todo').map((p, i) => {
               const wilt = p.health != null && p.health < WILT
-              const tip = `${p.name} · ${p.concept}\n${p.status === 'todo' ? 'Not taught yet: tap to learn it'
-                : `${p.status === 'checked' ? 'You have used it yourself' : 'Taught'}${p.health != null ? ` · ${Math.round(p.health * 100)}% likely you still remember it` : ''}${wilt ? ': tap to review' : ''}`}`
+              const active = picked?.plant.id === p.id
               return (
-                <motion.button key={p.id} className={`plant ${p.status} ${wilt ? 'wilt' : ''}`} title={tip} aria-label={tip}
+                <motion.button key={p.id} className={`plant ${p.status} ${wilt ? 'wilt' : ''} ${active ? 'active' : ''}`}
+                  aria-label={`${p.name} (${p.concept})`}
                   initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i, 40) * 0.012, duration: 0.25 }}
-                  onClick={() => (p.status === 'todo' ? onLearn(g.id, p.name) : wilt || p.due ? onReview() : onLearn(g.id, p.name))}>
+                  onClick={() => setPicked(active ? null : { docId: g.id, chapter: g.chapter, plant: p })}>
                   <PlantSvg p={p} color={subjectColor(g.subject)} />
                 </motion.button>
               )
@@ -64,9 +101,10 @@ export function Garden({ data, onReview, onLearn }: { data: Insights['garden']; 
           {g.plants.some((p) => p.status === 'todo') && (
             <div className="seeds" aria-label="Ideas not taught yet">
               {g.plants.filter((p) => p.status === 'todo').map((p) => (
-                <button key={p.id} className="seed" title={`${p.name} · ${p.concept}\nNot taught yet: tap to learn it`} aria-label={`Learn ${p.name}`} onClick={() => onLearn(g.id, p.name)} />
+                <button key={p.id} className={`seed ${picked?.plant.id === p.id ? 'active' : ''}`}
+                  aria-label={`Learn ${p.name}`} onClick={() => setPicked(picked?.plant.id === p.id ? null : { docId: g.id, chapter: g.chapter, plant: p })} />
               ))}
-              <span className="muted small">{g.plants.filter((p) => p.status === 'todo').length} seeds to plant</span>
+              {(() => { const todo = g.plants.filter((p) => p.status === 'todo').length; return <span className="muted small">{todo} {todo === 1 ? 'seed' : 'seeds'} to plant</span> })()}
             </div>
           )}
         </div>

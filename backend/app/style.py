@@ -7,15 +7,13 @@ from __future__ import annotations
 
 import time
 
-from . import curriculum, llm
+from . import library, curriculum, llm
 
 SCHEMA = "CREATE TABLE IF NOT EXISTS chapter_style(doc_id INTEGER PRIMARY KEY, text TEXT, ts REAL);"
 
 
 def db():
-    con = curriculum.db()
-    con.executescript(SCHEMA)
-    return con
+    return library.db_init("style", lambda con: con.executescript(SCHEMA), curriculum.db)
 
 
 def get(doc_id: int) -> str:

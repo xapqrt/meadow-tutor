@@ -12,7 +12,7 @@ import json
 import re
 import time
 
-from . import curriculum, ledger, llm, pedagogy as P, sources, tutor, verify
+from . import library, curriculum, ledger, llm, pedagogy as P, sources, tutor, verify
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS progress(doc_id INTEGER PRIMARY KEY, page INTEGER DEFAULT 1, concept TEXT,
@@ -165,7 +165,7 @@ katex (global katex), 3dmol (global $3Dmol: 3D molecules from xyz/sdf coordinate
 bond angles, orbitals' shapes, isomers), smiles (global SmilesDrawer: 2D structures from SMILES). Physics: motion,
 forces, fields, circuits, optics ray diagrams, waves with sliders. Chemistry: 3D molecules and VSEPR shapes, reaction
 energy profiles, titration and pH curves, equilibrium shifts with sliders (Le Chatelier), periodic trends.
-Use a visual (sim or manim) at least every 2-3 turns while teaching something new. Keep it under ~120 lines, no network, size to the container width, calm green palette (#2f7d4f,
+Use a visual (anatomy, morph, scrubber, stage, compare, chalk, limit, tree, field, proof, sim, or manim) at least every 2-3 turns while teaching something new. Keep it under ~120 lines, no network, size to the container width, calm green palette (#2f7d4f,
 sage, sand) on a light background. Call tutor.send("...") from the visual to send the student's action back to you,
 e.g. their prediction. Prefer one strong visual over several weak ones.)
 (a derivation the student reveals one step at a time)
@@ -224,7 +224,7 @@ options out in your text, and ask for their option plus reasoning); null otherwi
 - diary: your FULL updated private diary for this chapter (max ~180 words, terse notes). Rewrite it whenever \
 something changed; leave empty only if nothing did.
 - profile: updated notes about this student across all chapters (learning style, recurring weaknesses, pace, \
-what motivates them), max ~80 words; leave empty if unchanged."""
+what motivates them), max ~80 words; leave empty if unchanged.""" + P.TEACH_TOOLS_GUIDE
 
 
 DEFAULT_SETTINGS = {"speed": "fast", "length": "short", "tone": "playful", "language": "English",
@@ -277,14 +277,20 @@ A. Is the idea you are on fully TAUGHT yet (meaning, formula with every symbol a
 7. One idea per turn; end by handing the turn back (an invitation or, when practising, one question)."""
 
 
-def db():
-    con = tutor.db()
+def _init_teacher(con):
     con.executescript(SCHEMA)
     try:
         con.execute("ALTER TABLE reviews ADD COLUMN card TEXT")
     except Exception:
         pass
-    return con
+    con.executescript("""
+        CREATE INDEX IF NOT EXISTS idx_reviews_due ON reviews(due);
+        CREATE INDEX IF NOT EXISTS idx_topics_doc_ts ON topics(doc_id, ts);
+    """)
+
+
+def db():
+    return library.db_init("teacher", _init_teacher, tutor.db)
 
 
 def _state(con, doc_id: int) -> dict:

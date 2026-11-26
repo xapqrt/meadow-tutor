@@ -41,7 +41,15 @@ export function Md({ children, inline }: { children: string; inline?: boolean })
         components={{
           a: ({ href, children: c }) => {
             const m = href?.match(/^#cite-(\d+)-(\d+)$/)
-            if (m) return <button className="cite" onClick={() => onCite?.(+m[1], +m[2])} title="Open this page">{c}</button>
+            if (m) return (
+              <span className="citewrap">
+                <button className="cite" onClick={() => onCite?.(+m[1], +m[2])} title="Open this page">{c}</button>
+                <span className="citepop" role="tooltip">
+                  <img src={`/api/doc/${m[1]}/page/${m[2]}/image`} alt={`Page ${m[2]}`} loading="lazy" />
+                  <small>Page {m[2]} · Click to pin side-by-side</small>
+                </span>
+              </span>
+            )
             if (href === '#mark') return <mark>{c}</mark>
             if (href === '#reveal') return <Reveal>{c}</Reveal>
             return <a href={href} target="_blank" rel="noreferrer">{c}</a>

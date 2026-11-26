@@ -38,8 +38,7 @@ CREATE TABLE IF NOT EXISTS mistakes(
 """
 
 
-def db():
-    con = library.db()
+def _init_tutor(con):
     con.executescript(EXTRA_SCHEMA)
     for stmt in ("ALTER TABLE lessons ADD COLUMN ts REAL", "ALTER TABLE messages ADD COLUMN kind TEXT DEFAULT 'text'",
                  "ALTER TABLE messages ADD COLUMN ref INTEGER", "ALTER TABLE sheets ADD COLUMN kind TEXT DEFAULT 'formula'",
@@ -48,7 +47,17 @@ def db():
             con.execute(stmt)
         except Exception:
             pass  # column already there
-    return con
+    con.executescript("""
+        CREATE INDEX IF NOT EXISTS idx_messages_doc_ts ON messages(doc_id, ts);
+        CREATE INDEX IF NOT EXISTS idx_events_ts ON events(ts);
+        CREATE INDEX IF NOT EXISTS idx_events_doc_kind ON events(doc_id, kind, ts);
+        CREATE INDEX IF NOT EXISTS idx_mistakes_doc_ts ON mistakes(doc_id, ts);
+        CREATE INDEX IF NOT EXISTS idx_sheets_doc_ts ON sheets(doc_id, ts);
+    """)
+
+
+def db():
+    return library.db_init("tutor", _init_tutor)
 
 
 # ---------------- OCR ----------------

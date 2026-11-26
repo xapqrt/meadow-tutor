@@ -58,6 +58,25 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
         </div>
       </header>
 
+      {(() => {
+        const nextChap = data.chapters.find((c) => c.next) ?? data.chapters[0]
+        if (!data.due_total && !nextChap) return null
+        const title = data.due_total > 0
+          ? `Clear ${data.due_total} due ${data.due_total === 1 ? 'review' : 'reviews'}${nextChap?.next ? ` → ${nextChap.chapter}: ${nextChap.next}` : ''}`
+          : `Continue ${nextChap.chapter}${nextChap.next ? `: ${nextChap.next}` : ''}`
+        return (
+          <section className="nextblock">
+            <div>
+              <span className="nblabel">{T.upNextLabel}</span>
+              <strong>{title}</strong>
+            </div>
+            <button className="btn primary" onClick={() => (data.due_total > 0 ? onReview() : onOpen(nextChap.id))}>
+              {data.due_total > 0 ? <><Repeat size={15} /> {T.startNow}</> : <>{T.openChapter} <ArrowRight size={15} /></>}
+            </button>
+          </section>
+        )
+      })()}
+
       {ins?.letter && letterOpen && (
         <motion.section className="letter" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>
           <div className="ch2"><Mail size={16} /><h3>A note from your teacher</h3>

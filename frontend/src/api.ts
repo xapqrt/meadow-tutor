@@ -109,6 +109,14 @@ export const api = {
   toggleSource: (id: number, enabled: boolean) =>
     fetch(`/api/doc/${id}`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ enabled }) }).then((r) => j<{ ok: boolean }>(r)),
   covered: (id: number) => fetch(`/api/doc/${id}/covered`).then((r) => j<{ topics: { concept: string; ts: number; msg_id: number; summary: string; mastery: number | null }[]; due: number }>(r)),
+  bootstrap: (id: number) => fetch(`/api/doc/${id}/bootstrap`).then((r) => j<{
+    covered: { topics: { concept: string; ts: number; msg_id: number; summary: string; mastery: number | null }[]; due: number }
+    map: { concepts: { id: number; idx: number; name: string; page_from: number; page_to: number; status: string; phase: string; weight: string; mastery: number | null; questions: number; traps: string[] }[]; building: string[]; bank: number; misconceptions: { name: string; count: number }[]; agent: { task: string; step: string } | null }
+    ledger: Ledger
+    notebook: Notebook
+    sources: Source[]
+    now: NowLearning | null
+  }>(r)),
   library: () => fetch('/api/library').then((r) => j<Doc[]>(r)),
   chapters: () => fetch('/api/chapters').then((r) => j<Chapter[]>(r)),
   upload: (file: File, kind?: string, chapter?: string, subject?: string) => {

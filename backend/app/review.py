@@ -15,21 +15,23 @@ from datetime import datetime, timezone
 
 from fsrs import Card, Rating
 
-from . import ledger, llm, style, teacher, verify
+from . import library, ledger, llm, style, teacher, verify
 
 RATINGS = {"again": Rating.Again, "hard": Rating.Hard, "good": Rating.Good, "easy": Rating.Easy}
 EASY_SECONDS = 25  # right, no hint, and this fast = easy
 
 
-def db():
-    con = teacher.db()
+def _init_review(con):
     for stmt in ("ALTER TABLE reviews ADD COLUMN idea TEXT", "ALTER TABLE reviews ADD COLUMN qcache TEXT"):
         try:
             con.execute(stmt)
         except Exception:
             pass
-    ledger.db()
-    return con
+    con.execute("CREATE INDEX IF NOT EXISTS idx_reviews_doc_idea ON reviews(doc_id, idea)")
+
+
+def db():
+    return library.db_init("review", _init_review, teacher.db)
 
 
 def rate(con, rid: int, rating: str) -> float | None:

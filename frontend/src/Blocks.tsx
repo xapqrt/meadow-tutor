@@ -1,9 +1,9 @@
-import { useState } from 'react'
+import { Suspense, lazy, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { BadgeCheck, CircleHelp, Eye, ImageOff, Maximize2, X } from 'lucide-react'
 import type { Block } from './types'
 import { Md, Tex } from './Md'
-import { Diagram } from './Diagram'
+const Diagram = lazy(() => import('./Diagram').then((m) => ({ default: m.Diagram })))
 
 // options often arrive as bare LaTeX (\pm(3+2i)); wrap them so KaTeX renders them
 const mathify = (t: string) => (!t.includes('$') && /\\[a-zA-Z]+|[\^_]/.test(t) ? `$${t}$` : t)
@@ -29,7 +29,7 @@ export function BlockView({ b, active, onPick, answered, tag }: {
       {b.type === 'diagram' && b.diagram && (
         <>
           {b.title && <h4 className="dtitle"><Md inline>{b.title}</Md></h4>}
-          <Diagram d={b.diagram} />
+          <Suspense fallback={<div className="muted small">Loading diagram…</div>}><Diagram d={b.diagram} /></Suspense>
         </>
       )}
 

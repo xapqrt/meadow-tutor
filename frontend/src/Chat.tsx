@@ -8,7 +8,6 @@ import {
   ActionBarPrimitive, AssistantRuntimeProvider, ComposerPrimitive, MessagePrimitive, ThreadPrimitive,
   useAui, useAuiState, useExternalStoreRuntime, type AppendMessage, type ThreadMessageLike,
 } from '@assistant-ui/react'
-import 'mathlive'
 import { ArrowDown, ArrowUp, Bookmark, Bot, Camera, Check, ChevronDown, ChevronRight, Copy, FileText, GraduationCap, Layers, Lightbulb, Loader2, Microscope, Shapes, Sigma, Sparkles, Square, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { api } from './api'
@@ -258,6 +257,7 @@ function Composer() {
 /** Typing maths with MathLive (open-source maths keyboard): the formula goes into the message as LaTeX. */
 export function MathInput({ onInsert, onClose }: { onInsert: (latex: string) => void; onClose: () => void }) {
   const [latex, setLatex] = useState('')
+  useEffect(() => { void import('mathlive') }, [])
   const field = (el: HTMLElement | null) => {
     const w = el as (HTMLElement & { _wired?: boolean; value?: string }) | null
     if (!w || w._wired) return

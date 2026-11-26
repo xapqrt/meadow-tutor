@@ -77,11 +77,32 @@ export function QuestionCard({ id, docId, concept, options, onAnswer, onHint }: 
     const msg = mcq ? `(${pick}) ${options.find((o) => o.k === pick)?.text ?? ''}${why.trim() ? `\nMy reasoning: ${why.trim()}` : ''}` : text.trim()
     setTimeout(() => onAnswer(msg, conf), r.verdict === 'right' || r.verdict === 'wrong' ? 650 : 0)
   }
+  useEffect(() => {
+    if (verdict) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return
+      const tag = (e.target as HTMLElement)?.tagName
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || (e.target as HTMLElement)?.closest?.('[contenteditable="true"],math-field')) return
+      const k = e.key.toLowerCase()
+      if (mcq) {
+        const idx = 'abcd'.indexOf(k) >= 0 ? 'abcd'.indexOf(k) : '1234'.indexOf(k)
+        if (idx >= 0 && options[idx]) { e.preventDefault(); setPick(options[idx].k); return }
+      }
+      if (k === 's') { e.preventDefault(); setConf((c) => (c === 'sure' ? null : 'sure')); return }
+      if (k === 'f') { e.preventDefault(); setConf((c) => (c === 'unsure' ? null : 'unsure')); return }
+      if (k === 'g') { e.preventDefault(); setConf((c) => (c === 'guess' ? null : 'guess')); return }
+      if (k === 'h') { e.preventDefault(); onHint(); return }
+      if (e.key === 'Enter' && ready) { e.preventDefault(); lock() }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [verdict, mcq, options, ready, conf])
+  const trap = verdict === 'wrong' && conf === 'sure'
   const bet = conf ? T.bets[conf] : null
   const pts = verdict === 'right' && bet ? `+${bet[0]}` : verdict === 'wrong' && bet ? `${bet[1]}` : null
 
   return (
-    <motion.div className={`qcard ${verdict ?? ''}`} initial={{ opacity: 0, y: 8 }} animate={verdict === 'wrong' ? { x: [0, -8, 8, -5, 5, 0], opacity: 1, y: 0 } : { opacity: 1, y: 0 }}
+    <motion.div className={`qcard ${verdict ?? ''} ${trap ? 'trap' : ''}`} initial={{ opacity: 0, y: 8 }} animate={verdict === 'wrong' ? { x: [0, -8, 8, -5, 5, 0], opacity: 1, y: 0 } : { opacity: 1, y: 0 }}
       transition={{ duration: verdict === 'wrong' ? 0.4 : 0.25 }}>
       <div className="qhead">
         <b>Your move</b>
@@ -111,6 +132,7 @@ export function QuestionCard({ id, docId, concept, options, onAnswer, onHint }: 
               onKeyDown={(e) => { if (e.key === 'Enter') lock() }} />
             <button className="icon" title="Type maths" aria-label="Type maths" disabled={!!verdict} onClick={() => setMath((m) => !m)}><Sigma size={16} /></button>
           </div>
+          {!verdict && text.includes('$') && <div className="mprev"><small>Preview:</small><Md inline>{text}</Md></div>}
         </>
       )}
       {mcq && !verdict && (
@@ -124,12 +146,14 @@ export function QuestionCard({ id, docId, concept, options, onAnswer, onHint }: 
             <span>{T.betLabel}</span>
             {Object.entries(T.bets).map(([k, [w, l]]) => (
               <button key={k} className={conf === k ? 'on' : ''} onClick={() => setConf(conf === k ? null : k)} title={`${T.sure[k]}: +${w} if right, ${l} if wrong`}>
-                {T.sure[k]} <small>+{w}/{l}</small>
+                <kbd className="qkey">{k === 'sure' ? 'S' : k === 'unsure' ? 'F' : 'G'}</kbd> {T.sure[k]} <small>+{w}/{l}</small>
               </button>
             ))}
           </div>
-          <button className="btn" onClick={onHint}><Lightbulb size={14} /> Hint</button>
-          <button className="btn primary" disabled={!ready} onClick={lock}><Lock size={14} /> Submit</button>
+          <div className="qacts">
+            <button className="btn" onClick={onHint} title="Shortcut: H"><Lightbulb size={14} /> Hint <kbd className="qkey">H</kbd></button>
+            <button className="btn primary" disabled={!ready} onClick={lock}><Lock size={14} /> Submit</button>
+          </div>
         </div>
       ) : (
         <AnimatePresence>

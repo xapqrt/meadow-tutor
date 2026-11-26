@@ -84,6 +84,7 @@ export function Review({ onExit, onDiscuss }: { onExit: () => void; onDiscuss: (
               {math && <MathInput onInsert={(latex) => { setAnswer((a) => `${a}${a && !a.endsWith(' ') ? ' ' : ''}$${latex}$`); setMath(false); box.current?.focus() }} onClose={() => setMath(false)} />}
               <textarea ref={box} value={answer} onChange={(e) => setAnswer(e.target.value)} rows={2} placeholder="Your answer (Enter to check)"
                 onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); check() } }} disabled={!!busy} />
+              {answer.includes("$") && <div className="mprev"><small>Preview:</small><Md inline>{answer}</Md></div>}
               <div className="sure">
                 <span>{T.sureLabel}</span>
                 {Object.entries(T.sure).map(([k, label]) => <button key={k} className={conf === k ? 'on' : ''} onClick={() => setConf(conf === k ? null : k)}>{label}</button>)}

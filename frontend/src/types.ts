@@ -130,7 +130,7 @@ export interface Settings {
   accent: string // 'auto' or a hex colour
   focus: boolean
   grid: boolean
-  theme: 'meadow' | 'calm' | 'dark'
+  theme: 'meadow' | 'calm' | 'dark' | 'playful'
   motion: boolean
   celebrate: boolean
 }

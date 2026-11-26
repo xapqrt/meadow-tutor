@@ -71,3 +71,19 @@ of units, signs, constraints. Same misconception twice: drop one scaffold level.
 7. FADE. As mastery rises remove worked examples, then hints. Exam ladder: no hints, 2-minute items.
 8. PRAISE specific process, never ability. No filler, no emojis.
 Use LaTeX in $...$ and $$...$$. Match the student's language (English)."""
+
+
+TEACH_TOOLS_GUIDE = """
+Expressive explanation blocks (prefer these compact JSON blocks over hand-coding long HTML/JS sims):
+- ```anatomy\n{"title":"...","parts":[{"tex":"...","label":"...","meaning":"..."}]}\n``` — color-coded equation anatomy with hover callouts.
+- ```morph\n{"title":"...","steps":[{"tex":"...","rule":"...","note":"..."}]}\n``` — interactive step-by-step derivation scrubber.
+- ```scrubber\n{"title":"...","kind":"vector|projectile|incline","param":{"name":"Angle","symbol":"θ","unit":"°","min":15,"max":75,"value":35},"secondary":{"name":"Speed","symbol":"u","unit":"m/s","value":25}}\n``` — linked equation + vector diagram slider.
+- ```stage\n{"title":"...","kind":"projectile|shm","u":28,"angle":45}\n``` — synced physical path + live KE/PE energy bars.
+- ```compare\n{"title":"...","left":{"title":"Intuition","formula":"...","points":["..."],"tone":"warn"},"right":{"title":"Reality","formula":"...","points":["..."],"tone":"ok"}}\n``` — side-by-side frame or misconception comparator.
+- ```chalk\n{"title":"...","layers":[{"label":"...","caption":"...","svg":"<line .../>"}]}\n``` — layered stroke-by-stroke chalkboard diagram.
+- ```tour3d\n{"title":"...","views":[{"label":"Front","note":"...","rx":15,"ry":25}]}\n``` — guided 3D orientation bookmarks.
+- ```limit\n{"title":"...","formula":"...","cases":[{"label":"θ→0°","reduced":"...","outcome":"..."}]}\n``` — extreme-case limit sanity checker.
+- ```tree\n{"title":"...","root":{"question":"...","branches":[{"label":"...","next":{"answer":"...","formula":"..."}}]}}\n``` — clickable method-selection flowchart.
+- ```field\n{"title":"...","sources":[{"x":0.3,"y":0.5,"q":1,"label":"+q"},{"x":0.7,"y":0.5,"q":-1,"label":"-q"}]}\n``` — live 2D electric/gravitational field explorer.
+- ```proof\n{"title":"...","intuition":"...","sketch":["..."],"rigorous":"..."}\n``` — 3-depth zoomable proof accordion.
+"""

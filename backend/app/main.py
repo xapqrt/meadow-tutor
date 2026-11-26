@@ -9,10 +9,11 @@ from pathlib import Path
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel
 
-from . import agent, animate, builders, curriculum, dashboard, exam, insights, library, llm, review, sources, studio, teacher, tutor
+from . import agent, animate, builders, curriculum, dashboard, events, exam, insights, library, llm, review, sources, studio, teacher, tutor
 
 import logging  # noqa: E402
 
@@ -23,6 +24,27 @@ builders.reset_interrupted()  # agents cut off by a restart are stopped and redo
 review.sync()  # every idea already taught gets a review card
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
                    allow_methods=["*"], allow_headers=["*"])
+class _SafeGZipMiddleware(GZipMiddleware):
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http" and scope.get("path", "").startswith(("/api/events", "/api/teach")):
+            await self.app(scope, receive, send)
+            return
+        await super().__call__(scope, receive, send)
+
+
+app.add_middleware(_SafeGZipMiddleware, minimum_size=500)
+
+
+
+@app.get("/api/health")
+def health():
+    """Engine diagnostics: SQLite latency, WAL mode, B-tree index count, and active SSE clients."""
+    t0 = time.perf_counter()
+    con = library.db()
+    wal = con.execute("PRAGMA journal_mode").fetchone()[0]
+    idxs = con.execute("SELECT COUNT(*) FROM sqlite_master WHERE type='index' AND name LIKE 'idx_%'").fetchone()[0]
+    ms = round((time.perf_counter() - t0) * 1000, 3)
+    return {"ok": True, "db_ms": ms, "wal": wal, "indexes": idxs, "sse_clients": len(events._SUBS)}
 
 
 @app.get("/api/library")
@@ -50,24 +72,28 @@ def scan(f: Folder):
 @app.post("/api/library/upload")
 async def upload(file: UploadFile = File(...), subject: str | None = Form(None), chapter: str | None = Form(None),
                  kind: str | None = Form(None)):
-    dest = library.DATA / "uploads" / (file.filename or "upload.pdf")
+    safe_name = Path(file.filename or "upload.pdf").name.lstrip(".") or "upload.pdf"
+    dest = library.DATA / "uploads" / safe_name
     dest.parent.mkdir(parents=True, exist_ok=True)
     with dest.open("wb") as f:
         shutil.copyfileobj(file.file, f)
     res = library.ingest(dest, subject=subject, chapter=chapter, kind=kind)
     tutor.start_background_ocr(res["id"])
+    events.publish("chapter_update", {"doc_id": res["id"]})
     return res
 
 
 @app.post("/api/doc/{doc_id}/ocr")
 def start_ocr(doc_id: int):
     tutor.start_background_ocr(doc_id)
+    events.publish("chapter_update", {"doc_id": doc_id})
     return tutor.ocr_progress(doc_id)
 
 
 @app.get("/api/doc/{doc_id}/page/{n}/image")
-def page_image(doc_id: int, n: int):
-    return FileResponse(library.render_page(doc_id, n))
+async def page_image(doc_id: int, n: int):
+    path = await asyncio.to_thread(library.render_page, doc_id, n)
+    return FileResponse(path, headers={"Cache-Control": "public, max-age=86400"})
 
 
 
@@ -421,6 +447,30 @@ def now_learning(doc_id: int):
     return insights.now_learning(doc_id)
 
 
+@app.get("/api/doc/{doc_id}/bootstrap")
+async def doc_bootstrap(doc_id: int):
+    """Single round-trip chapter sidebar bundle (replaces 6 parallel fetches on chapter open/refresh)."""
+    _need_doc(doc_id)
+    return {
+        "covered": covered(doc_id),
+        "map": await chapter_map(doc_id),
+        "ledger": doc_ledger(doc_id),
+        "notebook": notebook(doc_id),
+        "sources": sources.list_sources(doc_id),
+        "now": insights.now_learning(doc_id),
+    }
+
+
+@app.get("/api/events")
+async def event_stream():
+    """Real-time Server-Sent Events stream for OCR/build/job updates."""
+    return StreamingResponse(
+        events.subscribe(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
+
+
 class TextReq(BaseModel):
     text: str
     context: str = ""
@@ -615,8 +665,15 @@ async def _activity(request, call_next):
     global last_request
     last_request = time.time()
     resp = await call_next(request)
-    if not request.url.path.startswith("/api"):
+    path = request.url.path
+    if path.startswith("/api"):
+        resp.headers.setdefault("Cache-Control", "no-store")
+    else:
         resp.headers["Access-Control-Allow-Origin"] = "*"  # sandboxed visuals load /vendor libraries
+        if path.startswith("/assets/"):
+            resp.headers.setdefault("Cache-Control", "public, max-age=31536000, immutable")
+        elif path.startswith("/vendor/"):
+            resp.headers.setdefault("Cache-Control", "public, max-age=86400")
     return resp
 
 

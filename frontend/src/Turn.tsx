@@ -1,13 +1,14 @@
-import { useState } from 'react'
+import { Suspense, lazy, useState } from 'react'
 import { motion } from 'motion/react'
 import { Maximize2, X } from 'lucide-react'
 import type { Block, Diagram as D } from './types'
 import { Md, Tex } from './Md'
-import { Diagram } from './Diagram'
+const Diagram = lazy(() => import('./Diagram').then((m) => ({ default: m.Diagram })))
 import { SimFrame } from './Sim'
 import { ManimVideo } from './Manim'
 import { QuestionCard, answered, splitOptions, type Expect } from './QuestionCard'
 import { KINDS, StructuredCard, cardDone, type CardExpect } from './Cards'
+import { CameraTour3D, ChalkReplay, EquationAnatomy, FieldExplorer, FrameCompare, LimitInspector, LinkedScrubber, MethodTree, StepMorph, TriplePlotStage, ZoomProof, type AnatomySpec, type ChalkSpec, type CompareSpec, type FieldSpec, type LimitSpec, type MorphSpec, type ProofSpec, type ScrubberSpec, type StageSpec, type Tour3DSpec, type TreeSpec } from './TeachTools'
 
 type Seg =
   | { k: 'md'; text: string }
@@ -17,6 +18,17 @@ type Seg =
   | { k: 'sheet' }
   | { k: 'sim'; code: string }
   | { k: 'manim'; spec: Record<string, unknown> }
+  | { k: 'anatomy'; spec: AnatomySpec }
+  | { k: 'morph'; spec: MorphSpec }
+  | { k: 'scrubber'; spec: ScrubberSpec }
+  | { k: 'stage'; spec: StageSpec }
+  | { k: 'compare'; spec: CompareSpec }
+  | { k: 'tour3d'; spec: Tour3DSpec }
+  | { k: 'chalk'; spec: ChalkSpec }
+  | { k: 'limit'; spec: LimitSpec }
+  | { k: 'tree'; spec: TreeSpec }
+  | { k: 'field'; spec: FieldSpec }
+  | { k: 'proof'; spec: ProofSpec }
   | { k: 'pending'; kind: string }
 
 const json = <T,>(s: string): T | null => { try { return JSON.parse(s) as T } catch { return null } }
@@ -36,6 +48,17 @@ export function parse(text: string): Seg[] {
     else if (kind === 'sheet') out.push({ k: 'sheet' })
     else if (kind === 'sim' || kind === 'html') out.push({ k: 'sim', code: body })
     else if (kind === 'manim') { const m = json<Record<string, unknown>>(body); if (m) out.push({ k: 'manim', spec: m }) }
+    else if (kind === 'anatomy') { const a = json<AnatomySpec>(body); if (a?.parts) out.push({ k: 'anatomy', spec: a }) }
+    else if (kind === 'morph') { const mp = json<MorphSpec>(body); if (mp?.steps) out.push({ k: 'morph', spec: mp }) }
+    else if (kind === 'scrubber') { const sc = json<ScrubberSpec>(body); if (sc?.param) out.push({ k: 'scrubber', spec: sc }) }
+    else if (kind === 'stage') { const st = json<StageSpec>(body); if (st?.kind) out.push({ k: 'stage', spec: st }) }
+    else if (kind === 'compare') { const cp = json<CompareSpec>(body); if (cp?.left && cp?.right) out.push({ k: 'compare', spec: cp }) }
+    else if (kind === 'tour3d') { const t3 = json<Tour3DSpec>(body); if (t3?.views) out.push({ k: 'tour3d', spec: t3 }) }
+    else if (kind === 'chalk') { const ck = json<ChalkSpec>(body); if (ck?.layers) out.push({ k: 'chalk', spec: ck }) }
+    else if (kind === 'limit') { const lm = json<LimitSpec>(body); if (lm?.cases) out.push({ k: 'limit', spec: lm }) }
+    else if (kind === 'tree') { const tr = json<TreeSpec>(body); if (tr?.root) out.push({ k: 'tree', spec: tr }) }
+    else if (kind === 'field') { const fl = json<FieldSpec>(body); if (fl?.sources) out.push({ k: 'field', spec: fl }) }
+    else if (kind === 'proof') { const pr = json<ProofSpec>(body); if (pr?.intuition) out.push({ k: 'proof', spec: pr }) }
     else if (kind !== 'meta') out.push({ k: 'md', text: m[0] })
     last = re.lastIndex
   }
@@ -73,11 +96,22 @@ export function TeacherTurn({ text, live, latest, onPick, docId, onAnswer }: {
     <div className={`turn ${live ? 'live' : ''}`}>
       {segs.map((s, i) => {
         if (s.k === 'md') return <Md key={i}>{s.text}</Md>
-        if (s.k === 'diagram') return <Diagram key={i} d={s.d} />
+        if (s.k === 'diagram') return <Suspense key={i} fallback={<div className="muted small">Loading diagram…</div>}><Diagram d={s.d} /></Suspense>
         if (s.k === 'steps') return <Steps key={i} steps={s.steps} />
         if (s.k === 'choices') return card ? null : <Choices key={i} options={s.options} enabled={latest && !live} onPick={onPick} />  // the card has the tiles
         if (s.k === 'sheet') return null
         if (s.k === 'sim') return <SimFrame key={'sim' + s.code.length + s.code.slice(0, 40)} code={s.code} onSay={latest ? (t) => onPick(t) : undefined} />
+        if (s.k === 'anatomy') return <EquationAnatomy key={i} spec={s.spec} />
+        if (s.k === 'morph') return <StepMorph key={i} spec={s.spec} />
+        if (s.k === 'scrubber') return <LinkedScrubber key={i} spec={s.spec} />
+        if (s.k === 'stage') return <TriplePlotStage key={i} spec={s.spec} />
+        if (s.k === 'compare') return <FrameCompare key={i} spec={s.spec} />
+        if (s.k === 'tour3d') return <CameraTour3D key={i} spec={s.spec} />
+        if (s.k === 'chalk') return <ChalkReplay key={i} spec={s.spec} />
+        if (s.k === 'limit') return <LimitInspector key={i} spec={s.spec} />
+        if (s.k === 'tree') return <MethodTree key={i} spec={s.spec} />
+        if (s.k === 'field') return <FieldExplorer key={i} spec={s.spec} />
+        if (s.k === 'proof') return <ZoomProof key={i} spec={s.spec} />
         if (s.k === 'manim') return <ManimVideo key={i} spec={s.spec} />
         return <p key={i} className="drawing">{s.kind === 'diagram' ? 'Drawing…' : s.kind === 'sim' ? 'Coding an interactive visual…' : s.kind === 'manim' ? 'Planning an animation…' : s.kind === 'sheet' ? 'Writing the document…' : '…'}</p>
       })}

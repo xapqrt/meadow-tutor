@@ -21,13 +21,14 @@ const LIBS: Record<string, string> = {
 export function normalizeSim(code: string): { body: string; libs: string[] } {
   const declared = (code.match(/<!--\s*libs:\s*([^>]*)-->/i)?.[1] ?? '').toLowerCase().split(/[\s,]+/).filter(Boolean).map((w) => w.replace('three.js', 'three'))
   const want = new Set(declared)
-  if (/\bcreateCanvas\s*\(|\bfunction\s+(setup|draw)\s*\(|\bnew\s+p5\s*\(/.test(code)) want.add('p5')
   if (/\bPlotly\./.test(code)) want.add('plotly')
   if (/\bJXG\./.test(code)) want.add('jsxgraph')
   if (/from\s+['"]three['"]/.test(code)) want.add('three')
   if (/\$3Dmol\./.test(code)) want.add('3dmol')
   if (/\bSmilesDrawer\b/.test(code)) want.add('smiles')
   if (/\bkatex\.(render|renderToString)\b/.test(code)) want.add('katex')
+  const hasOtherVisual = ['plotly', 'jsxgraph', 'three', '3dmol', 'smiles'].some((lib) => want.has(lib))
+  if (/\bcreateCanvas\s*\(|\bnew\s+p5\s*\(/.test(code) || (!hasOtherVisual && /\bfunction\s+(setup|draw)\s*\(/.test(code))) want.add('p5')
   const html = /<\s*(script|div|canvas|svg|style|input|button|p|span|h[1-6]|table|label|section|figure)\b/i.test(code)
   const body = html ? code : /^\s*import\s|\bimport\s+[\w*{}\s,]+\s+from\s+['"]/m.test(code) ? `<script type="module">\n${code}\n</script>` : `<script>\n${code}\n</script>`
   return { body, libs: [...want] }
@@ -35,6 +36,8 @@ export function normalizeSim(code: string): { body: string; libs: string[] } {
 
 function buildDoc(raw: string, id: string): string {
   const o = location.origin
+  const cs = typeof document !== 'undefined' ? getComputedStyle(document.querySelector('.app') ?? document.documentElement) : null
+  const themeStyle = cs ? `<style>:root{--bg:${cs.getPropertyValue('--bg').trim() || '#F6F4EE'};--panel:${cs.getPropertyValue('--panel').trim() || '#FDFCF9'};--ink:${cs.getPropertyValue('--ink').trim() || '#18241C'};--accent:${cs.getPropertyValue('--accent').trim() || '#2D6A4F'};--line:${cs.getPropertyValue('--line').trim() || 'rgba(24,36,28,.09)'};}body{background:var(--panel);color:var(--ink);}</style>` : ''
   const { body: code, libs: wanted } = normalizeSim(raw)
   const libs = wanted.map((w) => LIBS[w] ?? '').join('\n').replaceAll('{o}', o)
   const csp = `default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' ${o}; style-src 'unsafe-inline' ${o}; ` +
@@ -76,7 +79,8 @@ function buildDoc(raw: string, id: string): string {
 <style>html,body{margin:0;padding:0;background:transparent;font:15px/1.5 -apple-system,'Geist Variable',sans-serif;color:#18261d}
 body{padding:10px} canvas{max-width:100%;height:auto} input[type=range]{accent-color:#2f7d4f;width:100%}
 button{font:inherit;padding:6px 12px;border-radius:10px;border:1px solid rgba(24,38,29,.18);background:#fff;cursor:pointer}</style>
-${bridge}${libs}</head><body>${code}</body></html>`
+${bridge}${themeStyle}
+${libs}</head><body>${code}</body></html>`
 }
 
 export function SimFrame({ code, onSay }: { code: string; onSay?: (t: string) => void }) {

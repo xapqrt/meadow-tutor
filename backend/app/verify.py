@@ -4,6 +4,7 @@ Only a whitelisted maths subset is evaluated, so model-written strings can't run
 """
 from __future__ import annotations
 
+from functools import lru_cache
 import re
 
 import sympy as sp
@@ -20,19 +21,28 @@ _NAMES = {
     "x": sp.Symbol("x"), "y": sp.Symbol("y"), "z": sp.Symbol("z"), "n": sp.Symbol("n"),
     "a": sp.Symbol("a"), "b": sp.Symbol("b"), "c": sp.Symbol("c"), "t": sp.Symbol("t"), "k": sp.Symbol("k"),
     "r": sp.Symbol("r"), "theta": sp.Symbol("theta"), "m": sp.Symbol("m"),
+    "u": sp.Symbol("u"), "v": sp.Symbol("v"), "g": sp.Symbol("g"), "h": sp.Symbol("h"),
+    "R": sp.Symbol("R"), "T": sp.Symbol("T"), "H": sp.Symbol("H"),
+    "alpha": sp.Symbol("alpha"), "beta": sp.Symbol("beta"), "gamma": sp.Symbol("gamma"),
+    "omega": sp.Symbol("omega"), "phi": sp.Symbol("phi"), "mu": sp.Symbol("mu"),
 }
 
 
 def _parse(s: str):
     s = s.strip().replace("−", "-").replace("×", "*").replace("÷", "/").replace("√", "sqrt")
-    if not _ALLOWED.match(s):
+    if len(s) > 300 or not _ALLOWED.match(s):
         raise ValueError("unsupported characters")
+    if any(int(n) > 170 for n in re.findall(r"factorial\s*\(\s*(\d+)\s*\)", s)):
+        raise ValueError("factorial too large")
+    if any(int(n) > 500 for n in re.findall(r"(?:\*\*|\^)\s*\(?\s*(\d+)", s)):
+        raise ValueError("exponent too large")
     # `i` as imaginary unit only when not part of a longer identifier is handled by the dict
     glob = {"__builtins__": {}, "Integer": sp.Integer, "Float": sp.Float, "Rational": sp.Rational,
             "Symbol": sp.Symbol, "Function": sp.Function}
     return parse_expr(s, local_dict=dict(_NAMES), global_dict=glob, transformations=_TRANSFORMS, evaluate=True)
 
 
+@lru_cache(maxsize=512)
 def check(expr: str | None, expected: str | None) -> bool | None:
     """True / False when SymPy can decide; None when the pair can't be parsed (unverified, not wrong)."""
     if not expr or not expected:

@@ -15,6 +15,7 @@ AGY = shutil.which("agy") or str(Path.home() / ".local/bin/agy")
 WORKDIR = Path(__file__).resolve().parent.parent.parent / "data" / "agy-blank"  # keep empty: agy indexes its cwd
 MODELS = {"fast": "gemini-3.8-flash-low", "balanced": "gemini-3.8-flash-medium", "deep": "gemini-3.8-flash-high"}
 NO_TOOLS = "You are a text-only generator. Do not use tools, read files or browse. "
+_ASK_SEM = asyncio.Semaphore(3)  # cap concurrent agy subprocesses to prevent CPU/RAM stampedes
 
 
 class LLMError(RuntimeError):
@@ -49,16 +50,17 @@ async def ask(prompt: str, *, schema: dict | None = None, model: str = "balanced
         json.dump(schema, tmp)
         tmp.close()
         args += ["--json-schema", tmp.name]
-    proc = await asyncio.create_subprocess_exec(
-        *args, cwd=WORKDIR, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
-    try:
-        out, err = await asyncio.wait_for(proc.communicate(), timeout)
-    except asyncio.TimeoutError:
-        proc.kill()
-        raise LLMError("Gemini timed out")
-    finally:
-        if tmp:
-            Path(tmp.name).unlink(missing_ok=True)
+    async with _ASK_SEM:
+        proc = await asyncio.create_subprocess_exec(
+            *args, cwd=WORKDIR, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
+        try:
+            out, err = await asyncio.wait_for(proc.communicate(), timeout)
+        except asyncio.TimeoutError:
+            proc.kill()
+            raise LLMError("Gemini timed out")
+        finally:
+            if tmp:
+                Path(tmp.name).unlink(missing_ok=True)
     try:
         data = json.loads(out.decode())
     except json.JSONDecodeError:

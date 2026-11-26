@@ -82,18 +82,37 @@ export default function App() {
     api.chapters().then(setChapters).catch(() => {})
   }, [])
   const refreshSide = useCallback((id: number) => {
-    api.covered(id).then(setCovered).catch(() => {})
-    api.map(id).then(setCmap).catch(() => {})
-    api.ledger(id).then(setLedger).catch(() => {})
-    api.notebook(id).then((nb) => setSheets(nb.sheets)).catch(() => {})
-    api.sources(id).then(setSrcs).catch(() => {})
-    api.now(id).then(setNow).catch(() => setNow(null))
+    api.bootstrap(id).then((b) => {
+      setCovered(b.covered)
+      setCmap(b.map)
+      setLedger(b.ledger)
+      setSheets(b.notebook.sheets)
+      setSrcs(b.sources)
+      setNow(b.now)
+    }).catch(() => {})
   }, [])
-  useEffect(() => {  // keep reading progress live while PDFs are being read
+  useEffect(() => {  // real-time SSE push for OCR/build updates (replaces 4s polling)
+    if (docId == null) return
+    // only while the tab is visible: an open connection from a background tab would keep waking the idle server
+    let es: EventSource | null = null
+    const onUpdate = (ev: MessageEvent) => {
+      try {
+        const d = JSON.parse(ev.data)
+        if (!d.doc_id || d.doc_id === docId) refreshSide(docId)
+      } catch { refreshSide(docId) }
+    }
+    const open = () => { if (es || document.hidden) return; es = new EventSource('/api/events'); es.addEventListener('chapter_update', onUpdate) }
+    const close = () => { es?.removeEventListener('chapter_update', onUpdate); es?.close(); es = null }
+    const onVis = () => { if (document.hidden) close(); else { open(); refreshSide(docId) } }
+    open()
+    document.addEventListener('visibilitychange', onVis)
+    return () => { document.removeEventListener('visibilitychange', onVis); close() }
+  }, [docId, refreshSide])
+  useEffect(() => {  // gentle 15s fallback only while background OCR/build is actively running
     if (docId == null || !(srcs.some((x) => x.ocr.done < x.ocr.total) || cmap?.building.length)) return
-    const t = setInterval(() => { api.sources(docId).then(setSrcs).catch(() => {}); api.map(docId).then(setCmap).catch(() => {}) }, 4000)
+    const t = setInterval(() => refreshSide(docId), 15000)
     return () => clearInterval(t)
-  }, [docId, srcs, cmap?.building.length])
+  }, [docId, srcs, cmap?.building.length, refreshSide])
   const refreshToday = useCallback(() => { api.today().then(setTodayData).catch(() => {}) }, [])
   const refreshGoal = useCallback(() => { api.goal().then(setGoal).catch(() => {}); api.stats().then((x) => setStreak(x.streak)).catch(() => {}) }, [])
   useEffect(() => { refresh(); refreshGoal(); refreshToday() }, [refresh, refreshGoal, refreshToday])
@@ -236,6 +255,16 @@ export default function App() {
   }, [entries, docId, refreshSide])
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      const inInput = !!(e.target as HTMLElement)?.closest?.('input,textarea,[contenteditable="true"],math-field')
+      if (!inInput && !e.metaKey && !e.ctrlKey && !e.altKey && !palette && !showSettings) {
+        if (e.key === '[') { e.preventDefault(); setSt({ left: !st.left }); return }
+        if (e.key === ']') { e.preventDefault(); setShowRight((v) => !v); return }
+      }
+      if (!inInput && e.altKey && !e.metaKey && !e.ctrlKey && !palette && !showSettings) {
+        if (e.key.toLowerCase() === 'r') { e.preventDefault(); setView('review'); return }
+        const nIdx = '123456789'.indexOf(e.key)
+        if (nIdx >= 0 && chapters[nIdx]) { e.preventDefault(); openChapter(chapters[nIdx].id); return }
+      }
       if (e.key !== 'Escape' || palette || showSettings || (e.target as HTMLElement)?.closest?.('[contenteditable="true"],math-field')) return
       if (right.kind === 'sheet' || right.kind === 'source') { setSheet(null); setRight({ kind: tab }) }
     }
@@ -253,7 +282,7 @@ export default function App() {
     setView('chat')
     setTimeout(() => document.getElementById(`m${msgId}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50)
   }
-  const openSource = (d: number, p: number) => { setRight({ kind: 'source', doc: d, page: p }); setShowRight(true) }
+  const openSource = (d: number, p: number) => { setRight({ kind: 'source', doc: d, page: p }); setShowRight(true); setSt({ left: false }) }
   const make = async (kind: string, request?: string) => {
     if (!doc) return
     setMaking((m) => [...m, kind])
@@ -310,7 +339,7 @@ export default function App() {
         onAsk={(text) => { if (doc) { setView('chat'); say(doc.id, text) } }}
         onStudio={() => { setShowRight(true); setRight({ kind: 'studio' }) }}
         onUpload={() => document.getElementById('srcupload')?.click()}
-        onNewChapter={() => document.getElementById('newchapter')?.click()}
+        onNewChapter={() => document.getElementById('newchapter')?.click()} onTheme={(theme) => setSt({ theme })}
         onJump={(d, m) => { if (d === docId && view === 'chat') jump(m); else { pendingJump.current = m; openChapter(d) } }} />}  {/* inside the themed app, so it uses the app's colours */}
       <input id="newchapter" type="file" accept="application/pdf" multiple hidden onChange={(e) => { newChapter(e.target.files); e.target.value = '' }} />
       {st.theme === 'meadow' && <Meadow />}

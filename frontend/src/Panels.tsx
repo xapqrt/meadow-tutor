@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react'
 import { motion } from 'motion/react'
 import { ArrowRight, BookOpen, Download, FileText, Pencil, Plus, Printer, RefreshCw, Trash2, TriangleAlert, X } from 'lucide-react'
 import { api } from './api'
 import type { Chapter, Doc, MistakeList, Notebook, Sheet } from './types'
 import { Md } from './Md'
 import { RichDoc } from './Turn'
-import { DocEditor } from './Editor'
+const DocEditor = lazy(() => import('./Editor').then((m) => ({ default: m.DocEditor })))
 
 import { SUBJECTS, T } from './copy'
 export const SUBJECT_ACCENT = SUBJECTS
@@ -247,7 +247,7 @@ export function SheetPane({ sheet, updating, onClose, onSaved, onDeleted, onRefr
         </div>
       </div>
       <div className="sheetbody printable">
-        {edit ? <><p className="muted small">Maths shows as LaTeX while editing; it renders again when you save.</p><DocEditor markdown={sheet.markdown} onChange={setMd} /></>
+        {edit ? <><p className="muted small">Maths shows as LaTeX while editing; it renders again when you save.</p><Suspense fallback={<p className="muted small">Loading editor…</p>}><DocEditor markdown={sheet.markdown} onChange={setMd} /></Suspense></>
           : <><h1 className="printtitle">{sheet.title}</h1><RichDoc text={sheet.markdown} /></>}
       </div>
     </aside>

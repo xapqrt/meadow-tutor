@@ -5,7 +5,7 @@ import json
 import random
 import time
 
-from . import curriculum, llm, teacher, verify
+from . import library, curriculum, llm, teacher, verify
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS exams(id INTEGER PRIMARY KEY, data TEXT, started REAL, finished REAL, score INTEGER, max INTEGER);
@@ -17,9 +17,8 @@ KEY_SCHEMA = {"type": "object", "properties": {"keys": {"type": "array", "items"
     "required": ["id", "format", "answer", "explain"]}}}, "required": ["keys"]}
 
 
-def db():
+def _init_exam(con):
     teacher.db()
-    con = curriculum.db()
     con.executescript(SCHEMA)
     for stmt in ("ALTER TABLE questions ADD COLUMN answer TEXT", "ALTER TABLE questions ADD COLUMN fmt TEXT",
                  "ALTER TABLE questions ADD COLUMN explain TEXT", "ALTER TABLE questions ADD COLUMN verified INTEGER"):
@@ -27,7 +26,10 @@ def db():
             con.execute(stmt)
         except Exception:
             pass
-    return con
+
+
+def db():
+    return library.db_init("exam", _init_exam, curriculum.db)
 
 
 async def _ensure_keys(con, qs: list[dict]) -> None:

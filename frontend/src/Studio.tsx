@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { Suspense, lazy, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { BookOpenCheck, Brain, ChevronLeft, ChevronRight, Layers, ListChecks, Network, RotateCcw, Sigma, Wand2, X } from 'lucide-react'
 import { Md } from './Md'
-import { MarkMap } from './MindMapView'
+const MarkMap = lazy(() => import('./MindMapView').then((m) => ({ default: m.MarkMap })))
 
 /* ---------- confetti: a tiny canvas burst, no library ---------- */
 export function confetti(x = window.innerWidth / 2, y = window.innerHeight / 2) {
@@ -179,7 +179,7 @@ export function MindMap({ root, onClose, title }: { root: Node; onClose: () => v
   return (
     <div className="artifact">
       <ArtHead title={title} onClose={onClose} sub="Drag to pan, scroll to zoom, click a node to fold it" />
-      <div className="mmap"><MarkMap root={root} /></div>
+      <div className="mmap"><Suspense fallback={<p className="muted small">Loading mind map…</p>}><MarkMap root={root} /></Suspense></div>
     </div>
   )
 }

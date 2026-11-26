@@ -11,7 +11,7 @@ import json
 import re
 import time
 
-from . import curriculum, llm, style
+from . import library, curriculum, llm, style
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS ideas(id INTEGER PRIMARY KEY, doc_id INTEGER, concept TEXT, idx INTEGER, name TEXT,
@@ -27,10 +27,13 @@ def tex(s: str) -> str:
     return _NCR.sub(lambda m: "{}^{" + m.group(1).strip("{}") + "}C_", s or "")
 
 
-def db():
-    con = curriculum.db()
+def _init_ledger(con):
     con.executescript(SCHEMA)
-    return con
+    con.execute("CREATE INDEX IF NOT EXISTS idx_ideas_doc_concept ON ideas(doc_id, concept, idx)")
+
+
+def db():
+    return library.db_init("ledger", _init_ledger, curriculum.db)
 
 
 IDEAS_SCHEMA = {"type": "object", "properties": {"concepts": {"type": "array", "items": {"type": "object", "properties": {
@@ -52,7 +55,7 @@ async def build_ideas(doc_id: int) -> None:
         for c in part:
             rows = con.execute("SELECT n, clean FROM pages WHERE doc_id=? AND n BETWEEN ? AND ? AND clean IS NOT NULL "
                                "ORDER BY n", (doc_id, c["page_from"], c["page_to"])).fetchall()
-            text = "\n".join(f"[p{r['n']}] {re.sub(r'\\s+', ' ', r['clean'])}" for r in rows)[:5000]
+            text = "\n".join("[p" + str(r["n"]) + "] " + re.sub(r"\s+", " ", r["clean"]) for r in rows)[:5000]
             blocks.append(f"=== CONCEPT: {c['name']} (pages {c['page_from']}-{c['page_to']}) ===\n{text}")
         prompt = ("You are planning a JEE course. For each concept below, list the IDEAS a student must be explicitly "
                   "taught before they can solve questions on it: each definition, formula, property, identity or "
@@ -164,7 +167,7 @@ async def backfill(doc_id: int) -> None:
     ideas = con.execute("SELECT id, name, statement FROM ideas WHERE doc_id=? ORDER BY idx", (doc_id,)).fetchall()
     if turns and ideas:
         convo = "\n\n".join(f"{'STUDENT' if t['role'] == 'student' else 'TEACHER'}: "
-                            f"{re.sub(r'```meta[\\s\\S]*?```', '', t['text'])[:1500]}" for t in turns)[-40000:]
+                            + re.sub(r'```meta[\s\S]*?```', '', t['text'])[:1500] for t in turns)[-40000:]
         prompt = ("Here is a tutoring conversation and a catalogue of ideas. taught: ids of ideas the TEACHER actually "
                   "explained (not merely mentioned, and not ones only present in a question). checked: ids the "
                   "STUDENT then used correctly themselves. Be strict.\n\nIDEAS:\n" +

@@ -11,7 +11,7 @@ import threading
 import re
 import time
 
-from . import llm, sources, tutor
+from . import library, llm, sources, tutor
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS concepts(id INTEGER PRIMARY KEY, doc_id INTEGER, idx INTEGER, name TEXT,
@@ -29,10 +29,16 @@ PHASES = ["intuition", "formal", "worked example", "guided practice", "independe
 _building: set[tuple[int, str]] = set()
 
 
-def db():
-    con = sources.db()
+def _init_curriculum(con):
     con.executescript(SCHEMA)
-    return con
+    con.executescript("""
+        CREATE INDEX IF NOT EXISTS idx_concepts_doc_idx ON concepts(doc_id, idx);
+        CREATE INDEX IF NOT EXISTS idx_questions_chap_concept ON questions(chapter_doc, concept);
+    """)
+
+
+def db():
+    return library.db_init("curriculum", _init_curriculum, sources.db)
 
 
 # ---------------- concept map ----------------
@@ -52,7 +58,7 @@ async def build_map(doc_id: int) -> None:
         return
     # page tops carry the headings; enough to outline even a 400-page module
     per = max(220, min(900, 40000 // len(rows)))
-    outline = "\n".join(f"[p{r['n']}] {re.sub(r'\\s+', ' ', r['clean'])[:per]}" for r in rows)
+    outline = "\n".join("[p" + str(r["n"]) + "] " + re.sub(r"\s+", " ", r["clean"])[:per] for r in rows)
     prompt = (f"Here are the pages of a JEE coaching module on {doc['subject']} / {doc['chapter']} "
               f"({len(rows)} of {doc['pages']} pages read). Build the chapter's concept map: 6-25 teachable concepts in "
               "teaching order, each with the module page range that teaches it, prerequisites (earlier concept names "

@@ -10,6 +10,9 @@ import hashlib
 import os
 import re
 import sqlite3
+import threading
+from contextlib import contextmanager
+from typing import Callable
 from pathlib import Path
 
 import pymupdf
@@ -28,13 +31,75 @@ CREATE TABLE IF NOT EXISTS pages(
 """
 
 
-def db() -> sqlite3.Connection:
+_LOCAL = threading.local()
+_INIT_LOCK = threading.Lock()
+_INIT_TAGS: set[tuple[str, str]] = set()
+
+
+def _open_conn(path: Path) -> sqlite3.Connection:
     DATA.mkdir(parents=True, exist_ok=True)
-    con = sqlite3.connect(DB_PATH, timeout=30)
-    con.execute("PRAGMA journal_mode=WAL")
+    con = sqlite3.connect(path, timeout=30)
     con.row_factory = sqlite3.Row
-    con.executescript(SCHEMA)
+    con.execute("PRAGMA busy_timeout=30000")
+    con.execute("PRAGMA synchronous=NORMAL")
+    con.execute("PRAGMA temp_store=MEMORY")
+    con.execute("PRAGMA cache_size=-16000")
+    con.execute("PRAGMA mmap_size=67108864")
     return con
+
+
+def db() -> sqlite3.Connection:
+    key = str(DB_PATH)
+    con: sqlite3.Connection | None = getattr(_LOCAL, "con", None)
+    if con is None or getattr(_LOCAL, "path", None) != key:
+        if con is not None:
+            try:
+                con.close()
+            except Exception:
+                pass
+        con = _open_conn(DB_PATH)
+        _LOCAL.con = con
+        _LOCAL.path = key
+    else:
+        try:
+            con.execute("SELECT 1")
+        except sqlite3.ProgrammingError:
+            con = _open_conn(DB_PATH)
+            _LOCAL.con = con
+            _LOCAL.path = key
+    init_key = (key, "library")
+    if init_key not in _INIT_TAGS:
+        with _INIT_LOCK:
+            if init_key not in _INIT_TAGS:
+                con.execute("PRAGMA journal_mode=WAL")
+                con.executescript(SCHEMA)
+                con.execute("CREATE INDEX IF NOT EXISTS idx_pages_doc_clean ON pages(doc_id) WHERE clean IS NOT NULL")
+                con.commit()
+                _INIT_TAGS.add(init_key)
+    return con
+
+
+def db_init(tag: str, setup: Callable[[sqlite3.Connection], None], base: Callable[[], sqlite3.Connection] | None = None) -> sqlite3.Connection:
+    con = (base or db)()
+    init_key = (str(DB_PATH), tag)
+    if init_key not in _INIT_TAGS:
+        with _INIT_LOCK:
+            if init_key not in _INIT_TAGS:
+                setup(con)
+                con.commit()
+                _INIT_TAGS.add(init_key)
+    return con
+
+
+@contextmanager
+def tx(getter: Callable[[], sqlite3.Connection] | None = None):
+    con = (getter or db)()
+    try:
+        yield con
+        con.commit()
+    except Exception:
+        con.rollback()
+        raise
 
 
 # ---------- classification ----------

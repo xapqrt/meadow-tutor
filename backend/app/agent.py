@@ -14,7 +14,7 @@ import threading
 import time
 from pathlib import Path
 
-from . import curriculum, llm, teacher, tutor
+from . import library, curriculum, llm, teacher, tutor
 
 ROOT = tutor.ROOT
 JOBS = ROOT / "data" / "agent"
@@ -23,15 +23,16 @@ SCHEMA = """CREATE TABLE IF NOT EXISTS jobs(id INTEGER PRIMARY KEY, doc_id INTEG
   steps TEXT, sheet_id INTEGER, error TEXT, ts REAL, done_ts REAL);"""
 
 
-def db():
-    con = teacher.db()
+def _init_agent(con):
     con.executescript(SCHEMA)
     try:  # 'notes' = a job the student gave; 'build' = background chapter work (shown in the Notebook, not the chat)
         con.execute("ALTER TABLE jobs ADD COLUMN kind TEXT DEFAULT 'notes'")
     except Exception:
         pass
-    curriculum.db()
-    return con
+
+
+def db():
+    return library.db_init("agent", _init_agent, teacher.db)
 
 
 def _workspace(job_id: int, doc_id: int) -> Path:

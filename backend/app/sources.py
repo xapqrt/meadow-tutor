@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import re
 
-from . import tutor
+from . import library, tutor
 
 SCHEMA = """
 CREATE VIRTUAL TABLE IF NOT EXISTS pages_fts USING fts5(text, doc_id UNINDEXED, n UNINDEXED);
@@ -11,14 +11,16 @@ CREATE TABLE IF NOT EXISTS fts_done(doc_id INTEGER, n INTEGER, PRIMARY KEY(doc_i
 """
 
 
-def db():
-    con = tutor.db()
+def _init_sources(con):
     con.executescript(SCHEMA)
     try:
         con.execute("ALTER TABLE documents ADD COLUMN enabled INTEGER DEFAULT 1")
     except Exception:
         pass
-    return con
+
+
+def db():
+    return library.db_init("sources", _init_sources, tutor.db)
 
 
 def chapter_docs(con, doc_id: int, enabled_only: bool = False) -> list:
@@ -53,9 +55,9 @@ def _index(con, doc_ids: list[int]) -> None:
     for did in doc_ids:
         rows = con.execute("SELECT p.n, p.clean FROM pages p LEFT JOIN fts_done f ON f.doc_id=p.doc_id AND f.n=p.n "
                            "WHERE p.doc_id=? AND p.clean IS NOT NULL AND f.n IS NULL", (did,)).fetchall()
-        for r in rows:
-            con.execute("INSERT INTO pages_fts(text, doc_id, n) VALUES(?,?,?)", (r["clean"], did, r["n"]))
-            con.execute("INSERT OR IGNORE INTO fts_done(doc_id,n) VALUES(?,?)", (did, r["n"]))
+        if rows:
+            con.executemany("INSERT INTO pages_fts(text, doc_id, n) VALUES(?,?,?)", ((r["clean"], did, r["n"]) for r in rows))
+            con.executemany("INSERT OR IGNORE INTO fts_done(doc_id,n) VALUES(?,?)", ((did, r["n"]) for r in rows))
     con.commit()
 
 
