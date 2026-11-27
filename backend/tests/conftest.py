@@ -23,6 +23,12 @@ os.environ["JEE_DB"] = str(_db)
 sys.path.insert(0, str(ROOT / "backend"))
 
 from app import agent, curriculum, ledger, llm, teacher, tutor  # noqa: E402
+from app import fastocr  # noqa: E402
+
+# tests never start real OCR (Apple Vision or the 1 GB PaddleOCR model) against the copied database
+tutor.kick_quality = lambda: None
+fastocr.start = lambda doc_id: None
+fastocr.read_now = lambda doc_id: 0
 
 BINOMIAL = 3  # module doc used by the tests
 

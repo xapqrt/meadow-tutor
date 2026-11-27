@@ -210,7 +210,7 @@ def ensure_built(doc_id: int) -> list[str]:
             continue
         p = tutor.ocr_progress(d["id"])
         bb = con.execute("SELECT pages FROM built WHERE doc_id=? AND what='bank'", (d["id"],)).fetchone()
-        if p["done"] and p["done"] == p["total"] and not p.get("upgrade") and not bb:  # questions need the clean OCR text
+        if p["done"] and p["done"] == p["total"] and not bb:  # every page readable: index the questions now
             jobs.append(("bank", d["id"], build_bank(d["id"], doc_id)))
     from . import ledger, style  # what each idea needs to be taught, and what each question needs
     if b and not jobs and not style.get(doc_id):  # the chapter's own notation and answer style

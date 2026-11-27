@@ -16,3 +16,6 @@ manim/media/
 *.tsbuildinfo
 .DS_Store
 .claude/
+
+# compiled Vision OCR tool (built from ocr/vision-ocr.swift on first use)
+ocr/vision-ocr

@@ -21,6 +21,22 @@ logging.basicConfig(filename=str(library.DATA / "tutor.log"), level=logging.WARN
                     format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 app = FastAPI(title="JEE Tutor")
 builders.reset_interrupted()  # agents cut off by a restart are stopped and redone
+
+
+def _resume_reading() -> None:
+    """After a restart, finish reading anything left half-read (instant pass, then the quality worker)."""
+    import os
+    if os.environ.get("JEE_DB"):
+        return  # a test copy: never start OCR
+    try:
+        for (d,) in library.db().execute("SELECT DISTINCT doc_id FROM pages WHERE clean IS NULL"):
+            tutor.start_background_ocr(d)
+        tutor.kick_quality()
+    except Exception as e:
+        print("resume reading failed:", e, flush=True)
+
+
+_resume_reading()
 review.sync()  # every idea already taught gets a review card
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
                    allow_methods=["*"], allow_headers=["*"])
@@ -324,6 +340,7 @@ def _need_doc(doc_id: int) -> None:
 @app.get("/api/doc/{doc_id}/sources")
 def list_sources(doc_id: int):
     _need_doc(doc_id)
+    sources.ensure_all_reading(doc_id)  # opening a chapter always resumes reading: nothing stays stuck
     return sources.list_sources(doc_id)
 
 
@@ -476,6 +493,7 @@ def now_learning(doc_id: int):
 async def doc_bootstrap(doc_id: int):
     """Single round-trip chapter sidebar bundle (replaces 6 parallel fetches on chapter open/refresh)."""
     _need_doc(doc_id)
+    sources.ensure_all_reading(doc_id)  # opening a chapter always resumes reading: nothing stays stuck
     return {
         "covered": covered(doc_id),
         "map": await chapter_map(doc_id),

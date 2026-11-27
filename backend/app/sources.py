@@ -86,15 +86,10 @@ def ensure_all_reading(doc_id: int) -> tuple[int, int]:
     """Make sure every source in the chapter is being OCR'd; returns (pages read, total pages)."""
     con = db()
     done = total = 0
-    waiting = []
-    busy = any(j.poll() is None for j in tutor._ocr_jobs.values())  # one OCR model at a time keeps the Mac responsive
     for d in chapter_docs(con, doc_id, enabled_only=True):
         p = tutor.ocr_progress(d["id"])
         done, total = done + p["done"], total + p["total"]
         if p["done"] < p["total"]:
-            waiting.insert(0, d["id"])  # unread (scanned) pages first
-        elif p.get("upgrade"):
-            waiting.append(d["id"])  # then text pages whose maths needs a proper OCR pass
-    if waiting and not busy:
-        tutor.start_background_ocr(waiting[0])
+            tutor.start_background_ocr(d["id"])  # instant pass for unread pages (does nothing if already running)
+    tutor.kick_quality()  # one quality worker for everything, most important pages first
     return done, total

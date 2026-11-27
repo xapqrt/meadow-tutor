@@ -61,56 +61,67 @@ def db():
 
 
 # ---------------- OCR ----------------
-_ocr_jobs: dict[int, asyncio.subprocess.Process] = {}
+# Pass 1 (instant): fastocr reads pages with no text layer via Apple Vision, in seconds.
+# Pass 2 (quality): ONE PaddleOCR-VL worker upgrades pages, most important first (see ocr_worker.py).
+_quality: subprocess.Popen | None = None
+_UPGRADABLE = ("SELECT 1 FROM pages p JOIN documents d ON d.id=p.doc_id WHERE COALESCE(d.enabled,1)=1 AND "
+               "(p.clean IS NULL OR p.method='vision' OR (p.method='textlayer' AND p.garbled=1)) LIMIT 1")
+
+
+def kick_quality() -> None:
+    """Make sure the single quality worker is running while anything is left to upgrade (it exits when done)."""
+    global _quality
+    if _quality is not None and _quality.poll() is None:
+        return
+    if not OCR_PY.exists() or not db().execute(_UPGRADABLE).fetchone():
+        return
+    _quality = subprocess.Popen([str(OCR_PY), str(OCR_WORKER)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def _quality_running() -> bool:
+    return _quality is not None and _quality.poll() is None
 
 
 async def ensure_ocr(doc_id: int, lo: int, hi: int) -> None:
-    """Make sure pages lo..hi have clean text (runs the local MLX OCR worker if not)."""
-    con = db()
-    missing = con.execute("SELECT COUNT(*) FROM pages WHERE doc_id=? AND n BETWEEN ? AND ? AND clean IS NULL",
-                          (doc_id, lo, hi)).fetchone()[0]
-    if not missing:
-        return
-    proc = await asyncio.create_subprocess_exec(
-        str(OCR_PY), str(OCR_WORKER), str(doc_id), str(lo), str(hi),
-        stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.DEVNULL)
-    await proc.wait()
-
-
-_bg_jobs: list[subprocess.Popen] = []
+    """The teacher needs pages lo..hi: read any unread ones instantly (Vision, seconds) and put them first in the
+    quality queue. Never waits on the slow model."""
+    from . import fastocr
+    fastocr.want(doc_id, lo, hi)
+    missing = db().execute("SELECT COUNT(*) FROM pages WHERE doc_id=? AND n BETWEEN ? AND ? AND clean IS NULL",
+                           (doc_id, lo, hi)).fetchone()[0]
+    if missing:
+        await asyncio.to_thread(fastocr.read_now, doc_id)
+    kick_quality()
 
 
 def _ocr_busy() -> bool:
-    """Only one OCR model in memory at a time (each one is ~1 GB and fights for the GPU)."""
-    _bg_jobs[:] = [j for j in _bg_jobs if j.poll() is None]
-    return bool(_bg_jobs) or any(j.poll() is None for j in _ocr_jobs.values())
+    from . import fastocr
+    return _quality_running() or fastocr.busy()
 
 
 def ensure_ocr_bg(doc_id: int, lo: int, hi: int) -> None:
-    """Read the next pages ahead of time so the teacher never waits on OCR."""
-    if _ocr_busy():
-        return
-    _bg_jobs.append(subprocess.Popen([str(OCR_PY), str(OCR_WORKER), str(doc_id), str(lo), str(hi)],
-                                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+    """Pages coming up next in the lesson: first in the quality queue."""
+    from . import fastocr
+    fastocr.want(doc_id, lo, hi)
+    if db().execute("SELECT 1 FROM pages WHERE doc_id=? AND clean IS NULL LIMIT 1", (doc_id,)).fetchone():
+        fastocr.start(doc_id)
+    kick_quality()
 
 
 def start_background_ocr(doc_id: int) -> None:
-    """OCR the whole document in the background (lowest-page-first)."""
-    if doc_id in _ocr_jobs and _ocr_jobs[doc_id].poll() is None:
-        return
-    if _ocr_busy():
-        return
-    _ocr_jobs[doc_id] = subprocess.Popen([str(OCR_PY), str(OCR_WORKER), str(doc_id)],  # type: ignore[assignment]
-                                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    """A new or unread document: instant pass now, then the quality worker."""
+    from . import fastocr
+    fastocr.start(doc_id)
 
 
 def ocr_progress(doc_id: int) -> dict:
+    from . import fastocr
     con = db()
     total, done = con.execute("SELECT COUNT(*), SUM(clean IS NOT NULL) FROM pages WHERE doc_id=?",
                               (doc_id,)).fetchone()
-    job = _ocr_jobs.get(doc_id)
-    upgrade = con.execute("SELECT COUNT(*) FROM pages WHERE doc_id=? AND method='textlayer' AND garbled=1", (doc_id,)).fetchone()[0]
-    return {"total": total, "done": done or 0, "running": bool(job and job.poll() is None), "upgrade": upgrade}
+    upgrade = con.execute("SELECT COUNT(*) FROM pages WHERE doc_id=? AND (method='vision' OR (method='textlayer' AND garbled=1))",
+                          (doc_id,)).fetchone()[0]
+    return {"total": total, "done": done or 0, "running": fastocr.busy(doc_id) or _quality_running(), "upgrade": upgrade}
 
 
 # ---------------- lessons ----------------
