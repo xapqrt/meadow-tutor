@@ -202,6 +202,16 @@ def ingest(path: Path, *, subject: str | None = None, chapter: str | None = None
             "pages": doc.page_count, "needs_vision": bad}
 
 
+def move_doc(doc_id: int, subject: str | None, chapter: str) -> dict:
+    """Put a PDF into a chapter (files uploaded together belong together, even if one file's name gave no clue)."""
+    con = db()
+    con.execute("UPDATE documents SET subject=COALESCE(?, subject), chapter=? WHERE id=?", (subject, chapter, doc_id))
+    con.commit()
+    r = con.execute("SELECT subject FROM documents WHERE id=?", (doc_id,)).fetchone()
+    ensure_module(r["subject"] if r else subject, chapter)
+    return {"id": doc_id, "subject": r["subject"] if r else subject, "chapter": chapter}
+
+
 def ensure_module(subject: str | None, chapter: str | None) -> int | None:
     """A chapter only exists once it has a module. If none of its PDFs is named like one ("energy and momentum.pdf"),
     its biggest PDF that is not a practice sheet or solutions becomes the module. Returns that doc's id, if changed."""

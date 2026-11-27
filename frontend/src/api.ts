@@ -106,6 +106,8 @@ export const api = {
   getCfg: () => fetch('/api/settings').then((r) => j<TeacherCfg>(r)),
   putCfg: (c: Partial<TeacherCfg>) => fetch('/api/settings', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(c) }).then((r) => j<TeacherCfg>(r)),
   sources: (id: number) => fetch(`/api/doc/${id}/sources`).then((r) => j<Source[]>(r)),
+  guess: (names: string[]) => fetch(`/api/guess?names=${encodeURIComponent(names.join('|'))}`).then((r) => j<{ subject: string | null; chapter: string | null }>(r)),
+  moveDoc: (id: number, chapter: string, subject?: string) => post(`/api/doc/${id}/move`, { chapter, subject }).then((r) => j<{ id: number; chapter: string }>(r)),
   toggleSource: (id: number, enabled: boolean) =>
     fetch(`/api/doc/${id}`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ enabled }) }).then((r) => j<{ ok: boolean }>(r)),
   covered: (id: number) => fetch(`/api/doc/${id}/covered`).then((r) => j<{ topics: { concept: string; ts: number; msg_id: number; summary: string; mastery: number | null }[]; due: number }>(r)),

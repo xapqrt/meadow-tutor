@@ -64,7 +64,9 @@ CHAPTERS: list[tuple[str, str, str]] = [
     ("Chemistry", "Periodic Classification", r"periodic"),
     ("Chemistry", "Chemical Bonding", r"chemical bonding|molecular structure"),
     ("Chemistry", "Thermodynamics", r"thermodynamic|thermochem"),
-    ("Chemistry", "Equilibrium", r"equilibri"),
+    # two separate JEE chapters: ionic first (its files often just say "ionic"), then chemical
+    ("Chemistry", "Ionic Equilibrium", r"ionic(?!\s*(bond|solid|compound))|\bph\b|buffer|solubility product|hydrolysis|acids? and bases?"),
+    ("Chemistry", "Chemical Equilibrium", r"equilibri"),
     ("Chemistry", "Redox Reactions", r"redox"),
     ("Chemistry", "Solutions", r"solutions?\b.*(colligative|raoult)|colligative"),
     ("Chemistry", "Electrochemistry", r"electrochem"),

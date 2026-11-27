@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { BookOpen, Bot, Check, CheckCheck, PencilLine, Sprout, StickyNote, ChevronDown, ChevronLeft, ChevronRight, FileText, House, Focus, PanelLeft, PanelRight, Plus, Settings2, X } from 'lucide-react'
 import { api, teachStream, type Ledger, type NowLearning, type Source, type TeacherCfg } from './api'
-import { T, subjectColor } from './copy'
+import { SUBJECTS, T, subjectColor } from './copy'
 import { confetti, Flashcards, MindMap, Quiz, StudioPanel } from './Studio'
 import type { Chapter, Doc, Goal, Settings, Sheet } from './types'
 import { CiteContext, Md } from './Md'
@@ -298,24 +298,28 @@ export default function App() {
   const cols = st.focus ? '0px minmax(0,1fr) 0px' : `${st.left ? st.leftW + 'px' : '0px'} minmax(0,1fr) ${showRight && view !== 'home' && view !== 'exam' && view !== 'review' ? st.rightW + 'px' : '0px'}`
   const reading = srcs.filter((x) => x.ocr.done < x.ocr.total)
 
-  /* a brand-new chapter: upload its PDFs (module, CTS, solutions); they are sorted by subject and chapter from the
-     file names, then the chapter opens and starts being read */
-  const newChapter = async (files: FileList | null) => {
+  /* a brand-new chapter: every PDF you pick together goes into ONE chapter that you name (pre-filled from the
+     file names); nothing is guessed per file, so a module never ends up separated from its CTS and solutions */
+  const [pendingFiles, setPendingFiles] = useState<File[] | null>(null)
+  const newChapter = (files: FileList | null) => {
     const list = Array.from(files ?? []).filter((f) => f.name.toLowerCase().endsWith('.pdf'))
-    if (!list.length) return
-    let name: string | null = null
-    for (const f of list) {
+    if (list.length) setPendingFiles(list)
+  }
+  const createChapter = async (files: File[], name: string, subject: string) => {
+    setPendingFiles(null)
+    for (const f of files) {
       const t = toast.loading(`Adding ${f.name}`)
-      const r = await api.upload(f).catch((e) => { toast.error(`Couldn't add ${f.name}`, { id: t, description: String(e.message) }); return null })
-      if (r?.duplicate) toast(`${f.name} is already in your library`, { id: t, description: r.chapter ? `It's in ${r.subject ?? ''} · ${r.chapter}. Opening it.` : 'Nothing new to add.' })
-      else if (r) toast.success(`Added ${f.name}`, { id: t, description: r.chapter ? `${r.subject ?? ''} · ${r.chapter}` : 'Reading it now' })
-      if (r) name ??= r.chapter ?? null
+      const r = await api.upload(f, undefined, name, subject).catch((e) => { toast.error(`Couldn't add ${f.name}`, { id: t, description: String(e.message) }); return null })
+      if (r?.duplicate) {  // the same file was added before: it now belongs to this chapter
+        await api.moveDoc(r.id, name, subject).catch(() => null)
+        toast(`${f.name} was already in your library`, { id: t, description: `Moved into ${name}.` })
+      } else if (r) toast.success(`Added ${f.name}`, { id: t, description: `${subject} · ${name}` })
     }
     refresh(); refreshToday()
     const chs = await api.chapters().catch(() => [] as Chapter[])
-    const hit = name ? chs.find((c) => c.chapter === name) : undefined
+    const hit = chs.find((c) => c.chapter === name)
     if (hit) openChapter(hit.id)  // the chapter opens and its pages start being read
-    else { goHome(); if (name) toast(`Added to ${name}`, { description: 'Add its module PDF too, and the chapter appears on your desk.' }) }
+    else { goHome(); toast(`Added to ${name}`, { description: 'Add its module PDF too, and the chapter appears on your desk.' }) }
   }
   const upload = async (files: FileList | null) => {
     if (!files || !doc) return
@@ -333,6 +337,7 @@ export default function App() {
     <Toaster position="top-center" richColors closeButton />
     <div className={`app nb ${st.focus ? 'focus' : ''} ${st.grid ? 'grid' : ''} ${st.motion ? '' : 'still'}`} data-theme={st.theme}
       style={{ '--accent': accent, '--read': st.font === 'serif' ? 'var(--serif)' : 'var(--sans)', '--size': st.size + 'px', gridTemplateColumns: cols } as React.CSSProperties}>
+      {pendingFiles && <NewChapterDialog files={pendingFiles} onCancel={() => setPendingFiles(null)} onCreate={(n, sub) => createChapter(pendingFiles, n, sub)} />}
       {palette && <Palette chapters={chapters} doc={doc} onClose={() => setPalette(false)}
         onOpen={(id) => openChapter(id)} onHome={() => { setView('home'); refreshToday() }}
         onAgent={(task) => { if (doc) { setView('chat'); startJob(doc.id, task) } }}
@@ -678,5 +683,37 @@ function SettingsSheet({ st, setSt, onClose }: { st: Settings; setSt: (p: Partia
         </div>
       </motion.div>
     </>
+  )
+}
+
+/** Name the new chapter: every PDF picked together goes into it. Pre-filled from the file names; you decide. */
+function NewChapterDialog({ files, onCancel, onCreate }: { files: File[]; onCancel: () => void; onCreate: (name: string, subject: string) => void }) {
+  const clean = (f: string) => f.replace(/\.pdf$/i, '').replace(/^\d{6,}_/, '').replace(/[_\-.]+/g, ' ')
+    .replace(/\b(module|cts|workbook|wb\s*\d*\w?|solutions?|sol|part\s*\w|chapter\s*\d*|\d+[a-z]?|class test|sheet|notes)\b/gi, '').replace(/\s+/g, ' ').trim()
+  const fallback = files.map((f) => clean(f.name)).filter(Boolean).sort((a, b) => a.length - b.length)[0] ?? ''
+  const [name, setName] = useState(fallback.replace(/\b\w/g, (c) => c.toUpperCase()))
+  const [subject, setSubject] = useState<string>('')
+  const touched = useRef(false)
+  useEffect(() => {
+    api.guess(files.map((f) => f.name)).then((g) => { if (!touched.current && g.chapter) { setName(g.chapter); if (g.subject) setSubject(g.subject) } }).catch(() => {})
+  }, [files])
+  const ok = name.trim() && subject
+  return (
+    <div className="palscrim" onClick={onCancel}>
+      <div className="ncdlg" onClick={(e) => e.stopPropagation()}>
+        <h3>New chapter</h3>
+        <ul className="ncfiles">{files.map((f) => <li key={f.name}><FileText size={13} /> {f.name}</li>)}</ul>
+        <label>Chapter name
+          <input autoFocus value={name} onChange={(e) => { touched.current = true; setName(e.target.value) }}
+            onKeyDown={(e) => { if (e.key === 'Enter' && ok) onCreate(name.trim(), subject) }} placeholder="e.g. Ionic Equilibrium" />
+        </label>
+        <div className="ncsub">{Object.keys(SUBJECTS).map((sbj) => (
+          <button key={sbj} className={subject === sbj ? 'on' : ''} style={{ '--c': SUBJECTS[sbj] } as React.CSSProperties} onClick={() => setSubject(sbj)}>{sbj}</button>
+        ))}</div>
+        <p className="muted small">All {files.length} PDF{files.length > 1 ? 's' : ''} go into this one chapter. Module, practice sheet and solutions are told apart automatically.</p>
+        <div className="ncacts"><button className="btn" onClick={onCancel}>Cancel</button>
+          <button className="btn primary" disabled={!ok} onClick={() => onCreate(name.trim(), subject)}>Add chapter</button></div>
+      </div>
+    </div>
   )
 }

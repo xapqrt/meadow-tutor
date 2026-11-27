@@ -331,6 +331,31 @@ class Toggle(BaseModel):
     enabled: bool
 
 
+@app.get("/api/guess")
+def guess_chapter(names: str = ""):
+    """A suggested name for a new chapter from its file names (only to pre-fill the box; the student decides)."""
+    from .syllabus import guess_chapter as g
+    for n in names.split("|"):
+        s, c = g(n)
+        if c:
+            return {"subject": s, "chapter": c}
+    return {"subject": None, "chapter": None}
+
+
+class MoveReq(BaseModel):
+    chapter: str
+    subject: str | None = None
+
+
+@app.post("/api/doc/{doc_id}/move")
+def move_doc(doc_id: int, r: MoveReq):
+    """Put a PDF into a chapter (used to keep files uploaded together in one chapter)."""
+    _need_doc(doc_id)
+    if not r.chapter.strip():
+        raise HTTPException(400, "Chapter name is empty")
+    return library.move_doc(doc_id, r.subject, r.chapter.strip())
+
+
 @app.patch("/api/doc/{doc_id}")
 def toggle_doc(doc_id: int, t: Toggle):
     con = sources.db()

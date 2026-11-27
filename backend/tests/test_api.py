@@ -143,3 +143,22 @@ def test_animation_without_template_name_is_inferred():
     assert infer_template({"lines": ["a"]})["template"] == "steps"
     assert infer_template({"n": 4, "r": 2})["template"] == "brackets"
     assert infer_template({"template": "graph", "rows": 3})["template"] == "graph"  # an explicit one is kept
+
+
+def test_new_chapter_files_go_together_and_names_are_suggested(db):
+    """Regression: 'ionic module.pdf' got no chapter while its CTS/solutions went to 'Equilibrium', so the chapter never showed."""
+    import os
+    from fastapi.testclient import TestClient
+    from app.main import app
+    from app import tutor
+    c = TestClient(app)
+    assert c.get("/api/guess", params={"names": "ionic module.pdf|ionic cts.pdf"}).json() == {"subject": "Chemistry", "chapter": "Ionic Equilibrium"}
+    assert c.get("/api/guess", params={"names": "chemical bonding ionic bond.pdf"}).json()["chapter"] == "Chemical Bonding"
+    assert c.get("/api/guess", params={"names": "equilibrium module.pdf"}).json()["chapter"] == "Chemical Equilibrium"
+    ids = [db.execute("INSERT INTO documents(sha,name,path,kind,subject,chapter,pages) VALUES(?,?,?,?,?,?,?)",
+                      (os.urandom(8).hex(), n, "/x.pdf", k, None, None, p)).lastrowid for n, k, p in (("m.pdf", "other", 40), ("c.pdf", "cts", 30))]
+    db.commit()
+    for i in ids:
+        assert c.post(f"/api/doc/{i}/move", json={"chapter": "Test Ionic", "subject": "Chemistry"}).status_code == 200
+    assert any(x["chapter"] == "Test Ionic" for x in tutor.chapters())  # the big unnamed PDF became its module
+    assert c.post(f"/api/doc/{ids[0]}/move", json={"chapter": "  "}).status_code == 400

@@ -1339,3 +1339,16 @@ body.resizing .app { transition: none; }
 
 /* nothing in a lesson may push the chat sideways (cite pop-ups; wide visuals scroll inside themselves) */
 .viewport { overflow-x: hidden; }
+
+/* new chapter dialog */
+.ncdlg { width: min(460px, 92vw); background: var(--panel-solid, #fbfcf9); border-radius: 18px; padding: 20px 22px; display: grid; gap: 12px; box-shadow: 0 30px 80px rgba(10, 20, 14, .3); color: var(--ink); }
+.ncdlg h3 { font: 600 18px var(--sans); }
+.ncdlg label { display: grid; gap: 6px; font-size: 13px; color: var(--muted); }
+.ncdlg input { font: inherit; font-size: 16px; color: var(--ink); padding: 10px 12px; border-radius: 10px; border: 1.5px solid var(--line-strong); background: #fff; }
+.ncdlg input:focus { outline: none; border-color: var(--accent); }
+.ncfiles { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; font-size: 13px; color: var(--muted); }
+.ncfiles li { display: flex; align-items: center; gap: 6px; }
+.ncsub { display: flex; gap: 6px; }
+.ncsub button { flex: 1; padding: 8px; border-radius: 10px; border: 1.5px solid var(--line-strong); background: #fff; color: var(--ink); font: inherit; cursor: pointer; }
+.ncsub button.on { border-color: var(--c); background: var(--c); color: #fff; }
+.ncacts { display: flex; justify-content: flex-end; gap: 8px; }
