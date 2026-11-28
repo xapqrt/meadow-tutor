@@ -441,6 +441,8 @@ def _student_model(con, doc_id: int) -> str:
 
 async def turn(doc_id: int, message: str, images: list[dict] | None = None, confidence: str | None = None):
     """Async generator of events. `status` events narrate the work behind the scenes as it happens."""
+    from . import profile
+    profile.current.set(doc_id)  # every prompt in this turn is adapted to the chapter's subject
     con = db()
     sources.db()
     doc = con.execute("SELECT * FROM documents WHERE id=?", (doc_id,)).fetchone()

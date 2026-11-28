@@ -107,7 +107,7 @@ export const api = {
   putCfg: (c: Partial<TeacherCfg>) => fetch('/api/settings', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(c) }).then((r) => j<TeacherCfg>(r)),
   sources: (id: number) => fetch(`/api/doc/${id}/sources`).then((r) => j<Source[]>(r)),
   guess: (names: string[]) => fetch(`/api/guess?names=${encodeURIComponent(names.join('|'))}`).then((r) => j<{ subject: string | null; chapter: string | null }>(r)),
-  moveDoc: (id: number, chapter: string, subject?: string) => post(`/api/doc/${id}/move`, { chapter, subject }).then((r) => j<{ id: number; chapter: string }>(r)),
+  moveDoc: (id: number, chapter: string, subject?: string, goal?: string) => post(`/api/doc/${id}/move`, { chapter, subject, goal }).then((r) => j<{ id: number; chapter: string }>(r)),
   toggleSource: (id: number, enabled: boolean) =>
     fetch(`/api/doc/${id}`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ enabled }) }).then((r) => j<{ ok: boolean }>(r)),
   covered: (id: number) => fetch(`/api/doc/${id}/covered`).then((r) => j<{ topics: { concept: string; ts: number; msg_id: number; summary: string; mastery: number | null }[]; due: number }>(r)),
@@ -121,12 +121,13 @@ export const api = {
   }>(r)),
   library: () => fetch('/api/library').then((r) => j<Doc[]>(r)),
   chapters: () => fetch('/api/chapters').then((r) => j<Chapter[]>(r)),
-  upload: (file: File, kind?: string, chapter?: string, subject?: string) => {
+  upload: (file: File, kind?: string, chapter?: string, subject?: string, goal?: string) => {
     const f = new FormData()
     f.append('file', file)
     if (kind) f.append('kind', kind)
     if (chapter) f.append('chapter', chapter)
     if (subject) f.append('subject', subject)
+    if (goal) f.append('goal', goal)
     return fetch('/api/library/upload', { method: 'POST', body: f }).then((r) => j<{ id: number; chapter?: string; subject?: string; duplicate?: boolean }>(r))
   },
   lesson: (doc_id: number, start_page: number, count = 4) =>

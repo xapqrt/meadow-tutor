@@ -23,7 +23,7 @@ type Opt = { k: string; text: string }
 type Result = { ok: boolean | null; score?: number; msg: string; label: string }
 
 const LABEL: Record<Kind, string> = {
-  multi: 'Multi-correct · JEE Advanced marking', integer: 'Numerical answer', matrix: 'Matrix match', ar: 'Assertion & Reason',
+  multi: 'Multi-correct · +4 all, +1 each, −2 any wrong', integer: 'Numerical answer', matrix: 'Matrix match', ar: 'Assertion & Reason',
   order: 'Put the steps in order', first: 'Pick your first move', tf: 'True / False blitz', speed: 'Speed round',
 }
 const BETTABLE: Kind[] = ['multi', 'integer', 'ar', 'first']
@@ -167,7 +167,7 @@ function Multi({ opts, answer, res, onDone }: { opts: Opt[]; answer: string; res
     const marks = wrong ? -2 : right === key.size ? 4 : right
     const all = !wrong && right === key.size
     onDone({ ok: all, score: undefined, label: `${all ? 'All correct' : wrong ? 'A wrong option' : 'Partly right'} · ${marks > 0 ? '+' : ''}${marks} under Advanced marking (answer ${[...key].sort().join(', ')})`,
-      msg: `Multi-correct: I picked ${[...picked].sort().join(', ') || 'nothing'} (that scores ${marks} under JEE Advanced marking).` })
+      msg: `Multi-correct: I picked ${[...picked].sort().join(', ') || 'nothing'} (that scores ${marks} with partial marking).` })
   }
   return <>
     <Tiles opts={opts} picked={picked} disabled={!!res} reveal={res ? { key } : undefined}

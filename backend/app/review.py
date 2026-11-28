@@ -124,6 +124,8 @@ async def _question(con, card: dict) -> dict:
 
 
 async def _write_question(con, card: dict) -> dict:
+    from . import profile
+    profile.current.set(card["doc_id"])
     idea = _idea(con, card)
     basis = (f"the idea '{idea['name']}': {idea['statement']} (chapter concept: {idea['concept']})" if idea
              else f"this point the student saved to remember: {card['prompt']}" if card["concept"] == SAVED

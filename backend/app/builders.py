@@ -57,6 +57,8 @@ def _tried(con, doc_id: int, what: str, size: int) -> bool:
 
 async def _run(doc_id: int, what: str, task: str, ws: Path, brief: str, model: str, minutes: int) -> dict | None:
     """Run the agent with live progress in a 'build' job row; returns its output JSON if it passes the checks."""
+    from . import profile
+    brief = profile.adapt(brief, doc_id)
     con = agent.db()
     jid = con.execute("INSERT INTO jobs(doc_id,task,status,steps,ts,kind) VALUES(?,?,?,?,?,?)",
                       (doc_id, task, "running", json.dumps([{"text": "Reading your material", "done": False}]), time.time(),

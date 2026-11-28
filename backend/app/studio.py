@@ -37,6 +37,8 @@ SHAPES = {
 
 
 async def make(doc_id: int, kind: str, request: str = "") -> dict:
+    from . import profile
+    profile.current.set(doc_id)
     con = teacher.db()
     doc = con.execute("SELECT * FROM documents WHERE id=?", (doc_id,)).fetchone()
     cfg = teacher.settings()

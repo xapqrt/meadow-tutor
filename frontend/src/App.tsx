@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { BookOpen, Bot, Check, CheckCheck, PencilLine, Sprout, StickyNote, ChevronDown, ChevronLeft, ChevronRight, FileText, House, Focus, PanelLeft, PanelRight, Plus, Settings2, X } from 'lucide-react'
 import { api, teachStream, type Ledger, type NowLearning, type Source, type TeacherCfg } from './api'
-import { SUBJECTS, T, subjectColor } from './copy'
+import { T, subjectColor } from './copy'
 import { confetti, Flashcards, MindMap, Quiz, StudioPanel } from './Studio'
 import type { Chapter, Doc, Goal, Settings, Sheet } from './types'
 import { CiteContext, Md } from './Md'
@@ -305,13 +305,13 @@ export default function App() {
     const list = Array.from(files ?? []).filter((f) => f.name.toLowerCase().endsWith('.pdf'))
     if (list.length) setPendingFiles(list)
   }
-  const createChapter = async (files: File[], name: string, subject: string) => {
+  const createChapter = async (files: File[], name: string, subject: string, goal: 'jee' | 'general') => {
     setPendingFiles(null)
     for (const f of files) {
       const t = toast.loading(`Adding ${f.name}`)
-      const r = await api.upload(f, undefined, name, subject).catch((e) => { toast.error(`Couldn't add ${f.name}`, { id: t, description: String(e.message) }); return null })
+      const r = await api.upload(f, undefined, name, subject, goal).catch((e) => { toast.error(`Couldn't add ${f.name}`, { id: t, description: String(e.message) }); return null })
       if (r?.duplicate) {  // the same file was added before: it now belongs to this chapter
-        await api.moveDoc(r.id, name, subject).catch(() => null)
+        await api.moveDoc(r.id, name, subject, goal).catch(() => null)
         toast(`${f.name} was already in your library`, { id: t, description: `Moved into ${name}.` })
       } else if (r) toast.success(`Added ${f.name}`, { id: t, description: `${subject} · ${name}` })
     }
@@ -337,7 +337,7 @@ export default function App() {
     <Toaster position="top-center" richColors closeButton />
     <div className={`app nb ${st.focus ? 'focus' : ''} ${st.grid ? 'grid' : ''} ${st.motion ? '' : 'still'}`} data-theme={st.theme}
       style={{ '--accent': accent, '--read': st.font === 'serif' ? 'var(--serif)' : 'var(--sans)', '--size': st.size + 'px', gridTemplateColumns: cols } as React.CSSProperties}>
-      {pendingFiles && <NewChapterDialog files={pendingFiles} onCancel={() => setPendingFiles(null)} onCreate={(n, sub) => createChapter(pendingFiles, n, sub)} />}
+      {pendingFiles && <NewChapterDialog files={pendingFiles} subjects={[...new Set(chapters.map((c) => c.subject).filter((x): x is string => !!x))]} onCancel={() => setPendingFiles(null)} onCreate={(n, sub, gl) => createChapter(pendingFiles, n, sub, gl)} />}
       {palette && <Palette chapters={chapters} doc={doc} onClose={() => setPalette(false)}
         onOpen={(id) => openChapter(id)} onHome={() => { setView('home'); refreshToday() }}
         onAgent={(task) => { if (doc) { setView('chat'); startJob(doc.id, task) } }}
@@ -686,33 +686,51 @@ function SettingsSheet({ st, setSt, onClose }: { st: Settings; setSt: (p: Partia
   )
 }
 
-/** Name the new chapter: every PDF picked together goes into it. Pre-filled from the file names; you decide. */
-function NewChapterDialog({ files, onCancel, onCreate }: { files: File[]; onCancel: () => void; onCreate: (name: string, subject: string) => void }) {
+/** Name the new chapter: every PDF picked together goes into it. Any subject: JEE, or anything you want to learn. */
+function NewChapterDialog({ files, subjects, onCancel, onCreate }: {
+  files: File[]; subjects: string[]; onCancel: () => void; onCreate: (name: string, subject: string, goal: 'jee' | 'general') => void
+}) {
   const clean = (f: string) => f.replace(/\.pdf$/i, '').replace(/^\d{6,}_/, '').replace(/[_\-.]+/g, ' ')
-    .replace(/\b(module|cts|workbook|wb\s*\d*\w?|solutions?|sol|part\s*\w|chapter\s*\d*|\d+[a-z]?|class test|sheet|notes)\b/gi, '').replace(/\s+/g, ' ').trim()
+    .replace(/\b(module|cts|workbook|wb\s*\d*\w?|solutions?|sol|part\s*\w|chapter\s*\d*|\d+[a-z]?|class test|sheet|notes|slides?|lecture\s*\d*)\b/gi, '').replace(/\s+/g, ' ').trim()
   const fallback = files.map((f) => clean(f.name)).filter(Boolean).sort((a, b) => a.length - b.length)[0] ?? ''
   const [name, setName] = useState(fallback.replace(/\b\w/g, (c) => c.toUpperCase()))
-  const [subject, setSubject] = useState<string>('')
+  const [subject, setSubject] = useState('')
+  const [goal, setGoal] = useState<'jee' | 'general' | null>(null)  // null: follow the subject
   const touched = useRef(false)
   useEffect(() => {
     api.guess(files.map((f) => f.name)).then((g) => { if (!touched.current && g.chapter) { setName(g.chapter); if (g.subject) setSubject(g.subject) } }).catch(() => {})
   }, [files])
-  const ok = name.trim() && subject
+  const jeeSubject = /^(maths|mathematics|physics|chemistry)$/i.test(subject.trim())
+  const g = goal ?? (jeeSubject ? 'jee' : 'general')
+  const chips = [...new Set(['Maths', 'Physics', 'Chemistry', ...subjects])]
+  const ok = name.trim() && subject.trim()
+  const go = () => { if (ok) onCreate(name.trim(), subject.trim(), g) }
   return (
     <div className="palscrim" onClick={onCancel}>
       <div className="ncdlg" onClick={(e) => e.stopPropagation()}>
         <h3>New chapter</h3>
         <ul className="ncfiles">{files.map((f) => <li key={f.name}><FileText size={13} /> {f.name}</li>)}</ul>
-        <label>Chapter name
+        <label>Chapter or topic
           <input autoFocus value={name} onChange={(e) => { touched.current = true; setName(e.target.value) }}
-            onKeyDown={(e) => { if (e.key === 'Enter' && ok) onCreate(name.trim(), subject) }} placeholder="e.g. Ionic Equilibrium" />
+            onKeyDown={(e) => { if (e.key === 'Enter') go() }} placeholder="e.g. Ionic Equilibrium, Process Scheduling, Transformers" />
         </label>
-        <div className="ncsub">{Object.keys(SUBJECTS).map((sbj) => (
-          <button key={sbj} className={subject === sbj ? 'on' : ''} style={{ '--c': SUBJECTS[sbj] } as React.CSSProperties} onClick={() => setSubject(sbj)}>{sbj}</button>
+        <label>Subject
+          <input value={subject} onChange={(e) => setSubject(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') go() }}
+            placeholder="Anything: Physics, Operating Systems, Machine Learning…" list="nc-subjects" />
+        </label>
+        <div className="ncsub">{chips.map((sbj) => (
+          <button key={sbj} className={subject === sbj ? 'on' : ''} style={{ '--c': subjectColor(sbj) } as React.CSSProperties} onClick={() => setSubject(sbj)}>{sbj}</button>
         ))}</div>
-        <p className="muted small">All {files.length} PDF{files.length > 1 ? 's' : ''} go into this one chapter. Module, practice sheet and solutions are told apart automatically.</p>
+        <div className="ncgoal">
+          <span>What is it for?</span>
+          <button className={g === 'jee' ? 'on' : ''} onClick={() => setGoal('jee')}>JEE prep</button>
+          <button className={g === 'general' ? 'on' : ''} onClick={() => setGoal('general')}>Just learning it</button>
+        </div>
+        <p className="muted small">All {files.length} PDF{files.length > 1 ? 's' : ''} go into this one chapter. {g === 'jee'
+          ? 'Taught for JEE Main and Advanced: JEE-style questions, marking and traps.'
+          : `Taught like a great ${subject.trim() || 'subject'} teacher would: intuition, visuals, worked examples, then practice.`}</p>
         <div className="ncacts"><button className="btn" onClick={onCancel}>Cancel</button>
-          <button className="btn primary" disabled={!ok} onClick={() => onCreate(name.trim(), subject)}>Add chapter</button></div>
+          <button className="btn primary" disabled={!ok} onClick={go}>Add chapter</button></div>
       </div>
     </div>
   )

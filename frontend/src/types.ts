@@ -1,5 +1,6 @@
 export interface Doc {
   id: number
+  goal?: 'jee' | 'general'
   name: string
   kind: string
   subject: string | null

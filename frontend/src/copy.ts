@@ -5,7 +5,15 @@
 
 /** Subjects and their colour (a CSS variable defined in index.css, so themes can change it). */
 export const SUBJECTS: Record<string, string> = { Maths: 'var(--subj-maths)', Physics: 'var(--subj-physics)', Chemistry: 'var(--subj-chem)' }
-export const subjectColor = (s: string | null | undefined) => SUBJECTS[s ?? ''] ?? 'var(--line-strong)'
+const EXTRA = ['#7a5c8e', '#2e6b5e', '#b0553a', '#4a6fa5', '#8a7a2e', '#5b6b2f', '#a04a6f']
+/** The three JEE subjects have theme colours; any other subject (AI, OS, ...) gets a stable colour of its own. */
+export const subjectColor = (s: string | null | undefined) => {
+  if (!s) return 'var(--line-strong)'
+  if (SUBJECTS[s]) return SUBJECTS[s]
+  let h = 0
+  for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0
+  return EXTRA[h % EXTRA.length]
+}
 
 export type Ctx = { chapter?: string | null; next?: string | null; cts?: string | null; concept?: string | null }
 

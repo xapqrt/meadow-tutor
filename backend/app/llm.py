@@ -209,6 +209,8 @@ _cli_stream = stream
 
 async def stream(prompt: str, *, model: str = "balanced", timeout: int = 300, images: list[dict] | None = None):  # noqa: F811
     """images: [{"type":"image","mimeType":"image/png","data":<base64>}] (photos of working, figure pages)."""
+    from . import profile
+    prompt = profile.adapt_current(prompt)  # a non-JEE chapter: JEE wording becomes subject-neutral
     got = False
     try:
         async for d in _acp.stream(prompt, model, timeout, images):
@@ -228,6 +230,8 @@ _cli_ask = ask
 
 async def ask(prompt: str, *, schema: dict | None = None, model: str = "balanced", timeout: int = 300):  # noqa: F811
     """Warm session for everything; JSON is requested in the prompt and parsed, with the CLI's strict schema mode as fallback."""
+    from . import profile
+    prompt = profile.adapt_current(prompt)
     try:
         if schema:
             p = prompt + "\n\nReturn ONLY one JSON object (no prose, no code fences) matching this JSON Schema:\n" + json.dumps(schema)

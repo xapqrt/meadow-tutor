@@ -1352,3 +1352,9 @@ body.resizing .app { transition: none; }
 .ncsub button { flex: 1; padding: 8px; border-radius: 10px; border: 1.5px solid var(--line-strong); background: #fff; color: var(--ink); font: inherit; cursor: pointer; }
 .ncsub button.on { border-color: var(--c); background: var(--c); color: #fff; }
 .ncacts { display: flex; justify-content: flex-end; gap: 8px; }
+.ncsub { flex-wrap: wrap; }
+.ncsub button { flex: 1 1 auto; }
+.ncgoal { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+.ncgoal span { margin-right: 4px; }
+.ncgoal button { padding: 6px 12px; border-radius: 99px; border: 1.5px solid var(--line-strong); background: #fff; color: var(--ink); font: inherit; font-size: 13px; cursor: pointer; }
+.ncgoal button.on { background: var(--accent); border-color: var(--accent); color: #fff; }

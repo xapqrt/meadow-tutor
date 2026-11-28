@@ -168,7 +168,8 @@ async def _run(job_id: int) -> None:
     ws = _workspace(job_id, job["doc_id"])
     steps[-1]["done"] = True
     _set(con, job_id, steps=json.dumps(steps))
-    prompt = BRIEF.format(task=job["task"], py=PY)
+    from . import profile
+    prompt = profile.adapt(BRIEF.format(task=job["task"], py=PY), job["doc_id"])
 
     def step(line: str) -> None:
         steps[-1]["done"] = True

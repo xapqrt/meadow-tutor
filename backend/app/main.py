@@ -65,9 +65,12 @@ def health():
 
 @app.get("/api/library")
 def list_library():
-    con = tutor.db()
+    from . import profile
+    con = profile.db()
     docs = [dict(r) for r in con.execute(
-        "SELECT id,name,kind,subject,chapter,pages FROM documents ORDER BY subject,chapter,kind,name")]
+        "SELECT id,name,kind,subject,chapter,pages,goal FROM documents ORDER BY subject,chapter,kind,name")]
+    for d in docs:
+        d["goal"] = d["goal"] or profile.default_goal(d["subject"])
     for d in docs:
         d["ocr"] = tutor.ocr_progress(d["id"])
     return docs
@@ -87,13 +90,16 @@ def scan(f: Folder):
 
 @app.post("/api/library/upload")
 async def upload(file: UploadFile = File(...), subject: str | None = Form(None), chapter: str | None = Form(None),
-                 kind: str | None = Form(None)):
+                 kind: str | None = Form(None), goal: str | None = Form(None)):
     safe_name = Path(file.filename or "upload.pdf").name.lstrip(".") or "upload.pdf"
     dest = library.DATA / "uploads" / safe_name
     dest.parent.mkdir(parents=True, exist_ok=True)
     with dest.open("wb") as f:
         shutil.copyfileobj(file.file, f)
     res = library.ingest(dest, subject=subject, chapter=chapter, kind=kind)
+    from . import profile
+    if not res.get("duplicate"):
+        profile.set_goal(res["id"], goal or profile.default_goal(res.get("subject")))
     tutor.start_background_ocr(res["id"])
     events.publish("chapter_update", {"doc_id": res["id"]})
     return res
@@ -362,6 +368,7 @@ def guess_chapter(names: str = ""):
 class MoveReq(BaseModel):
     chapter: str
     subject: str | None = None
+    goal: str | None = None
 
 
 @app.post("/api/doc/{doc_id}/move")
@@ -370,7 +377,10 @@ def move_doc(doc_id: int, r: MoveReq):
     _need_doc(doc_id)
     if not r.chapter.strip():
         raise HTTPException(400, "Chapter name is empty")
-    return library.move_doc(doc_id, r.subject, r.chapter.strip())
+    from . import profile
+    out = library.move_doc(doc_id, r.subject, r.chapter.strip())
+    profile.set_goal(doc_id, r.goal or profile.default_goal(out.get("subject")))
+    return out
 
 
 @app.patch("/api/doc/{doc_id}")

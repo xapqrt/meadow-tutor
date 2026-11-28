@@ -230,6 +230,8 @@ def ensure_built(doc_id: int) -> list[str]:
             continue
 
         def run(c=coro, key=(did, what)):  # own thread + loop: slow DB/LLM work never blocks the server
+            from . import profile
+            profile.current.set(key[0])  # prompts for this build are adapted to the chapter's subject
             try:
                 asyncio.run(c)
             except Exception as e:  # a failed build retries on the next turn
