@@ -3,6 +3,7 @@
 The copy is made before the app is imported (the DB path is read at import time), so nothing here can touch
 data/tutor.db. Tests that want a model reply set `fake_llm.reply` / `fake_llm.json`.
 """
+import json
 import os
 import shutil
 import sqlite3
@@ -13,12 +14,17 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
+DATA = ROOT / "data"
 _tmp = Path(tempfile.mkdtemp(prefix="jee-test-"))
 _db = _tmp / "tutor.db"
-src = sqlite3.connect(ROOT / "data" / "tutor.db")
-dst = sqlite3.connect(_db)
-src.backup(dst)  # consistent copy even while the real server is writing
-src.close(); dst.close()
+_real_db = ROOT / "data" / "tutor.db"
+if _real_db.exists():
+    src = sqlite3.connect(_real_db)
+    dst = sqlite3.connect(_db)
+    src.backup(dst)  # consistent copy even while the real server is writing
+    src.close(); dst.close()
+else:
+    pass  # fresh clone: no database yet; the app initializes its own schema in the temp copy
 os.environ["JEE_DB"] = str(_db)
 sys.path.insert(0, str(ROOT / "backend"))
 
@@ -29,6 +35,83 @@ from app import fastocr  # noqa: E402
 tutor.kick_quality = lambda: None
 fastocr.start = lambda doc_id: None
 fastocr.read_now = lambda doc_id: 0
+
+def _seed_fresh_clone():
+    """Give a fresh clone the two chapters the tests name (docs 1 and 3), so the suite runs
+    with no developer database: real (tiny) PDFs the page renderer can open, a taught/todo
+    ledger, a question bank with locked and ready questions, and a cached animation."""
+    import fitz  # pymupdf
+
+    con = ledger.db()
+    for name, doc_id, npages in (("complex.pdf", 1, 3), ("binomial.pdf", 3, 4)):
+        pdf = DATA / "seed" / name
+        pdf.parent.mkdir(parents=True, exist_ok=True)
+        doc = fitz.open()
+        for n in range(npages):
+            page = doc.new_page()
+            page.insert_text((72, 72), f"{name} page {n + 1}: alpha and beta ideas")
+        doc.save(pdf)
+        con.execute("INSERT OR IGNORE INTO documents(id,sha,name,path,kind,subject,chapter,pages) VALUES(?,?,?,?,?,?,?,?)",
+                    (doc_id, f"seed-{doc_id}", name, str(pdf), "module", "Maths", "Binomial theorem" if doc_id == 3 else "Complex numbers", npages))
+        for n in range(1, npages + 1):
+            con.execute("INSERT INTO pages(doc_id,n,text,clean) VALUES(?,?,?,?)",
+                        (doc_id, n, f"page {n} text", f"Chapter {doc_id} page {n} with worked ideas"))
+    for i, (name, pf, pt, page, status) in enumerate([
+            ("Alpha definition", 1, 2, 1, "todo"),
+            ("Alpha rule", 2, 2, 2, "taught"),
+            ("Beta identity", 3, 4, 3, "todo"),
+            ("Gamma trick", 4, 4, 4, "checked")]):
+        con.execute("INSERT INTO ideas(doc_id,concept,idx,name,statement,page,status,ts) VALUES(?,?,?,?,?,?,?,?)",
+                    (3, "Alpha" if i < 2 else "Beta", i, name, f"{name}: statement", page, status, 0))
+    con.execute("INSERT INTO concepts(doc_id,idx,name,page_from,page_to,prereqs,weight,traps) VALUES(3,0,'Alpha',1,2,'[]','high','[]')")
+    con.execute("INSERT INTO concepts(doc_id,idx,name,page_from,page_to,prereqs,weight,traps) VALUES(3,1,'Beta',3,4,'[]','medium','[]')")
+    con.execute("INSERT INTO built(doc_id,what,pages,ts) VALUES(3,'map',4,0)")
+    con.execute("INSERT INTO lessons(doc_id,start_page,end_page,data) VALUES(3,1,2,?)",
+                (json.dumps({"ideas": [{"name": "Alpha rule", "statement": "statement"}]}),))
+    con.execute("INSERT INTO skills(doc_id,concept,p,attempts) VALUES(3,'Alpha',0.5,2)")
+    con.execute("INSERT INTO messages(doc_id,role,text,ts) VALUES(3,'student','hello',0)")
+    for k, idea_name in enumerate(["Delta limit", "Epsilon series", "Zeta lemma"], start=4):
+        con.execute("INSERT INTO ideas(doc_id,concept,idx,name,statement,page,status,ts) VALUES(?,?,?,?,?,?,?,?)",
+                    (3, "Beta", k, idea_name, f"{idea_name}: statement", 4, "todo", 0))
+    qids = []
+    for j, (label, concept) in enumerate([("1", "Alpha"), ("2", "Alpha"), ("3", "Beta"), ("4", "Beta"),
+                                          ("5", "Alpha"), ("6", "Beta"), ("7", "Beta"), ("8", "Alpha")]):
+        qids.append(con.execute("INSERT INTO questions(doc_id,chapter_doc,page,label,text,options,concept,difficulty) "
+                                "VALUES(?,?,1,?,?,?,?,1)",
+                                (3, 3, label, f"Question {label}", '[]', concept)).lastrowid)
+    by_name = {r["name"]: r["id"] for r in con.execute("SELECT id, name FROM ideas WHERE doc_id=3").fetchall()}
+    todo_id, taught_id, checked_id = by_name["Alpha definition"], by_name["Alpha rule"], by_name["Gamma trick"]
+    # every todo idea keeps a locked question behind it, so a test teaching one idea never empties the bank
+    for qid, iid in [(qids[0], todo_id), (qids[1], taught_id), (qids[2], by_name["Beta identity"]),
+                     (qids[3], taught_id), (qids[4], checked_id), (qids[5], by_name["Delta limit"]),
+                     (qids[6], by_name["Epsilon series"]), (qids[7], by_name["Zeta lemma"])]:
+        con.execute("INSERT OR IGNORE INTO qneeds(qid,idea_id) VALUES(?,?)", (qid, iid))
+    con.execute("UPDATE questions SET answer='A', fmt='mcq', verified=1 WHERE chapter_doc=3")  # keys ready: exam needs no LLM
+    # cached animation: one concept_media row whose spec already has a rendered mp4
+    spec = {"template": "graph", "title": "seed", "expr": "x"}
+    try:
+        from app import animate
+        cached = animate.path_for(animate.infer_template(spec))
+        cached.parent.mkdir(parents=True, exist_ok=True)
+        cached.write_bytes(b"\x00\x00\x00\x18ftypmp42seed")
+        con.execute("INSERT INTO concept_media(doc_id,spec) VALUES(3,?)", (json.dumps(spec),))
+    except Exception:
+        pass
+    con.commit()
+    con.close()
+
+
+if not _real_db.exists():  # fresh clone: initialize every module's schema in the temp database
+    from app import exam, insights, profile, review, sources, style  # noqa: E402,F401
+    for m in (tutor, teacher, agent, curriculum, sources, ledger, exam, profile, style, review, insights):
+        try:
+            m.db()
+        except Exception:
+            pass
+    _seed_fresh_clone()
+
+
+
 
 BINOMIAL = 3  # module doc used by the tests
 

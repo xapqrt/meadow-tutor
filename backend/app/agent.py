@@ -19,6 +19,8 @@ from . import library, curriculum, llm, teacher, tutor
 ROOT = tutor.ROOT
 JOBS = ROOT / "data" / "agent"
 PY = ROOT / "backend" / ".venv" / "bin" / "python"
+if not PY.exists():
+    PY = Path(shutil.which("python3") or "python3")  # fresh clone: no backend venv yet
 SCHEMA = """CREATE TABLE IF NOT EXISTS jobs(id INTEGER PRIMARY KEY, doc_id INTEGER, task TEXT, status TEXT,
   steps TEXT, sheet_id INTEGER, error TEXT, ts REAL, done_ts REAL);"""
 
@@ -121,8 +123,10 @@ async def run_agent(ws: Path, prompt: str, on_step, *, model: str = "balanced", 
     prompt = ("This folder holds study material, not a code project: there is nothing to build, install or run "
               "except the commands named below. Work only on the files in this folder. Keep every command short: a "
               "SymPy check should finish in seconds (if one runs long, simplify it).\n\n" + prompt)
+    sandbox_exec = Path("/usr/bin/sandbox-exec")  # macOS seatbelt; absent on Linux/CI
+    pre = [str(sandbox_exec), "-f", str(profile)] if sandbox_exec.exists() else []
     proc = await asyncio.create_subprocess_exec(
-        "/usr/bin/sandbox-exec", "-f", str(profile), llm.AGY, "-p", prompt, "--output-format", "stream-json",
+        *pre, llm.AGY, "-p", prompt, "--output-format", "stream-json",
         "--model", llm.MODELS.get(model, model), "--dangerously-skip-permissions", "--sandbox", cwd=ws,
         stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL,
         limit=1 << 24, start_new_session=True)  # own process group: commands it starts can be killed with it
