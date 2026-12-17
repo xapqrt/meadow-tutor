@@ -1,5 +1,7 @@
 # Tutor
 
+![demo](frontend/demo.gif)
+
 A personal JEE tutor that runs on this Mac. Gemini comes through your Google subscription via the Antigravity CLI (`agy`); no API key.
 
 **Just open http://127.0.0.1:8787** (bookmark it). macOS starts the tutor the moment you open the page (~3 s the
