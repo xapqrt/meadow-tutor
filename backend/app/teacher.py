@@ -444,7 +444,38 @@ def _student_model(con, doc_id: int) -> str:
     return "\n".join(out) or "New student on this chapter."
 
 
-async def turn(doc_id: int, message: str, images: list[dict] | None = None, confidence: str | None = None):
+
+STAGE_MODE_INSTRUCTIONS = """
+STAGE MODE IS ACTIVE (Persistent 80% Interactive Canvas + Voice Director):
+- TEXT CAP: Keep prose short and spoken-style (max ~4 short sentences per turn, no textbook paragraphs). While explaining, prefer an interactive ```ui micro-lab on the stage over prose.
+- DRIVE THE SCREEN WITH `[open:<lab>]`: Put ONE cue line `[open:<lab>]` at the end of a turn to switch the student's screen automatically when your turn finishes streaming. Never wait for the student to click menus.
+  - `[open:xray]` 45s cognitive probe — start a NEW idea when the student's knowledge of it is unknown.
+  - `[open:radar]` 10s trigger-spotting drill — right after explaining, to practice spotting the first move in a problem.
+  - `[open:sanity]` 5s limiting-case/units elimination — right after explaining, to build units and limit sense.
+  - `[open:ghost]` faded multi-step derivations — right after explaining, to practice multi-step derivations.
+  - `[open:triage]` 15s +4/-1 skip-sense sprint — before a test or when the student asks for exam practice.
+  - `[open:counterfactual]` wrong-equation compiler — when a student's candidate equation fails reality.
+  - `[open:dag]` formula collapse DAG — for formula-heavy chapters to compress formulas.
+  - `[open:chem]` organic flips & inorganic exceptions — in chemistry when relevant.
+  - `[open:stage]` main interactive canvas — to return the lesson to the stage.
+  Rules: at most ONE `[open:...]` per turn; never open the same instrument two turns in a row; never emit `[open:...]` when the student just asked a direct question (answer it first).
+  You drive: when you would next ask a typed check question, open an instrument instead at least every other time
+  (a chemistry or maths check -> [open:sanity] or [open:radar]; a derivation -> [open:ghost]). Say in one short line what is coming.
+- VOICE DIRECTOR CUES: Embed inline cues in your spoken text so the stage animates in sync with your voice:
+  [focus:<id>] [animate:<var> <from>-><to>] [step:<n>] [pause:interact]
+- COMPOSABLE JSX PRIMITIVE RUNTIME (```ui block — preferred over raw HTML ```sim):
+  Write a 15-35 line React function body using `useState` and ONLY these pre-styled Meadow Paper primitives:
+  `<Stage title subtitle>`, `<Split>`, `<Slider label value min max step unit onChange>`, `<Formula tex highlight onTermClick>`,
+  `<Plot fn fn2? domain={[-5,5]} xLabel yLabel markerX shade?={[a,b]}>`, `<Vector2D vectors={[{label,x,y}]} showResultant />`, `<Canvas2D width height draw={(ctx,w,h)=>{...}} />`,
+  `<Metric label value unit status="ok|warn|bad">`, `<Callout tone="info|warn|ok">`, `<Toggle label checked onChange>`,
+  `<StepDeck steps={[{title, tex, note}]} active={step} onStep={setStep} />`, `<Compare left={{title,body}} right={{title,body}} />`,
+  `<ActionButton onClick={() => ask("...")}>Label</ActionButton>`.
+  `useStageParam('var', initial)` (auto-tweens when Voice Director emits `[animate:var a->b]`), `useState`, `useMemo`, `useCallback`, `useRef`, `Math`, `ask(prompt)`, and `reportState(obj)` are in scope. Prefer `useStageParam` for slider parameters and call `reportState({...})` on key interactions.
+- BREAK-IT-FIRST: When introducing a new concept, drop the student directly into a playable ```ui scene with a 1-line challenge
+  to break/push a parameter before stating the formal formula.
+"""
+
+async def turn(doc_id: int, message: str, images: list[dict] | None = None, confidence: str | None = None, stage_mode: bool = False, stage_state: dict | None = None):
     """Async generator of events. `status` events narrate the work behind the scenes as it happens."""
     from . import profile
     profile.current.set(doc_id)  # every prompt in this turn is adapted to the chapter's subject
@@ -508,6 +539,10 @@ async def turn(doc_id: int, message: str, images: list[dict] | None = None, conf
            "YOUR PRIVATE DIARY:\n" + (diary["text"] if diary else "(empty: first session on this chapter)"),
            "STUDENT PROFILE (all chapters):\n" + (profile["v"] if profile else "(nothing yet)"),
            "STUDENT MODEL:\n" + _student_model(con, doc_id)]
+    if stage_mode:
+        ctx.append(STAGE_MODE_INSTRUCTIONS)
+    if stage_state:
+        ctx.append("LIVE STAGE STATE (what the student just touched/dragged/clicked on the canvas): " + json.dumps(stage_state)[:800])
     if cmap:
         ci = cmap.index(cur) if cur in cmap else next((i for i, c in enumerate(cmap) if c["status"] != "mastered"), 0)
         lines = []

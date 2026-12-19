@@ -6,6 +6,7 @@ work directory so it has nothing to read or edit, and ask for structured JSON wh
 from __future__ import annotations
 
 import asyncio
+from collections import deque
 import json
 import shutil
 import tempfile
@@ -115,13 +116,16 @@ class _Acp:
         self.pending: dict[int, asyncio.Future] = {}
         self.streams: dict[str, asyncio.Queue] = {}
         self.reader_task = None
+        self.stderr_tail: deque[str] = deque(maxlen=40)
+        self.sessions_run = 0
 
     async def _start(self):
         WORKDIR.mkdir(parents=True, exist_ok=True)
         self.proc = await asyncio.create_subprocess_exec(
             AGY, "acp", cwd=WORKDIR, stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
-            stderr=asyncio.subprocess.DEVNULL, limit=1 << 24)
+            stderr=asyncio.subprocess.PIPE, limit=1 << 24)
         self.reader_task = asyncio.get_running_loop().create_task(self._read())
+        asyncio.get_running_loop().create_task(self._read_err())
         await self._call("initialize", {"protocolVersion": 1, "clientCapabilities": {}}, timeout=30)
 
     async def _read(self):
@@ -150,6 +154,12 @@ class _Acp:
                 fut.set_exception(LLMError("Gemini session ended"))
         self.pending.clear()
 
+    async def _read_err(self):
+        if not self.proc or not self.proc.stderr:
+            return
+        async for line in self.proc.stderr:
+            self.stderr_tail.append(line.decode(errors='replace').strip())
+
     def _send(self, obj):
         assert self.proc and self.proc.stdin
         self.proc.stdin.write((json.dumps(obj) + "\n").encode())
@@ -160,6 +170,8 @@ class _Acp:
         fut = asyncio.get_running_loop().create_future()
         self.pending[i] = fut
         self._send({"jsonrpc": "2.0", "id": i, "method": method, "params": params})
+        if self.proc and self.proc.stdin:
+            await self.proc.stdin.drain()
         m = await asyncio.wait_for(fut, timeout)
         if "error" in m:
             raise LLMError(str(m["error"].get("message") or m["error"])[:300])
@@ -167,13 +179,19 @@ class _Acp:
 
     async def ensure(self):
         async with self.lock:
+            if self.sessions_run >= 80 and not self.streams and self.proc and self.proc.returncode is None:
+                self.proc.terminate()
+                self.proc = None
+                self.sessions_run = 0
             if not self.proc or self.proc.returncode is not None:
+                self.sessions_run = 0
                 await self._start()
 
     async def stream(self, prompt: str, model: str, timeout: int, images: list[dict] | None = None):
         await self.ensure()
         sess = await self._call("session/new", {"cwd": str(WORKDIR), "mcpServers": []}, timeout=60)
         sid = sess["sessionId"]
+        self.sessions_run += 1
         # The model name alone does not set thinking: agy defaults to thought_level=high (thousands of hidden
         # thinking tokens before the first word). Set it explicitly: fast=low, balanced=medium, deep=high.
         full = MODELS.get(model, model)

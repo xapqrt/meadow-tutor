@@ -10,10 +10,10 @@ from pathlib import Path
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.responses import FileResponse, PlainTextResponse, StreamingResponse
 from pydantic import BaseModel
 
-from . import agent, animate, builders, curriculum, dashboard, events, exam, insights, library, llm, review, sources, studio, teacher, tutor
+from . import accuracy, neuro, agent, animate, builders, chem, counterfactual, curriculum, dashboard, events, exam, insights, library, llm, overnight, radar, review, sources, studio, synthesis, teacher, tutor, voice, xray
 
 import logging  # noqa: E402
 
@@ -91,11 +91,13 @@ def scan(f: Folder):
 @app.post("/api/library/upload")
 async def upload(file: UploadFile = File(...), subject: str | None = Form(None), chapter: str | None = Form(None),
                  kind: str | None = Form(None), goal: str | None = Form(None)):
+    import hashlib
+    raw_bytes = await file.read()
     safe_name = Path(file.filename or "upload.pdf").name.lstrip(".") or "upload.pdf"
-    dest = library.DATA / "uploads" / safe_name
+    prefix = hashlib.sha256(raw_bytes).hexdigest()[:8]
+    dest = library.DATA / "uploads" / f"{prefix}_{safe_name}"
     dest.parent.mkdir(parents=True, exist_ok=True)
-    with dest.open("wb") as f:
-        shutil.copyfileobj(file.file, f)
+    dest.write_bytes(raw_bytes)
     res = library.ingest(dest, subject=subject, chapter=chapter, kind=kind)
     from . import profile
     if not res.get("duplicate"):
@@ -308,6 +310,8 @@ class TeachReq(BaseModel):
     message: str
     images: list[dict] | None = None
     confidence: str | None = None
+    stage_mode: bool = False
+    stage_state: dict | None = None
 
 
 @app.post("/api/teach/{doc_id}")
@@ -319,7 +323,7 @@ async def teach(doc_id: int, r: TeachReq):
 
     async def run():
         try:
-            async for ev in teacher.turn(doc_id, r.message, r.images, r.confidence):
+            async for ev in teacher.turn(doc_id, r.message, r.images, r.confidence, stage_mode=r.stage_mode, stage_state=r.stage_state):
                 q.put_nowait(ev)
         except llm.LLMError as e:
             q.put_nowait({"t": "error", "text": str(e)})
@@ -779,6 +783,280 @@ def get_animation(name: str):
     return FileResponse(path, media_type="video/mp4")
 
 
+
+
+# ---------------- Meadow Tutor v2: Cognitive X-Ray, Counterfactual, Radar, Formula DAG, Overnight, Voice ----------------
+
+class XRayStartReq(BaseModel):
+    concept: str | None = None
+
+
+class XRayEvalReq(BaseModel):
+    responses: list[dict]
+
+
+@app.post("/api/doc/{doc_id}/xray/start")
+async def xray_start(doc_id: int, r: XRayStartReq = XRayStartReq()):
+    _need_doc(doc_id)
+    return await xray.generate_probes(doc_id, concept=r.concept)
+
+
+@app.post("/api/xray/{run_id}/evaluate")
+def xray_evaluate(run_id: int, r: XRayEvalReq):
+    try:
+        return xray.evaluate(run_id, r.responses)
+    except KeyError as e:
+        raise HTTPException(404, str(e))
+
+
+@app.get("/api/doc/{doc_id}/xray/latest")
+def xray_latest(doc_id: int):
+    _need_doc(doc_id)
+    return {"diff": xray.latest(doc_id)}
+
+
+class CounterfactualReq(BaseModel):
+    user_expr: str
+    true_expr: str
+    variable: str = "t"
+    domain: tuple[float, float] = (0.0, 5.0)
+    steps: int = 60
+    scene: str = "curve"
+
+
+@app.get("/api/counterfactual/presets")
+def counterfactual_presets():
+    return counterfactual.list_presets()
+
+
+@app.post("/api/counterfactual/compile")
+def counterfactual_compile(r: CounterfactualReq):
+    try:
+        return counterfactual.compile_counterfactual(
+            r.user_expr, r.true_expr, variable=r.variable, domain=r.domain, steps=r.steps, scene=r.scene
+        )
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+class RadarNextReq(BaseModel):
+    skip: list[int] = []
+    use_llm: bool = True
+
+
+class RadarAttemptReq(BaseModel):
+    q_id: int
+    choice: int
+    correct_index: int
+    seconds: float
+    picked_triggers: list[str] = []
+
+
+@app.post("/api/doc/{doc_id}/radar/next")
+async def radar_next(doc_id: int, r: RadarNextReq = RadarNextReq()):
+    _need_doc(doc_id)
+    return await radar.next_round(doc_id, skip_ids=r.skip, use_llm=r.use_llm)
+
+
+@app.post("/api/doc/{doc_id}/radar/attempt")
+def radar_attempt(doc_id: int, r: RadarAttemptReq):
+    _need_doc(doc_id)
+    return radar.record_attempt(doc_id, r.q_id, r.choice, r.correct_index, r.seconds, r.picked_triggers)
+
+
+class TrapTwinReq(BaseModel):
+    question: str
+    solution: str = ""
+
+
+@app.get("/api/doc/{doc_id}/formula-dag")
+async def get_formula_dag(doc_id: int, refresh: bool = False):
+    _need_doc(doc_id)
+    return await synthesis.formula_dag(doc_id, refresh=refresh)
+
+
+@app.post("/api/doc/{doc_id}/trap-twin")
+async def create_trap_twin(doc_id: int, r: TrapTwinReq):
+    _need_doc(doc_id)
+    return await synthesis.generate_trap_twin(doc_id, r.question, r.solution)
+
+
+class OvernightPrepReq(BaseModel):
+    doc_id: int | None = None
+    use_llm: bool = True
+
+
+@app.get("/api/overnight/session")
+def get_overnight_session(doc_id: int | None = None):
+    sess = overnight.get_session(doc_id=doc_id)
+    return {"ready": sess is not None, "session": sess}
+
+
+@app.post("/api/overnight/prepare")
+async def trigger_overnight_prepare(r: OvernightPrepReq = OvernightPrepReq()):
+    try:
+        sess = await overnight.prepare_session(doc_id=r.doc_id, use_llm=r.use_llm)
+        return {"ready": True, "session": sess}
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+class VoiceReq(BaseModel):
+    text: str
+    rate: float = 1.25
+    voice: str = "Samantha"
+
+
+@app.post("/api/voice/plan")
+def voice_plan(r: VoiceReq):
+    return {"segments": voice.parse_director_script(r.text)}
+
+
+@app.get("/api/voice/status")
+def voice_status():
+    return voice.voice_status()
+
+
+@app.post("/api/voice/speak")
+async def voice_speak(r: VoiceReq):
+    path = await voice.synthesize_mac(r.text, rate=r.rate, voice=r.voice)
+    if not path:
+        return {"fallback": "web_speech", "engine": "web_speech", "segments": voice.parse_director_script(r.text)}
+    media = "audio/wav" if path.suffix == ".wav" else ("audio/mp4" if path.suffix == ".m4a" else "audio/aiff")
+    engine = "mlx_kokoro" if path.name.startswith("mlx_") else "macos_say"
+    return FileResponse(path, media_type=media, headers={"X-Voice-Engine": engine})
+
+
+
+
+
+class StageRepairReq(BaseModel):
+    code: str
+    error: str
+
+
+@app.post("/api/stage/repair")
+async def repair_stage_ui(r: StageRepairReq):
+    """Silent 1-shot LLM repair when a generated ```ui JSX block fails Sucrase compilation."""
+    prompt = (
+        "Fix this React JSX function body for Meadow Tutor StageUI so it compiles cleanly.\n"
+        f"Compiler error: {r.error}\n"
+        "Use ONLY: useStageParam, useState, useMemo, useEffect, Stage, Split, Slider, Formula, Plot, Canvas2D, Metric, Callout, Toggle, StepDeck, Compare, ActionButton.\n"
+        "Return ONLY the fixed function body (no imports, no export default, no markdown fences).\n\n"
+        f"{r.code}"
+    )
+    try:
+        fixed = await llm.ask(prompt, schema={"type": "object", "properties": {"code": {"type": "string"}}, "required": ["code"]}, model="fast", timeout=20)
+        if isinstance(fixed, dict) and fixed.get("code"):
+            return {"code": fixed["code"]}
+    except Exception:
+        pass
+    return {"code": r.code}
+
+
+@app.get("/api/bootstrap")
+def stage_bootstrap(doc_id: int | None = None):
+    """Single lightweight startup payload combining overnight bundle, voice status, and preflight summary."""
+    return {
+        "session": overnight.get_session(doc_id=doc_id),
+        "voice": voice.voice_status(),
+        "preflight": accuracy.preflight_checklist(doc_id=doc_id),
+    }
+
+# ---------------- Meadow Tutor v3: Sanity Reflex, Ghost-Step, Error Autopsy, Triage, Chem Studio ----------------
+
+class SanityLimitReq(BaseModel):
+    expr: str
+    variable: str = "x"
+    point: str = "0"
+    expected: str = "0"
+
+
+@app.get("/api/accuracy/sanity-drills")
+def get_sanity_drills():
+    return accuracy.sanity_drills()
+
+
+@app.get("/api/doc/{doc_id}/sanity-drills")
+async def get_doc_sanity_drills(doc_id: int, refresh: bool = False):
+    _need_doc(doc_id)
+    return await accuracy.chapter_sanity_drills(doc_id, refresh=refresh)
+
+
+@app.post("/api/accuracy/sanity-limit")
+def run_sanity_limit(r: SanityLimitReq):
+    try:
+        return accuracy.check_limit_invariant(r.expr, r.variable, r.point, r.expected)
+    except Exception as e:
+        raise HTTPException(400, str(e))
+
+
+class GhostCheckReq(BaseModel):
+    deriv_id: str
+    step_idx: int
+    answer: str
+
+
+@app.get("/api/doc/{doc_id}/ghost-step")
+async def get_ghost_step(doc_id: int, fade: int = 1, variant: int = 0, refresh: bool = False):
+    _need_doc(doc_id)
+    return await accuracy.chapter_ghost_derivation(doc_id, fade_level=fade, variant=variant, refresh=refresh)
+
+
+@app.post("/api/doc/{doc_id}/ghost-step/check")
+def check_ghost(doc_id: int, r: GhostCheckReq):
+    _need_doc(doc_id)
+    try:
+        return accuracy.check_ghost_step(doc_id, r.deriv_id, r.step_idx, r.answer)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+class AutopsyReq(BaseModel):
+    doc_id: int = 0
+    concept: str = ""
+    mode: str
+    note: str = ""
+    marks_lost: float = 5.0
+
+
+@app.post("/api/accuracy/autopsy")
+def log_error_autopsy(r: AutopsyReq):
+    try:
+        return accuracy.log_autopsy(r.doc_id, r.concept, r.mode, r.note, r.marks_lost)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.get("/api/accuracy/preflight")
+def get_preflight(doc_id: int | None = None, days: int = 7):
+    return accuracy.preflight_checklist(doc_id=doc_id, days=days)
+
+
+class TriageGradeReq(BaseModel):
+    doc_id: int = 0
+    decisions: list[dict]
+
+
+@app.get("/api/accuracy/triage")
+def get_triage_sprint(doc_id: int | None = None, limit: int = 8):
+    return accuracy.triage_sprint(doc_id=doc_id, limit=limit)
+
+
+@app.post("/api/accuracy/triage/grade")
+def post_triage_grade(r: TriageGradeReq):
+    return accuracy.grade_triage(r.doc_id, r.decisions)
+
+
+@app.get("/api/chem/organic")
+def get_chem_organic():
+    return chem.get_organic_pathways()
+
+
+@app.get("/api/chem/inorganic")
+def get_chem_inorganic():
+    return chem.get_inorganic_exceptions()
+
 # ---------------- one process serves everything ----------------
 last_request = time.time()  # the idle shutdown (serve.py) counts quiet minutes from here
 
@@ -789,7 +1067,10 @@ async def _activity(request, call_next):
     last_request = time.time()
     resp = await call_next(request)
     path = request.url.path
-    if path.startswith("/api"):
+    STATIC_API_CACHE = ("/api/counterfactual/presets", "/api/accuracy/sanity-drills", "/api/chem/organic", "/api/chem/inorganic", "/api/neuro/variant-matrices")
+    if path in STATIC_API_CACHE:
+        resp.headers["Cache-Control"] = "public, max-age=3600"
+    elif path.startswith("/api"):
         resp.headers.setdefault("Cache-Control", "no-store")
     else:
         resp.headers["Access-Control-Allow-Origin"] = "*"  # sandboxed visuals load /vendor libraries
@@ -800,7 +1081,325 @@ async def _activity(request, call_next):
     return resp
 
 
+# ---------------- Neuro-Symbolic Engines (FIRe+RPKT, POE Diff, Step Microscope, ARTS, VariantMatrix, FramePhaseSync, MolBench, CBM) ----------------
+
+@app.get("/api/neuro/capabilities")
+def neuro_capabilities():
+    return neuro.capabilities()
+
+
+class FireEdgesReq(BaseModel):
+    edges: list[dict]
+
+
+class FireTrickleReq(BaseModel):
+    node_id: str
+    passed: bool
+
+
+@app.post("/api/doc/{doc_id}/fire/sync")
+def fire_sync(doc_id: int, r: FireEdgesReq):
+    _need_doc(doc_id)
+    return {"synced": neuro.sync_fire_edges(doc_id, r.edges)}
+
+
+@app.post("/api/doc/{doc_id}/fire/trickle")
+def fire_trickle(doc_id: int, r: FireTrickleReq):
+    _need_doc(doc_id)
+    return neuro.fire_trickle(doc_id, r.node_id, r.passed)
+
+
+@app.get("/api/doc/{doc_id}/fire/domino")
+def fire_domino(doc_id: int):
+    _need_doc(doc_id)
+    return {"targets": neuro.domino_targets(doc_id)}
+
+
+@app.get("/api/doc/{doc_id}/rpkt")
+def rpkt_probe(doc_id: int, node: str):
+    _need_doc(doc_id)
+    return neuro.rpkt_chain(doc_id, node)
+
+
+class SketchDiffReq(BaseModel):
+    points: list[list[float]]
+    truth_expr: str
+    domain: tuple[float, float] = (0.0, 10.0)
+    landmarks: list[float] = []
+
+
+@app.post("/api/neuro/sketch-diff")
+def neuro_sketch_diff(r: SketchDiffReq):
+    try:
+        return neuro.topological_diff(r.points, r.truth_expr, domain=r.domain, landmarks=r.landmarks)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+class StepVerifyReq(BaseModel):
+    step_from: str
+    step_to: str
+    variable: str = "x"
+
+
+@app.post("/api/neuro/step-verify")
+def neuro_step_verify(r: StepVerifyReq):
+    try:
+        return neuro.verify_step_equivalence(r.step_from, r.step_to, variable=r.variable)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+class ArtsAlignReq(BaseModel):
+    family_id: str
+
+
+class ArtsRecordReq(BaseModel):
+    family_id: str
+    correct: bool
+    rt_ms: float
+    target_rt_ms: float = 4000.0
+
+
+@app.get("/api/doc/{doc_id}/arts/status")
+def arts_status(doc_id: int):
+    _need_doc(doc_id)
+    return neuro.arts_status(doc_id)
+
+
+@app.post("/api/doc/{doc_id}/arts/align")
+def arts_align(doc_id: int, r: ArtsAlignReq):
+    _need_doc(doc_id)
+    return neuro.arts_align_complete(doc_id, r.family_id)
+
+
+@app.post("/api/doc/{doc_id}/arts/record")
+def arts_record(doc_id: int, r: ArtsRecordReq):
+    _need_doc(doc_id)
+    return neuro.arts_record(doc_id, r.family_id, r.correct, r.rt_ms, r.target_rt_ms)
+
+
+@app.get("/api/neuro/variant-matrices")
+def neuro_variant_matrices():
+    return {"matrices": neuro.variant_matrix_list()}
+
+
+class MechanicsReq(BaseModel):
+    system_id: str = "bead_hoop"
+    params: dict[str, float] = {}
+
+
+@app.post("/api/neuro/mechanics")
+def neuro_mechanics(r: MechanicsReq):
+    return neuro.compile_mechanics_system(r.system_id, r.params)
+
+
+class CurvedArrowReq(BaseModel):
+    scenario: str
+    arrows: list[dict]
+
+
+@app.post("/api/neuro/mol/arrows")
+def neuro_mol_arrows(r: CurvedArrowReq):
+    return neuro.validate_curved_arrows(r.scenario, r.arrows)
+
+
+@app.get("/api/neuro/mol/conformer")
+def neuro_mol_conformer(molecule: str = "butane"):
+    return neuro.conformer_torsion_scan(molecule)
+
+
+class CbmLogReq(BaseModel):
+    item_id: str
+    certainty_tier: int
+    correct: bool
+    doc_id: int = 0
+    chapter: str = ""
+    concept: str = ""
+    prompt: str = ""
+    causal_note: str = ""
+    rt_ms: float = 0.0
+    marking_scheme: str = "+4/-2"
+
+
+@app.post("/api/neuro/cbm/log")
+def neuro_cbm_log(r: CbmLogReq):
+    return neuro.log_cbm(
+        item_id=r.item_id, certainty_tier=r.certainty_tier, correct=r.correct,
+        doc_id=r.doc_id, chapter=r.chapter, concept=r.concept, prompt=r.prompt,
+        causal_note=r.causal_note, rt_ms=r.rt_ms, marking_scheme=r.marking_scheme,
+    )
+
+
+@app.get("/api/neuro/cbm/stats")
+def neuro_cbm_stats():
+    return neuro.cbm_stats()
+
+
+class QuarantineResolveReq(BaseModel):
+    correct: bool
+
+
+@app.post("/api/neuro/cbm/quarantine/{qid}/resolve")
+def neuro_quarantine_resolve(qid: int, r: QuarantineResolveReq):
+    try:
+        return neuro.quarantine_resolve(qid, r.correct)
+    except ValueError as e:
+        raise HTTPException(404, str(e))
+
+
+
+
+# ---------------- Agent-Friendly Discovery & Self-Test API ----------------
+
+@app.get("/llms.txt", response_class=PlainTextResponse)
+def llms_txt():
+    return (
+        "# Meadow Tutor — Agent Discovery Guide\n"
+        "Deterministic neuro-symbolic JEE STEM study workbench.\n\n"
+        "## Machine-Readable Endpoints\n"
+        "- GET  /api/health            — SQLite WAL, latency, index count\n"
+        "- GET  /api/agent/manifest    — Full JSON catalog of engines, endpoints, data-testid selectors, and window.__MEADOW__ API\n"
+        "- POST /api/selftest    — Run live in-process deterministic verification across all 8 engines\n"
+        "- GET  /api/neuro/capabilities — OS, arch, SymPy, SciPy, Z3, RDKit availability\n\n"
+        "## Browser Automation Hook\n"
+        "When Stage Mode is mounted, window.__MEADOW__ exposes:\n"
+        "- window.__MEADOW__.state()      -> { docId, chapter, lab, activeGroup, availableLabs, stageState }\n"
+        "- window.__MEADOW__.openLab(id)  -> deterministically switch to any instrument (stage|xray|radar|sanity|ghost|triage|counterfactual|dag|chem|autopsy|neuro|transcript)\n"
+        "- window.__MEADOW__.sendPrompt(t)-> submit a stage prompt with current stageState\n"
+    )
+
+
+@app.get("/api/agent/manifest")
+def agent_manifest():
+    return {
+        "app": "Meadow Tutor",
+        "version": "4.0-neuro-symbolic",
+        "capabilities": neuro.capabilities(),
+        "voice": voice.voice_status(),
+        "browser_hook": {
+            "global": "window.__MEADOW__",
+            "methods": ["state()", "openLab(labId)", "sendPrompt(text)"],
+            "labs": ["stage", "xray", "radar", "sanity", "ghost", "triage", "counterfactual", "dag", "chem", "autopsy", "neuro", "transcript"],
+        },
+        "selectors": {
+            "navigation": {
+                "shell": "[data-testid='stage-shell']",
+                "stage": "[data-testid='nav-stage']",
+                "drill": "[data-testid='nav-drill']",
+                "reference": "[data-testid='nav-reference']",
+                "jump": "[data-testid='btn-jump']",
+                "subbarTab": "[data-testid='subbar-tab-<labId>']",
+                "composer": "[data-testid='stage-composer']",
+                "send": "[data-testid='stage-send']",
+            },
+            "workbench": {
+                "root": "[data-testid='neuro-workbench']",
+                "tab": "[data-testid='neuro-tab-<microscope|calibration|poe|frame|matrix|mol|dual>']",
+                "stepFrom": "[data-testid='step-from-input']",
+                "stepTo": "[data-testid='step-to-input']",
+                "stepVar": "[data-testid='step-var-input']",
+                "stepVerifyBtn": "[data-testid='step-verify-btn']",
+                "stepResult": "[data-testid='step-result']",
+                "cbmStats": "[data-testid='cbm-stats']",
+            },
+            "primitives": {
+                "sketchGate": "[data-testid='sketch-predict-gate']",
+                "sketchSvg": "[data-testid='sketch-svg']",
+                "sketchCommit": "[data-testid='sketch-commit-btn']",
+                "framePhaseSync": "[data-testid='frame-phase-sync']",
+                "frameToggle": "[data-testid='frame-toggle-btn']",
+                "variantMatrix": "[data-testid='variant-matrix']",
+                "molBench": "[data-testid='mol-bench']",
+                "dualCanvas": "[data-testid='dual-canvas']",
+                "waveTank": "[data-testid='wave-tank-canvas']",
+            },
+            "labs": {
+                "fireDomino": "[data-testid='fire-domino-strip']",
+                "fireTrickleBtn": "[data-testid='fire-trickle-btn']",
+                "radarRauGate": "[data-testid='radar-rau-gate']",
+                "radarStartBtn": "[data-testid='radar-start-btn']",
+                "reviewCard": "[data-testid='review-card']",
+                "reviewRpktBtn": "[data-testid='review-rpkt-btn']",
+            },
+        },
+        "endpoints": {
+            "health": "GET /api/health",
+            "selftest": "POST /api/selftest",
+            "capabilities": "GET /api/neuro/capabilities",
+            "stepVerify": "POST /api/neuro/step-verify",
+            "sketchDiff": "POST /api/neuro/sketch-diff",
+            "mechanics": "POST /api/neuro/mechanics",
+            "variantMatrices": "GET /api/neuro/variant-matrices",
+            "molConformer": "GET /api/neuro/mol/conformer?molecule=butane|ethylene_glycol|cyclohexane_e2",
+            "molArrows": "POST /api/neuro/mol/arrows",
+            "cbmLog": "POST /api/neuro/cbm/log",
+            "cbmStats": "GET /api/neuro/cbm/stats",
+            "fireSync": "POST /api/doc/{doc_id}/fire/sync",
+            "fireDomino": "GET /api/doc/{doc_id}/fire/domino",
+            "fireTrickle": "POST /api/doc/{doc_id}/fire/trickle",
+            "rpkt": "GET /api/doc/{doc_id}/rpkt?node=<name>",
+            "artsAlign": "POST /api/doc/{doc_id}/arts/align",
+            "artsRecord": "POST /api/doc/{doc_id}/arts/record",
+            "artsStatus": "GET /api/doc/{doc_id}/arts/status",
+        },
+    }
+
+
+@app.api_route("/api/selftest", methods=["GET", "POST"])
+def agent_selftest():
+    """Deterministic zero-side-effect self-test across all neuro-symbolic & DB subsystems."""
+    t0 = time.perf_counter()
+    checks: list[dict] = []
+
+    def run_check(name: str, fn):
+        c0 = time.perf_counter()
+        try:
+            detail = fn()
+            checks.append({"name": name, "ok": True, "ms": round((time.perf_counter() - c0) * 1000, 2), "detail": detail})
+        except Exception as e:
+            checks.append({"name": name, "ok": False, "ms": round((time.perf_counter() - c0) * 1000, 2), "error": str(e)})
+
+    run_check("sqlite_wal", lambda: library.db().execute("PRAGMA journal_mode").fetchone()[0])
+    run_check("step_squaring_trap", lambda: (
+        r := neuro.verify_step_equivalence("sqrt(x + 2) = x", "x + 2 = x^2", "x"),
+        (_ for _ in ()).throw(AssertionError(r)) if r["status"] != "extraneous" else r["glyph"],
+    )[1])
+    run_check("step_inequality_flip", lambda: (
+        r := neuro.verify_step_equivalence("1/x < 1", "1 < x", "x"),
+        (_ for _ in ()).throw(AssertionError(r)) if r["status"] != "lost_roots" else r["glyph"],
+    )[1])
+    run_check("step_rational_hole", lambda: (
+        r := neuro.verify_step_equivalence("(x^2 - 1)/(x - 1) = 2", "x + 1 = 2", "x"),
+        (_ for _ in ()).throw(AssertionError(r)) if r["status"] != "extraneous" else r["glyph"],
+    )[1])
+    run_check("step_log_domain", lambda: (
+        r := neuro.verify_step_equivalence("log(x^2) = 0", "2*log(x) = 0", "x"),
+        (_ for _ in ()).throw(AssertionError(r)) if r["status"] != "lost_roots" else r["glyph"],
+    )[1])
+    run_check("sketch_poe_diff", lambda: len(neuro.topological_diff([[-2, 3], [0, -1], [2, 3]], "x^2 - 1", domain=(-2.0, 2.0))["truthPoints"]))
+    run_check("mechanics_bead_hoop", lambda: len(neuro.compile_mechanics_system("bead_hoop", {"omega": 4.5})["trajectory"]["t"]))
+    run_check("mechanics_crossed_eb", lambda: len(neuro.compile_mechanics_system("crossed_eb", {})["trajectory"]["t"]))
+    run_check("variant_matrices", lambda: len(neuro.variant_matrix_list()))
+    run_check("mol_conformer_72", lambda: len(neuro.conformer_torsion_scan("cyclohexane_e2")["frames"]))
+    run_check("mol_curved_arrows", lambda: neuro.validate_curved_arrows("sn2_ch3br", [
+        {"sourceType": "lone_pair", "sourceIdx": 0, "targetType": "atom", "targetIdx": 1},
+        {"sourceType": "bond", "sourceIdx": 1, "targetType": "atom", "targetIdx": 2},
+    ])["valid"])
+
+    passed = sum(1 for c in checks if c["ok"])
+    return {
+        "ok": passed == len(checks),
+        "passed": passed,
+        "total": len(checks),
+        "ms": round((time.perf_counter() - t0) * 1000, 2),
+        "checks": checks,
+    }
+
+
 _DIST = tutor.ROOT / "frontend" / "dist"
 if _DIST.exists():  # the built website, so no separate dev server has to run
     from fastapi.staticfiles import StaticFiles
     app.mount("/", StaticFiles(directory=_DIST, html=True), name="site")
+
+

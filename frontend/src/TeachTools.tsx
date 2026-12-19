@@ -512,50 +512,57 @@ export type FieldSpec = {
   caption?: string
 }
 
+function computeField(sources: FieldSpec['sources'], nx: number, ny: number) {
+  let ex = 0, ey = 0, pot = 0
+  for (const s of sources) {
+    const dx = nx - s.x, dy = ny - s.y
+    const r2 = Math.max(0.0018, dx * dx + dy * dy)
+    const r = Math.sqrt(r2)
+    const mag = s.q / r2
+    ex += mag * (dx / r)
+    ey += mag * (dy / r)
+    pot += s.q / r
+  }
+  return { ex, ey, mag: Math.hypot(ex, ey), pot }
+}
+
 export function FieldExplorer({ spec }: { spec: FieldSpec }) {
   const ref = useRef<HTMLCanvasElement>(null)
   const [probe, setProbe] = useState<{ x: number; y: number }>({ x: 0.5, y: 0.34 })
-  const sources = spec.sources ?? []
-
-  const fieldAt = (nx: number, ny: number) => {
-    let ex = 0, ey = 0, pot = 0
-    for (const s of sources) {
-      const dx = nx - s.x, dy = ny - s.y
-      const r2 = Math.max(0.0018, dx * dx + dy * dy)
-      const r = Math.sqrt(r2)
-      const mag = s.q / r2
-      ex += mag * (dx / r)
-      ey += mag * (dy / r)
-      pot += s.q / r
-    }
-    return { ex, ey, mag: Math.hypot(ex, ey), pot }
-  }
+  const sources = spec.sources
 
   useEffect(() => {
-    const c = ref.current; if (!c || !sources.length) return
+    const c = ref.current; if (!c || !sources?.length) return
     const ctx = c.getContext('2d'); if (!ctx) return
     const W = c.width, H = c.height
     ctx.clearRect(0, 0, W, H)
+    const cs = getComputedStyle(document.documentElement)
+    const cInk = cs.getPropertyValue('--ink').trim() || '#18241C'
+    const cPaper = cs.getPropertyValue('--paper').trim() || '#FDFCF9'
+    const cAccent = cs.getPropertyValue('--ed-accent').trim() || '#2D6A4F'
 
     // Draw vector grid
     const cols = 16, rows = 9
     for (let gx = 0; gx < cols; gx++) {
       for (let gy = 0; gy < rows; gy++) {
         const nx = (gx + 0.5) / cols, ny = (gy + 0.5) / rows
-        const { ex, ey, mag } = fieldAt(nx, ny)
+        const { ex, ey, mag } = computeField(sources, nx, ny)
         if (mag < 0.01) continue
         const len = Math.min(14, 4 + Math.log1p(mag * 0.4) * 4.5)
         const ang = Math.atan2(ey, ex)
         const px = nx * W, py = ny * H
         const tx = px + Math.cos(ang) * len, ty = py + Math.sin(ang) * len
-        ctx.strokeStyle = 'rgba(45, 106, 79, 0.48)'
+        ctx.save()
+        ctx.globalAlpha = 0.5
+        ctx.strokeStyle = cAccent
         ctx.lineWidth = 1.4
         ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(tx, ty); ctx.stroke()
         ctx.beginPath()
         ctx.moveTo(tx, ty)
         ctx.lineTo(tx - 4 * Math.cos(ang - 0.5), ty - 4 * Math.sin(ang - 0.5))
         ctx.lineTo(tx - 4 * Math.cos(ang + 0.5), ty - 4 * Math.sin(ang + 0.5))
-        ctx.closePath(); ctx.fillStyle = 'rgba(45, 106, 79, 0.55)'; ctx.fill()
+        ctx.closePath(); ctx.fillStyle = cAccent; ctx.fill()
+        ctx.restore()
       }
     }
 
@@ -564,25 +571,25 @@ export function FieldExplorer({ spec }: { spec: FieldSpec }) {
       const px = s.x * W, py = s.y * H
       ctx.beginPath(); ctx.arc(px, py, 13, 0, Math.PI * 2)
       ctx.fillStyle = s.q >= 0 ? '#B85D3B' : '#2B5B84'
-      ctx.fill(); ctx.strokeStyle = '#FDFCF9'; ctx.lineWidth = 2; ctx.stroke()
+      ctx.fill(); ctx.strokeStyle = cPaper; ctx.lineWidth = 2; ctx.stroke()
       ctx.fillStyle = '#fff'; ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
       ctx.fillText(s.label ?? (s.q >= 0 ? '+q' : '−q'), px, py)
     }
 
     // Draw test probe & force vector
-    const pf = fieldAt(probe.x, probe.y)
+    const pf = computeField(sources, probe.x, probe.y)
     const px = probe.x * W, py = probe.y * H
     const plen = Math.min(48, 12 + Math.log1p(pf.mag) * 10)
     const pang = Math.atan2(pf.ey, pf.ex)
     const tx = px + Math.cos(pang) * plen, ty = py + Math.sin(pang) * plen
-    ctx.strokeStyle = '#18241C'; ctx.lineWidth = 2.4
+    ctx.strokeStyle = cInk; ctx.lineWidth = 2.4
     ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(tx, ty); ctx.stroke()
     ctx.beginPath(); ctx.arc(px, py, 5.5, 0, Math.PI * 2)
-    ctx.fillStyle = '#2D6A4F'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke()
+    ctx.fillStyle = cAccent; ctx.fill(); ctx.strokeStyle = cPaper; ctx.lineWidth = 1.5; ctx.stroke()
   }, [sources, probe])
 
-  if (!sources.length) return null
-  const pf = fieldAt(probe.x, probe.y)
+  if (!sources?.length) return null
+  const pf = computeField(sources, probe.x, probe.y)
   const move = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (e.buttons !== 1 && e.type === 'pointermove') return
     const r = e.currentTarget.getBoundingClientRect()

@@ -28,7 +28,27 @@ _NAMES = {
 }
 
 
+_UNICODE_MATH = str.maketrans({
+    "−": "-", "–": "-", "—": "-", "×": "*", "·": "*", "÷": "/",
+    "π": "pi", "θ": "theta", "ω": "omega", "∞": "oo",
+    "α": "alpha", "β": "beta", "γ": "gamma", "μ": "mu", "φ": "phi",
+    "²": "**2", "³": "**3", "⁴": "**4", "⁵": "**5",
+    "½": "(1/2)", "¼": "(1/4)", "¾": "(3/4)",
+})
+
+
+def _normalize_math(s: str) -> str:
+    out = (s or "").translate(_UNICODE_MATH).strip()
+    # Turn √2 or √x into sqrt(2) / sqrt(x), and √(x+1) into sqrt(x+1)
+    out = re.sub(r"√\s*\(", "sqrt(", out)
+    out = re.sub(r"√\s*(\d+(?:\.\d+)?|[A-Za-z]+)", r"sqrt(\1)", out)
+    return out.replace("√", "sqrt")
+
+
 def _parse(s: str):
+    s = _normalize_math(s)
+    if not s:
+        raise ValueError('Empty math expression')
     s = s.strip().replace("−", "-").replace("×", "*").replace("÷", "/").replace("√", "sqrt")
     if len(s) > 300 or not _ALLOWED.match(s):
         raise ValueError("unsupported characters")
@@ -54,5 +74,20 @@ def check(expr: str | None, expected: str | None) -> bool | None:
         # numeric fallback for forms simplify can't reduce (e.g. different radical forms)
         val = complex(sp.N(diff))
         return abs(val) < 1e-9
+    except Exception:
+        return None
+
+
+def check_numeric(expr: str | None, expected: str | None, rel_tol: float = 0.02) -> bool | None:
+    """Physics/engineering numeric check allowing small constant differences (e.g. g=9.8 vs 9.81 vs 10)."""
+    exact = check(expr, expected)
+    if exact is True or not expr or not expected:
+        return exact
+    try:
+        a = complex(sp.N(_parse(expr)))
+        b = complex(sp.N(_parse(expected)))
+        if abs(a.imag) > 1e-6 or abs(b.imag) > 1e-6:
+            return abs(a - b) <= rel_tol * max(abs(b), 1.0)
+        return abs(a.real - b.real) <= rel_tol * max(abs(b.real), 1.0)
     except Exception:
         return None

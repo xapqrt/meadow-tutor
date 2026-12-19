@@ -252,18 +252,44 @@ def plan(minutes: int) -> dict:
 
 
 # ---------------- search ----------------
+def _sync_msg_fts(con) -> None:
+    con.execute("CREATE VIRTUAL TABLE IF NOT EXISTS messages_fts USING fts5(text, msg_id UNINDEXED)")
+    last = con.execute("SELECT COALESCE(MAX(CAST(msg_id AS INTEGER)), 0) FROM messages_fts").fetchone()[0]
+    rows = con.execute("SELECT id, text FROM messages WHERE id > ? AND kind IN ('text','turn')", (last,)).fetchall()
+    if rows:
+        con.executemany("INSERT INTO messages_fts(text, msg_id) VALUES(?, ?)",
+                        [(re.sub(r"```[\s\S]*?```", " ", r["text"]), r["id"]) for r in rows])
+        con.commit()
+
+
 def search(q: str, limit: int = 30) -> list[dict]:
     q = q.strip()
     if len(q) < 2:
         return []
     con = db()
+    rows = []
+    tokens = re.findall(r"[A-Za-z0-9_]+", q)
+    if tokens:
+        try:
+            _sync_msg_fts(con)
+            fts_q = " ".join(f'"{t}"*' for t in tokens[:6])
+            rows = con.execute(
+                "SELECT m.id, m.doc_id, m.role, m.text, m.ts, d.chapter "
+                "FROM messages_fts f JOIN messages m ON m.id=f.msg_id JOIN documents d ON d.id=m.doc_id "
+                "WHERE messages_fts MATCH ? ORDER BY bm25(messages_fts), m.ts DESC LIMIT ?",
+                (fts_q, limit),
+            ).fetchall()
+        except Exception:
+            rows = []
+    if not rows:
+        rows = con.execute("SELECT m.id, m.doc_id, m.role, m.text, m.ts, d.chapter FROM messages m JOIN documents d ON d.id=m.doc_id "
+                           "WHERE m.kind IN ('text','turn') AND m.text LIKE ? ORDER BY m.ts DESC LIMIT ?", (f"%{q}%", limit)).fetchall()
     out = []
-    for r in con.execute("SELECT m.id, m.doc_id, m.role, m.text, m.ts, d.chapter FROM messages m JOIN documents d ON d.id=m.doc_id "
-                         "WHERE m.kind IN ('text','turn') AND m.text LIKE ? ORDER BY m.ts DESC LIMIT ?", (f"%{q}%", limit)):
+    for r in rows:
         text = re.sub(r"```[\s\S]*?```", " ", r["text"])
         i = text.lower().find(q.lower())
         if i < 0:
-            continue
+            i = next((text.lower().find(t.lower()) for t in tokens if t.lower() in text.lower()), 0)
         out.append({"msg_id": r["id"], "doc_id": r["doc_id"], "chapter": r["chapter"], "role": r["role"], "ts": r["ts"],
                     "snippet": ("…" if i > 60 else "") + text[max(0, i - 60):i + 120].strip() + "…"})
     return out

@@ -4,7 +4,6 @@ from __future__ import annotations
 import asyncio
 import json
 import re
-import subprocess
 import sys
 import time
 from pathlib import Path
@@ -12,8 +11,7 @@ from pathlib import Path
 from . import fmt, library, llm, pedagogy as P, verify
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-OCR_PY = ROOT / "ocr" / ".venv" / "bin" / "python"
-OCR_WORKER = Path(__file__).resolve().parent / "ocr_worker.py"
+
 
 EXTRA_SCHEMA = """
 CREATE TABLE IF NOT EXISTS lessons(
@@ -63,24 +61,21 @@ def db():
 
 # ---------------- OCR ----------------
 # Pass 1 (instant): fastocr reads pages with no text layer via Apple Vision, in seconds.
-# Pass 2 (quality): ONE PaddleOCR-VL worker upgrades pages, most important first (see ocr_worker.py).
-_quality: subprocess.Popen | None = None
+# Pass 2 (quality): Gemini reads the page images and writes the maths as LaTeX, most important first (cloudocr.py).
 _UPGRADABLE = ("SELECT 1 FROM pages p JOIN documents d ON d.id=p.doc_id WHERE COALESCE(d.enabled,1)=1 AND d.ocr='yes' AND "
                "(p.clean IS NULL OR p.method='vision' OR (p.method='textlayer' AND p.garbled=1)) LIMIT 1")
 
 
 def kick_quality() -> None:
-    """Make sure the single quality worker is running while anything is left to upgrade (it exits when done)."""
-    global _quality
-    if _quality is not None and _quality.poll() is None:
-        return
-    if not OCR_PY.exists() or not db().execute(_UPGRADABLE).fetchone():
-        return
-    _quality = subprocess.Popen([str(OCR_PY), str(OCR_WORKER)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    """Make sure the quality pass is running while anything is left to upgrade (it stops when done)."""
+    from . import cloudocr
+    if db().execute(_UPGRADABLE).fetchone():
+        cloudocr.start()
 
 
 def _quality_running() -> bool:
-    return _quality is not None and _quality.poll() is None
+    from . import cloudocr
+    return cloudocr.running()
 
 
 async def ensure_ocr(doc_id: int, lo: int, hi: int) -> None:
@@ -131,15 +126,10 @@ def set_ocr(doc_id: int, yes: bool) -> None:
 
 def stop_ocr(doc_id: int) -> None:
     """Stop reading one document: its Vision pass now, and the quality worker unless another document wants it."""
-    global _quality
-    from . import fastocr
+    from . import cloudocr, fastocr
     fastocr.stop(doc_id)
     if not db().execute(_UPGRADABLE).fetchone():
-        if _quality is not None and _quality.poll() is None:
-            _quality.terminate()
-        _quality = None
-        # a worker started before a restart isn't ours to hold, but it is still ours to stop
-        subprocess.run(["/usr/bin/pkill", "-f", str(OCR_WORKER)], capture_output=True)
+        cloudocr.stop()
 
 
 def start_background_ocr(doc_id: int) -> None:

@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { BookOpen, Bot, Check, CheckCheck, PencilLine, Sprout, StickyNote, ChevronDown, ChevronLeft, ChevronRight, FileText, House, Focus, Maximize2, Minimize2, PanelLeft, PanelRight, Plus, Settings2, X } from 'lucide-react'
-import { api, teachStream, type Ledger, type NowLearning, type Source, type TeacherCfg } from './api'
+import { api, teachStream, type Ledger, type NowLearning, type OvernightSession, type Source, type TeacherCfg } from './api'
 import { T, subjectColor } from './copy'
 import { confetti, Flashcards, MindMap, Quiz, StudioPanel } from './Studio'
 import type { Chapter, Doc, Goal, Settings, Sheet } from './types'
@@ -9,10 +9,11 @@ import { CiteContext, Md } from './Md'
 import { MistakesView, SheetPane, masteryColor } from './Panels'
 import { SessionPill } from './Widgets'
 import { ExamView, Today, type TodayData } from './Today'
-import { Review } from './Review'
+const Review = lazy(() => import('./Review').then((m) => ({ default: m.Review })))
 import { ChatThread, type Entry, type Img } from './Chat'
+const StageMode = lazy(() => import('./StageMode').then((m) => ({ default: m.StageMode })))
 import { Toaster, toast } from 'sonner'
-import { Palette } from './Palette'
+const Palette = lazy(() => import('./Palette').then((m) => ({ default: m.Palette })))
 
 const DEFAULTS: Settings = { left: true, leftW: 280, rightW: 400, font: 'serif', size: 19, accent: 'auto', focus: false, grid: false, theme: 'meadow', motion: true, celebrate: true }
 
@@ -61,6 +62,8 @@ export default function App() {
   const opened = useRef<Set<number>>(new Set())
   const [images, setImages] = useState<Img[]>([])
   const [agentMode, setAgentMode] = useState(false)
+  const [stageMode, setStageMode] = useState(true)
+  const [prepared, setPrepared] = useState<OvernightSession | null>(null)
   const [palette, setPalette] = useState(false)
   const pendingAsk = useRef<string | null>(null)
   const [todayData, setTodayData] = useState<TodayData | null>(null)
@@ -73,14 +76,15 @@ export default function App() {
   const [awaiting, setAwaiting] = useState(false)  // the teacher just asked something: offer the sure / guessing chips
   const pendingJump = useRef<number | null>(null)
   const abortRef = useRef<AbortController | null>(null)
-  const celebrateRef = useRef(true)
-  celebrateRef.current = st.celebrate
+  const celebrateRef = useRef(st.celebrate)
+  useEffect(() => { celebrateRef.current = st.celebrate }, [st.celebrate])
   const doc = docs.find((d) => d.id === docId) ?? null
 
   const refresh = useCallback(() => {
     api.library().then(setDocs).catch(() => {})
     api.chapters().then(setChapters).catch(() => {})
   }, [])
+  useEffect(() => { api.overnightSession(docId ?? undefined).then((r) => setPrepared(r.session)).catch(() => {}) }, [docId])
   const refreshSide = useCallback((id: number) => {
     api.bootstrap(id).then((b) => {
       setCovered(b.covered)
@@ -140,7 +144,7 @@ export default function App() {
   const closeArtifact = () => { setSheet(null); setRight({ kind: tab }) }
 
   /* one teacher turn, streamed into the conversation */
-  const say = useCallback(async (id: number, message: string, imgs?: Img[], conf?: string | null) => {
+  const say = useCallback(async (id: number, message: string, imgs?: Img[], conf?: string | null, opts?: { stageMode?: boolean; stageState?: Record<string, unknown> }) => {
     const tk = k()
     setAwaiting(false)
     setBusy(true)
@@ -169,7 +173,7 @@ export default function App() {
         else if (ev.t === 'cts') setEntries((e) => [...e, ...ev.practice.items.slice(0, 1).map((item) => ({ key: k(), kind: 'cts' as const, item }))])
         else if (ev.t === 'sheet') { setEntries((e) => [...e, { key: k(), kind: 'sheet', id: ev.id, title: ev.title }]); api.getSheet(ev.id).then((x) => { setSheet(x); setRight({ kind: 'sheet' }); setShowRight(true) }) }
         else if (ev.t === 'note' || ev.t === 'error') setEntries((e) => [...e, { key: k(), kind: 'note', text: ev.text }])
-      }, ac.signal, imgs, conf)
+      }, ac.signal, imgs, conf, opts)
     } catch (err) {
       if (!ac.signal.aborted) setEntries((e) => [...e, { key: k(), kind: 'note', text: `Lost the connection to Gemini. ${(err as Error).message}` }])
     } finally {
@@ -253,6 +257,7 @@ export default function App() {
     }, 3000)
     return () => clearInterval(t)
   }, [entries, docId, refreshSide])
+  const openChapter = useCallback((id: number, v: View = 'chat') => { setDocId(id); setView(v); setSheet(null) }, [])
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const inInput = !!(e.target as HTMLElement)?.closest?.('input,textarea,[contenteditable="true"],math-field')
@@ -270,14 +275,13 @@ export default function App() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [right.kind, tab, palette, showSettings])
+  }, [right.kind, tab, palette, showSettings, st.left, chapters, setSt, openChapter])
   // Cmd/Ctrl+K opens quick actions
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setPalette((v) => !v) } }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
-  const openChapter = (id: number, v: View = 'chat') => { setDocId(id); setView(v); setSheet(null) }
   const jump = (msgId: number) => {
     setView('chat')
     setTimeout(() => document.getElementById(`m${msgId}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50)
@@ -338,14 +342,14 @@ export default function App() {
     <div className={`app nb ${st.focus ? 'focus' : ''} ${st.grid ? 'grid' : ''} ${st.motion ? '' : 'still'}`} data-theme={st.theme}
       style={{ '--accent': accent, '--read': st.font === 'serif' ? 'var(--serif)' : 'var(--sans)', '--size': st.size + 'px', '--lw': st.left && !st.focus ? st.leftW + 'px' : '0px', '--rw': st.rightW + 'px', gridTemplateColumns: cols } as React.CSSProperties}>
       {pendingFiles && <NewChapterDialog files={pendingFiles} subjects={[...new Set(chapters.map((c) => c.subject).filter((x): x is string => !!x))]} onCancel={() => setPendingFiles(null)} onCreate={(n, sub, gl) => createChapter(pendingFiles, n, sub, gl)} />}
-      {palette && <Palette chapters={chapters} doc={doc} onClose={() => setPalette(false)}
+      {palette && <Suspense fallback={null}><Palette chapters={chapters} doc={doc} onClose={() => setPalette(false)}
         onOpen={(id) => openChapter(id)} onHome={() => { setView('home'); refreshToday() }}
         onAgent={(task) => { if (doc) { setView('chat'); startJob(doc.id, task) } }}
         onAsk={(text) => { if (doc) { setView('chat'); say(doc.id, text) } }}
         onStudio={() => { setShowRight(true); setRight({ kind: 'studio' }) }}
         onUpload={() => document.getElementById('srcupload')?.click()}
         onNewChapter={() => document.getElementById('newchapter')?.click()} onTheme={(theme) => setSt({ theme })}
-        onJump={(d, m) => { if (d === docId && view === 'chat') jump(m); else { pendingJump.current = m; openChapter(d) } }} />}  {/* inside the themed app, so it uses the app's colours */}
+        onJump={(d, m) => { if (d === docId && view === 'chat') jump(m); else { pendingJump.current = m; openChapter(d) } }} /></Suspense>}  {/* inside the themed app, so it uses the app's colours */}
       <input id="newchapter" type="file" accept="application/pdf" multiple hidden onChange={(e) => { newChapter(e.target.files); e.target.value = '' }} />
       {st.theme === 'meadow' && <Meadow />}
       {!st.focus && st.left && (
@@ -385,12 +389,12 @@ export default function App() {
                       </button>
                     </div>
                     {x.ocr.running ? (
-                      <div className="ocrask"><span>Reading with OCR uses your Mac's CPU.</span><button className="link" onClick={() => ocr(false)}>Stop</button></div>
+                      <div className="ocrask"><span>Gemini is reading the pages.</span><button className="link" onClick={() => ocr(false)}>Stop</button></div>
                     ) : work && x.ocr.choice !== 'no' ? (
-                      <div className="ocrask"><span>{left > 0 ? `Read ${left} scanned page${left > 1 ? 's' : ''} with OCR?` : `Sharpen the maths on ${x.ocr.upgrade} page${x.ocr.upgrade > 1 ? 's' : ''} with OCR?`} It runs on your Mac and can warm it up.</span>
+                      <div className="ocrask"><span>{left > 0 ? `Read ${left} scanned page${left > 1 ? 's' : ''}?` : `Sharpen the maths on ${x.ocr.upgrade} page${x.ocr.upgrade > 1 ? 's' : ''}?`} Gemini reads the page images, so your Mac stays cool. About a minute.</span>
                         <button className="link" onClick={() => ocr(true)}>Read</button><button className="link" onClick={() => ocr(false)}>Not now</button></div>
                     ) : work ? (
-                      <div className="ocrask quiet"><button className="link" onClick={() => ocr(true)}>Read with OCR</button></div>
+                      <div className="ocrask quiet"><button className="link" onClick={() => ocr(true)}>Read the pages</button></div>
                     ) : null}
                     </div>
                   )
@@ -446,8 +450,8 @@ export default function App() {
               }} />
           )}
           {view === 'review' && (
-            <Review onExit={() => { setView('home'); refreshToday() }}
-              onDiscuss={(id, text) => { pendingAsk.current = text; openChapter(id) }} />
+            <Suspense fallback={null}><Review onExit={() => { setView('home'); refreshToday() }}
+              onDiscuss={(id, text) => { pendingAsk.current = text; openChapter(id) }} /></Suspense>
           )}
           {view === 'exam' && exam && (
             <ExamView exam={exam} onExit={() => { setExam(null); setView('home'); refreshToday() }}
@@ -455,7 +459,18 @@ export default function App() {
           )}
           {view === 'mistakes' && docId != null && <div className="convo"><button className="link" onClick={() => setView('chat')}>Back to the lesson</button><MistakesView docId={docId} /></div>}
         </div>}
-        {view === 'chat' && doc && (
+        {view === 'chat' && doc && stageMode && (
+          <Suspense fallback={null}><StageMode
+            docId={doc.id}
+            chapter={doc.chapter ?? doc.name}
+            entries={entries}
+            busy={busy}
+            prepared={prepared?.doc_id === doc.id ? prepared : null}
+            onSend={(text, opts) => { if (!busy) say(doc.id, text, undefined, null, opts) }}
+            onExitStage={() => setStageMode(false)}
+          /></Suspense>
+        )}
+        {view === 'chat' && doc && !stageMode && (
           <ChatThread entries={entries} busy={busy} onSend={send} onCancel={() => abortRef.current?.abort()}
             images={images} setImages={setImages} agentMode={agentMode} setAgentMode={setAgentMode} docId={doc.id}
             confidence={confidence} setConfidence={setConfidence} awaiting={awaiting && !busy}
@@ -464,7 +479,7 @@ export default function App() {
             onRepaired={(key, text) => setEntries((e) => e.map((x) => (x.key === key && x.kind === 'teacher' ? { ...x, text } : x)))}
             onAnswer={(t, c) => { if (!busy) { say(doc.id, t, images, c); setImages([]) } }}
             onOpenSheet={(id) => api.getSheet(id).then((x) => { setSheet(x); setRight({ kind: 'sheet' }); setShowRight(true) })}
-            header={<header className="chhead"><span>{doc.subject}</span><h1>{doc.chapter}</h1>{now && <NowCard now={now} />}</header>} />
+            header={<header className="chhead"><div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><span>{doc.subject}</span><button type="button" className="v2-pill-btn" onClick={() => setStageMode(true)}>Interactive stage</button></div><h1>{doc.chapter}</h1>{now && <NowCard now={now} />}</header>} />
         )}
       </main>
 

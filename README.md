@@ -32,7 +32,7 @@ editing, `npx vite` still works on :5173.
 ## What runs where
 - `backend/app/teacher.py` teacher turns (streamed), `curriculum.py` chapter map / CTS bank / mastery gate, `agent.py` agent jobs (write-sandboxed),
   `animate.py` + `manim/templates.py` Manim videos (cached in `data/anim`), `exam.py` timed tests, `llm.py` warm Gemini session.
-- OCR: PaddleOCR-VL on MLX (`ocr/`), one page at a time in the background.
+- OCR (only after you say yes, per PDF): Apple Vision reads scanned pages on-device in seconds, then Gemini reads the page images and writes the maths as LaTeX. Nothing heavy runs on the Mac.
 - Quality check: `cd backend && .venv/bin/python -m evals.run_eval --doc 3 --turns 4` (runs on a copy of the database).
 
 ## Tests
@@ -78,6 +78,6 @@ Not in the repo (kept local on purpose): `data/` (the SQLite database with chats
 all PDFs, the Python virtualenvs, `node_modules`, the built `frontend/dist`, rendered videos and the OCR model.
 - Backend: `cd backend && uv venv && uv pip install -r requirements.txt` (or the deps in `pyproject.toml`), needs the
   Antigravity CLI `agy` logged in for Gemini. Frontend: `cd frontend && npm install && npm run build`.
-- Manim (`manim/.venv`) needs TinyTeX; OCR (`ocr/.venv`) is PaddleOCR-VL on MLX (Apple Silicon).
+- Manim (`manim/.venv`) needs TinyTeX; OCR needs only the Vision tool in `ocr/` (built on first use).
 - The backend tests copy `data/tutor.db` and expect a chapter with id 3 (see `backend/tests/conftest.py`); on a fresh clone the conftest seeds a synthetic database (two chapters, ideas, a question
   bank, answer keys and a cached animation), so the suite runs with no developer data. Frontend tests: `npm test`.

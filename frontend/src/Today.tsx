@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'motion/react'
 import { ArrowRight, Clock, Flame, Gauge, Mail, Plus, Repeat, Route, Target, Timer, TriangleAlert, Trophy, X } from 'lucide-react'
-import { api, type Insights, type SessionPlan } from './api'
+import { api, type Insights, type OvernightSession, type SessionPlan } from './api'
 import { Garden } from './Garden'
 import { T } from './copy'
 import { GoalPanel } from './Widgets'
@@ -29,7 +29,9 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
   const [busy, setBusy] = useState(false)
   const [ins, setIns] = useState<Insights | null>(null)
   const [letterOpen, setLetterOpen] = useState(true)
-  useEffect(() => { api.insights().then(setIns).catch(() => {}) }, [data])
+  const [overnight, setOvernight] = useState<OvernightSession | null>(null)
+  const [prepping, setPrepping] = useState(false)
+  useEffect(() => { api.insights().then(setIns).catch(() => {}); api.overnightSession().then((r) => setOvernight(r.session)).catch(() => {}) }, [data])
   if (!data) return <div className="today"><p className="muted">{T.loadingDesk}</p></div>
   const hello = T.hello()
   const max = Math.max(1, ...data.week.map((w) => w.right))
@@ -57,6 +59,29 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
         )}
         </div>
       </header>
+      <div className="ed-strip">
+        {overnight ? (
+          <>
+            <div>
+              <span className="ed-kicker">Pre-compiled overnight session</span>
+              <strong>{overnight.chapter} · {overnight.target_idea}</strong>
+              <p className="muted">{overnight.lab.hook} ({overnight.lab.minutes} min · X-Ray + Break-It-First Lab + Radar pre-compiled)</p>
+            </div>
+            <button type="button" className="btn primary" onClick={() => onOpen(overnight.doc_id)}>Launch Stage →</button>
+          </>
+        ) : (
+          <>
+            <div>
+              <span className="ed-kicker">Overnight study director</span>
+              <strong>Pre-compile your next 0ms interactive session</strong>
+              <p className="muted">Builds your X-Ray probes, Break-It-First JSX lab, Voice Director script, and Formula DAG ahead of time.</p>
+            </div>
+            <button type="button" className="btn" disabled={prepping} onClick={() => { setPrepping(true); api.overnightPrepare().then((r) => { setOvernight(r.session); setPrepping(false) }).catch(() => setPrepping(false)) }}>
+              {prepping ? 'Compiling…' : 'Pre-Compile Now'}
+            </button>
+          </>
+        )}
+      </div>
 
       {(() => {
         const nextChap = data.chapters.find((c) => c.next) ?? data.chapters[0]

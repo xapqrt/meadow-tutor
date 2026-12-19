@@ -7,6 +7,7 @@ import { Md, Tex } from './Md'
 import { SOL_END, SOL_START } from './docnav'
 const Diagram = lazy(() => import('./Diagram').then((m) => ({ default: m.Diagram })))
 import { SimFrame } from './Sim'
+const StageUI = lazy(() => import('./StageUI').then((m) => ({ default: m.StageUI })))
 import { ManimVideo } from './Manim'
 import { QuestionCard, answered, splitOptions, type Expect } from './QuestionCard'
 import { KINDS, StructuredCard, cardDone, type CardExpect } from './Cards'
@@ -19,6 +20,7 @@ type Seg =
   | { k: 'choices'; options: string[] }
   | { k: 'sheet' }
   | { k: 'sim'; code: string }
+  | { k: 'ui'; code: string }
   | { k: 'manim'; spec: Record<string, unknown> }
   | { k: 'anatomy'; spec: AnatomySpec }
   | { k: 'morph'; spec: MorphSpec }
@@ -48,6 +50,7 @@ export function parse(text: string): Seg[] {
     else if (kind === 'steps') { const s = json<{ steps: { say: string; latex?: string }[] }>(body); if (s?.steps) out.push({ k: 'steps', steps: s.steps }) }
     else if (kind === 'choices') { const c = json<{ options: string[] }>(body); if (c?.options) out.push({ k: 'choices', options: c.options }) }
     else if (kind === 'sheet') out.push({ k: 'sheet' })
+    else if (kind === 'ui' || kind === 'jsx') out.push({ k: 'ui', code: body })
     else if (kind === 'sim' || kind === 'html') out.push({ k: 'sim', code: body })
     else if (kind === 'manim') { const m = json<Record<string, unknown>>(body); if (m) out.push({ k: 'manim', spec: m }) }
     else if (kind === 'anatomy') { const a = json<AnatomySpec>(body); if (a?.parts) out.push({ k: 'anatomy', spec: a }) }
@@ -114,6 +117,7 @@ export function TeacherTurn({ text, live, latest, onPick, docId, onAnswer, msgId
         if (s.k === 'steps') return <Steps key={i} steps={s.steps} />
         if (s.k === 'choices') return card ? null : <Choices key={i} options={s.options} enabled={latest && !live} onPick={onPick} />  // the card has the tiles
         if (s.k === 'sheet') return null
+        if (s.k === 'ui') return <Suspense key={'ui' + i} fallback={<div className="mui-streaming">Loading stage…</div>}><StageUI code={s.code} live={live} onAsk={latest ? (t) => onPick(t) : undefined} /></Suspense>
         if (s.k === 'sim') return <SimFrame key={'sim' + s.code.length + s.code.slice(0, 40)} code={s.code} onSay={latest ? (t) => onPick(t) : undefined} />
         if (s.k === 'anatomy') return <EquationAnatomy key={i} spec={s.spec} />
         if (s.k === 'morph') return <StepMorph key={i} spec={s.spec} />

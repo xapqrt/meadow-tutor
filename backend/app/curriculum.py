@@ -141,16 +141,41 @@ Q_SCHEMA = {"type": "object", "properties": {"questions": {"type": "array", "ite
     "required": ["page", "label", "text", "concept", "difficulty"]}}}, "required": ["questions"]}
 
 
-async def build_bank(cts_doc: int, chapter_doc: int) -> None:
+_EXAMPLE_PAGE_RE = re.compile(
+    r"\b(illustration|example|try yourself|in-chapter|check point|exercise|practice)\b",
+    re.IGNORECASE,
+)
+
+
+async def build_bank(cts_doc: int, chapter_doc: int, source_kind: str | None = None) -> None:
     con = db()
+    if source_kind is None:
+        drow = con.execute("SELECT kind FROM documents WHERE id=?", (cts_doc,)).fetchone()
+        source_kind = drow["kind"] if drow and drow["kind"] else "cts"
     names = [c["name"] for c in concept_map(chapter_doc)] or ["(no map yet)"]
-    rows = con.execute("SELECT n, clean FROM pages WHERE doc_id=? AND clean IS NOT NULL ORDER BY n", (cts_doc,)).fetchall()
+    rows = con.execute("SELECT n, COALESCE(clean, text) AS clean FROM pages WHERE doc_id=? AND COALESCE(clean, text) IS NOT NULL ORDER BY n", (cts_doc,)).fetchall()
+    if source_kind == "module":
+        rows = [r for r in rows if _EXAMPLE_PAGE_RE.search(r["clean"] or "")]
     con.execute("DELETE FROM questions WHERE doc_id=?", (cts_doc,))
     con.execute("DELETE FROM built WHERE doc_id=? AND what='needs'", (chapter_doc,))  # question ids change: re-tag
     con.commit()  # never hold a write lock across a model call
     for i in range(0, len(rows), 6):  # small chunks keep extraction accurate
         chunk = "\n\n".join(f"[page {r['n']}]\n{r['clean']}" for r in rows[i:i + 6])
-        prompt = ("Extract EVERY question from these practice-sheet pages. For each: the page it is on, its label "
+        if source_kind == "solution":
+            lead = (
+                "Extract standalone practice questions from these workbook / solutions PDF pages. "
+                "Some entries have a question followed by its solution; omit the solution from `text` so the student can solve it fresh. "
+                "Skip bare answer-only lines with no usable problem statement; if a solution clearly contains the full problem setup/data, "
+                "write a clean question statement for it. "
+            )
+        elif source_kind == "module":
+            lead = (
+                "Extract ONLY the worked Illustration / Example / In-chapter / Exercise questions from these module pages "
+                "(do NOT invent questions from theory paragraphs). Omit the worked solution from `text`. "
+            )
+        else:
+            lead = "Extract EVERY question from these practice-sheet pages. "
+        prompt = (lead + "For each: the page it is on, its label "
                   "(e.g. 'Q7' or '12'), the full question text with $LaTeX$, options if MCQ, difficulty 1 (direct) "
                   "2 (two-step) 3 (JEE Advanced level), and which concept it tests, chosen from this list: "
                   + "; ".join(names) + "\n\n" + chunk)
@@ -205,13 +230,19 @@ def ensure_built(doc_id: int) -> list[str]:
     b = con.execute("SELECT pages FROM built WHERE doc_id=? AND what='map'", (doc_id,)).fetchone()
     if read and (not b or read >= b["pages"] * 1.25 + 4):
         jobs.append(("map", doc_id, plan_chapter(doc_id)))
-    for d in sources.chapter_docs(con, doc_id, enabled_only=True):
-        if d["kind"] != "cts":
-            continue
+    ch_docs = sources.chapter_docs(con, doc_id, enabled_only=True)
+    has_cts = any(d["kind"] == "cts" for d in ch_docs)
+    for d in ch_docs:
+        if has_cts:
+            if d["kind"] != "cts":
+                continue
+        else:
+            if d["kind"] not in ("solution", "module"):
+                continue
         p = tutor.ocr_progress(d["id"])
         bb = con.execute("SELECT pages FROM built WHERE doc_id=? AND what='bank'", (d["id"],)).fetchone()
         if p["done"] and p["done"] == p["total"] and not bb:  # every page readable: index the questions now
-            jobs.append(("bank", d["id"], build_bank(d["id"], doc_id)))
+            jobs.append(("bank", d["id"], build_bank(d["id"], doc_id, source_kind=d["kind"])))
     from . import ledger, style  # what each idea needs to be taught, and what each question needs
     if b and not jobs and not style.get(doc_id):  # the chapter's own notation and answer style
         jobs.append(("style", doc_id, style.ensure(doc_id)))

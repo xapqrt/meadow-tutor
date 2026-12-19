@@ -6,6 +6,7 @@ import '@fontsource-variable/nunito'
 import '@fontsource-variable/newsreader'
 import 'katex/dist/katex.min.css'
 import './index.css'
+import './App.css'  // the Stage, Drill and lab instruments
 import App from './App.tsx'
 import { ErrorBoundary } from './ErrorBoundary'
 

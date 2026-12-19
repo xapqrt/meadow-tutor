@@ -23,4 +23,11 @@ def test_no_ocr_without_a_yes(monkeypatch):
 
 def test_quality_worker_only_reads_documents_with_a_yes():
     assert "d.ocr='yes'" in tutor._UPGRADABLE
-    assert "d.ocr = 'yes'" in Path(tutor.OCR_WORKER).read_text()
+    from app import cloudocr
+    assert "d.ocr = 'yes'" in cloudocr.NEXT
+
+
+def test_reply_is_cut_back_into_pages():
+    from app import cloudocr
+    reply = "=== PAGE 1 ===\nfirst $K_c$\n\n=== PAGE 3 ===\nthird"
+    assert cloudocr.split_pages(reply, 3) == ["first $K_c$", "", "third"]
