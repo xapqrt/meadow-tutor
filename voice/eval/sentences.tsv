@@ -1,0 +1,25 @@
+id	category	text	tts_hi	jee_terms	hindi_words
+h01	hinglish	yaar ye Kc wala formula samajh nahi aaya, Q aur K mein kya difference hai	यार ये Kc वाला formula समझ नहीं आया, Q और K में क्या difference है	Kc,Q,K	yaar,ye,wala,samajh,nahi,aaya,aur,mein,kya,hai
+h02	hinglish	bhai mujhe ICE table wala method samjhao	भाई मुझे ICE table वाला method समझाओ	ICE table	bhai,mujhe,wala,samjhao
+h03	hinglish	Le Chatelier principle mein pressure badhane pe kya hota hai	Le Chatelier principle में pressure बढ़ाने पे क्या होता है	Le Chatelier	mein,badhane,pe,kya,hota,hai
+h04	hinglish	ye degree of dissociation alpha kaise nikalte hain	ये degree of dissociation alpha कैसे निकालते हैं	degree of dissociation,alpha	ye,kaise,nikalte,hain
+h05	hinglish	Kp equals Kc into RT ki power delta n hai na	Kp equals Kc into RT की power delta n है ना	Kp,Kc,RT,delta n	ki,hai,na
+h06	hinglish	ruko ruko, phir se batao	रुको रुको, फिर से बताओ		ruko,phir,se,batao
+h07	hinglish	haan samajh gaya, aage chalo	हाँ समझ गया, आगे चलो		haan,samajh,gaya,aage,chalo
+h08	hinglish	agar temperature badha de to exothermic reaction kidhar shift hoga	अगर temperature बढ़ा दे तो exothermic reaction किधर shift होगा	exothermic	agar,badha,de,to,kidhar,hoga
+h09	hinglish	is question mein NH3 ka partial pressure kaise calculate karein	इस question में NH3 का partial pressure कैसे calculate करें	NH3,partial pressure	is,mein,ka,kaise,karein
+h10	hinglish	Qc less than Kc ho to forward reaction tez hoti hai na	Qc less than Kc हो तो forward reaction तेज़ होती है ना	Qc,Kc	ho,to,tez,hoti,hai,na
+h11	hinglish	inert gas constant volume pe dalne se equilibrium change kyun nahi hota	inert gas constant volume पे डालने से equilibrium change क्यों नहीं होता	inert gas,equilibrium	pe,dalne,se,kyun,nahi,hota
+h12	hinglish	thoda slow bolo, mujhe van't Hoff equation wala step clear nahi hua	थोड़ा slow बोलो, मुझे van't Hoff equation वाला step clear नहीं हुआ	van't Hoff equation	thoda,bolo,mujhe,wala,nahi,hua
+e01	en_in	What is the difference between the reaction quotient Qc and the equilibrium constant Kc?	What is the difference between the reaction quotient Qc and the equilibrium constant Kc?	reaction quotient,Qc,equilibrium constant,Kc	
+e02	en_in	How does Le Chatelier principle predict the shift in an endothermic reaction?	How does Le Chatelier principle predict the shift in an endothermic reaction?	Le Chatelier,endothermic	
+e03	en_in	In the Haber process, how does high pressure affect the yield of NH3?	In the Haber process, how does high pressure affect the yield of NH3?	Haber process,NH3	
+e04	en_in	How do we write the Kp expression for the dissociation of N2O4?	How do we write the Kp expression for the dissociation of N2O4?	Kp,N2O4	
+e05	en_in	Explain the relation between Kp, Kc, and delta n g using the ideal gas law.	Explain the relation between Kp, Kc, and delta n g using the ideal gas law.	Kp,Kc,delta n g	
+e06	en_in	How is mole fraction used to find the partial pressure of each gas at equilibrium?	How is mole fraction used to find the partial pressure of each gas at equilibrium?	mole fraction,partial pressure,equilibrium	
+e07	en_in	Use the ICE table to calculate the equilibrium concentration of products for an exothermic reaction.	Use the ICE table to calculate the equilibrium concentration of products for an exothermic reaction.	ICE table,exothermic	
+e08	en_in	Derive the van't Hoff equation relating equilibrium constant K to enthalpy change.	Derive the van't Hoff equation relating equilibrium constant K to enthalpy change.	van't Hoff equation,equilibrium constant,enthalpy	
+c01	control	yes	yes		
+c02	control	nahi	नहीं		nahi
+c03	control	option B	option B	option B	
+c04	control	repeat	repeat		

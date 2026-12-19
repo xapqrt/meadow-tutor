@@ -1,0 +1,2826 @@
+{
+  "label": "final_verified",
+  "voices": [
+    "Aman",
+    "Lekha",
+    "Rishi",
+    "Samantha",
+    "Tara"
+  ],
+  "n_clips": 120,
+  "wer_pct": 10.61,
+  "err": 122,
+  "ref_words": 1150,
+  "jee_acc_pct": 93.17,
+  "jee_ok": 191,
+  "jee_n": 205,
+  "hi_acc_pct": 76.36,
+  "hi_ok": 252,
+  "hi_n": 330,
+  "indian_only": {
+    "wer_pct": 9.89,
+    "jee_acc_pct": 92.68,
+    "hi_acc_pct": 79.92,
+    "n_clips": 96
+  },
+  "avg_ms": 1300.6,
+  "avg_pp_ms": 1.28,
+  "peak_rss_mb": 2049.6,
+  "config": {
+    "post_correct": "True"
+  },
+  "n_context_terms": 45,
+  "by_voice": {
+    "Aman": {
+      "wer_pct": 8.7,
+      "jee_acc_pct": 92.68,
+      "hi_acc_pct": 81.82,
+      "avg_ms": 1223.9,
+      "n": 24,
+      "err": 20,
+      "ref": 230,
+      "jee_ok": 38,
+      "jee_n": 41,
+      "hi_ok": 54,
+      "hi_n": 66
+    },
+    "Lekha": {
+      "wer_pct": 8.26,
+      "jee_acc_pct": 87.8,
+      "hi_acc_pct": 87.88,
+      "avg_ms": 1276.2,
+      "n": 24,
+      "err": 19,
+      "ref": 230,
+      "jee_ok": 36,
+      "jee_n": 41,
+      "hi_ok": 58,
+      "hi_n": 66
+    },
+    "Rishi": {
+      "wer_pct": 11.3,
+      "jee_acc_pct": 100.0,
+      "hi_acc_pct": 69.7,
+      "avg_ms": 1316.8,
+      "n": 24,
+      "err": 26,
+      "ref": 230,
+      "jee_ok": 41,
+      "jee_n": 41,
+      "hi_ok": 46,
+      "hi_n": 66
+    },
+    "Samantha": {
+      "wer_pct": 13.48,
+      "jee_acc_pct": 95.12,
+      "hi_acc_pct": 62.12,
+      "avg_ms": 1317.4,
+      "n": 24,
+      "err": 31,
+      "ref": 230,
+      "jee_ok": 39,
+      "jee_n": 41,
+      "hi_ok": 41,
+      "hi_n": 66
+    },
+    "Tara": {
+      "wer_pct": 11.3,
+      "jee_acc_pct": 90.24,
+      "hi_acc_pct": 80.3,
+      "avg_ms": 1368.9,
+      "n": 24,
+      "err": 26,
+      "ref": 230,
+      "jee_ok": 37,
+      "jee_n": 41,
+      "hi_ok": 53,
+      "hi_n": 66
+    }
+  },
+  "by_category": {
+    "control": {
+      "wer_pct": 0.0,
+      "jee_acc_pct": 100.0,
+      "hi_acc_pct": 100.0,
+      "avg_ms": 1290.3,
+      "n": 20,
+      "err": 0,
+      "ref": 25,
+      "jee_ok": 5,
+      "jee_n": 5,
+      "hi_ok": 5,
+      "hi_n": 5
+    },
+    "en_in": {
+      "wer_pct": 2.96,
+      "jee_acc_pct": 96.19,
+      "hi_acc_pct": null,
+      "avg_ms": 1322.6,
+      "n": 40,
+      "err": 16,
+      "ref": 540,
+      "jee_ok": 101,
+      "jee_n": 105,
+      "hi_ok": 0,
+      "hi_n": 0
+    },
+    "hinglish": {
+      "wer_pct": 18.12,
+      "jee_acc_pct": 89.47,
+      "hi_acc_pct": 76.0,
+      "avg_ms": 1289.4,
+      "n": 60,
+      "err": 106,
+      "ref": 585,
+      "jee_ok": 85,
+      "jee_n": 95,
+      "hi_ok": 247,
+      "hi_n": 325
+    }
+  },
+  "items": [
+    {
+      "voice": "Aman",
+      "id": "h01",
+      "category": "hinglish",
+      "ref": "yaar ye Kc wala formula samajh nahi aaya, Q aur K mein kya difference hai",
+      "hyp": "Yaar ye Kc wala formula samajh nahi aaya Q or K me kya difference hai?",
+      "raw": "Yaar ye Kc waala formula samajh nahi aaya Q or K me kya difference hai?",
+      "wer": 0.067,
+      "err": 1,
+      "ref_len": 15,
+      "jee_miss": [],
+      "hi_miss": [
+        "aur"
+      ],
+      "ms": 1134.5,
+      "pp_ms": 1.75,
+      "duration_s": 4.238,
+      "corrections": [
+        {
+          "orig": "waala",
+          "new": "wala",
+          "reason": "lexicon",
+          "prob": 0.442
+        }
+      ]
+    },
+    {
+      "voice": "Aman",
+      "id": "h02",
+      "category": "hinglish",
+      "ref": "bhai mujhe ICE table wala method samjhao",
+      "hyp": "Bhai mujhe ice table wala matter samajh.",
+      "raw": "Bhai mujhe ice table wala matter samajhau.",
+      "wer": 0.286,
+      "err": 2,
+      "ref_len": 7,
+      "jee_miss": [],
+      "hi_miss": [
+        "samjhao"
+      ],
+      "ms": 1094.8,
+      "pp_ms": 1.71,
+      "duration_s": 2.456,
+      "corrections": [
+        {
+          "orig": "samajhau",
+          "new": "samajh",
+          "reason": "lexicon",
+          "prob": 0.612
+        }
+      ]
+    },
+    {
+      "voice": "Aman",
+      "id": "h03",
+      "category": "hinglish",
+      "ref": "Le Chatelier principle mein pressure badhane pe kya hota hai",
+      "hyp": "Le Chatelier's Principle mein pressure barhaane pe kya hota hai?",
+      "raw": "Le Chatelier Principle में pressure बढ़ाने पे क्या होता है?",
+      "wer": 0.1,
+      "err": 1,
+      "ref_len": 10,
+      "jee_miss": [],
+      "hi_miss": [
+        "badhane"
+      ],
+      "ms": 1230.1,
+      "pp_ms": 0.75,
+      "duration_s": 3.068,
+      "corrections": [
+        {
+          "orig": "Chatelier",
+          "new": "Chatelier's",
+          "reason": "chapter",
+          "prob": 0.498
+        }
+      ]
+    },
+    {
+      "voice": "Aman",
+      "id": "h04",
+      "category": "hinglish",
+      "ref": "ye degree of dissociation alpha kaise nikalte hain",
+      "hyp": "Ye degree of dissociation alpha kaise nikalte hain?",
+      "raw": "Yaai degree of dissociation alpha kaise nikalte hain?",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 8,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1134.8,
+      "pp_ms": 0.94,
+      "duration_s": 2.995,
+      "corrections": [
+        {
+          "orig": "Yaai",
+          "new": "Ye",
+          "reason": "lexicon",
+          "prob": 0.027
+        }
+      ]
+    },
+    {
+      "voice": "Aman",
+      "id": "h05",
+      "category": "hinglish",
+      "ref": "Kp equals Kc into RT ki power delta n hai na",
+      "hyp": "Kp equals Kc into RT ki power delta n hai na.",
+      "raw": "Kp equals Kc into RT ki power delta n hai na.",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 11,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1149.4,
+      "pp_ms": 0.28,
+      "duration_s": 3.241,
+      "corrections": []
+    },
+    {
+      "voice": "Aman",
+      "id": "h06",
+      "category": "hinglish",
+      "ref": "ruko ruko, phir se batao",
+      "hyp": "Ruko ruko, phir se batao.",
+      "raw": "Ruko ruko, phir se batao.",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 5,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1189.1,
+      "pp_ms": 0.61,
+      "duration_s": 1.791,
+      "corrections": []
+    },
+    {
+      "voice": "Aman",
+      "id": "h07",
+      "category": "hinglish",
+      "ref": "haan samajh gaya, aage chalo",
+      "hyp": "Haan samajh gaya, aage chalo.",
+      "raw": "Haan samajh gaya, aage chalo.",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 5,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1127.9,
+      "pp_ms": 1.11,
+      "duration_s": 2.006,
+      "corrections": []
+    },
+    {
+      "voice": "Aman",
+      "id": "h08",
+      "category": "hinglish",
+      "ref": "agar temperature badha de to exothermic reaction kidhar shift hoga",
+      "hyp": "Her temperature bada to exothermic reaction kidhar shift hoga?",
+      "raw": "Gher temperature bada to exothermic reaction kithar shift hooga?",
+      "wer": 0.3,
+      "err": 3,
+      "ref_len": 10,
+      "jee_miss": [],
+      "hi_miss": [
+        "agar",
+        "badha",
+        "de"
+      ],
+      "ms": 1164.4,
+      "pp_ms": 3.95,
+      "duration_s": 3.289,
+      "corrections": [
+        {
+          "orig": "Gher",
+          "new": "Her",
+          "reason": "lexicon",
+          "prob": 0.023
+        },
+        {
+          "orig": "kithar",
+          "new": "kidhar",
+          "reason": "lexicon",
+          "prob": 0.517
+        },
+        {
+          "orig": "hooga",
+          "new": "hoga",
+          "reason": "lexicon",
+          "prob": 0.542
+        }
+      ]
+    },
+    {
+      "voice": "Aman",
+      "id": "h09",
+      "category": "hinglish",
+      "ref": "is question mein NH3 ka partial pressure kaise calculate karein",
+      "hyp": "Is question mein NH3 ka facial pressure kaise calculate karein?",
+      "raw": "Is question mein NH3 ka fascial pressure kaise calculate karein?",
+      "wer": 0.1,
+      "err": 1,
+      "ref_len": 10,
+      "jee_miss": [
+        "partial pressure"
+      ],
+      "hi_miss": [],
+      "ms": 1166.9,
+      "pp_ms": 1.97,
+      "duration_s": 3.695,
+      "corrections": [
+        {
+          "orig": "fascial",
+          "new": "facial",
+          "reason": "lexicon",
+          "prob": 0.744
+        }
+      ]
+    },
+    {
+      "voice": "Aman",
+      "id": "h10",
+      "category": "hinglish",
+      "ref": "Qc less than Kc ho to forward reaction tez hoti hai na",
+      "hyp": "Qc less than Kc, H2 Forward Reaction Tez hoti hai na?",
+      "raw": "Qc less than Kc, Ho2 Forward Reaction Taz hoti hai na?",
+      "wer": 0.167,
+      "err": 2,
+      "ref_len": 12,
+      "jee_miss": [],
+      "hi_miss": [
+        "ho",
+        "to"
+      ],
+      "ms": 1199.7,
+      "pp_ms": 1.2,
+      "duration_s": 3.723,
+      "corrections": [
+        {
+          "orig": "Ho2",
+          "new": "H2",
+          "reason": "chapter",
+          "prob": 0.312
+        },
+        {
+          "orig": "Taz",
+          "new": "Tez",
+          "reason": "lexicon",
+          "prob": 0.697
+        }
+      ]
+    },
+    {
+      "voice": "Aman",
+      "id": "h11",
+      "category": "hinglish",
+      "ref": "inert gas constant volume pe dalne se equilibrium change kyun nahi hota",
+      "hyp": "inert gas Constant Volume, Palneze, Equilibrium Change, Q, nahi hota?",
+      "raw": "Inner Gas Constant Volume, Palneze, Equilibrium Change, Q, nahi hota?",
+      "wer": 0.333,
+      "err": 4,
+      "ref_len": 12,
+      "jee_miss": [],
+      "hi_miss": [
+        "pe",
+        "dalne",
+        "se",
+        "kyun"
+      ],
+      "ms": 1149.2,
+      "pp_ms": 0.65,
+      "duration_s": 4.054,
+      "corrections": [
+        {
+          "orig": "Inner Gas",
+          "new": "inert gas",
+          "reason": "alias",
+          "prob": 0.483
+        }
+      ]
+    },
+    {
+      "voice": "Aman",
+      "id": "h12",
+      "category": "hinglish",
+      "ref": "thoda slow bolo, mujhe van't Hoff equation wala step clear nahi hua",
+      "hyp": "Thoda slow bolo, mujhe van't half equation wala step keep nahi hua.",
+      "raw": "Thoda slow bolo, mujhe van't half equation wala step keer nahi hua.",
+      "wer": 0.167,
+      "err": 2,
+      "ref_len": 12,
+      "jee_miss": [
+        "van't Hoff equation"
+      ],
+      "hi_miss": [],
+      "ms": 1195.2,
+      "pp_ms": 2.2,
+      "duration_s": 3.689,
+      "corrections": [
+        {
+          "orig": "keer",
+          "new": "keep",
+          "reason": "lexicon",
+          "prob": 0.055
+        }
+      ]
+    },
+    {
+      "voice": "Aman",
+      "id": "e01",
+      "category": "en_in",
+      "ref": "What is the difference between the reaction quotient Qc and the equilibrium constant Kc?",
+      "hyp": "What is the difference between the reaction quotient A say and the equilibrium constant Kc?",
+      "raw": "What is the difference between the reaction quotient A say and the equilibrium constant Kc?",
+      "wer": 0.143,
+      "err": 2,
+      "ref_len": 14,
+      "jee_miss": [
+        "Qc"
+      ],
+      "hi_miss": [],
+      "ms": 1135.9,
+      "pp_ms": 1.23,
+      "duration_s": 4.419,
+      "corrections": []
+    },
+    {
+      "voice": "Aman",
+      "id": "e02",
+      "category": "en_in",
+      "ref": "How does Le Chatelier principle predict the shift in an endothermic reaction?",
+      "hyp": "How does Le Chatelier Principle predict the shift in an endothermic reaction?",
+      "raw": "How does Le Chatelier Principle predict the shift in an endothermic reaction?",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 12,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1179.0,
+      "pp_ms": 0.52,
+      "duration_s": 3.886,
+      "corrections": []
+    },
+    {
+      "voice": "Aman",
+      "id": "e03",
+      "category": "en_in",
+      "ref": "In the Haber process, how does high pressure affect the yield of NH3?",
+      "hyp": "In the Haber process how does high pressure affect the yield of NH3?",
+      "raw": "In the Haber process how does high pressure affect the yield of NH3?",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 13,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1156.6,
+      "pp_ms": 0.76,
+      "duration_s": 3.403,
+      "corrections": []
+    },
+    {
+      "voice": "Aman",
+      "id": "e04",
+      "category": "en_in",
+      "ref": "How do we write the Kp expression for the dissociation of N2O4?",
+      "hyp": "How do we write the Kp expression for the dissociation of N2O4?",
+      "raw": "How do we write the Kpp expression for the dissociation of N2O4?",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 12,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1290.7,
+      "pp_ms": 0.71,
+      "duration_s": 3.668,
+      "corrections": [
+        {
+          "orig": "Kpp",
+          "new": "Kp",
+          "reason": "alias",
+          "prob": 0.477
+        }
+      ]
+    },
+    {
+      "voice": "Aman",
+      "id": "e05",
+      "category": "en_in",
+      "ref": "Explain the relation between Kp, Kc, and delta n g using the ideal gas law.",
+      "hyp": "Explain the relation between Kp, Kc, and delta n g using the ideal gas law.",
+      "raw": "Explain the relation between Kpp, Kc, and Delta NG using the ideal gas law.",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 15,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1239.6,
+      "pp_ms": 0.6,
+      "duration_s": 4.908,
+      "corrections": [
+        {
+          "orig": "Kpp",
+          "new": "Kp",
+          "reason": "alias",
+          "prob": 0.53
+        },
+        {
+          "orig": "Delta NG",
+          "new": "delta n g",
+          "reason": "alias",
+          "prob": 0.104
+        }
+      ]
+    },
+    {
+      "voice": "Aman",
+      "id": "e06",
+      "category": "en_in",
+      "ref": "How is mole fraction used to find the partial pressure of each gas at equilibrium?",
+      "hyp": "How is mole fraction used to find the partial pressure of each gas at equilibrium?",
+      "raw": "How is mole fraction used to find the partial pressure of each gas at equilibrium?",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 15,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1568.5,
+      "pp_ms": 0.3,
+      "duration_s": 4.18,
+      "corrections": []
+    },
+    {
+      "voice": "Aman",
+      "id": "e07",
+      "category": "en_in",
+      "ref": "Use the ICE table to calculate the equilibrium concentration of products for an exothermic reaction.",
+      "hyp": "Use the ice table to calculate the equilibrium concentration of products for an exothermic reaction.",
+      "raw": "Use the ice table to calculate the equilibrium concentration of products for an exothermic reaction.",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 15,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1441.7,
+      "pp_ms": 0.76,
+      "duration_s": 5.128,
+      "corrections": []
+    },
+    {
+      "voice": "Aman",
+      "id": "e08",
+      "category": "en_in",
+      "ref": "Derive the van't Hoff equation relating equilibrium constant K to enthalpy change.",
+      "hyp": "Derive the Van't Hoff Equation relating equilibrium constant K2 enthalpy change.",
+      "raw": "Derive the Van't Hoff Equation relating equilibrium constant K2 enthalpy change.",
+      "wer": 0.167,
+      "err": 2,
+      "ref_len": 12,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1308.9,
+      "pp_ms": 2.04,
+      "duration_s": 4.157,
+      "corrections": []
+    },
+    {
+      "voice": "Aman",
+      "id": "c01",
+      "category": "control",
+      "ref": "yes",
+      "hyp": "Yes.",
+      "raw": "Yes.",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 1,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1309.6,
+      "pp_ms": 0.15,
+      "duration_s": 0.474,
+      "corrections": []
+    },
+    {
+      "voice": "Aman",
+      "id": "c02",
+      "category": "control",
+      "ref": "nahi",
+      "hyp": "Nahi.",
+      "raw": "Nahi.",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 1,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1367.3,
+      "pp_ms": 0.14,
+      "duration_s": 0.504,
+      "corrections": []
+    },
+    {
+      "voice": "Aman",
+      "id": "c03",
+      "category": "control",
+      "ref": "option B",
+      "hyp": "Option B.",
+      "raw": "Option B.",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 2,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1233.9,
+      "pp_ms": 0.42,
+      "duration_s": 0.624,
+      "corrections": []
+    },
+    {
+      "voice": "Aman",
+      "id": "c04",
+      "category": "control",
+      "ref": "repeat",
+      "hyp": "Repeat.",
+      "raw": "Repeat.",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 1,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1206.0,
+      "pp_ms": 0.34,
+      "duration_s": 0.526,
+      "corrections": []
+    },
+    {
+      "voice": "Lekha",
+      "id": "h01",
+      "category": "hinglish",
+      "ref": "yaar ye Kc wala formula samajh nahi aaya, Q aur K mein kya difference hai",
+      "hyp": "Yaar ye kaise wala formula samajh nahi aaya, for me kya difference hai?",
+      "raw": "Yaar ye kaisi wala formula samajh nahi aaya, q-or q-me kya difference hai?",
+      "wer": 0.267,
+      "err": 4,
+      "ref_len": 15,
+      "jee_miss": [
+        "Kc",
+        "Q",
+        "K"
+      ],
+      "hi_miss": [
+        "aur"
+      ],
+      "ms": 1288.5,
+      "pp_ms": 2.02,
+      "duration_s": 4.871,
+      "corrections": [
+        {
+          "orig": "kaisi",
+          "new": "kaise",
+          "reason": "lexicon",
+          "prob": 0.811
+        },
+        {
+          "orig": "q-or",
+          "new": "for",
+          "reason": "lexicon",
+          "prob": 0.713
+        },
+        {
+          "orig": "q-me",
+          "new": "me",
+          "reason": "lexicon",
+          "prob": 0.551
+        }
+      ]
+    },
+    {
+      "voice": "Lekha",
+      "id": "h02",
+      "category": "hinglish",
+      "ref": "bhai mujhe ICE table wala method samjhao",
+      "hyp": "Bhai, mujhe ICE Table wala method, s'mjhau.",
+      "raw": "Bhai, mujhe ICE Table wala method, s'mjhau.",
+      "wer": 0.143,
+      "err": 1,
+      "ref_len": 7,
+      "jee_miss": [],
+      "hi_miss": [
+        "samjhao"
+      ],
+      "ms": 1178.0,
+      "pp_ms": 1.8,
+      "duration_s": 2.865,
+      "corrections": []
+    },
+    {
+      "voice": "Lekha",
+      "id": "h03",
+      "category": "hinglish",
+      "ref": "Le Chatelier principle mein pressure badhane pe kya hota hai",
+      "hyp": "Le Chatelier's Principle mein Pressure barhaane pe kya hota hai?",
+      "raw": "Le Chatelier Principle में Pressure बढ़ाने पे क्या होता है?",
+      "wer": 0.1,
+      "err": 1,
+      "ref_len": 10,
+      "jee_miss": [],
+      "hi_miss": [
+        "badhane"
+      ],
+      "ms": 1318.4,
+      "pp_ms": 0.7,
+      "duration_s": 3.788,
+      "corrections": [
+        {
+          "orig": "Chatelier",
+          "new": "Chatelier's",
+          "reason": "chapter",
+          "prob": 0.059
+        }
+      ]
+    },
+    {
+      "voice": "Lekha",
+      "id": "h04",
+      "category": "hinglish",
+      "ref": "ye degree of dissociation alpha kaise nikalte hain",
+      "hyp": "ye degree of dissociation alpha kaise nikaalate hain?",
+      "raw": "ये degree of dissociation alpha कैसे निकालते हैं?",
+      "wer": 0.125,
+      "err": 1,
+      "ref_len": 8,
+      "jee_miss": [],
+      "hi_miss": [
+        "nikalte"
+      ],
+      "ms": 1231.6,
+      "pp_ms": 0.21,
+      "duration_s": 3.524,
+      "corrections": []
+    },
+    {
+      "voice": "Lekha",
+      "id": "h05",
+      "category": "hinglish",
+      "ref": "Kp equals Kc into RT ki power delta n hai na",
+      "hyp": "Kp equals ke C into RT ki power delta N hai na?",
+      "raw": "Kp equals ke C into RT ki power delta N hai na?",
+      "wer": 0.182,
+      "err": 2,
+      "ref_len": 11,
+      "jee_miss": [
+        "Kc"
+      ],
+      "hi_miss": [],
+      "ms": 1281.3,
+      "pp_ms": 0.25,
+      "duration_s": 3.631,
+      "corrections": []
+    },
+    {
+      "voice": "Lekha",
+      "id": "h06",
+      "category": "hinglish",
+      "ref": "ruko ruko, phir se batao",
+      "hyp": "Ruko ruko, phir se batao.",
+      "raw": "Ruko ruko, phir se batao.",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 5,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1406.7,
+      "pp_ms": 0.65,
+      "duration_s": 1.951,
+      "corrections": []
+    },
+    {
+      "voice": "Lekha",
+      "id": "h07",
+      "category": "hinglish",
+      "ref": "haan samajh gaya, aage chalo",
+      "hyp": "Haan samajh gaya, aage chalo.",
+      "raw": "Haan samajh gaya, aaghe chalou.",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 5,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1206.5,
+      "pp_ms": 1.04,
+      "duration_s": 1.973,
+      "corrections": [
+        {
+          "orig": "aaghe",
+          "new": "aage",
+          "reason": "lexicon",
+          "prob": 0.402
+        },
+        {
+          "orig": "chalou",
+          "new": "chalo",
+          "reason": "lexicon",
+          "prob": 0.595
+        }
+      ]
+    },
+    {
+      "voice": "Lekha",
+      "id": "h08",
+      "category": "hinglish",
+      "ref": "agar temperature badha de to exothermic reaction kidhar shift hoga",
+      "hyp": "agar temperature barhaa de, to exothermic reaction kidhar shift hogaa?",
+      "raw": "अगर temperature बढ़ा दे, तो exothermic reaction किधर shift होगा?",
+      "wer": 0.2,
+      "err": 2,
+      "ref_len": 10,
+      "jee_miss": [],
+      "hi_miss": [
+        "badha",
+        "hoga"
+      ],
+      "ms": 1254.6,
+      "pp_ms": 0.24,
+      "duration_s": 4.205,
+      "corrections": []
+    },
+    {
+      "voice": "Lekha",
+      "id": "h09",
+      "category": "hinglish",
+      "ref": "is question mein NH3 ka partial pressure kaise calculate karein",
+      "hyp": "Is question mein NH3 ka partial pressure kaise calculate karein?",
+      "raw": "Is question में NH3 का partial pressure कैसे calculate करें?",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 10,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1234.3,
+      "pp_ms": 0.24,
+      "duration_s": 4.424,
+      "corrections": []
+    },
+    {
+      "voice": "Lekha",
+      "id": "h10",
+      "category": "hinglish",
+      "ref": "Qc less than Kc ho to forward reaction tez hoti hai na",
+      "hyp": "Qc less than kc ho to forward reaction take ho thi hai na?",
+      "raw": "Qc less than kc ho to forward reaction taze ho tii hai na?",
+      "wer": 0.25,
+      "err": 3,
+      "ref_len": 12,
+      "jee_miss": [],
+      "hi_miss": [
+        "tez",
+        "hoti"
+      ],
+      "ms": 1297.4,
+      "pp_ms": 0.58,
+      "duration_s": 3.961,
+      "corrections": [
+        {
+          "orig": "taze",
+          "new": "take",
+          "reason": "lexicon",
+          "prob": 0.544
+        },
+        {
+          "orig": "tii",
+          "new": "thi",
+          "reason": "lexicon",
+          "prob": 0.176
+        }
+      ]
+    },
+    {
+      "voice": "Lekha",
+      "id": "h11",
+      "category": "hinglish",
+      "ref": "inert gas constant volume pe dalne se equilibrium change kyun nahi hota",
+      "hyp": "Inert Gas Constant Volume pe dalne se Equilibrium Change kyun nahi hota?",
+      "raw": "Inert Gas Constant Volume पे दालने से Equilibrium Change क्यों नहीं होता?",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 12,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1254.0,
+      "pp_ms": 0.65,
+      "duration_s": 4.843,
+      "corrections": [
+        {
+          "orig": "daalane",
+          "new": "dalne",
+          "reason": "lexicon",
+          "prob": 0.91
+        }
+      ]
+    },
+    {
+      "voice": "Lekha",
+      "id": "h12",
+      "category": "hinglish",
+      "ref": "thoda slow bolo, mujhe van't Hoff equation wala step clear nahi hua",
+      "hyp": "Thoda slow bolo, mujhe Van't Hoff Equation wala step player nahi hua.",
+      "raw": "Thoda slow bolo, mujhe Van't Hoff Equation wala step player nahi hua.",
+      "wer": 0.083,
+      "err": 1,
+      "ref_len": 12,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1254.8,
+      "pp_ms": 2.32,
+      "duration_s": 4.596,
+      "corrections": []
+    },
+    {
+      "voice": "Lekha",
+      "id": "e01",
+      "category": "en_in",
+      "ref": "What is the difference between the reaction quotient Qc and the equilibrium constant Kc?",
+      "hyp": "What is the difference between the reaction quotient Qc and the equilibrium constant Kc?",
+      "raw": "What is the difference between the reaction quotient Qc and the equilibrium constant Kc?",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 14,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1323.4,
+      "pp_ms": 0.56,
+      "duration_s": 5.73,
+      "corrections": []
+    },
+    {
+      "voice": "Lekha",
+      "id": "e02",
+      "category": "en_in",
+      "ref": "How does Le Chatelier principle predict the shift in an endothermic reaction?",
+      "hyp": "How does Le Chatelier's Principle predict the shift in an endothermic reaction?",
+      "raw": "How does Le Chatelier Principle predict the shift in an endothermic reaction?",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 12,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1302.7,
+      "pp_ms": 0.48,
+      "duration_s": 4.686,
+      "corrections": [
+        {
+          "orig": "Chatelier",
+          "new": "Chatelier's",
+          "reason": "chapter",
+          "prob": 0.678
+        }
+      ]
+    },
+    {
+      "voice": "Lekha",
+      "id": "e03",
+      "category": "en_in",
+      "ref": "In the Haber process, how does high pressure affect the yield of NH3?",
+      "hyp": "In the Haber process, how does high pressure affect the yield of NH3?",
+      "raw": "In the Haber process, how does high pressure affect the yield of NH3?",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 13,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1336.1,
+      "pp_ms": 0.41,
+      "duration_s": 4.656,
+      "corrections": []
+    },
+    {
+      "voice": "Lekha",
+      "id": "e04",
+      "category": "en_in",
+      "ref": "How do we write the Kp expression for the dissociation of N2O4?",
+      "hyp": "How do we write the Kp expression for the dissociation of N2O4?",
+      "raw": "How do we write the Kp expression for the dissociation of N2O4?",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 12,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1335.1,
+      "pp_ms": 0.26,
+      "duration_s": 4.686,
+      "corrections": []
+    },
+    {
+      "voice": "Lekha",
+      "id": "e05",
+      "category": "en_in",
+      "ref": "Explain the relation between Kp, Kc, and delta n g using the ideal gas law.",
+      "hyp": "Explain the relation between Kp, Kc, and delta n g using the ideal gas log.",
+      "raw": "Explain the relation between Kp, Kc, and ΔNG using the ideal gas log.",
+      "wer": 0.067,
+      "err": 1,
+      "ref_len": 15,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1269.3,
+      "pp_ms": 0.87,
+      "duration_s": 5.724,
+      "corrections": [
+        {
+          "orig": "delta NG",
+          "new": "delta n g",
+          "reason": "alias",
+          "prob": 0.472
+        }
+      ]
+    },
+    {
+      "voice": "Lekha",
+      "id": "e06",
+      "category": "en_in",
+      "ref": "How is mole fraction used to find the partial pressure of each gas at equilibrium?",
+      "hyp": "How is mole fraction used to find the partial pressure of each gas at equilibrium?",
+      "raw": "How is mole fraction used to find the partial pressure of each gas at equilibrium?",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 15,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1268.1,
+      "pp_ms": 0.3,
+      "duration_s": 5.383,
+      "corrections": []
+    },
+    {
+      "voice": "Lekha",
+      "id": "e07",
+      "category": "en_in",
+      "ref": "Use the ICE table to calculate the equilibrium concentration of products for an exothermic reaction.",
+      "hyp": "Use the ice table to calculate the equilibrium concentration of products for an exothermic reaction.",
+      "raw": "Use the ice table to calculate the equilibrium concentration of products for an exothermic reaction.",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 15,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1284.0,
+      "pp_ms": 0.32,
+      "duration_s": 6.543,
+      "corrections": []
+    },
+    {
+      "voice": "Lekha",
+      "id": "e08",
+      "category": "en_in",
+      "ref": "Derive the van't Hoff equation relating equilibrium constant K to enthalpy change.",
+      "hyp": "Derive the Won T. Hoff Equation relating Equilibrium constant to enthalpy change.",
+      "raw": "Derive the Von T. Hoff Equation relating Equilibrium constant to enthalpy change.",
+      "wer": 0.25,
+      "err": 3,
+      "ref_len": 12,
+      "jee_miss": [
+        "van't Hoff equation"
+      ],
+      "hi_miss": [],
+      "ms": 1297.2,
+      "pp_ms": 1.98,
+      "duration_s": 5.405,
+      "corrections": [
+        {
+          "orig": "Von",
+          "new": "Won",
+          "reason": "lexicon",
+          "prob": 0.26
+        }
+      ]
+    },
+    {
+      "voice": "Lekha",
+      "id": "c01",
+      "category": "control",
+      "ref": "yes",
+      "hyp": "Yes.",
+      "raw": "Yes.",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 1,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1200.7,
+      "pp_ms": 0.17,
+      "duration_s": 0.69,
+      "corrections": []
+    },
+    {
+      "voice": "Lekha",
+      "id": "c02",
+      "category": "control",
+      "ref": "nahi",
+      "hyp": "Nahi.",
+      "raw": "Nahi.",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 1,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1215.0,
+      "pp_ms": 0.17,
+      "duration_s": 0.596,
+      "corrections": []
+    },
+    {
+      "voice": "Lekha",
+      "id": "c03",
+      "category": "control",
+      "ref": "option B",
+      "hyp": "Option B",
+      "raw": "Option B",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 2,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1253.3,
+      "pp_ms": 0.19,
+      "duration_s": 0.943,
+      "corrections": []
+    },
+    {
+      "voice": "Lekha",
+      "id": "c04",
+      "category": "control",
+      "ref": "repeat",
+      "hyp": "Repeat.",
+      "raw": "Repeat.",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 1,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1337.0,
+      "pp_ms": 0.34,
+      "duration_s": 0.777,
+      "corrections": []
+    },
+    {
+      "voice": "Rishi",
+      "id": "h01",
+      "category": "hinglish",
+      "ref": "yaar ye Kc wala formula samajh nahi aaya, Q aur K mein kya difference hai",
+      "hyp": "Yaar, Kc, Wala formula samajh nahi na aya, Q or K me kya difference hai?",
+      "raw": "Yari, Kc, Waala formula samad nahi na aya, Q or K me kya difference hai?",
+      "wer": 0.267,
+      "err": 4,
+      "ref_len": 15,
+      "jee_miss": [],
+      "hi_miss": [
+        "ye",
+        "aaya",
+        "aur"
+      ],
+      "ms": 1323.2,
+      "pp_ms": 1.32,
+      "duration_s": 5.237,
+      "corrections": [
+        {
+          "orig": "Yari",
+          "new": "Yaar",
+          "reason": "lexicon",
+          "prob": 0.003
+        },
+        {
+          "orig": "Waala",
+          "new": "Wala",
+          "reason": "lexicon",
+          "prob": 0.487
+        },
+        {
+          "orig": "samad",
+          "new": "samajh",
+          "reason": "lexicon",
+          "prob": 0.478
+        }
+      ]
+    },
+    {
+      "voice": "Rishi",
+      "id": "h02",
+      "category": "hinglish",
+      "ref": "bhai mujhe ICE table wala method samjhao",
+      "hyp": "Bhai mujhe ice table wala method samjhe o.",
+      "raw": "Bhai mujhe ice table wala method samjhe o.",
+      "wer": 0.286,
+      "err": 2,
+      "ref_len": 7,
+      "jee_miss": [],
+      "hi_miss": [
+        "samjhao"
+      ],
+      "ms": 1288.6,
+      "pp_ms": 4.31,
+      "duration_s": 3.213,
+      "corrections": []
+    },
+    {
+      "voice": "Rishi",
+      "id": "h03",
+      "category": "hinglish",
+      "ref": "Le Chatelier principle mein pressure badhane pe kya hota hai",
+      "hyp": "Le Chatelier's principle mein pressure barhaane pe kya ho thaa hai?",
+      "raw": "Le Chatelier principle में pressure बढ़ाने पे क्या हो था है?",
+      "wer": 0.3,
+      "err": 3,
+      "ref_len": 10,
+      "jee_miss": [],
+      "hi_miss": [
+        "badhane",
+        "hota"
+      ],
+      "ms": 1510.6,
+      "pp_ms": 2.0,
+      "duration_s": 3.979,
+      "corrections": [
+        {
+          "orig": "Chatelier",
+          "new": "Chatelier's",
+          "reason": "chapter",
+          "prob": 0.456
+        }
+      ]
+    },
+    {
+      "voice": "Rishi",
+      "id": "h04",
+      "category": "hinglish",
+      "ref": "ye degree of dissociation alpha kaise nikalte hain",
+      "hyp": "Ye degree of dissociation alpha kaise nikalte hain.",
+      "raw": "Ye degree of dissociation alpha kaise nikalte hain.",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 8,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1270.3,
+      "pp_ms": 1.88,
+      "duration_s": 3.657,
+      "corrections": []
+    },
+    {
+      "voice": "Rishi",
+      "id": "h05",
+      "category": "hinglish",
+      "ref": "Kp equals Kc into RT ki power delta n hai na",
+      "hyp": "Kp equals Kc into RT ke power delta n Haan.",
+      "raw": "Kp equals Kc into RT key power delta n Hana.",
+      "wer": 0.273,
+      "err": 3,
+      "ref_len": 11,
+      "jee_miss": [],
+      "hi_miss": [
+        "ki",
+        "hai",
+        "na"
+      ],
+      "ms": 1312.3,
+      "pp_ms": 1.01,
+      "duration_s": 3.885,
+      "corrections": [
+        {
+          "orig": "key",
+          "new": "ke",
+          "reason": "lexicon",
+          "prob": 0.334
+        },
+        {
+          "orig": "Hana",
+          "new": "Haan",
+          "reason": "lexicon",
+          "prob": 0.069
+        }
+      ]
+    },
+    {
+      "voice": "Rishi",
+      "id": "h06",
+      "category": "hinglish",
+      "ref": "ruko ruko, phir se batao",
+      "hyp": "Ruko ruko, phir se batao.",
+      "raw": "Ruko ruko, hir se batao.",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 5,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1305.6,
+      "pp_ms": 0.59,
+      "duration_s": 2.389,
+      "corrections": [
+        {
+          "orig": "hir",
+          "new": "phir",
+          "reason": "lexicon",
+          "prob": 0.521
+        }
+      ]
+    },
+    {
+      "voice": "Rishi",
+      "id": "h07",
+      "category": "hinglish",
+      "ref": "haan samajh gaya, aage chalo",
+      "hyp": "Haan samajh gaya, aage chalo.",
+      "raw": "Haan samajh gaya, aage chalo.",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 5,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1254.8,
+      "pp_ms": 1.04,
+      "duration_s": 2.154,
+      "corrections": []
+    },
+    {
+      "voice": "Rishi",
+      "id": "h08",
+      "category": "hinglish",
+      "ref": "agar temperature badha de to exothermic reaction kidhar shift hoga",
+      "hyp": "Agar Temperature Badha D2 Exothermic Reaction kidhar shift ho ga?",
+      "raw": "Agar Temperature Badha D2 Exothermic Reaction kidhar shift ho ga?",
+      "wer": 0.4,
+      "err": 4,
+      "ref_len": 10,
+      "jee_miss": [],
+      "hi_miss": [
+        "de",
+        "to",
+        "hoga"
+      ],
+      "ms": 1302.6,
+      "pp_ms": 1.29,
+      "duration_s": 4.398,
+      "corrections": []
+    },
+    {
+      "voice": "Rishi",
+      "id": "h09",
+      "category": "hinglish",
+      "ref": "is question mein NH3 ka partial pressure kaise calculate karein",
+      "hyp": "Is question may NH3 ka partial pressure kaise calculate carry?",
+      "raw": "Is question may NH3 ka partial pressure kaise calculate karay?",
+      "wer": 0.2,
+      "err": 2,
+      "ref_len": 10,
+      "jee_miss": [],
+      "hi_miss": [
+        "mein",
+        "karein"
+      ],
+      "ms": 1307.4,
+      "pp_ms": 0.84,
+      "duration_s": 4.408,
+      "corrections": [
+        {
+          "orig": "karay",
+          "new": "carry",
+          "reason": "lexicon",
+          "prob": 0.529
+        }
+      ]
+    },
+    {
+      "voice": "Rishi",
+      "id": "h10",
+      "category": "hinglish",
+      "ref": "Qc less than Kc ho to forward reaction tez hoti hai na",
+      "hyp": "Qc less than Kc ho to forward reaction test ho ti haan na?",
+      "raw": "Qc less than Kc ho to forward reaction tes ho ti ha na?",
+      "wer": 0.333,
+      "err": 4,
+      "ref_len": 12,
+      "jee_miss": [],
+      "hi_miss": [
+        "tez",
+        "hoti",
+        "hai"
+      ],
+      "ms": 1309.6,
+      "pp_ms": 0.83,
+      "duration_s": 3.874,
+      "corrections": [
+        {
+          "orig": "tes",
+          "new": "test",
+          "reason": "lexicon",
+          "prob": 0.445
+        }
+      ]
+    },
+    {
+      "voice": "Rishi",
+      "id": "h11",
+      "category": "hinglish",
+      "ref": "inert gas constant volume pe dalne se equilibrium change kyun nahi hota",
+      "hyp": "Inert Gas Constant Volume pedal se equilibrium change kyun nahi ho tha.",
+      "raw": "Inert Gas Constant Volume pedal nse equilibrium change kyun nahin ho tha.",
+      "wer": 0.333,
+      "err": 4,
+      "ref_len": 12,
+      "jee_miss": [],
+      "hi_miss": [
+        "pe",
+        "dalne",
+        "hota"
+      ],
+      "ms": 1315.1,
+      "pp_ms": 1.97,
+      "duration_s": 5.047,
+      "corrections": [
+        {
+          "orig": "nse",
+          "new": "se",
+          "reason": "lexicon",
+          "prob": 0.029
+        },
+        {
+          "orig": "nahin",
+          "new": "nahi",
+          "reason": "lexicon",
+          "prob": 0.341
+        }
+      ]
+    },
+    {
+      "voice": "Rishi",
+      "id": "h12",
+      "category": "hinglish",
+      "ref": "thoda slow bolo, mujhe van't Hoff equation wala step clear nahi hua",
+      "hyp": "Thoda slow bolo, mujhe Van't Hoff Equation wala step clear nahi hua.",
+      "raw": "Thoda slow bolo, mujhe Van't Hoff Equation wala step clear nahin hua.",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 12,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1348.2,
+      "pp_ms": 1.78,
+      "duration_s": 4.866,
+      "corrections": [
+        {
+          "orig": "nahin",
+          "new": "nahi",
+          "reason": "lexicon",
+          "prob": 0.44
+        }
+      ]
+    },
+    {
+      "voice": "Rishi",
+      "id": "e01",
+      "category": "en_in",
+      "ref": "What is the difference between the reaction quotient Qc and the equilibrium constant Kc?",
+      "hyp": "What is the difference between the reaction quotient Qc and the equilibrium constant Kc?",
+      "raw": "What is the difference between the reaction quotient Qc and the equilibrium constant Kc?",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 14,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1325.9,
+      "pp_ms": 0.56,
+      "duration_s": 5.721,
+      "corrections": []
+    },
+    {
+      "voice": "Rishi",
+      "id": "e02",
+      "category": "en_in",
+      "ref": "How does Le Chatelier principle predict the shift in an endothermic reaction?",
+      "hyp": "How does Le Chatelier's Principle predict the shift in an endothermic reaction?",
+      "raw": "How does Le Chatelier Principle predict the shift in an endothermic reaction?",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 12,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1335.7,
+      "pp_ms": 0.72,
+      "duration_s": 4.871,
+      "corrections": [
+        {
+          "orig": "Chatelier",
+          "new": "Chatelier's",
+          "reason": "chapter",
+          "prob": 0.48
+        }
+      ]
+    },
+    {
+      "voice": "Rishi",
+      "id": "e03",
+      "category": "en_in",
+      "ref": "In the Haber process, how does high pressure affect the yield of NH3?",
+      "hyp": "In the Haber process, how does high pressure affect the yield of NH3?",
+      "raw": "In the Haber process, how does high pressure affect the yield of NH3?",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 13,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1319.8,
+      "pp_ms": 0.42,
+      "duration_s": 4.839,
+      "corrections": []
+    },
+    {
+      "voice": "Rishi",
+      "id": "e04",
+      "category": "en_in",
+      "ref": "How do we write the Kp expression for the dissociation of N2O4?",
+      "hyp": "How do we write the Kp expression for the dissociation of N2O4?",
+      "raw": "How do we write the Kp expression for the dissociation of N2O4?",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 12,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1326.8,
+      "pp_ms": 0.26,
+      "duration_s": 4.697,
+      "corrections": []
+    },
+    {
+      "voice": "Rishi",
+      "id": "e05",
+      "category": "en_in",
+      "ref": "Explain the relation between Kp, Kc, and delta n g using the ideal gas law.",
+      "hyp": "Explain the relation between Kp, Kc, and delta n g using the ideal gas law.",
+      "raw": "Explain the relation between Kp, Kc, and ΔRNG using the ideal gas law.",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 15,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1331.0,
+      "pp_ms": 0.64,
+      "duration_s": 5.988,
+      "corrections": [
+        {
+          "orig": "delta RNG",
+          "new": "delta n g",
+          "reason": "alias",
+          "prob": 0.731
+        }
+      ]
+    },
+    {
+      "voice": "Rishi",
+      "id": "e06",
+      "category": "en_in",
+      "ref": "How is mole fraction used to find the partial pressure of each gas at equilibrium?",
+      "hyp": "How is mole fraction used to find the partial pressure of each gas at equilibrium?",
+      "raw": "How is mole fraction used to find the partial pressure of each gas at equilibrium?",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 15,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1327.4,
+      "pp_ms": 0.65,
+      "duration_s": 5.347,
+      "corrections": []
+    },
+    {
+      "voice": "Rishi",
+      "id": "e07",
+      "category": "en_in",
+      "ref": "Use the ICE table to calculate the equilibrium concentration of products for an exothermic reaction.",
+      "hyp": "Use the ice table to calculate the equilibrium concentration of products for an exothermic reaction.",
+      "raw": "Use the ice table to calculate the equilibrium concentration of products for an exothermic reaction.",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 15,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1336.6,
+      "pp_ms": 0.3,
+      "duration_s": 6.791,
+      "corrections": []
+    },
+    {
+      "voice": "Rishi",
+      "id": "e08",
+      "category": "en_in",
+      "ref": "Derive the van't Hoff equation relating equilibrium constant K to enthalpy change.",
+      "hyp": "Derive the Van't Hoff Equation relating Equilibrium Constant K to Enthalpy Change.",
+      "raw": "Derive the Van't Hoff Equation relating Equilibrium Constant K to Enthalpy Change.",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 12,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1342.4,
+      "pp_ms": 1.45,
+      "duration_s": 5.384,
+      "corrections": []
+    },
+    {
+      "voice": "Rishi",
+      "id": "c01",
+      "category": "control",
+      "ref": "yes",
+      "hyp": "Yes.",
+      "raw": "Yes.",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 1,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1267.5,
+      "pp_ms": 0.15,
+      "duration_s": 0.635,
+      "corrections": []
+    },
+    {
+      "voice": "Rishi",
+      "id": "c02",
+      "category": "control",
+      "ref": "nahi",
+      "hyp": "Nahi.",
+      "raw": "Nahin.",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 1,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1279.2,
+      "pp_ms": 0.42,
+      "duration_s": 0.787,
+      "corrections": [
+        {
+          "orig": "Nahin",
+          "new": "Nahi",
+          "reason": "lexicon",
+          "prob": 0.06
+        }
+      ]
+    },
+    {
+      "voice": "Rishi",
+      "id": "c03",
+      "category": "control",
+      "ref": "option B",
+      "hyp": "Option B.",
+      "raw": "Option B.",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 2,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1290.3,
+      "pp_ms": 0.17,
+      "duration_s": 0.918,
+      "corrections": []
+    },
+    {
+      "voice": "Rishi",
+      "id": "c04",
+      "category": "control",
+      "ref": "repeat",
+      "hyp": "Repeat",
+      "raw": "Repeat",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 1,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1272.5,
+      "pp_ms": 0.38,
+      "duration_s": 0.856,
+      "corrections": []
+    },
+    {
+      "voice": "Samantha",
+      "id": "h01",
+      "category": "hinglish",
+      "ref": "yaar ye Kc wala formula samajh nahi aaya, Q aur K mein kya difference hai",
+      "hyp": "yaar kc wala formula samajh nahi aaya, q or k mein ki a difference hi.",
+      "raw": "yari kc wala formula samajh nahi aaya, q or k mein ki a difference hi.",
+      "wer": 0.333,
+      "err": 5,
+      "ref_len": 15,
+      "jee_miss": [],
+      "hi_miss": [
+        "ye",
+        "aur",
+        "kya",
+        "hai"
+      ],
+      "ms": 1355.6,
+      "pp_ms": 1.35,
+      "duration_s": 5.577,
+      "corrections": [
+        {
+          "orig": "yari",
+          "new": "yaar",
+          "reason": "lexicon",
+          "prob": 0.204
+        }
+      ]
+    },
+    {
+      "voice": "Samantha",
+      "id": "h02",
+      "category": "hinglish",
+      "ref": "bhai mujhe ICE table wala method samjhao",
+      "hyp": "By MudgeEyes Table Wala Method, Samjhao.",
+      "raw": "By MudgeEyes Table Walla Method, Samjheyo.",
+      "wer": 0.429,
+      "err": 3,
+      "ref_len": 7,
+      "jee_miss": [
+        "ICE table"
+      ],
+      "hi_miss": [
+        "bhai",
+        "mujhe"
+      ],
+      "ms": 1321.5,
+      "pp_ms": 1.35,
+      "duration_s": 2.721,
+      "corrections": [
+        {
+          "orig": "Walla",
+          "new": "Wala",
+          "reason": "lexicon",
+          "prob": 0.613
+        },
+        {
+          "orig": "Samjheyo",
+          "new": "Samjhao",
+          "reason": "lexicon",
+          "prob": 0.34
+        }
+      ]
+    },
+    {
+      "voice": "Samantha",
+      "id": "h03",
+      "category": "hinglish",
+      "ref": "Le Chatelier principle mein pressure badhane pe kya hota hai",
+      "hyp": "Le Chatelier Principle, Mind Pressure, Badha, Pay Kya, Hota, Hai.",
+      "raw": "Le Chatelier's Principle, Mind Pressure, Badhain, Pay Kaya, Hoda, Hai.",
+      "wer": 0.3,
+      "err": 3,
+      "ref_len": 10,
+      "jee_miss": [],
+      "hi_miss": [
+        "mein",
+        "badhane",
+        "pe"
+      ],
+      "ms": 1378.5,
+      "pp_ms": 1.64,
+      "duration_s": 3.952,
+      "corrections": [
+        {
+          "orig": "Le Chatelier's",
+          "new": "Le Chatelier",
+          "reason": "alias",
+          "prob": 0.013
+        },
+        {
+          "orig": "Badhain",
+          "new": "Badha",
+          "reason": "lexicon",
+          "prob": 0.566
+        },
+        {
+          "orig": "Kaya",
+          "new": "Kya",
+          "reason": "lexicon",
+          "prob": 0.469
+        },
+        {
+          "orig": "Hoda",
+          "new": "Hota",
+          "reason": "lexicon",
+          "prob": 0.406
+        }
+      ]
+    },
+    {
+      "voice": "Samantha",
+      "id": "h04",
+      "category": "hinglish",
+      "ref": "ye degree of dissociation alpha kaise nikalte hain",
+      "hyp": "y degree of dissociation alpha kaise nikalte hain.",
+      "raw": "y degree of dissociation alpha kaise nikalte hain.",
+      "wer": 0.125,
+      "err": 1,
+      "ref_len": 8,
+      "jee_miss": [],
+      "hi_miss": [
+        "ye"
+      ],
+      "ms": 1328.9,
+      "pp_ms": 1.07,
+      "duration_s": 3.163,
+      "corrections": []
+    },
+    {
+      "voice": "Samantha",
+      "id": "h05",
+      "category": "hinglish",
+      "ref": "Kp equals Kc into RT ki power delta n hai na",
+      "hyp": "Kp equals Kc into RT ke power delta N high na.",
+      "raw": "Kp equals Kc into RT key power delta N high na.",
+      "wer": 0.182,
+      "err": 2,
+      "ref_len": 11,
+      "jee_miss": [],
+      "hi_miss": [
+        "ki",
+        "hai"
+      ],
+      "ms": 1336.8,
+      "pp_ms": 0.86,
+      "duration_s": 3.853,
+      "corrections": [
+        {
+          "orig": "key",
+          "new": "ke",
+          "reason": "lexicon",
+          "prob": 0.24
+        }
+      ]
+    },
+    {
+      "voice": "Samantha",
+      "id": "h06",
+      "category": "hinglish",
+      "ref": "ruko ruko, phir se batao",
+      "hyp": "ruko ruko, phir se batao.",
+      "raw": "ruko ruko, phir se batao.",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 5,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1327.8,
+      "pp_ms": 0.64,
+      "duration_s": 2.457,
+      "corrections": []
+    },
+    {
+      "voice": "Samantha",
+      "id": "h07",
+      "category": "hinglish",
+      "ref": "haan samajh gaya, aage chalo",
+      "hyp": "Haan Samajh gaya, agachalo.",
+      "raw": "Han Samajh gaya, agachalo.",
+      "wer": 0.4,
+      "err": 2,
+      "ref_len": 5,
+      "jee_miss": [],
+      "hi_miss": [
+        "aage",
+        "chalo"
+      ],
+      "ms": 1339.7,
+      "pp_ms": 1.07,
+      "duration_s": 2.388,
+      "corrections": [
+        {
+          "orig": "Han",
+          "new": "Haan",
+          "reason": "lexicon",
+          "prob": 0.013
+        }
+      ]
+    },
+    {
+      "voice": "Samantha",
+      "id": "h08",
+      "category": "hinglish",
+      "ref": "agar temperature badha de to exothermic reaction kidhar shift hoga",
+      "hyp": "agar temperature bad hadithu exothermic reaction kid her shift hoga.",
+      "raw": "agar temperature bad hadithu exothermic reaction kid her shift hoga.",
+      "wer": 0.5,
+      "err": 5,
+      "ref_len": 10,
+      "jee_miss": [],
+      "hi_miss": [
+        "badha",
+        "de",
+        "to",
+        "kidhar"
+      ],
+      "ms": 1346.0,
+      "pp_ms": 1.82,
+      "duration_s": 4.153,
+      "corrections": []
+    },
+    {
+      "voice": "Samantha",
+      "id": "h09",
+      "category": "hinglish",
+      "ref": "is question mein NH3 ka partial pressure kaise calculate karein",
+      "hyp": "Is question mine NH3 ka partial pressure kaise calculate carrying?",
+      "raw": "Is question mine NH3 ka partial pressure kaise calculate carrying?",
+      "wer": 0.2,
+      "err": 2,
+      "ref_len": 10,
+      "jee_miss": [],
+      "hi_miss": [
+        "mein",
+        "karein"
+      ],
+      "ms": 1339.3,
+      "pp_ms": 1.49,
+      "duration_s": 4.386,
+      "corrections": []
+    },
+    {
+      "voice": "Samantha",
+      "id": "h10",
+      "category": "hinglish",
+      "ref": "Qc less than Kc ho to forward reaction tez hoti hai na",
+      "hyp": "Qc less than Kc, Ho to forward reaction test, Ho to high na.",
+      "raw": "Qc less than Kc, Ho to forward reaction test, Ho to high na.",
+      "wer": 0.333,
+      "err": 4,
+      "ref_len": 12,
+      "jee_miss": [],
+      "hi_miss": [
+        "tez",
+        "hoti",
+        "hai"
+      ],
+      "ms": 1371.9,
+      "pp_ms": 0.62,
+      "duration_s": 4.038,
+      "corrections": []
+    },
+    {
+      "voice": "Samantha",
+      "id": "h11",
+      "category": "hinglish",
+      "ref": "inert gas constant volume pe dalne se equilibrium change kyun nahi hota",
+      "hyp": "inert gas constant volume pay down, se equilibrium change, kyun nahi hota.",
+      "raw": "inert gas constant volume pay down, se equilibrium change, kyan nahi hoda.",
+      "wer": 0.167,
+      "err": 2,
+      "ref_len": 12,
+      "jee_miss": [],
+      "hi_miss": [
+        "pe",
+        "dalne"
+      ],
+      "ms": 1384.4,
+      "pp_ms": 8.56,
+      "duration_s": 4.78,
+      "corrections": [
+        {
+          "orig": "kyan",
+          "new": "kyun",
+          "reason": "lexicon",
+          "prob": 0.443
+        },
+        {
+          "orig": "hoda",
+          "new": "hota",
+          "reason": "lexicon",
+          "prob": 0.768
+        }
+      ]
+    },
+    {
+      "voice": "Samantha",
+      "id": "h12",
+      "category": "hinglish",
+      "ref": "thoda slow bolo, mujhe van't Hoff equation wala step clear nahi hua",
+      "hyp": "Thoda slow bolo, mujhe batao equation wala step clear nahi hua.",
+      "raw": "Thoda slow bolo, mujhe batao equation walla step clear nahi hua.",
+      "wer": 0.167,
+      "err": 2,
+      "ref_len": 12,
+      "jee_miss": [
+        "van't Hoff equation"
+      ],
+      "hi_miss": [],
+      "ms": 1344.2,
+      "pp_ms": 4.95,
+      "duration_s": 4.553,
+      "corrections": [
+        {
+          "orig": "walla",
+          "new": "wala",
+          "reason": "lexicon",
+          "prob": 0.419
+        }
+      ]
+    },
+    {
+      "voice": "Samantha",
+      "id": "e01",
+      "category": "en_in",
+      "ref": "What is the difference between the reaction quotient Qc and the equilibrium constant Kc?",
+      "hyp": "What is the difference between the reaction quotient Qc and the equilibrium constant Kc?",
+      "raw": "What is the difference between the reaction quotient Qc and the equilibrium constant Kc?",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 14,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1273.5,
+      "pp_ms": 1.4,
+      "duration_s": 5.088,
+      "corrections": []
+    },
+    {
+      "voice": "Samantha",
+      "id": "e02",
+      "category": "en_in",
+      "ref": "How does Le Chatelier principle predict the shift in an endothermic reaction?",
+      "hyp": "How does Le Chatelier Principle predict the shift in an endothermic reaction?",
+      "raw": "How does Le Chatelier Principle predict the shift in an endothermic reaction?",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 12,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1248.2,
+      "pp_ms": 0.29,
+      "duration_s": 4.269,
+      "corrections": []
+    },
+    {
+      "voice": "Samantha",
+      "id": "e03",
+      "category": "en_in",
+      "ref": "In the Haber process, how does high pressure affect the yield of NH3?",
+      "hyp": "In the Haber process, how does high pressure affect the yield of NH3?",
+      "raw": "In the Haber process, how does high pressure affect the yield of NH3?",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 13,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1262.9,
+      "pp_ms": 0.27,
+      "duration_s": 4.56,
+      "corrections": []
+    },
+    {
+      "voice": "Samantha",
+      "id": "e04",
+      "category": "en_in",
+      "ref": "How do we write the Kp expression for the dissociation of N2O4?",
+      "hyp": "How do we write the Kp expression for the dissociation of N2O4?",
+      "raw": "How do we write the Kp expression for the dissociation of N2O4?",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 12,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1346.0,
+      "pp_ms": 0.42,
+      "duration_s": 4.269,
+      "corrections": []
+    },
+    {
+      "voice": "Samantha",
+      "id": "e05",
+      "category": "en_in",
+      "ref": "Explain the relation between Kp, Kc, and delta n g using the ideal gas law.",
+      "hyp": "Explain the relation between Kp, Kc, and delta n g using the ideal gas law.",
+      "raw": "Explain the relation between Kp, Kc, and delta Ng using the ideal gas law.",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 15,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1336.6,
+      "pp_ms": 1.74,
+      "duration_s": 5.732,
+      "corrections": [
+        {
+          "orig": "delta Ng",
+          "new": "delta n g",
+          "reason": "alias",
+          "prob": 0.258
+        }
+      ]
+    },
+    {
+      "voice": "Samantha",
+      "id": "e06",
+      "category": "en_in",
+      "ref": "How is mole fraction used to find the partial pressure of each gas at equilibrium?",
+      "hyp": "How is mole fraction used to find the partial pressure of each gas at equilibrium?",
+      "raw": "How is mole fraction used to find the partial pressure of each gas at equilibrium?",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 15,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1337.5,
+      "pp_ms": 0.96,
+      "duration_s": 4.559,
+      "corrections": []
+    },
+    {
+      "voice": "Samantha",
+      "id": "e07",
+      "category": "en_in",
+      "ref": "Use the ICE table to calculate the equilibrium concentration of products for an exothermic reaction.",
+      "hyp": "Use the ICE table to calculate the equilibrium concentration of products for an exothermic reaction.",
+      "raw": "Use the ICE table to calculate the equilibrium concentration of products for an exothermic reaction.",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 15,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1311.8,
+      "pp_ms": 1.53,
+      "duration_s": 6.181,
+      "corrections": []
+    },
+    {
+      "voice": "Samantha",
+      "id": "e08",
+      "category": "en_in",
+      "ref": "Derive the van't Hoff equation relating equilibrium constant K to enthalpy change.",
+      "hyp": "Derive the Van't Hoff Equation Relating Equilibrium Constant K to enthalpy change.",
+      "raw": "Derive the Van't Hoff Equation Relating Equilibrium Constant K to enthalpy change.",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 12,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1325.6,
+      "pp_ms": 3.76,
+      "duration_s": 4.802,
+      "corrections": []
+    },
+    {
+      "voice": "Samantha",
+      "id": "c01",
+      "category": "control",
+      "ref": "yes",
+      "hyp": "Yes.",
+      "raw": "Yes.",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 1,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1245.9,
+      "pp_ms": 0.4,
+      "duration_s": 0.655,
+      "corrections": []
+    },
+    {
+      "voice": "Samantha",
+      "id": "c02",
+      "category": "control",
+      "ref": "nahi",
+      "hyp": "Nahi.",
+      "raw": "Nahi.",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 1,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1230.8,
+      "pp_ms": 0.39,
+      "duration_s": 0.657,
+      "corrections": []
+    },
+    {
+      "voice": "Samantha",
+      "id": "c03",
+      "category": "control",
+      "ref": "option B",
+      "hyp": "Option B",
+      "raw": "Option B",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 2,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1235.0,
+      "pp_ms": 1.05,
+      "duration_s": 0.9,
+      "corrections": []
+    },
+    {
+      "voice": "Samantha",
+      "id": "c04",
+      "category": "control",
+      "ref": "repeat",
+      "hyp": "Repeat.",
+      "raw": "Repeat.",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 1,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1288.6,
+      "pp_ms": 0.93,
+      "duration_s": 0.762,
+      "corrections": []
+    },
+    {
+      "voice": "Tara",
+      "id": "h01",
+      "category": "hinglish",
+      "ref": "yaar ye Kc wala formula samajh nahi aaya, Q aur K mein kya difference hai",
+      "hyp": "Yaar ye Kc wala formula samajh nahi aaya, Q or K may kya difference hai?",
+      "raw": "Yaar ye Kc waala formula samajh nahi aaya, Q or K may kya difference hai?",
+      "wer": 0.133,
+      "err": 2,
+      "ref_len": 15,
+      "jee_miss": [],
+      "hi_miss": [
+        "aur",
+        "mein"
+      ],
+      "ms": 1390.3,
+      "pp_ms": 3.07,
+      "duration_s": 4.635,
+      "corrections": [
+        {
+          "orig": "waala",
+          "new": "wala",
+          "reason": "lexicon",
+          "prob": 0.456
+        }
+      ]
+    },
+    {
+      "voice": "Tara",
+      "id": "h02",
+      "category": "hinglish",
+      "ref": "bhai mujhe ICE table wala method samjhao",
+      "hyp": "Bhai mujhe ice table wala matter samajh.",
+      "raw": "Bhai mujhe ice table wala matter samajhau.",
+      "wer": 0.286,
+      "err": 2,
+      "ref_len": 7,
+      "jee_miss": [],
+      "hi_miss": [
+        "samjhao"
+      ],
+      "ms": 1290.3,
+      "pp_ms": 4.4,
+      "duration_s": 2.733,
+      "corrections": [
+        {
+          "orig": "samajhau",
+          "new": "samajh",
+          "reason": "lexicon",
+          "prob": 0.603
+        }
+      ]
+    },
+    {
+      "voice": "Tara",
+      "id": "h03",
+      "category": "hinglish",
+      "ref": "Le Chatelier principle mein pressure badhane pe kya hota hai",
+      "hyp": "Le Chatelier's Principle Main Pressure, Badhane, Mera, Kya, Hota, Gaya?",
+      "raw": "Le Chatelier Principal Main Pressure, Badaanen, Pera, Kya, Hota, Haya?",
+      "wer": 0.2,
+      "err": 2,
+      "ref_len": 10,
+      "jee_miss": [],
+      "hi_miss": [
+        "pe",
+        "hai"
+      ],
+      "ms": 1345.8,
+      "pp_ms": 5.82,
+      "duration_s": 3.355,
+      "corrections": [
+        {
+          "orig": "Chatelier",
+          "new": "Chatelier's",
+          "reason": "chapter",
+          "prob": 0.543
+        },
+        {
+          "orig": "Principal",
+          "new": "Principle",
+          "reason": "chapter",
+          "prob": 0.793
+        },
+        {
+          "orig": "Badaanen",
+          "new": "Badhane",
+          "reason": "lexicon",
+          "prob": 0.123
+        },
+        {
+          "orig": "Pera",
+          "new": "Mera",
+          "reason": "lexicon",
+          "prob": 0.137
+        },
+        {
+          "orig": "Haya",
+          "new": "Gaya",
+          "reason": "lexicon",
+          "prob": 0.395
+        }
+      ]
+    },
+    {
+      "voice": "Tara",
+      "id": "h04",
+      "category": "hinglish",
+      "ref": "ye degree of dissociation alpha kaise nikalte hain",
+      "hyp": "Ye Degree of Dissociation Alpha kaise nikalte hain.",
+      "raw": "Yae Degree of Dissociation Alpha kaise nikalte hain.",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 8,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1316.1,
+      "pp_ms": 3.25,
+      "duration_s": 3.123,
+      "corrections": [
+        {
+          "orig": "Yae",
+          "new": "Ye",
+          "reason": "lexicon",
+          "prob": 0.098
+        }
+      ]
+    },
+    {
+      "voice": "Tara",
+      "id": "h05",
+      "category": "hinglish",
+      "ref": "Kp equals Kc into RT ki power delta n hai na",
+      "hyp": "Kp equals Kc into RT ki power delta n hona.",
+      "raw": "Kp equals Kc into RT ki power delta n henna.",
+      "wer": 0.182,
+      "err": 2,
+      "ref_len": 11,
+      "jee_miss": [],
+      "hi_miss": [
+        "hai",
+        "na"
+      ],
+      "ms": 1263.9,
+      "pp_ms": 2.32,
+      "duration_s": 3.284,
+      "corrections": [
+        {
+          "orig": "henna",
+          "new": "hona",
+          "reason": "lexicon",
+          "prob": 0.543
+        }
+      ]
+    },
+    {
+      "voice": "Tara",
+      "id": "h06",
+      "category": "hinglish",
+      "ref": "ruko ruko, phir se batao",
+      "hyp": "Ruko ruko, phir se batao.",
+      "raw": "Ruko ruko, phir se batao.",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 5,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1287.0,
+      "pp_ms": 1.88,
+      "duration_s": 1.913,
+      "corrections": []
+    },
+    {
+      "voice": "Tara",
+      "id": "h07",
+      "category": "hinglish",
+      "ref": "haan samajh gaya, aage chalo",
+      "hyp": "Haan samajh gaya, aage chalo.",
+      "raw": "Haan samajh gaya, aage chalo.",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 5,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1321.9,
+      "pp_ms": 2.95,
+      "duration_s": 2.048,
+      "corrections": []
+    },
+    {
+      "voice": "Tara",
+      "id": "h08",
+      "category": "hinglish",
+      "ref": "agar temperature badha de to exothermic reaction kidhar shift hoga",
+      "hyp": "Agar temperature bara to exothermic reaction kidhar shift hoga?",
+      "raw": "Gar temperature bara to exothermic reaction kidhar shift hogha?",
+      "wer": 0.2,
+      "err": 2,
+      "ref_len": 10,
+      "jee_miss": [],
+      "hi_miss": [
+        "badha",
+        "de"
+      ],
+      "ms": 1267.9,
+      "pp_ms": 3.6,
+      "duration_s": 3.37,
+      "corrections": [
+        {
+          "orig": "Gar",
+          "new": "Agar",
+          "reason": "lexicon",
+          "prob": 0.04
+        },
+        {
+          "orig": "hogha",
+          "new": "hoga",
+          "reason": "lexicon",
+          "prob": 0.241
+        }
+      ]
+    },
+    {
+      "voice": "Tara",
+      "id": "h09",
+      "category": "hinglish",
+      "ref": "is question mein NH3 ka partial pressure kaise calculate karein",
+      "hyp": "Is question main NH3 ka facial pressure kaise calculate karin?",
+      "raw": "Is question main NH3 ka fascial pressure kaise calculate karin?",
+      "wer": 0.2,
+      "err": 2,
+      "ref_len": 10,
+      "jee_miss": [
+        "partial pressure"
+      ],
+      "hi_miss": [
+        "karein"
+      ],
+      "ms": 1283.5,
+      "pp_ms": 1.1,
+      "duration_s": 3.92,
+      "corrections": [
+        {
+          "orig": "fascial",
+          "new": "facial",
+          "reason": "lexicon",
+          "prob": 0.884
+        }
+      ]
+    },
+    {
+      "voice": "Tara",
+      "id": "h10",
+      "category": "hinglish",
+      "ref": "Qc less than Kc ho to forward reaction tez hoti hai na",
+      "hyp": "Qc less than Kc ho to forward reaction test ho ti hai na.",
+      "raw": "Qc less than Kc ho to forward reaction test ho ti hai na.",
+      "wer": 0.25,
+      "err": 3,
+      "ref_len": 12,
+      "jee_miss": [],
+      "hi_miss": [
+        "tez",
+        "hoti"
+      ],
+      "ms": 1473.1,
+      "pp_ms": 0.75,
+      "duration_s": 3.669,
+      "corrections": []
+    },
+    {
+      "voice": "Tara",
+      "id": "h11",
+      "category": "hinglish",
+      "ref": "inert gas constant volume pe dalne se equilibrium change kyun nahi hota",
+      "hyp": "inert gas Constant Volume dalne se Equilibrium Change kyun nahi hota?",
+      "raw": "Inner Gas Constant Volume palne se Equilibrium Change kyun nahi hota?",
+      "wer": 0.083,
+      "err": 1,
+      "ref_len": 12,
+      "jee_miss": [],
+      "hi_miss": [
+        "pe"
+      ],
+      "ms": 1544.3,
+      "pp_ms": 3.48,
+      "duration_s": 4.009,
+      "corrections": [
+        {
+          "orig": "Inner Gas",
+          "new": "inert gas",
+          "reason": "alias",
+          "prob": 0.292
+        },
+        {
+          "orig": "palne",
+          "new": "dalne",
+          "reason": "lexicon",
+          "prob": 0.104
+        }
+      ]
+    },
+    {
+      "voice": "Tara",
+      "id": "h12",
+      "category": "hinglish",
+      "ref": "thoda slow bolo, mujhe van't Hoff equation wala step clear nahi hua",
+      "hyp": "Thoda slow bolo, mujhe van't half equation wala step cleared nahi hua.",
+      "raw": "Thoda slow bolou, mujhe van't half equation wala step cleared nahi hua.",
+      "wer": 0.167,
+      "err": 2,
+      "ref_len": 12,
+      "jee_miss": [
+        "van't Hoff equation"
+      ],
+      "hi_miss": [],
+      "ms": 1417.2,
+      "pp_ms": 6.18,
+      "duration_s": 3.903,
+      "corrections": [
+        {
+          "orig": "bolou",
+          "new": "bolo",
+          "reason": "lexicon",
+          "prob": 0.181
+        }
+      ]
+    },
+    {
+      "voice": "Tara",
+      "id": "e01",
+      "category": "en_in",
+      "ref": "What is the difference between the reaction quotient Qc and the equilibrium constant Kc?",
+      "hyp": "What is the difference between the reaction quotient A say and the equilibrium constant Kc?",
+      "raw": "What is the difference between the reaction quotient A say and the equilibrium constant Kc?",
+      "wer": 0.143,
+      "err": 2,
+      "ref_len": 14,
+      "jee_miss": [
+        "Qc"
+      ],
+      "hi_miss": [],
+      "ms": 1451.2,
+      "pp_ms": 3.14,
+      "duration_s": 4.63,
+      "corrections": []
+    },
+    {
+      "voice": "Tara",
+      "id": "e02",
+      "category": "en_in",
+      "ref": "How does Le Chatelier principle predict the shift in an endothermic reaction?",
+      "hyp": "How does Le Chatelier's Principle predict the shift in an endothermic reaction?",
+      "raw": "How does Le Chatelier Principle predict the shift in an endothermic reaction?",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 12,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1460.5,
+      "pp_ms": 1.36,
+      "duration_s": 3.845,
+      "corrections": [
+        {
+          "orig": "Chatelier",
+          "new": "Chatelier's",
+          "reason": "chapter",
+          "prob": 0.593
+        }
+      ]
+    },
+    {
+      "voice": "Tara",
+      "id": "e03",
+      "category": "en_in",
+      "ref": "In the Haber process, how does high pressure affect the yield of NH3?",
+      "hyp": "In the Haber process how does high pressure affect the yield of an H3?",
+      "raw": "In the Haber process how does high pressure affect the yield of an H3?",
+      "wer": 0.154,
+      "err": 2,
+      "ref_len": 13,
+      "jee_miss": [
+        "NH3"
+      ],
+      "hi_miss": [],
+      "ms": 1266.1,
+      "pp_ms": 0.43,
+      "duration_s": 3.531,
+      "corrections": []
+    },
+    {
+      "voice": "Tara",
+      "id": "e04",
+      "category": "en_in",
+      "ref": "How do we write the Kp expression for the dissociation of N2O4?",
+      "hyp": "How do we write the Kp expression for the dissociation of N2O4?",
+      "raw": "How do we write the Kpp expression for the dissociation of N2O4?",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 12,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1342.8,
+      "pp_ms": 0.28,
+      "duration_s": 4.004,
+      "corrections": [
+        {
+          "orig": "Kpp",
+          "new": "Kp",
+          "reason": "alias",
+          "prob": 0.461
+        }
+      ]
+    },
+    {
+      "voice": "Tara",
+      "id": "e05",
+      "category": "en_in",
+      "ref": "Explain the relation between Kp, Kc, and delta n g using the ideal gas law.",
+      "hyp": "Explain the relation between Kp, Kc, and delta n g using the ideal gas law.",
+      "raw": "Explain the relation between Kpp, Kc, and Delta NG using the ideal gas law.",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 15,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1401.8,
+      "pp_ms": 0.63,
+      "duration_s": 4.845,
+      "corrections": [
+        {
+          "orig": "Kpp",
+          "new": "Kp",
+          "reason": "alias",
+          "prob": 0.529
+        },
+        {
+          "orig": "Delta NG",
+          "new": "delta n g",
+          "reason": "alias",
+          "prob": 0.097
+        }
+      ]
+    },
+    {
+      "voice": "Tara",
+      "id": "e06",
+      "category": "en_in",
+      "ref": "How is mole fraction used to find the partial pressure of each gas at equilibrium?",
+      "hyp": "Haan is mole fraction used to find the partial pressure of each gas at equilibrium?",
+      "raw": "Haa is mole fraction used to find the partial pressure of each gas at equilibrium?",
+      "wer": 0.067,
+      "err": 1,
+      "ref_len": 15,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1386.3,
+      "pp_ms": 0.73,
+      "duration_s": 4.319,
+      "corrections": [
+        {
+          "orig": "Haa",
+          "new": "Ha",
+          "reason": "lexicon",
+          "prob": 0.05
+        }
+      ]
+    },
+    {
+      "voice": "Tara",
+      "id": "e07",
+      "category": "en_in",
+      "ref": "Use the ICE table to calculate the equilibrium concentration of products for an exothermic reaction.",
+      "hyp": "Use the ice table to calculate the equilibrium concentration of products for an exothermic reaction.",
+      "raw": "Use the ice table to calculate the equilibrium concentration of products for an exothermic reaction.",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 15,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1386.6,
+      "pp_ms": 0.75,
+      "duration_s": 5.435,
+      "corrections": []
+    },
+    {
+      "voice": "Tara",
+      "id": "e08",
+      "category": "en_in",
+      "ref": "Derive the van't Hoff equation relating equilibrium constant K to enthalpy change.",
+      "hyp": "Derive the Van't Hoff Equation Relating Equilibrium Constant K2 enthalpy chain.",
+      "raw": "Derive the Van't Hoff Equation Relating Equilibrium Constant K2 enthalpy chain.",
+      "wer": 0.25,
+      "err": 3,
+      "ref_len": 12,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1382.4,
+      "pp_ms": 1.34,
+      "duration_s": 4.268,
+      "corrections": []
+    },
+    {
+      "voice": "Tara",
+      "id": "c01",
+      "category": "control",
+      "ref": "yes",
+      "hyp": "Yes.",
+      "raw": "Yes.",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 1,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1326.1,
+      "pp_ms": 0.17,
+      "duration_s": 0.468,
+      "corrections": []
+    },
+    {
+      "voice": "Tara",
+      "id": "c02",
+      "category": "control",
+      "ref": "nahi",
+      "hyp": "Nahi.",
+      "raw": "Nahi.",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 1,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1447.7,
+      "pp_ms": 0.19,
+      "duration_s": 0.49,
+      "corrections": []
+    },
+    {
+      "voice": "Tara",
+      "id": "c03",
+      "category": "control",
+      "ref": "option B",
+      "hyp": "Option B.",
+      "raw": "Option B.",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 2,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1352.7,
+      "pp_ms": 0.36,
+      "duration_s": 0.746,
+      "corrections": []
+    },
+    {
+      "voice": "Tara",
+      "id": "c04",
+      "category": "control",
+      "ref": "repeat",
+      "hyp": "Repeat.",
+      "raw": "Repeat.",
+      "wer": 0.0,
+      "err": 0,
+      "ref_len": 1,
+      "jee_miss": [],
+      "hi_miss": [],
+      "ms": 1447.2,
+      "pp_ms": 0.34,
+      "duration_s": 0.564,
+      "corrections": []
+    }
+  ]
+}

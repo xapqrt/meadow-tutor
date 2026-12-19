@@ -23,5 +23,5 @@ export default defineConfig({
       },
     },
   },
-  server: { port: 5173, cors: true, proxy: { '/api': process.env.TUTOR_API ?? 'http://127.0.0.1:8787' } },
+  server: { port: 5173, cors: true, proxy: { '/api': { target: process.env.TUTOR_API ?? 'http://127.0.0.1:8787', ws: true } } },
 })

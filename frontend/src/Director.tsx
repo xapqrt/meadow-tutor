@@ -6,8 +6,9 @@
  * restarts immediately on live voice/speed/pitch/volume changes, and supports Spacebar + sentence stepping.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ChevronLeft, ChevronRight, Mic, MicOff, Pause, Play, SlidersHorizontal, Volume2, VolumeX } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Mic, MicOff, Pause, Play, SlidersHorizontal, Square, Volume2, VolumeX, X } from 'lucide-react'
 import type { StageCue } from './StageUI'
+import type { VoiceLiveController } from './useVoiceLive'
 
 export type DirectorSegment = { text: string; cues: StageCue[] }
 export type DirectorSentence = { text: string; cues: StageCue[] }
@@ -274,12 +275,16 @@ export function DirectorBar({
   script,
   autoPlay = false,
   active = true,
+  spacebarShortcut = true,
+  liveVoice,
   onCue,
   onVoiceAsk,
 }: {
   script: string
   autoPlay?: boolean
   active?: boolean
+  spacebarShortcut?: boolean
+  liveVoice?: VoiceLiveController | null
   onCue?: (cue: StageCue) => void
   onVoiceAsk?: (transcript: string) => void
 }) {
@@ -647,9 +652,15 @@ export function DirectorBar({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [script])
 
+  // Pause Web-Speech narration whenever live voice mode takes over.
+  const liveActive = !!liveVoice?.showBar
+  useEffect(() => {
+    if (liveActive) pause()
+  }, [liveActive, pause])
+
   // Spacebar toggles play/pause only when Stage is active and not typing or interacting with controls.
   useEffect(() => {
-    if (!active) return
+    if (!active || !spacebarShortcut || liveActive) return
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null
       const tag = el?.tagName
@@ -667,7 +678,7 @@ export function DirectorBar({
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [active, togglePlay])
+  }, [active, spacebarShortcut, liveActive, togglePlay])
 
   // Close settings popover on Escape or outside click.
   useEffect(() => {
@@ -717,6 +728,208 @@ export function DirectorBar({
   const words = useMemo(() => tokenizeWords(currentLine), [currentLine])
   const activeWordIdx = activeChar >= 0 ? wordIndexAt(words, activeChar) : -1
   const effectiveMuted = muted || prefs.volume === 0
+
+  if (liveVoice && liveVoice.showBar) {
+    const stateLabel =
+      liveVoice.state === 'loading'
+        ? 'Loading voice…'
+        : liveVoice.state === 'thinking'
+          ? 'Thinking…'
+          : liveVoice.state === 'speaking'
+            ? 'Speaking'
+            : liveVoice.pttActive
+              ? 'Listening · release Space'
+              : liveVoice.muted
+                ? 'Muted'
+                : 'Listening'
+
+    const ringScale = liveVoice.muted ? 1 : 1 + Math.min(0.28, liveVoice.audioLevel * 0.28)
+    const cap = liveVoice.caption
+
+    return (
+      <div className={`director-bar director-live is-${liveVoice.state}`} data-testid="voice-live-bar">
+        <button
+          type="button"
+          className={`vl-mic-btn${liveVoice.muted ? ' is-muted' : ''}${liveVoice.state === 'listening' && !liveVoice.muted ? ' is-listening' : ''}`}
+          style={{ '--vl-scale': String(ringScale) } as React.CSSProperties}
+          onClick={liveVoice.active ? liveVoice.toggleMute : liveVoice.stopVoice}
+          title={liveVoice.active ? (liveVoice.muted ? 'Unmute microphone' : 'Mute microphone') : 'Stop'}
+          aria-label={liveVoice.muted ? 'Unmute microphone' : 'Mute microphone'}
+          data-testid="voice-mute-btn"
+        >
+          {liveVoice.muted ? <MicOff size={18} /> : <Mic size={18} />}
+        </button>
+
+        <div className="dir-caption vl-caption">
+          <div className="vl-status-row">
+            <span className={`vl-pill is-${liveVoice.state}${liveVoice.muted ? ' is-muted' : ''}`} data-testid="voice-state-pill">
+              <span className="vl-pill-dot" aria-hidden="true" />
+              {stateLabel}
+            </span>
+            {liveVoice.state === 'speaking' && (
+              <button
+                type="button"
+                className="vl-stop-speaking"
+                onClick={liveVoice.interrupt}
+                title="Interrupt teacher"
+              >
+                <Square size={10} /> Interrupt
+              </button>
+            )}
+          </div>
+
+          {liveVoice.error && (
+            <div className="vl-error" role="alert" data-testid="voice-error">
+              <span>{liveVoice.error}</span>
+              <button
+                type="button"
+                className="vl-error-dismiss"
+                onClick={liveVoice.dismissError}
+                aria-label="Dismiss voice error"
+              >
+                <X size={13} />
+              </button>
+            </div>
+          )}
+
+          {!liveVoice.error && cap && cap.words.length > 0 && (
+            <p className="dir-line" data-testid="voice-caption">
+              {cap.words.map((w, i) => {
+                const cls =
+                  cap.wordIndex >= 0
+                    ? i === cap.wordIndex
+                      ? 'dir-word is-now'
+                      : i < cap.wordIndex
+                        ? 'dir-word is-done'
+                        : 'dir-word'
+                    : 'dir-word'
+                return (
+                  <span key={`${cap.id}-${i}`}>
+                    <span className={cls}>{w.w}</span>
+                    {i < cap.words.length - 1 ? ' ' : ''}
+                  </span>
+                )
+              })}
+            </p>
+          )}
+
+          {!liveVoice.error && (liveVoice.partial || (!cap && liveVoice.lastFinal)) && (
+            <p className={`vl-transcript${liveVoice.partial ? ' is-partial' : ' is-final'}`} data-testid="voice-transcript">
+              {liveVoice.partial || liveVoice.lastFinal}
+            </p>
+          )}
+
+          {!liveVoice.error && !cap && !liveVoice.partial && !liveVoice.lastFinal && (
+            <p className="vl-transcript is-hint">
+              {liveVoice.state === 'loading'
+                ? 'Starting local voice model…'
+                : 'Speak anytime — talk over me to interrupt.'}
+            </p>
+          )}
+        </div>
+
+        <div className="dir-controls">
+          {QUICK_RATES.map((r) => (
+            <button
+              key={r}
+              type="button"
+              className={`dir-rate${Math.abs(liveVoice.prefs.rate - r) < 0.001 ? ' is-on' : ''}`}
+              onClick={() => liveVoice.updatePrefs({ rate: r })}
+              title={`Speed ${r}×`}
+            >
+              {r}×
+            </button>
+          ))}
+          <button
+            ref={gearRef}
+            type="button"
+            className={`dir-icon${settingsOpen ? ' is-on' : ''}`}
+            onClick={() => setSettingsOpen((o) => !o)}
+            title="Voice settings"
+            aria-label="Voice settings"
+            aria-expanded={settingsOpen}
+            data-testid="voice-settings-btn"
+          >
+            <SlidersHorizontal size={14} />
+          </button>
+          <button
+            type="button"
+            className="vl-end-btn"
+            onClick={liveVoice.stopVoice}
+            data-testid="voice-end-btn"
+          >
+            End
+          </button>
+        </div>
+
+        {settingsOpen && (
+          <div ref={popoverRef} className="dir-popover" role="dialog" aria-label="Live voice settings" data-testid="voice-settings-popover">
+            <div className="dir-pop-row">
+              <label htmlFor="vl-model-select" className="dir-pop-label">Voice model</label>
+              <select
+                id="vl-model-select"
+                className="dir-pop-select"
+                value={liveVoice.prefs.tts ?? liveVoice.activeModel ?? ''}
+                onChange={(e) => liveVoice.updatePrefs({ tts: e.target.value || null })}
+              >
+                {liveVoice.models.length === 0 ? (
+                  <option value={liveVoice.activeModel ?? ''}>
+                    {liveVoice.activeModel || 'Loading models…'}
+                  </option>
+                ) : (
+                  liveVoice.models.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.label}
+                    </option>
+                  ))
+                )}
+              </select>
+            </div>
+
+            <div className="dir-pop-row">
+              <label htmlFor="vl-voice-select" className="dir-pop-label">Voice</label>
+              <select
+                id="vl-voice-select"
+                className="dir-pop-select"
+                value={liveVoice.prefs.voice ?? ''}
+                onChange={(e) => liveVoice.updatePrefs({ voice: e.target.value || null })}
+              >
+                {liveVoice.voices.length === 0 ? (
+                  <option value="">Default voice</option>
+                ) : (
+                  liveVoice.voices.map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {v.label}
+                    </option>
+                  ))
+                )}
+              </select>
+            </div>
+
+            <div className="dir-pop-row">
+              <div className="dir-pop-head">
+                <label htmlFor="vl-rate-range" className="dir-pop-label">Speed</label>
+                <span className="dir-pop-val">{liveVoice.prefs.rate.toFixed(2).replace(/\.?0+$/, '')}×</span>
+              </div>
+              <input
+                id="vl-rate-range"
+                type="range"
+                min={0.6}
+                max={2.0}
+                step={0.05}
+                value={liveVoice.prefs.rate}
+                onChange={(e) => liveVoice.updatePrefs({ rate: Number(e.target.value) })}
+              />
+            </div>
+
+            <p className="dir-pop-hint">
+              Hands-free mode stays open while you listen. Speak over your teacher to pause and redirect.
+            </p>
+          </div>
+        )}
+      </div>
+    )
+  }
 
   return (
     <div className="director-bar">

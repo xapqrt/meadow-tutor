@@ -4,12 +4,13 @@
  * direct `⌘1–⌘0` shortcuts, Spacebar Voice Director, and 0ms overnight hydration across all labs.
  */
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Send } from 'lucide-react'
+import { Mic, Send } from 'lucide-react'
 import type { Entry } from './Chat'
 import { DirectorBar, stripCues } from './Director'
 import { TeacherTurn } from './Turn'
 import type { StageCue } from './StageUI'
 import type { OvernightSession } from './api'
+import { useVoiceLive } from './useVoiceLive'
 import {
   formatLabFinishedMessage,
   parseOpenLab,
@@ -79,6 +80,7 @@ export function StageMode({
   busy,
   prepared,
   onSend,
+  onReloadMessages,
   onExitStage,
 }: {
   docId: number
@@ -87,6 +89,7 @@ export function StageMode({
   busy: boolean
   prepared?: OvernightSession | null
   onSend: (text: string, opts?: { stageMode?: boolean; stageState?: Record<string, unknown> }) => void
+  onReloadMessages?: () => void | Promise<void>
   onExitStage: () => void
 }) {
   const [lab, setLab] = useState<LabTab>('stage')
@@ -150,6 +153,47 @@ export function StageMode({
     setCue(c)
   }, [requestTeacherOpen])
 
+  const voice = useVoiceLive({
+    docId,
+    onCue: handleDirectorCue,
+    onTurnEnd: onReloadMessages,
+  })
+
+  // Hold Space = push-to-talk while full voice mode is off.
+  useEffect(() => {
+    if (voice.active || lab !== 'stage' || jumpOpen || helpOpen) return
+    const isInteractive = (target: EventTarget | null) => {
+      const el = target as HTMLElement | null
+      const tag = el?.tagName
+      return (
+        tag === 'INPUT' ||
+        tag === 'TEXTAREA' ||
+        tag === 'BUTTON' ||
+        tag === 'SELECT' ||
+        !!el?.isContentEditable
+      )
+    }
+    const onDown = (e: KeyboardEvent) => {
+      if (e.code !== 'Space' || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return
+      if (isInteractive(e.target)) return
+      e.preventDefault()
+      void voice.startPtt()
+    }
+    const onUp = (e: KeyboardEvent) => {
+      if (e.code !== 'Space') return
+      voice.stopPtt()
+    }
+    const onBlur = () => voice.stopPtt()
+    window.addEventListener('keydown', onDown)
+    window.addEventListener('keyup', onUp)
+    window.addEventListener('blur', onBlur)
+    return () => {
+      window.removeEventListener('keydown', onDown)
+      window.removeEventListener('keyup', onUp)
+      window.removeEventListener('blur', onBlur)
+    }
+  }, [voice.active, voice.startPtt, voice.stopPtt, lab, jumpOpen, helpOpen])
+
   const activeGroup: Group = useMemo(
     () => INSTRUMENTS.find((i) => i.id === lab)?.group ?? 'stage',
     [lab],
@@ -210,9 +254,12 @@ export function StageMode({
     return null
   }, [entries])
 
+  const activeTeacherText = voice.liveTeacherText !== null ? voice.liveTeacherText : (latestTeacher?.text ?? '')
+  const activeTeacherLive = voice.liveTeacherText !== null ? voice.liveTeacherActive : !!latestTeacher?.live
+  const hasTeacherTurn = voice.liveTeacherText !== null || !!latestTeacher
   const cleanTeacherText = useMemo(
-    () => (latestTeacher ? stripStageCues(latestTeacher.text) : ''),
-    [latestTeacher],
+    () => (hasTeacherTurn ? stripStageCues(activeTeacherText) : ''),
+    [hasTeacherTurn, activeTeacherText],
   )
 
   // Reset per-chapter driver state when switching chapters.
@@ -260,7 +307,7 @@ export function StageMode({
     openLabFromTeacher(target)
   }, [pendingAutoOpen, composerFocused, draft, openLabFromTeacher])
 
-  const activeScript = latestTeacher?.text || prepared?.lab?.director_script || ''
+  const activeScript = activeTeacherText || prepared?.lab?.director_script || ''
   const punchline = useMemo(() => {
     const clean = stripCues(activeScript.replace(/```[\s\S]*?```/g, ' ')).trim()
     if (!clean) return prepared?.lab?.hook || `${chapter} — interactive stage.`
@@ -272,9 +319,12 @@ export function StageMode({
     if (!clean) return
     setAutoOpenedLab(null)
     setPendingAutoOpen(null)
-    onSend(clean, { stageMode: true, stageState: stageStateRef.current })
     setDraft('')
     setLab('stage')
+    if (voice.active && voice.ready && voice.sendText(clean)) {
+      return
+    }
+    onSend(clean, { stageMode: true, stageState: stageStateRef.current })
   }
 
   const closeLab = (id: LabTab) => {
@@ -336,10 +386,24 @@ export function StageMode({
         </nav>
 
         <div className="ed-topbar-right">
+          <button
+            type="button"
+            className={`ed-talk-btn${voice.active ? ' is-on' : ''}${voice.active && voice.state === 'loading' ? ' is-loading' : ''}`}
+            data-testid="btn-talk"
+            aria-pressed={voice.active}
+            onClick={() => {
+              if (lab !== 'stage') openLab('stage')
+              voice.toggleVoice()
+            }}
+            title={voice.active ? 'End live voice mode' : 'Start live voice mode (or hold Space to talk)'}
+          >
+            <Mic size={14} />
+            <span>{voice.active ? 'Live' : 'Talk'}</span>
+          </button>
           <button type="button" className="ed-jump-btn" data-testid="btn-jump" onClick={() => { setJumpIdx(0); setJumpOpen(true) }} title="Jump to any instrument (⌘J)">
             Jump <kbd>⌘J</kbd>
           </button>
-          <button type="button" className="ed-jump-btn" onClick={() => setHelpOpen((v) => !v)} title="Keyboard shortcuts (?)"><kbd>?</kbd></button>
+          <button type="button" className="ed-jump-btn ed-help-trigger" onClick={() => setHelpOpen((v) => !v)} title="Keyboard shortcuts (?)"><kbd>?</kbd></button>
           <button type="button" className="ed-link" onClick={onExitStage}>Classic chat</button>
         </div>
       </header>
@@ -383,14 +447,14 @@ export function StageMode({
       <div className="stage-viewport" data-testid="stage-viewport"><Suspense fallback={<div className="v2-loading">Loading…</div>}>
         {lab === 'stage' && (
           <div className="ed-stage-canvas">
-            {!latestTeacher && <p className="ed-punchline">{punchline}</p>}
+            {!hasTeacherTurn && <p className="ed-punchline">{punchline}</p>}
 
             <div className="ed-surface">
               {/* the teacher's whole turn (text, maths, visuals): only the first two sentences showed before */}
-              {latestTeacher ? (
+              {hasTeacherTurn ? (
                 <TeacherTurn
                   text={cleanTeacherText}
-                  live={!!latestTeacher.live}
+                  live={activeTeacherLive}
                   latest
                   docId={docId}
                   onPick={(t) => sendWithState(t)}
@@ -421,6 +485,8 @@ export function StageMode({
             <DirectorBar
               script={activeScript}
               active={lab === 'stage' && !jumpOpen}
+              spacebarShortcut={false}
+              liveVoice={voice}
               onCue={handleDirectorCue}
               onVoiceAsk={(transcript) => sendWithState(transcript)}
             />
@@ -466,18 +532,20 @@ export function StageMode({
       </Suspense></div>
 
       <form className="ed-composer" onSubmit={(e) => { e.preventDefault(); sendWithState(draft) }}>
-        <input
-          value={draft}
-          disabled={busy}
-          onFocus={() => setComposerFocused(true)}
-          onBlur={() => setComposerFocused(false)}
-          onChange={(e) => setDraft(e.target.value)}
-          data-testid="stage-composer"
-          placeholder={busy ? 'Updating stage…' : 'Direct the stage, ask why, or request a harder twist…'}
-        />
-        <button type="submit" data-testid="stage-send" disabled={busy || !draft.trim()} className="ed-primary">
-          <Send size={13} /> {busy ? 'Live' : 'Send'}
-        </button>
+        <div className="ed-composer-inner">
+          <input
+            value={draft}
+            disabled={busy}
+            onFocus={() => setComposerFocused(true)}
+            onBlur={() => setComposerFocused(false)}
+            onChange={(e) => setDraft(e.target.value)}
+            data-testid="stage-composer"
+            placeholder={busy ? 'Updating stage…' : voice.active ? 'Type or just speak…' : 'Direct the stage, ask why, or hold Space to talk…'}
+          />
+          <button type="submit" data-testid="stage-send" disabled={busy || !draft.trim()} className="ed-primary ed-send-btn">
+            <Send size={13} /> {busy ? 'Live' : 'Send'}
+          </button>
+        </div>
       </form>
 
       {jumpOpen && (
@@ -541,7 +609,7 @@ export function StageMode({
               <div><kbd>⌘J</kbd><span>Jump to any instrument</span></div>
               <div><kbd>⌘K</kbd><span>Search chapters &amp; messages</span></div>
               <div><kbd>⌘1–⌘0</kbd><span>Direct switch (Stage → Autopsy)</span></div>
-              <div><kbd>Space</kbd><span>Play / Pause Voice Director or Sim</span></div>
+              <div><kbd>Hold Space</kbd><span>Push-to-talk (when voice mode is off)</span></div>
               <div><kbd>1–4</kbd><span>Instant answer / Autopsy tag</span></div>
               <div><kbd>↵</kbd><span>Next drill / Compile equation</span></div>
               <div><kbd>← / →</kbd><span>Cycle Organic Chem pathways</span></div>

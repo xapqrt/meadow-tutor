@@ -183,6 +183,27 @@ export default function App() {
     }
   }, [refreshSide, refreshGoal, refresh])
 
+  const reloadMessages = useCallback(async (id: number) => {
+    const msgs = await api.messages(id).catch(() => null)
+    if (!msgs) return
+    const out: Entry[] = []
+    let day = ''
+    for (const m of msgs) {
+      const d = m.ts ? dayLabel(m.ts) : ''
+      if (d && d !== day) { day = d; out.push({ key: k(), kind: 'note', text: d }) }
+      if (m.kind === 'turn') out.push({ key: k(), kind: 'teacher', text: m.text, msgId: m.id })
+      else if (m.kind === 'text' && m.role === 'student') out.push({ key: k(), kind: 'student', text: m.text })
+      else if (m.kind === 'cts' && m.ref) {
+        const p = await api.getPractice(m.ref).catch(() => null)
+        if (p?.items[0]) out.push({ key: k(), kind: 'cts', item: p.items[0] })
+      }
+    }
+    setEntries(out)
+    refreshSide(id)
+    refreshGoal()
+    refresh()
+  }, [refreshSide, refreshGoal, refresh])
+
   /* open a chapter: restore the whole conversation; the teacher opens the session itself */
   useEffect(() => {
     if (docId == null) return
@@ -467,6 +488,7 @@ export default function App() {
             busy={busy}
             prepared={prepared?.doc_id === doc.id ? prepared : null}
             onSend={(text, opts) => { if (!busy) say(doc.id, text, undefined, null, opts) }}
+            onReloadMessages={() => reloadMessages(doc.id)}
             onExitStage={() => setStageMode(false)}
           /></Suspense>
         )}

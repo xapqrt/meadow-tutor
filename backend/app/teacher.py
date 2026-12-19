@@ -475,7 +475,17 @@ STAGE MODE IS ACTIVE (Persistent 80% Interactive Canvas + Voice Director):
   to break/push a parameter before stating the formal formula.
 """
 
-async def turn(doc_id: int, message: str, images: list[dict] | None = None, confidence: str | None = None, stage_mode: bool = False, stage_state: dict | None = None):
+VOICE_MODE_INSTRUCTIONS = """
+VOICE MODE IS ACTIVE (live spoken conversation):
+- Speak like a warm, quick human tutor in conversation: use contractions, short sentences, one idea at a time, and check in briefly with the student.
+- Always reply in clear, simple English (the voice is English-only), even when the student speaks Hinglish: understand the Hindi parts fully, answer in English.
+- React naturally to any hesitation signals in the student's message (e.g. if they paused long, used fillers, or sounded unsure, reassure them and slow down or give a nudge).
+- Never read formulas symbol by symbol in prose. Put maths and visuals on the Stage in ```ui blocks or $...$ (which are shown on screen, not read aloud) and refer to them naturally ("take a look at the equation on screen").
+- Keep the spoken part under ~60 words per turn unless the student explicitly asks for a longer explanation.
+"""
+
+
+async def turn(doc_id: int, message: str, images: list[dict] | None = None, confidence: str | None = None, stage_mode: bool = False, stage_state: dict | None = None, voice_mode: bool = False):
     """Async generator of events. `status` events narrate the work behind the scenes as it happens."""
     from . import profile
     profile.current.set(doc_id)  # every prompt in this turn is adapted to the chapter's subject
@@ -541,6 +551,8 @@ async def turn(doc_id: int, message: str, images: list[dict] | None = None, conf
            "STUDENT MODEL:\n" + _student_model(con, doc_id)]
     if stage_mode:
         ctx.append(STAGE_MODE_INSTRUCTIONS)
+    if voice_mode:
+        ctx.append(VOICE_MODE_INSTRUCTIONS)
     if stage_state:
         ctx.append("LIVE STAGE STATE (what the student just touched/dragged/clicked on the canvas): " + json.dumps(stage_state)[:800])
     if cmap:

@@ -7,13 +7,13 @@ import shutil
 import time
 from pathlib import Path
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile, WebSocket
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, PlainTextResponse, StreamingResponse
 from pydantic import BaseModel
 
-from . import accuracy, neuro, agent, animate, builders, chem, counterfactual, curriculum, dashboard, events, exam, insights, library, llm, overnight, radar, review, sources, studio, synthesis, teacher, tutor, voice, xray
+from . import accuracy, neuro, agent, animate, builders, chem, counterfactual, curriculum, dashboard, events, exam, insights, library, llm, overnight, radar, review, sources, studio, synthesis, teacher, tutor, voice, voicelive, xray
 
 import logging  # noqa: E402
 
@@ -914,7 +914,12 @@ def voice_plan(r: VoiceReq):
 
 @app.get("/api/voice/status")
 def voice_status():
-    return voice.voice_status()
+    return {**voice.voice_status(), "live": voicelive.manager.status()}
+
+
+@app.websocket("/api/voice/live")
+async def voice_live(ws: WebSocket, doc: int = 0):
+    await voicelive.handle_voice_live(ws, doc)
 
 
 @app.post("/api/voice/speak")

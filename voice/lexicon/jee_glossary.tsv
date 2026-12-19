@@ -1,0 +1,90 @@
+# canonical	spoken_aliases (pipe-separated)	subject	zipf
+# Chemistry - Equilibrium & Physical
+Kc	k c|kc|k sea|k see|casey|kacee|k.c|k.c.	chemistry	6.0
+Kp	k p|kp|k pea|k pee|kay pee|kpp|k.p|k.p.	chemistry	6.0
+Kx	k x|kx|k.x	chemistry	5.2
+Keq	k eq|keq|k equilibrium	chemistry	5.5
+Qc	q c|qc|q sea|q see|queue c|q.c|q.c.	chemistry	5.9
+Qp	q p|qp|q pea|q pee|queue p|q.p	chemistry	5.5
+Q	q|queue	chemistry	5.0
+Le Chatelier	le chatlier|le shatelier|le chatelier's|le chatlier's|lechatelier|leshatelier|lee chatelier|the chatelier|le chantelier|la chatelier|le satelier|le shatlier	chemistry	6.0
+van't Hoff	vant hoff|van't off|vant off|van hoff|want hoff|vant hof|van't hof|van toff|went hoff|vanthoff|want half	chemistry	5.8
+Haber process	harbor process|habers process|haber's process|hebar process|habar process|habor process	chemistry	5.8
+NH3	n h 3|n h three|nh 3|nh three|n.h.3|nh3	chemistry	6.0
+N2O4	n 2 o 4|n two o four|n2 o4|n2o 4|n two o 4|n204|n2o4	chemistry	5.9
+NO2	n o 2|n o two|no 2|no two|no2	chemistry	5.6
+N2	n 2|n two|n2	chemistry	5.4
+H2	h 2|h two|h2	chemistry	5.4
+O2	o 2|o two|o2	chemistry	5.4
+CO2	c o 2|c o two|co 2|co2	chemistry	5.5
+SO2	s o 2|s o two|so 2|so2	chemistry	5.4
+SO3	s o 3|s o three|so 3|so3	chemistry	5.4
+PCl5	p c l 5|p cl 5|pcl 5|p c l five|pcl5	chemistry	5.5
+PCl3	p c l 3|p cl 3|pcl 3|p c l three|pcl3	chemistry	5.4
+HI	h i|h eye	chemistry	4.8
+H2O	h 2 o|h two o|h2o	chemistry	5.6
+CaCO3	c a c o 3|caco 3|caco3	chemistry	5.3
+ICE table	i c e table|ice label|eyes table|nice table|ice tables|i.c.e table|i stable|i-stable|istable|eye stable	chemistry	5.9
+delta n g	delta ng|delta n jee|delta n g|del ng|del n g|delta energy|delta en g|delta and g|delta rng	chemistry	5.8
+delta n	delta en|delta and|del n|delta n	chemistry	5.7
+delta G	delta jee|del g|delta g	chemistry	5.5
+delta H	delta etch|del h|delta h	chemistry	5.6
+delta S	delta ess|del s|delta s	chemistry	5.4
+RT	r t|are t|r.t	chemistry	5.4
+endothermic	endo thermic|endothermik|endotharmic|in the thermic|endo thermal	chemistry	5.8
+exothermic	exo thermic|exothermik|exotharmic|extra thermic|exo thermal	chemistry	5.8
+partial pressure	partial presure|partial pressor|partial pressures	chemistry	5.8
+mole fraction	molar fraction|mole frakshun|mol fraction|more fraction|mole fractions	chemistry	5.8
+reaction quotient	reaction coshent|reaction qoshent|reaction quoshant|reaction coefficient	chemistry	5.8
+equilibrium constant	equilibriyam constant|equilibrium constent|equilbrium constant	chemistry	5.8
+equilibrium	equilibriyam|equilbrium|equlibrium|equillibrium|equilibria|ekuilibrum	chemistry	5.9
+dissociation	disociation|dissosiation|disosiation|dissociasion	chemistry	5.7
+degree of dissociation	degree of disociation|degree of dissosiation	chemistry	5.7
+enthalpy	enthalpee|entalpy|inthalpy|enthalphi	chemistry	5.7
+entropy	entropi|entrope	chemistry	5.6
+Gibbs energy	gibs energy|gibbs free energy|gibs free energy	chemistry	5.6
+inert gas	inart gas|inner gas|inurt gas	chemistry	5.6
+catalyst	catalist|katalyst|catylist	chemistry	5.5
+homogeneous	homogenous|homogenious	chemistry	5.4
+heterogeneous	hetrogenous|heterogenous|heterogenious	chemistry	5.4
+stoichiometry	stoichometry|stoychiometry|stoikiometry|stochiometry	chemistry	5.5
+molarity	molaritee|molaritty	chemistry	5.4
+molality	molalitee|molalitty	chemistry	5.3
+normality	normalitee	chemistry	5.2
+vapour density	vapor density|vaper density	chemistry	5.4
+alpha	alfa|alpa	chemistry	5.6
+beta	beeta	chemistry	5.2
+gamma	gama	chemistry	5.2
+pH	p h|p.h|pee h|ph	chemistry	5.6
+pKa	p k a|p.k.a|pka	chemistry	5.5
+pKb	p k b|p.k.b|pkb	chemistry	5.4
+Ka	k a|k.a|ka	chemistry	5.4
+Kb	k b|k.b|kb	chemistry	5.4
+Kw	k w|k.w|kw	chemistry	5.4
+Ksp	k s p|k.s.p|ksp	chemistry	5.5
+buffer solution	bafer solution|bufer solution	chemistry	5.3
+Arrhenius	arhenius|arrhenious|arhenious	chemistry	5.3
+Guldberg	goldberg|guld berg	chemistry	5.0
+# General JEE Physics / Maths
+thermodynamics	thermo dynamics|thermodynamiks	physics	5.4
+kinematics	kinamatics|kine matics	physics	5.3
+momentum	momentam|momantum	physics	5.4
+acceleration	accelaration|accleration	physics	5.4
+friction	frikshun|fricshon	physics	5.2
+torque	tork|torq	physics	5.2
+electrostatics	electro statics	physics	5.2
+capacitance	capacitence|capasitance	physics	5.2
+inductance	inductence	physics	5.1
+binomial theorem	bynomial theorem|binomal theorem	maths	5.3
+complex numbers	komplex numbers	maths	5.3
+quadratic	quadratik|quadretic	maths	5.3
+differentiation	diferentiation|differenciation	maths	5.3
+integration	intigration|integrashun	maths	5.3
+logarithm	logaritm|logrithm	maths	5.3
+determinant	determinent	maths	5.2
+probability	probablity|probabilty	maths	5.3
+# Common Indian-English / MCQ control phrases
+option A	option a|opshun a	control	5.0
+option B	option b|opshun b|option be|option bee	control	5.2
+option C	option c|opshun c|option see|option sea	control	5.2
+option D	option d|opshun d|option dee	control	5.2
