@@ -74,6 +74,10 @@ def db() -> sqlite3.Connection:
                 con.execute("PRAGMA journal_mode=WAL")
                 con.executescript(SCHEMA)
                 con.execute("CREATE INDEX IF NOT EXISTS idx_pages_doc_clean ON pages(doc_id) WHERE clean IS NOT NULL")
+                try:  # OCR heats the Mac, so it runs only on documents the student said yes to (NULL: not asked yet)
+                    con.execute("ALTER TABLE documents ADD COLUMN ocr TEXT")
+                except sqlite3.OperationalError:
+                    pass
                 con.commit()
                 _INIT_TAGS.add(init_key)
     return con

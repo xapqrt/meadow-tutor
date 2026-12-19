@@ -107,7 +107,16 @@ async def upload(file: UploadFile = File(...), subject: str | None = Form(None),
 
 @app.post("/api/doc/{doc_id}/ocr")
 def start_ocr(doc_id: int):
-    tutor.start_background_ocr(doc_id)
+    """The student said yes: read this document with OCR (it stays a yes until they stop it)."""
+    tutor.set_ocr(doc_id, True)
+    events.publish("chapter_update", {"doc_id": doc_id})
+    return tutor.ocr_progress(doc_id)
+
+
+@app.post("/api/doc/{doc_id}/ocr/stop")
+def stop_ocr(doc_id: int):
+    """The student said no, or stop: no OCR on this document until they ask for it."""
+    tutor.set_ocr(doc_id, False)
     events.publish("chapter_update", {"doc_id": doc_id})
     return tutor.ocr_progress(doc_id)
 
@@ -542,7 +551,8 @@ def save_to_notes(doc_id: int, r: TextReq):
     """Append a teacher message to this chapter's 'My notes' document (created on first use)."""
     _need_doc(doc_id)
     con = teacher.db()
-    body = re.sub(r"```meta[\s\S]*?```", "", r.text).strip()
+    from . import fmt
+    body = fmt.clean(re.sub(r"```meta[\s\S]*?```", "", r.text).strip())
     row = con.execute("SELECT id, markdown FROM sheets WHERE doc_id=? AND title='My notes' AND kind='notes'", (doc_id,)).fetchone()
     if row:
         con.execute("UPDATE sheets SET markdown=?, updated=? WHERE id=?", (row["markdown"] + "\n\n---\n\n" + body, time.time(), row["id"]))
@@ -568,6 +578,49 @@ def add_points(doc_id: int, r: PointsReq):
         raise HTTPException(400, "Unknown source")
     insights.award(doc_id, r.source, max(0, min(30, r.delta)), r.note)
     return {"ok": True}
+
+
+class RepairReq(BaseModel):
+    errors: list[str] = []
+
+
+_repaired: set[int] = set()
+
+
+@app.post("/api/msg/{msg_id}/repair")
+async def repair_message(msg_id: int, r: RepairReq):
+    """A reply that still shows a broken formula after the renderer's repairs: Gemini fixes ONLY the broken maths,
+    once per message. Fenced blocks (meta, sims, visuals) are kept byte for byte from the original."""
+    from . import fmt
+    con = teacher.db()
+    row = con.execute("SELECT text, doc_id FROM messages WHERE id=? AND role='tutor'", (msg_id,)).fetchone()
+    if not row:
+        raise HTTPException(404, "No such message")
+    if msg_id in _repaired or not r.errors:
+        return {"text": row["text"], "repaired": False}
+    _repaired.add(msg_id)
+    blocks: list[str] = []
+    prose = re.sub(r"```[\s\S]*?```", lambda m: (blocks.append(m.group(0)), f"⟦BLOCK{len(blocks) - 1}⟧")[1], row["text"])
+    from . import profile
+    profile.current.set(row["doc_id"])
+    try:
+        fixed = await llm.ask(
+            "This lesson message renders with broken LaTeX (KaTeX errors below). Return the SAME message with only the "
+            "broken maths fixed: valid KaTeX, inline maths in $...$, display maths in $$...$$ on lines of their own with "
+            "a blank line before and after. Change NOTHING else: same words, same order, keep every ⟦BLOCKn⟧ marker "
+            "exactly where it is. Return only the message.\n\nKATEX ERRORS:\n- " + "\n- ".join(e[:200] for e in r.errors[:8]) +
+            "\n\nMESSAGE:\n" + prose, model="fast", timeout=120)
+    except llm.LLMError:
+        return {"text": row["text"], "repaired": False}
+    fixed = str(fixed).strip()
+    if not fixed or any(f"⟦BLOCK{i}⟧" not in fixed for i in range(len(blocks))) or len(fixed) < len(prose) * 0.6:
+        return {"text": row["text"], "repaired": False}  # it dropped a block or rewrote too much: keep the original
+    for i, b in enumerate(blocks):
+        fixed = fixed.replace(f"⟦BLOCK{i}⟧", b)
+    fixed = fmt.clean(fixed)
+    con.execute("UPDATE messages SET text=? WHERE id=?", (fixed, msg_id))
+    con.commit()
+    return {"text": fixed, "repaired": True}
 
 
 @app.post("/api/doc/{doc_id}/check")
@@ -689,6 +742,23 @@ async def repair_sim(r: SimFix):
     except llm.LLMError as e:
         raise HTTPException(502, str(e))
     return {"code": re.sub(r"^```\w*\n?|```$", "", out.strip()).strip()}
+
+
+class SimKeep(BaseModel):
+    old: str
+    new: str
+
+
+@app.post("/api/sim/keep")
+def keep_sim(r: SimKeep):
+    """A repaired visual ran: save it in place of the broken code, so it isn't broken (and re-repaired) on every open."""
+    if len(r.old) < 40 or not r.new.strip():
+        raise HTTPException(400, "Nothing to keep")
+    con = tutor.db()
+    n = con.execute("UPDATE sheets SET markdown=replace(markdown, ?, ?) WHERE instr(markdown, ?) > 0", (r.old, r.new, r.old)).rowcount
+    n += con.execute("UPDATE messages SET text=replace(text, ?, ?) WHERE instr(text, ?) > 0", (r.old, r.new, r.old)).rowcount
+    con.commit()
+    return {"saved": n}
 
 
 @app.post("/api/animate")

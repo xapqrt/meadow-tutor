@@ -13,7 +13,7 @@ describe('norm', () => {
   })
   it('emphasis inside maths becomes a box, never link markup (the [120](#mark) bug)', () => {
     expect(norm('$\\frac{10 \\times 9}{2} = ==120==$')).toBe('$\\frac{10 \\times 9}{2} = \\boxed{120}$')
-    expect(norm('$$a == b$$')).toBe('$$a == b$$')
+    expect(norm('$$a == b$$')).toBe('$$\na == b\n$$')
     expect(norm('$x||y$')).toBe('$x||y$')
   })
   it('never touches code', () => {
@@ -109,14 +109,19 @@ describe('boxed repair', () => {
 import { autoMath, spaceDisplay } from '../src/Md'
 describe('display maths spacing (formulas squashed into the sentence)', () => {
   it('adds blank lines around a $$ block that hugs a sentence', () => {
-    expect(spaceDisplay('You wrote:\n$$K = \\frac{p^2}{2m}$$\nSince K')).toBe('You wrote:\n\n$$K = \\frac{p^2}{2m}$$\n\nSince K')
+    expect(spaceDisplay('You wrote:\n$$K = \\frac{p^2}{2m}$$\nSince K')).toBe('You wrote:\n\n$$\nK = \\frac{p^2}{2m}\n$$\n\nSince K')
   })
   it('works inside a blockquote callout and for multi-line blocks', () => {
-    expect(spaceDisplay('> **Key idea:** linked by:\n> $$K = x$$')).toBe('> **Key idea:** linked by:\n>\n> $$K = x$$')
+    expect(spaceDisplay('> **Key idea:** linked by:\n> $$K = x$$')).toBe('> **Key idea:** linked by:\n>\n> $$\n> K = x\n> $$')
     expect(spaceDisplay('text\n$$\na\n$$\nmore')).toBe('text\n\n$$\na\n$$\n\nmore')
   })
+  it('puts the fences of a "$$\\begin{aligned} ... \\end{aligned}$$" block on their own lines (the red & errors)', () => {
+    expect(spaceDisplay('Here:\n$$\\begin{aligned}\na &= b \\\\\n&= c\n\\end{aligned}$$\nCompute each term'))
+      .toBe('Here:\n\n$$\n\\begin{aligned}\na &= b \\\\\n&= c\n\\end{aligned}\n$$\n\nCompute each term')
+    expect(spaceDisplay('1. Expand:\n   $$x =\n   y$$')).toBe('1. Expand:\n\n   $$\n   x =\n   y\n   $$')
+  })
   it('leaves good input and code alone', () => {
-    expect(spaceDisplay('a\n\n$$x$$\n\nb')).toBe('a\n\n$$x$$\n\nb')
+    expect(spaceDisplay('a\n\n$$x$$\n\nb')).toBe('a\n\n$$\nx\n$$\n\nb')  // a one-line display block becomes a real one
     expect(spaceDisplay('```\n$$x$$\n```')).toBe('```\n$$x$$\n```')
     expect(spaceDisplay('inline $x$ and $$y$$ mid-line')).toBe('inline $x$ and $$y$$ mid-line')
   })
@@ -128,5 +133,47 @@ describe('bare LaTeX in tool labels', () => {
     expect(autoMath('Taking \\sqrt{4} gives 2 in denominator')).toBe('Taking $\\sqrt{4}$ gives 2 in denominator')
     expect(autoMath('already $x$ fine \\alpha')).toBe('already $x$ fine \\alpha')
     expect(autoMath('plain words only')).toBe('plain words only')
+  })
+})
+
+import { bareTex } from '../src/Md'
+describe('audit findings (real strings from the Binomial chat)', () => {
+  it('two highlights with maths between them both render (msg 451 showed raw ==)', () => {
+    const out = norm('Here, $n$ is the ==total power== on the binomial, and $r$ is the ==larger lower index== ($1 \\le r \\le n$).')
+    expect(out).toContain('[total power](#mark)')
+    expect(out).toContain('[larger lower index](#mark)')
+    expect(out).not.toContain('==')
+  })
+  it('highlights around maths still work, and == inside maths or code is left alone', () => {
+    expect(norm('which is ==$^nC_r$==.')).toBe('which is [$^nC_r$](#mark).')
+    expect(norm('$a == b$ and ==yes==')).toBe('$a == b$ and [yes](#mark)')
+    expect(norm('```\nif (a == b) x == y\n```')).toBe('```\nif (a == b) x == y\n```')
+    expect(norm('a == b in words')).toBe('a == b in words')
+  })
+  it('formula fields drop stray $ delimiters (msg 442: "Can\'t use function $")', () => {
+    expect(bareTex('$x^{n-1}$')).toBe('x^{n-1}')
+    expect(bareTex('$$\\frac{1}{2}$$')).toBe('\\frac{1}{2}')
+    expect(bareTex('\\(a+b\\)')).toBe('a+b')
+    expect(bareTex('p \\propto m')).toBe('p \\propto m')
+  })
+  it('auto-wrapped labels keep \\text{ with spaces } whole (msgs 206, 249, 251)', () => {
+    expect(autoMath('Sum keeps even r: \\frac{n}{2} + 1 \\text{ terms}')).toBe('Sum keeps even r: $\\frac{n}{2} + 1 \\text{ terms}$')
+    expect(autoMath('Rank: \\frac{n}{2} + 1 = 5^{\\text{th}}')).toBe('Rank: $\\frac{n}{2} + 1 = 5^{\\text{th}}$')
+  })
+  it('multi-line equations get room between rows', () => {
+    expect(norm('$$\n\\begin{aligned}\na &= b \\\\\n&= c\n\\end{aligned}\n$$')).toContain('a &= b \\\\[5pt]')
+  })
+  it('maths inside a coloured label stays one formula (raw \\textcolor bug)', () => {
+    expect(norm('- $\\textcolor{#b91c1c}{\\textbf{Trap 1 (Swapping $m$ and $n$):}}$ Mixing up.'))
+      .toBe('- $\\textcolor{#b91c1c}{\\textbf{Trap 1 (Swapping \\(m\\) and \\(n\\)):}}$ Mixing up.')
+    expect(norm('costs $\\alpha$ and $\\beta$')).toBe('costs $\\alpha$ and $\\beta$')
+    expect(norm('`$\\text{a $b$}$`')).toBe('`$\\text{a $b$}$`')
+  })
+  it('a formula with |...| inside a table cell stays in its cell', () => {
+    expect(norm('| Distance | $d=\\frac{|Ax_1+C|}{\\sqrt{A^2}}$ |')).toBe('| Distance | $d=\\frac{\\vert Ax_1+C\\vert }{\\sqrt{A^2}}$ |')
+    expect(norm('a $|x|$ b')).toBe('a $|x|$ b')
+  })
+  it('grouped page citations become page links', () => {
+    expect(norm('ratio [[24:2], [24:3]].')).toBe('ratio [p.2](#cite-24-2) [p.3](#cite-24-3).')
   })
 })

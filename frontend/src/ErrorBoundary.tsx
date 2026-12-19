@@ -4,7 +4,14 @@ import { Component, type ReactNode } from 'react'
 export class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
   state = { error: null as Error | null }
   static getDerivedStateFromError(error: Error) { return { error } }
-  componentDidCatch(error: Error) { console.error('UI crashed:', error) }
+  componentDidCatch(error: Error) {
+    console.error('UI crashed:', error)
+    // a stale page after a rebuild: its lazy chunks are gone. One reload fixes it (see main.tsx).
+    if (/dynamically imported module|Importing a module script failed/i.test(error.message)) {
+      try { if (sessionStorage.getItem('reloadedForBuild')) return; sessionStorage.setItem('reloadedForBuild', '1') } catch { return }
+      location.reload()
+    }
+  }
   render() {
     if (!this.state.error) return this.props.children
     return (

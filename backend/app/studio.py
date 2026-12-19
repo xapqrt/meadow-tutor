@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 import time
 
-from . import llm, sources, teacher, tutor
+from . import fmt, llm, sources, teacher, tutor
 
 KINDS = {
     "guide": "a study guide: big ideas in order, key formulas, worked mini-examples, common traps, and a 5-question self-check",
@@ -52,12 +52,12 @@ async def make(doc_id: int, kind: str, request: str = "") -> dict:
               f"Make {KINDS.get(kind, KINDS['custom'])}." + (f" The student asked: \"{request}\"." if request else "") +
               f"\n{teacher.settings_text(cfg)}\nWhat they have studied so far: {', '.join(topics) or 'just started'}."
               + (f"\nTeacher's notes on the student: {diary['text']}" if diary else "") +
-              f"\n{SHAPES.get(kind, 'Markdown with ## headings, $LaTeX$ maths, compact bullets/tables; cite pages as [[doc:page]].')}"
+              f"\n{SHAPES.get(kind, 'Markdown with ## headings, $LaTeX$ maths, compact bullets/tables; cite pages as [[doc:page]]. ' + fmt.LEARN_RULE)}"
               "\nUse ONLY the source material below (re-explained clearly); correct obvious OCR errors.\n\n"
               f"MODULE:\n{module}\n\nOTHER SOURCES:\n{extra}")
     data = await llm.ask(prompt, schema=SCHEMAS.get(kind, DOC_SCHEMA), model=cfg.get("speed", "fast"), timeout=420)
     title = data.get("title") or KINDS.get(kind, "Notes").split(":")[0].capitalize()
-    body = data.get("markdown") if kind not in SCHEMAS else json.dumps(data)
+    body = fmt.clean(data.get("markdown") or "") if kind not in SCHEMAS else json.dumps(data)  # JSON kinds are left as they are
     cur = con.execute("INSERT INTO sheets(doc_id,title,markdown,kind,updated) VALUES(?,?,?,?,?)",
                       (doc_id, title, body, kind, time.time()))
     con.commit()

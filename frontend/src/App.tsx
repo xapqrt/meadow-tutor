@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { BookOpen, Bot, Check, CheckCheck, PencilLine, Sprout, StickyNote, ChevronDown, ChevronLeft, ChevronRight, FileText, House, Focus, PanelLeft, PanelRight, Plus, Settings2, X } from 'lucide-react'
+import { BookOpen, Bot, Check, CheckCheck, PencilLine, Sprout, StickyNote, ChevronDown, ChevronLeft, ChevronRight, FileText, House, Focus, Maximize2, Minimize2, PanelLeft, PanelRight, Plus, Settings2, X } from 'lucide-react'
 import { api, teachStream, type Ledger, type NowLearning, type Source, type TeacherCfg } from './api'
 import { T, subjectColor } from './copy'
 import { confetti, Flashcards, MindMap, Quiz, StudioPanel } from './Studio'
@@ -109,7 +109,7 @@ export default function App() {
     return () => { document.removeEventListener('visibilitychange', onVis); close() }
   }, [docId, refreshSide])
   useEffect(() => {  // gentle 15s fallback only while background OCR/build is actively running
-    if (docId == null || !(srcs.some((x) => x.ocr.done < x.ocr.total) || cmap?.building.length)) return
+    if (docId == null || !(srcs.some((x) => x.ocr.running) || cmap?.building.length)) return
     const t = setInterval(() => refreshSide(docId), 15000)
     return () => clearInterval(t)
   }, [docId, srcs, cmap?.building.length, refreshSide])
@@ -296,7 +296,7 @@ export default function App() {
     } finally { setMaking((m) => m.filter((x) => x !== kind)) }
   }
   const cols = st.focus ? '0px minmax(0,1fr) 0px' : `${st.left ? st.leftW + 'px' : '0px'} minmax(0,1fr) ${showRight && view !== 'home' && view !== 'exam' && view !== 'review' ? st.rightW + 'px' : '0px'}`
-  const reading = srcs.filter((x) => x.ocr.done < x.ocr.total)
+  const reading = srcs.filter((x) => x.ocr.running)
 
   /* a brand-new chapter: every PDF you pick together goes into ONE chapter that you name (pre-filled from the
      file names); nothing is guessed per file, so a module never ends up separated from its CTS and solutions */
@@ -318,7 +318,7 @@ export default function App() {
     refresh(); refreshToday()
     const chs = await api.chapters().catch(() => [] as Chapter[])
     const hit = chs.find((c) => c.chapter === name)
-    if (hit) openChapter(hit.id)  // the chapter opens and its pages start being read
+    if (hit) openChapter(hit.id)  // the chapter opens; Sources asks before reading anything with OCR
     else { goHome(); toast(`Added to ${name}`, { description: 'Add its module PDF too, and the chapter appears on your desk.' }) }
   }
   const upload = async (files: FileList | null) => {
@@ -326,7 +326,7 @@ export default function App() {
     for (const f of Array.from(files).filter((f) => f.name.toLowerCase().endsWith('.pdf'))) {
       const t = toast.loading(`Uploading ${f.name}`)
       const r = await api.upload(f, undefined, doc.chapter ?? undefined, doc.subject ?? undefined).catch(() => null)
-      if (r) toast.success(`Added ${f.name}`, { id: t, description: 'Reading it now. Progress shows under Sources.' })
+      if (r) toast.success(`Added ${f.name}`, { id: t, description: 'Under Sources you can choose whether to read it with OCR.' })
       else toast.error(`Couldn't add ${f.name}`, { id: t })
     }
     refreshSide(doc.id); refresh()
@@ -336,7 +336,7 @@ export default function App() {
     <CiteContext.Provider value={openSource}>
     <Toaster position="top-center" richColors closeButton />
     <div className={`app nb ${st.focus ? 'focus' : ''} ${st.grid ? 'grid' : ''} ${st.motion ? '' : 'still'}`} data-theme={st.theme}
-      style={{ '--accent': accent, '--read': st.font === 'serif' ? 'var(--serif)' : 'var(--sans)', '--size': st.size + 'px', gridTemplateColumns: cols } as React.CSSProperties}>
+      style={{ '--accent': accent, '--read': st.font === 'serif' ? 'var(--serif)' : 'var(--sans)', '--size': st.size + 'px', '--lw': st.left && !st.focus ? st.leftW + 'px' : '0px', '--rw': st.rightW + 'px', gridTemplateColumns: cols } as React.CSSProperties}>
       {pendingFiles && <NewChapterDialog files={pendingFiles} subjects={[...new Set(chapters.map((c) => c.subject).filter((x): x is string => !!x))]} onCancel={() => setPendingFiles(null)} onCreate={(n, sub, gl) => createChapter(pendingFiles, n, sub, gl)} />}
       {palette && <Palette chapters={chapters} doc={doc} onClose={() => setPalette(false)}
         onOpen={(id) => openChapter(id)} onHome={() => { setView('home'); refreshToday() }}
@@ -362,23 +362,36 @@ export default function App() {
               <div className="srclist">
                 {srcs.map((x) => {
                   const pct = x.ocr.total ? Math.round((x.ocr.done / x.ocr.total) * 100) : 0
+                  const left = x.ocr.total - x.ocr.done, work = left > 0 || x.ocr.upgrade > 0
+                  const ocr = (yes: boolean) => api.ocr(x.id, yes).then(() => refreshSide(doc.id)).catch(() => toast.error("Couldn't change reading"))
                   return (
-                    <div key={x.id} className={`srcrow ${x.enabled ? '' : 'off'} ${right.kind === 'source' && right.doc === x.id ? 'on' : ''}`}>
+                    <div key={x.id}>
+                    <div className={`srcrow ${x.enabled ? '' : 'off'} ${right.kind === 'source' && right.doc === x.id ? 'on' : ''}`}>
                       <button className="srcmain" onClick={() => openSource(x.id, 1)}>
                         <span className={`sic ${x.kind}`}>{x.kind === 'module' ? <BookOpen size={15} /> : x.kind === 'cts' ? <PencilLine size={15} /> : x.kind === 'solution' ? <CheckCheck size={15} /> : <StickyNote size={15} />}</span>
                         <span className="srct"><b>{x.name.replace(/\.pdf$/i, '').replace(/^\d{6,}_/, '')}</b>
                           <small>{x.kind === 'cts' ? 'Practice / CTS' : x.kind === 'solution' ? 'Solutions' : x.kind === 'module' ? 'Module' : 'Notes'} · {x.pages} pages</small>
-                          <em className={`stage ${pct < 100 ? 'busy' : ''}`}>{pct < 100 ? `Reading pages · ${pct}%`
+                          <em className={`stage ${x.ocr.running ? 'busy' : ''}`}>{x.ocr.running ? (pct < 100 ? `Reading pages · ${pct}%` : 'Sharpening the maths…')
+                            : left > 0 ? `${left} page${left > 1 ? 's' : ''} not read yet`
                             : x.kind === 'module' && cmap?.building.includes('map') ? (cmap.agent ? 'Agent is planning the chapter…' : 'Mapping concepts…')
                             : x.kind === 'cts' && cmap?.building.includes('bank') ? 'Indexing questions…'
                             : (x as Source & { found?: string }).found ? `Ready · ${(x as Source & { found?: string }).found}` : 'Ready'}</em>
-                          {pct < 100 && <span className="readbar"><i style={{ width: `${pct}%` }} /></span>}
+                          {x.ocr.running && pct < 100 && <span className="readbar"><i style={{ width: `${pct}%` }} /></span>}
                         </span>
                       </button>
                       <button className={`tick ${x.enabled ? 'on' : ''}`} title={x.enabled ? 'Used by your teacher' : 'Ignored'}
                         aria-label="Use this source" onClick={() => api.toggleSource(x.id, !x.enabled).then(() => refreshSide(doc.id))}>
                         {x.enabled && <Check size={12} />}
                       </button>
+                    </div>
+                    {x.ocr.running ? (
+                      <div className="ocrask"><span>Reading with OCR uses your Mac's CPU.</span><button className="link" onClick={() => ocr(false)}>Stop</button></div>
+                    ) : work && x.ocr.choice !== 'no' ? (
+                      <div className="ocrask"><span>{left > 0 ? `Read ${left} scanned page${left > 1 ? 's' : ''} with OCR?` : `Sharpen the maths on ${x.ocr.upgrade} page${x.ocr.upgrade > 1 ? 's' : ''} with OCR?`} It runs on your Mac and can warm it up.</span>
+                        <button className="link" onClick={() => ocr(true)}>Read</button><button className="link" onClick={() => ocr(false)}>Not now</button></div>
+                    ) : work ? (
+                      <div className="ocrask quiet"><button className="link" onClick={() => ocr(true)}>Read with OCR</button></div>
+                    ) : null}
                     </div>
                   )
                 })}
@@ -448,6 +461,7 @@ export default function App() {
             confidence={confidence} setConfidence={setConfidence} awaiting={awaiting && !busy}
             ctx={{ chapter: doc.chapter, concept: now?.concept, cts: srcs.find((x) => x.kind === 'cts')?.name.replace(/\.pdf$/i, '').replace(/^\d{6,}_/, '') ?? null }}
             onSaved={() => refreshSide(doc.id)}
+            onRepaired={(key, text) => setEntries((e) => e.map((x) => (x.key === key && x.kind === 'teacher' ? { ...x, text } : x)))}
             onAnswer={(t, c) => { if (!busy) { say(doc.id, t, images, c); setImages([]) } }}
             onOpenSheet={(id) => api.getSheet(id).then((x) => { setSheet(x); setRight({ kind: 'sheet' }); setShowRight(true) })}
             header={<header className="chhead"><span>{doc.subject}</span><h1>{doc.chapter}</h1>{now && <NowCard now={now} />}</header>} />
@@ -551,13 +565,8 @@ function NowCard({ now }: { now: NowLearning }) {
 function Meadow() {
   return (
     <div className="meadow" aria-hidden>
-      <div className="sun" />
-      <svg viewBox="0 0 1440 520" preserveAspectRatio="none">
-        <path d="M0 260 C 240 180 420 230 640 200 C 880 165 1080 230 1440 170 L1440 520 L0 520Z" fill="#b9d6a8" opacity=".75" />
-        <path d="M0 330 C 260 270 520 320 760 290 C 1000 260 1220 320 1440 280 L1440 520 L0 520Z" fill="#9cc58a" opacity=".8" />
-        <g className="sway"><path d="M0 410 C 300 350 560 400 860 370 C 1120 345 1300 400 1440 380 L1440 520 L0 520Z" fill="#7fb06c" /></g>
-        <path d="M0 470 C 360 440 700 480 1040 455 C 1240 442 1360 470 1440 460 L1440 520 L0 520Z" fill="#6a9d59" />
-      </svg>
+      <div className="aurora a1" />
+      <div className="aurora a2" />
     </div>
   )
 }
@@ -587,13 +596,24 @@ function ChapterPicker({ chapters, current, onPick, onHome }: { chapters: Chapte
 function SourceViewer({ src, page, onPage, onClose, onAsk }: {
   src: Source | undefined; page: number; onPage: (p: number) => void; onClose: () => void; onAsk: (t: string) => void
 }) {
+  const [full, setFull] = useState(false)
+  useEffect(() => {
+    if (!full) return
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      e.preventDefault(); e.stopPropagation(); setFull(false)
+    }
+    document.addEventListener('keydown', esc)
+    return () => document.removeEventListener('keydown', esc)
+  }, [full])
   if (!src) return <aside className="pane right"><div className="panehead"><button className="icon" onClick={onClose}><X size={16} /></button></div></aside>
   const p = Math.min(Math.max(1, page), src.pages)
   return (
-    <aside className="pane right viewer">
+    <aside className={"pane right viewer" + (full ? " full" : "")}>
       <div className="panehead">
         <button className="icon" aria-label="Back to notebook" onClick={onClose}><ChevronLeft size={17} /></button>
         <h3 title={src.name}>{src.name.replace(/\.pdf$/i, '').replace(/^\d{6,}_/, '')}</h3>
+        <button className="icon" style={{ marginLeft: 'auto' }} aria-label={full ? 'Exit full screen' : 'Full screen'} title={full ? 'Exit full screen' : 'Full screen'} onClick={() => setFull((v) => !v)}>{full ? <Minimize2 size={16} /> : <Maximize2 size={16} />}</button>
       </div>
       <div className="vbody">
         <img key={`${src.id}-${p}`} src={`/api/doc/${src.id}/page/${p}/image`} alt={`page ${p}`} />

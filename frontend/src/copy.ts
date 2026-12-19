@@ -62,7 +62,7 @@ export const T = {
   docsEmpty: 'Nothing here yet. Make one now:',
   reviewLine: (n: number) => (n ? `${n} idea${n > 1 ? 's are' : ' is'} due. Open Review on the desk, or keep studying and your teacher weaves them in.` : 'Nothing due. Every idea you learn comes back here on a spaced schedule.'),
   mistakesIntro: 'Every wrong answer, tagged by why it went wrong. Review brings these ideas back before you forget them.',
-  sourcesFoot: (reading: number) => (reading ? `Reading ${reading} source${reading > 1 ? 's' : ''} in the background. Your teacher uses each page as soon as it is read.` : 'Your teacher searches every ticked source each time you talk.'),
+  sourcesFoot: (reading: number) => (reading ? `Reading ${reading} source${reading > 1 ? 's' : ''} with OCR. Your teacher uses each page as soon as it is read.` : 'Your teacher searches every ticked source each time you talk.'),
 
   // goal + planner
   goalPrompt: 'Say what you want done today and it becomes targets with the time left.',

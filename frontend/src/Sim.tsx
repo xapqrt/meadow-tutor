@@ -114,6 +114,15 @@ export function SimFrame({ code, onSay }: { code: string; onSay?: (t: string) =>
     return () => window.removeEventListener('message', onMsg)
   }, [id, onSay])
 
+  // a repaired visual that runs replaces the broken code where it is stored, so the fix happens once, not on every open
+  useEffect(() => {
+    if (state !== 'ok' || err || src === code) return
+    const t = setTimeout(() => {  // still running a few seconds later: a draw loop that throws would have reported by now
+      fetch('/api/sim/keep', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ old: code, new: src }) }).catch(() => {})
+    }, 4000)
+    return () => clearTimeout(t)
+  }, [state, err, src, code])
+
   // repair loop: up to two automatic fixes, then show what went wrong
   useEffect(() => {
     if (!err || state === 'fixing') return

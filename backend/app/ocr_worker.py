@@ -28,7 +28,7 @@ DB = Path(os.environ.get("JEE_DB") or Path(__file__).resolve().parent.parent.par
 NEXT = """
 SELECT p.doc_id, p.n FROM pages p JOIN documents d ON d.id = p.doc_id
 LEFT JOIN ocr_want w ON w.doc_id = p.doc_id AND w.n = p.n AND w.ts > ?
-WHERE COALESCE(d.enabled, 1) = 1
+WHERE COALESCE(d.enabled, 1) = 1 AND d.ocr = 'yes'
   AND (p.clean IS NULL OR p.method = 'vision' OR (p.method = 'textlayer' AND p.garbled = 1))
 ORDER BY w.ts IS NULL, w.ts DESC,
          p.clean IS NOT NULL,

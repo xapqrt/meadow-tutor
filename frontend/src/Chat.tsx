@@ -32,9 +32,10 @@ type Ctx = {
   send: (t: string) => void; openSheet: (id: number) => void; lastKey: string | undefined; busy: boolean; images: Img[]; setImages: (i: Img[]) => void
   agentMode: boolean; setAgentMode: (v: boolean) => void; docId: number; confidence: string | null; setConfidence: (c: string | null) => void
   awaiting: boolean; ctx: CopyCtx; onSaved: () => void; answer: (t: string, c: string | null) => void
+  repaired: (key: string, text: string) => void
 }
 const ChatCtx = createContext<Ctx>({ send: () => {}, openSheet: () => {}, lastKey: undefined, busy: false, images: [], setImages: () => {}, agentMode: false, setAgentMode: () => {},
-  docId: 0, confidence: null, setConfidence: () => {}, awaiting: false, ctx: {}, onSaved: () => {}, answer: () => {} })
+  docId: 0, confidence: null, setConfidence: () => {}, awaiting: false, ctx: {}, onSaved: () => {}, answer: () => {}, repaired: () => {} })
 
 /** The readable part of a teacher message, for quoting it back. */
 const plain = (t: string) => t.replace(/```[\s\S]*?```/g, ' ').replace(/[*_#>`]|==|\|\|/g, '').replace(/\s+/g, ' ').trim()
@@ -50,12 +51,12 @@ const toMessage = (e: Entry): ThreadMessageLike => {
   }
 }
 
-export function ChatThread({ entries, busy, onSend, onCancel, onOpenSheet, header, images, setImages, agentMode, setAgentMode, docId, confidence, setConfidence, awaiting, ctx, onSaved, onAnswer }: {
+export function ChatThread({ entries, busy, onSend, onCancel, onOpenSheet, header, images, setImages, agentMode, setAgentMode, docId, confidence, setConfidence, awaiting, ctx, onSaved, onAnswer, onRepaired }: {
   entries: Entry[]; busy: boolean; onSend: (t: string) => void; onCancel: () => void
   images: Img[]; setImages: (i: Img[]) => void; agentMode: boolean; setAgentMode: (v: boolean) => void
   onOpenSheet: (id: number) => void; header: React.ReactNode
   docId: number; confidence: string | null; setConfidence: (c: string | null) => void; awaiting: boolean; ctx: CopyCtx; onSaved: () => void
-  onAnswer: (t: string, c: string | null) => void
+  onAnswer: (t: string, c: string | null) => void; onRepaired: (key: string, text: string) => void
 }) {
   // the latest teacher turn stays live until you reply, even when its CTS page image (or a note) comes after it
   const lastKey = useMemo(() => {
@@ -74,7 +75,7 @@ export function ChatThread({ entries, busy, onSend, onCancel, onOpenSheet, heade
   })
   return (
     <AssistantRuntimeProvider runtime={runtime}>
-      <ChatCtx.Provider value={{ send: onSend, openSheet: onOpenSheet, lastKey, busy, images, setImages, agentMode, setAgentMode, docId, confidence, setConfidence, awaiting, ctx, onSaved, answer: onAnswer }}>
+      <ChatCtx.Provider value={{ send: onSend, openSheet: onOpenSheet, lastKey, busy, images, setImages, agentMode, setAgentMode, docId, confidence, setConfidence, awaiting, ctx, onSaved, answer: onAnswer, repaired: onRepaired }}>
         <ThreadPrimitive.Root className="thread">
           <ThreadPrimitive.Viewport className="viewport" autoScroll={false}>
             <FollowBottom />
@@ -124,7 +125,7 @@ function UserMessage() {
 }
 
 function AssistantMessage() {
-  const { send, openSheet, lastKey, busy, docId, onSaved, answer } = useContext(ChatCtx)
+  const { send, openSheet, lastKey, busy, docId, onSaved, answer, repaired } = useContext(ChatCtx)
   const entry = useAuiState((s) => (s.message.metadata.custom as { entry?: Entry }).entry)
   if (!entry) return null
   if (entry.kind === 'cts') return <MessagePrimitive.Root><CtsInline item={entry.item} latest={entry.key === lastKey && !busy} onPick={send} /></MessagePrimitive.Root>
@@ -135,7 +136,8 @@ function AssistantMessage() {
   return (
     <MessagePrimitive.Root className="tblock" id={entry.msgId ? `m${entry.msgId}` : undefined}>
       {!!entry.steps?.length && <Activity steps={entry.steps} live={!!entry.live} />}
-      {(entry.text || !entry.live) && <TeacherTurn text={entry.text} live={!!entry.live && !!entry.text} latest={entry.key === lastKey && !busy} onPick={send} docId={docId} onAnswer={answer} />}
+      {(entry.text || !entry.live) && <TeacherTurn text={entry.text} live={!!entry.live && !!entry.text} latest={entry.key === lastKey && !busy} onPick={send} docId={docId} onAnswer={answer}
+        msgId={entry.msgId} onRepaired={(t) => repaired(entry.key, t)} />}
       {!entry.live && entry.text && (
         <ActionBarPrimitive.Root className="actions" hideWhenRunning autohide="not-last">
           <ActionBarPrimitive.Copy className="act" aria-label="Copy" title="Copy"><Copy size={14} /></ActionBarPrimitive.Copy>

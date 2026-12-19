@@ -73,7 +73,7 @@ export async function teachStream(docId: number, message: string, onEvent: (e: T
   }
 }
 
-export interface Source { id: number; name: string; kind: string; pages: number; enabled: boolean; ocr: { total: number; done: number; running: boolean } }
+export interface Source { id: number; name: string; kind: string; pages: number; enabled: boolean; ocr: { total: number; done: number; running: boolean; upgrade: number; choice: 'yes' | 'no' | null } }
 
 export type TeacherCfg = { speed: string; length: string; tone: string; language: string; level: string; questions: string; emoji: boolean }
 
@@ -94,6 +94,7 @@ export const api = {
   flashcard: (id: number, text: string) => post(`/api/doc/${id}/flashcard`, { text }).then((r) => j<{ id: number }>(r)),
   saveNote: (id: number, text: string) => post(`/api/doc/${id}/notes`, { text }).then((r) => j<{ id: number }>(r)),
   points: (id: number, source: string, delta: number, note: string) => post(`/api/doc/${id}/points`, { source, delta, note }).then((r) => j<{ ok: boolean }>(r)),
+  repairMsg: (id: number, errors: string[]) => post(`/api/msg/${id}/repair`, { errors }).then((r) => j<{ text: string; repaired: boolean }>(r)),
   check: (id: number, text: string) => post(`/api/doc/${id}/check`, { text }).then((r) => j<{ verdict: 'right' | 'wrong' | 'nomatch' | 'unsure' | 'none'; key?: string }>(r)),
   explain: (id: number, text: string, context: string) => post(`/api/doc/${id}/explain`, { text, context }).then((r) => j<{ text: string }>(r)),
   today: () => fetch('/api/today').then((r) => j<import('./Today').TodayData>(r)),
@@ -108,6 +109,8 @@ export const api = {
   sources: (id: number) => fetch(`/api/doc/${id}/sources`).then((r) => j<Source[]>(r)),
   guess: (names: string[]) => fetch(`/api/guess?names=${encodeURIComponent(names.join('|'))}`).then((r) => j<{ subject: string | null; chapter: string | null }>(r)),
   moveDoc: (id: number, chapter: string, subject?: string, goal?: string) => post(`/api/doc/${id}/move`, { chapter, subject, goal }).then((r) => j<{ id: number; chapter: string }>(r)),
+  /** OCR heats the Mac: it runs only after the student says yes, and stops when they say stop. */
+  ocr: (id: number, yes: boolean) => post(`/api/doc/${id}/ocr${yes ? '' : '/stop'}`, {}).then((r) => j<Source['ocr']>(r)),
   toggleSource: (id: number, enabled: boolean) =>
     fetch(`/api/doc/${id}`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ enabled }) }).then((r) => j<{ ok: boolean }>(r)),
   covered: (id: number) => fetch(`/api/doc/${id}/covered`).then((r) => j<{ topics: { concept: string; ts: number; msg_id: number; summary: string; mastery: number | null }[]; due: number }>(r)),

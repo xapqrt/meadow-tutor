@@ -12,7 +12,7 @@ import json
 import re
 import time
 
-from . import library, curriculum, ledger, llm, pedagogy as P, sources, tutor, verify
+from . import fmt, library, curriculum, ledger, llm, pedagogy as P, sources, tutor, verify
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS progress(doc_id INTEGER PRIMARY KEY, page INTEGER DEFAULT 1, concept TEXT,
@@ -119,8 +119,12 @@ reply and act on it: personalise, follow up on gaps, and keep evolving with them
 HOW YOUR TEXT LOOKS (the app renders it; make every turn scannable, spacious and alive, never a wall of text):
 - Short paragraphs: 1-2 sentences each, blank line between. Prefer a few bullets over a long sentence.
 - Display equations: $$...$$ ALWAYS on its own line with a BLANK LINE before and after it (otherwise it renders
-squashed into the sentence). Inside the JSON of any visual or tool block, write maths in $...$ (e.g.
-"points":["so $p \\propto \\sqrt{m}$"]), never bare \\sqrt.
+squashed into the sentence). Put the $$ fences on lines of their own when the equation spans lines. Give
+equations room: one step per line (a multi-step derivation goes in \\begin{aligned} with one step per row), a short
+sentence between separate equations, never two display blocks back to back with nothing between them.
+- Inside the JSON of a visual or tool block: fields named formula / tex / reduced / latex take PURE LaTeX with no $
+(e.g. "formula":"p \\propto \\sqrt{m}"); every other text field writes maths in $...$ (e.g. "points":["so $p
+\\propto \\sqrt{m}$"]), never bare \\sqrt.
 - Highlight the 1-3 key terms or results of the turn with ==double equals== (rendered as a green highlight). Only in plain text, NEVER inside $...$ maths: to stress a result in maths use \boxed{120}.
 - When you state the core idea of a concept, put it in a callout: a line starting with "> **Key idea:** ...".
   Traps go in "> **Trap:** ...". Use at most one or two callouts per turn.
@@ -180,6 +184,7 @@ e.g. their prediction. Prefer one strong visual over several weak ones.)
 ...full Markdown of a document...
 ```
 (ONLY when the student asks for a formula sheet / notes / summary / mind map; give its title in meta.publish)
+(In a sheet with problems: """ + fmt.LEARN_RULE + """)
 
 Then ALWAYS end the turn with exactly one meta block (JSON, no comments):
 ```meta
@@ -465,7 +470,7 @@ async def turn(doc_id: int, message: str, images: list[dict] | None = None, conf
                      + ("indexing your CTS questions" if "bank" in building else "") + " in the background", "build", True)
     missing = con.execute("SELECT COUNT(*) FROM pages WHERE doc_id=? AND n BETWEEN ? AND ? AND clean IS NULL",
                           (doc_id, page, hi)).fetchone()[0]
-    if missing:
+    if missing and tutor.ocr_allowed(doc_id):  # OCR only with the student's yes (it heats the Mac)
         yield status(f"Reading module pages {page}–{hi}", "ocr")
         await tutor.ensure_ocr(doc_id, page, hi)
         yield status(f"Read module pages {page}–{hi}", "ocr", True)
@@ -473,7 +478,7 @@ async def turn(doc_id: int, message: str, images: list[dict] | None = None, conf
     read, total = sources.ensure_all_reading(doc_id)
     srcs = sources.chapter_docs(con, doc_id, enabled_only=True)
     yield status(f"Using {len(srcs)} source{'s' if len(srcs) != 1 else ''}"
-                 + (f" · still reading {total - read} pages in the background" if read < total else ""), "src", True,
+                 + (f" · {total - read} pages not read yet" if read < total else ""), "src", True,
                  ", ".join(_short(d["name"]) for d in srcs))
 
     hist_rows = con.execute("SELECT role, text FROM messages WHERE doc_id=? AND kind IN ('text','turn') "
@@ -622,7 +627,7 @@ async def turn(doc_id: int, message: str, images: list[dict] | None = None, conf
                 meta = json.loads(body)
             except json.JSONDecodeError:
                 meta = tutor.llm._extract_json(body) if "{" in body else {}
-    cur = con.execute("INSERT INTO messages(doc_id,role,text,kind) VALUES(?,?,?,?)", (doc_id, "tutor", full, "turn"))
+    cur = con.execute("INSERT INTO messages(doc_id,role,text,kind) VALUES(?,?,?,?)", (doc_id, "tutor", fmt.clean(full), "turn"))  # stored tidy (fences untouched)
     msg_id = cur.lastrowid
     con.commit()
     events = await _apply(con, doc, st, meta, full, msg_id, due)
@@ -793,7 +798,7 @@ async def _apply(con, doc, st: dict, meta: dict, full: str, msg_id: int, due: li
     sheet_md = next((b for k, b in FENCE.findall(full) if k == "sheet"), None)
     if isinstance(pub, dict) and sheet_md:
         cur = con.execute("INSERT INTO sheets(doc_id,title,markdown,kind,updated) VALUES(?,?,?,?,?)",
-                          (doc_id, pub.get("title") or "Notes", sheet_md.strip(), pub.get("kind") or "notes", now))
+                          (doc_id, pub.get("title") or "Notes", fmt.clean(sheet_md.strip()), pub.get("kind") or "notes", now))
         events.append({"t": "sheet", "id": cur.lastrowid, "title": pub.get("title") or "Notes"})
     con.commit()
     if meta.get("want_cts") and concept and not meta.get("show_question") and not curriculum.questions_for(doc_id, concept):
