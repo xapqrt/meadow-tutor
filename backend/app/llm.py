@@ -118,8 +118,33 @@ class _Acp:
         self.reader_task = None
         self.stderr_tail: deque[str] = deque(maxlen=40)
         self.sessions_run = 0
+        self.spares: list[str] = []  # sessions opened ahead of time: a new one costs ~4 s on a cold agy
+        self._refilling = False
+
+    async def _new_session(self) -> str:
+        return (await self._call("session/new", {"cwd": str(WORKDIR), "mcpServers": []}, timeout=60))["sessionId"]
+
+    async def _refill(self) -> None:
+        if self._refilling or self.spares or not self.proc or self.proc.returncode is not None:
+            return
+        self._refilling = True  # two turns ending together must not both open a spare
+        proc = self.proc
+        try:
+            sid = await self._new_session()
+            if self.proc is proc:  # agy restarted meanwhile: the session belongs to the old process
+                self.spares.append(sid)
+        except Exception:
+            pass
+        finally:
+            self._refilling = False
+
+    async def prewarm(self) -> None:
+        """Start agy and open a spare session now, so the next prompt starts at once."""
+        await self.ensure()
+        await self._refill()
 
     async def _start(self):
+        self.spares = []  # sessions belong to the agy process they were opened in
         WORKDIR.mkdir(parents=True, exist_ok=True)
         self.proc = await asyncio.create_subprocess_exec(
             AGY, "acp", cwd=WORKDIR, stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
@@ -189,8 +214,8 @@ class _Acp:
 
     async def stream(self, prompt: str, model: str, timeout: int, images: list[dict] | None = None):
         await self.ensure()
-        sess = await self._call("session/new", {"cwd": str(WORKDIR), "mcpServers": []}, timeout=60)
-        sid = sess["sessionId"]
+        sid = self.spares.pop() if self.spares else await self._new_session()
+        asyncio.get_running_loop().create_task(self._refill())  # the next prompt gets a ready session too
         self.sessions_run += 1
         # The model name alone does not set thinking: agy defaults to thought_level=high (thousands of hidden
         # thinking tokens before the first word). Set it explicitly: fast=low, balanced=medium, deep=high.
@@ -222,6 +247,14 @@ class _Acp:
 
 _acp = _Acp()      # reserved for live teaching turns, so background work never queues in front of you
 _acp_bg = _Acp()   # studio, maps, question banks, sheets
+
+
+async def prewarm() -> None:
+    """Open the live-teaching session ahead of time (voice mode calls this when it connects)."""
+    try:
+        await _acp.prewarm()
+    except Exception:
+        pass
 _cli_stream = stream
 
 

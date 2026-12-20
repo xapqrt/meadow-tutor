@@ -43,6 +43,7 @@ export type VoiceClientMessage =
   | { type: 'hello'; voice: string | null; tts: string | null; rate: number }
   | { type: 'settings'; voice: string | null; tts: string | null; rate: number }
   | { type: 'interrupt' }
+  | { type: 'playback_end'; turn_id?: number }
   | { type: 'text'; text: string }
   | { type: 'mute'; on: boolean }
 
@@ -52,11 +53,11 @@ export type VoiceServerMessage =
   | { type: 'partial'; text: string }
   | { type: 'final'; text: string; signals?: VoiceSpeechSignals }
   | { type: 'backchannel'; audio: string; sampleRate: number }
-  | { type: 'teacher_text'; delta: string }
-  | { type: 'say'; id: number; text: string; audio: string; sampleRate: number; words: VoiceWordTiming[] }
-  | { type: 'cue'; kind: VoiceCueKind; arg: string }
-  | { type: 'turn_end' }
-  | { type: 'stopped' }
+  | { type: 'teacher_text'; delta: string; turn_id?: number }
+  | { type: 'say'; id: number; turn_id?: number; text: string; audio: string; sampleRate: number; words: VoiceWordTiming[] }
+  | { type: 'cue'; kind: VoiceCueKind; arg: string; turn_id?: number }
+  | { type: 'turn_end'; turn_id?: number }
+  | { type: 'stopped'; turn_id?: number }
   | { type: 'error'; message: string }
 
 const VALID_SERVER_STATES = new Set(['listening', 'thinking', 'speaking', 'loading'])
@@ -144,13 +145,18 @@ export function parseServerMessage(raw: string): VoiceServerMessage | null {
             ? data.sampleRate
             : VOICE_DEFAULT_PLAYBACK_RATE,
       }
-    case 'teacher_text':
+    case 'teacher_text': {
       if (typeof data.delta !== 'string') return null
-      return { type: 'teacher_text', delta: data.delta }
-    case 'say':
+      const turn_id = typeof data.turn_id === 'number' && Number.isFinite(data.turn_id) ? data.turn_id : undefined
+      return turn_id !== undefined
+        ? { type: 'teacher_text', delta: data.delta, turn_id }
+        : { type: 'teacher_text', delta: data.delta }
+    }
+    case 'say': {
       if (typeof data.audio !== 'string') return null
-      return {
-        type: 'say',
+      const turn_id = typeof data.turn_id === 'number' && Number.isFinite(data.turn_id) ? data.turn_id : undefined
+      const base = {
+        type: 'say' as const,
         id: typeof data.id === 'number' && Number.isFinite(data.id) ? data.id : 0,
         text: typeof data.text === 'string' ? data.text : '',
         audio: data.audio,
@@ -160,17 +166,26 @@ export function parseServerMessage(raw: string): VoiceServerMessage | null {
             : VOICE_DEFAULT_PLAYBACK_RATE,
         words: parseWordTimings(data.words),
       }
-    case 'cue':
+      return turn_id !== undefined ? { ...base, turn_id } : base
+    }
+    case 'cue': {
       if (typeof data.kind !== 'string' || !VALID_CUE_KINDS.has(data.kind)) return null
-      return {
-        type: 'cue',
+      const turn_id = typeof data.turn_id === 'number' && Number.isFinite(data.turn_id) ? data.turn_id : undefined
+      const base = {
+        type: 'cue' as const,
         kind: data.kind as VoiceCueKind,
         arg: typeof data.arg === 'string' ? data.arg : '',
       }
-    case 'turn_end':
-      return { type: 'turn_end' }
-    case 'stopped':
-      return { type: 'stopped' }
+      return turn_id !== undefined ? { ...base, turn_id } : base
+    }
+    case 'turn_end': {
+      const turn_id = typeof data.turn_id === 'number' && Number.isFinite(data.turn_id) ? data.turn_id : undefined
+      return turn_id !== undefined ? { type: 'turn_end', turn_id } : { type: 'turn_end' }
+    }
+    case 'stopped': {
+      const turn_id = typeof data.turn_id === 'number' && Number.isFinite(data.turn_id) ? data.turn_id : undefined
+      return turn_id !== undefined ? { type: 'stopped', turn_id } : { type: 'stopped' }
+    }
     case 'error':
       return {
         type: 'error',
@@ -349,12 +364,16 @@ export type VadOptions = {
   minThreshold?: number
   /** Multiplier applied to the adaptive noise floor. */
   floorMultiplier?: number
-  /** Sustained speech duration (ms) required to trigger a barge-in interrupt. */
+  /** Sustained speech duration (ms) required to trigger a barge-in candidate. */
   bargeInMs?: number
   /** Silence duration (ms) before resetting the active speaking segment. */
   hangoverMs?: number
   /** Upper bound for the adaptive noise floor so loud noise doesn't deafen the VAD. */
   maxNoiseFloor?: number
+  /** Current teacher playback RMS energy (for echo-resistant threshold scaling). */
+  playbackRms?: number
+  /** Fraction of playbackRms added to the speaking threshold. */
+  echoRatio?: number
 }
 
 export type VadState = {
@@ -369,9 +388,11 @@ export type VadState = {
 const DEFAULT_VAD_OPTIONS: Required<VadOptions> = {
   minThreshold: 0.018,
   floorMultiplier: 3.2,
-  bargeInMs: 260,
+  bargeInMs: 500,
   hangoverMs: 240,
   maxNoiseFloor: 0.06,
+  playbackRms: 0,
+  echoRatio: 0.45,
 }
 
 export function createVadState(initialNoiseFloor = 0.004): VadState {
@@ -388,7 +409,7 @@ export function createVadState(initialNoiseFloor = 0.004): VadState {
 /**
  * Advance the client-side adaptive energy VAD by one frame.
  * When `teacherSpeaking` is true, `bargeIn` fires once after continuous speech
- * exceeds `bargeInMs` (~260 ms) above the adaptive threshold.
+ * exceeds `bargeInMs` (~500 ms) above a threshold scaled by both noise floor and `playbackRms`.
  */
 export function stepVad(
   prev: VadState,
@@ -401,11 +422,13 @@ export function stepVad(
   const energy = Number.isFinite(frameRms) && frameRms > 0 ? frameRms : 0
   const dt = Number.isFinite(frameMs) && frameMs > 0 ? frameMs : VOICE_FRAME_MS
 
-  // When the teacher is speaking, require slightly higher energy to resist acoustic echo.
-  const effectiveFloorMult = teacherSpeaking ? cfg.floorMultiplier * 1.15 : cfg.floorMultiplier
+  // When the teacher is speaking, raise the threshold against speaker leak (scaled by playbackRms).
+  const effectiveFloorMult = teacherSpeaking ? cfg.floorMultiplier * 1.25 : cfg.floorMultiplier
+  const playbackFloor = teacherSpeaking && cfg.playbackRms > 0 ? cfg.playbackRms * cfg.echoRatio : 0
   const threshold = Math.max(
-    teacherSpeaking ? cfg.minThreshold * 1.25 : cfg.minThreshold,
+    teacherSpeaking ? cfg.minThreshold * 1.8 : cfg.minThreshold,
     prev.noiseFloor * effectiveFloorMult,
+    playbackFloor,
   )
   const isSpeech = energy >= threshold
 
@@ -452,6 +475,66 @@ export function stepVad(
 
 export function resetVadTrigger(state: VadState): VadState {
   return { ...state, activeMs: 0, silenceMs: 0, speaking: false, triggered: false }
+}
+
+const INTERRUPT_KEYWORDS = new Set([
+  'stop', 'wait', 'hold', 'pause', 'repeat', 'sorry', 'excuse', 'no',
+  'why', 'what', 'how', 'when', 'where', 'nahi', 'ruko',
+  'but', 'actually', 'can', 'could', 'is', 'does', 'do', 'kya', 'kyun', 'kaise', 'matlab', 'arre',
+])
+
+function normTokens(s: string): string[] {
+  return s.toLowerCase().match(/[a-z0-9']+/g) ?? []
+}
+
+/** Return true when an STT candidate looks like leaked teacher playback rather than the student interrupting. */
+export function isEchoTranscript(candidate: string, spokenTexts: readonly string[]): boolean {
+  const cToks = normTokens(candidate)
+  if (cToks.length === 0) return true
+  if (spokenTexts.length === 0) return false
+  if (cToks.length <= 2 && cToks.every((t) => INTERRUPT_KEYWORDS.has(t))) return false
+
+  const refToks = normTokens(spokenTexts.join(' '))
+  if (refToks.length === 0) return false
+  const refSet = new Set(refToks)
+  if (cToks.length === 1) {
+    return refSet.has(cToks[0]) && !INTERRUPT_KEYWORDS.has(cToks[0])
+  }
+  let hits = 0
+  for (const t of cToks) if (refSet.has(t)) hits++
+  const overlap = hits / cToks.length
+  // Starting with a question or interruption is real input unless it repeats the teacher nearly word for word.
+  if (INTERRUPT_KEYWORDS.has(cToks[0]) && overlap < 0.9) return false
+  if (cToks.length >= 3 && refToks.length >= 3 && overlap >= 0.6) {
+    const ref3 = new Set<string>()
+    for (let i = 0; i <= refToks.length - 3; i++) ref3.add(`${refToks[i]} ${refToks[i + 1]} ${refToks[i + 2]}`)
+    for (let i = 0; i <= cToks.length - 3; i++) {
+      if (ref3.has(`${cToks[i]} ${cToks[i + 1]} ${cToks[i + 2]}`)) return true
+    }
+  }
+  return overlap >= (cToks.length <= 3 ? 0.67 : 0.8)
+}
+
+/** Precompute an RMS energy envelope (one value per `binSec` window) for a decoded playback clip. */
+export function computeRmsEnvelope(samples: Float32Array, sampleRate: number, binSec = 0.05): Float32Array {
+  if (!samples.length || !Number.isFinite(sampleRate) || sampleRate <= 0) return new Float32Array(0)
+  const binSize = Math.max(1, Math.round(sampleRate * binSec))
+  const bins = Math.ceil(samples.length / binSize)
+  const env = new Float32Array(bins)
+  for (let b = 0; b < bins; b++) {
+    const start = b * binSize
+    const end = Math.min(samples.length, start + binSize)
+    let sum = 0
+    for (let i = start; i < end; i++) sum += samples[i] * samples[i]
+    env[b] = Math.sqrt(sum / Math.max(1, end - start))
+  }
+  return env
+}
+
+/** Return true when a `stopped` message belongs to an older turn than the currently active one. */
+export function shouldIgnoreStopped(msgTurnId: number | undefined, activeTurnId: number): boolean {
+  if (msgTurnId === undefined) return false
+  return msgTurnId < activeTurnId
 }
 
 /**
@@ -568,4 +651,52 @@ class VoiceCaptureProcessor extends AudioWorkletProcessor {
 }
 registerProcessor('voice-capture-processor', VoiceCaptureProcessor);
 `
+}
+
+/* ---------- keeping the Stage text in step with the voice ---------- */
+
+/** The teacher's Markdown reduced to the letters and digits that get spoken, with each kept character's index in
+ *  the Markdown. Code fences and display maths are never spoken, so they are left out; citations and stage cues too. */
+export function spokenIndex(md: string): { norm: string; at: number[] } {
+  let norm = ''
+  const at: number[] = []
+  let i = 0
+  while (i < md.length) {
+    if (md.startsWith('```', i)) { const j = md.indexOf('```', i + 3); i = j < 0 ? md.length : j + 3; continue }
+    if (md.startsWith('$$', i)) { const j = md.indexOf('$$', i + 2); i = j < 0 ? md.length : j + 2; continue }
+    if (md.startsWith('[[', i)) { const j = md.indexOf(']]', i + 2); i = j < 0 ? md.length : j + 2; continue }
+    const cue = /^\[(?:focus|animate|pause|step|highlight|open):[^\]]*\]/.exec(md.slice(i, i + 80))
+    if (cue) { i += cue[0].length; continue }
+    if (md[i] === '\\') { const m = /^\\[a-zA-Z]+/.exec(md.slice(i, i + 40)); if (m) { i += m[0].length; continue } }
+    const c = md[i].toLowerCase()
+    if (/[a-z0-9]/.test(c)) { norm += c; at.push(i) }
+    i++
+  }
+  return { norm, at }
+}
+
+const squash = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '')
+
+/** Where in the Markdown one spoken sentence ends, searching from `from` (a position in the spoken index).
+ *  Returns the Markdown index to reveal up to and the spoken-index position to search from next time,
+ *  or null when the sentence can't be found (the caller then reveals nothing new). */
+export function spokenRevealEnd(md: string, sentence: string, from: number): { reveal: number; next: number } | null {
+  const { norm, at } = spokenIndex(md)
+  const s = squash(sentence)
+  if (!s || !norm) return null
+  const head = s.slice(0, Math.min(10, s.length))
+  const tail = s.slice(-Math.min(10, s.length))
+  const start = norm.indexOf(head, from)
+  if (start < 0) return null
+  let end = norm.indexOf(tail, start + Math.max(0, s.length - tail.length - 12))
+  if (end < 0) end = norm.indexOf(tail, start)
+  const last = end < 0 ? Math.min(norm.length - 1, start + s.length - 1) : end + tail.length - 1
+  let reveal = at[last] + 1
+  for (;;) {  // take the closing punctuation, emphasis and page citation with it
+    if (md.startsWith('[[', reveal)) { const j = md.indexOf(']]', reveal); if (j < 0) break; reveal = j + 2; continue }
+    if (reveal < md.length && ' .,;:!?)*_"\'$'.includes(md[reveal])) { reveal++; continue }
+    break
+  }
+  while (reveal > 0 && md[reveal - 1] === ' ') reveal--
+  return { reveal, next: last + 1 }
 }

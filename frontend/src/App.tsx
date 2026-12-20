@@ -39,6 +39,9 @@ const dayLabel = (ts: number) => new Date(ts * 1000).toLocaleDateString(undefine
 let n = 0
 const k = () => `e${++n}`
 
+/** A spoken turn is saved with a note for the teacher ("(spoken; paused 2.1 s, sounded unsure)"): never shown to the student. */
+const shownStudentText = (t: string) => t.replace(/^\(spoken[^)]*\)\s*/, '')
+
 export default function App() {
   const [st, setSt] = useSettings()
   const [docs, setDocs] = useState<Doc[]>([])
@@ -192,7 +195,7 @@ export default function App() {
       const d = m.ts ? dayLabel(m.ts) : ''
       if (d && d !== day) { day = d; out.push({ key: k(), kind: 'note', text: d }) }
       if (m.kind === 'turn') out.push({ key: k(), kind: 'teacher', text: m.text, msgId: m.id })
-      else if (m.kind === 'text' && m.role === 'student') out.push({ key: k(), kind: 'student', text: m.text })
+      else if (m.kind === 'text' && m.role === 'student') out.push({ key: k(), kind: 'student', text: shownStudentText(m.text) })
       else if (m.kind === 'cts' && m.ref) {
         const p = await api.getPractice(m.ref).catch(() => null)
         if (p?.items[0]) out.push({ key: k(), kind: 'cts', item: p.items[0] })
@@ -218,7 +221,7 @@ export default function App() {
         const d = m.ts ? dayLabel(m.ts) : ''
         if (d && d !== day) { day = d; out.push({ key: k(), kind: 'note', text: d }) }
         if (m.kind === 'turn') out.push({ key: k(), kind: 'teacher', text: m.text, msgId: m.id })
-        else if (m.kind === 'text' && m.role === 'student') out.push({ key: k(), kind: 'student', text: m.text })
+        else if (m.kind === 'text' && m.role === 'student') out.push({ key: k(), kind: 'student', text: shownStudentText(m.text) })
         else if (m.kind === 'cts' && m.ref) {
           const p = await api.getPractice(m.ref).catch(() => null)
           if (p?.items[0]) out.push({ key: k(), kind: 'cts', item: p.items[0] })

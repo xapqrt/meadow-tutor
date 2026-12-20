@@ -6,9 +6,19 @@
  * restarts immediately on live voice/speed/pitch/volume changes, and supports Spacebar + sentence stepping.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ChevronLeft, ChevronRight, Mic, MicOff, Pause, Play, SlidersHorizontal, Square, Volume2, VolumeX, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Loader2, Mic, MicOff, Pause, Play, SlidersHorizontal, Square, Volume2, VolumeX, X } from 'lucide-react'
 import type { StageCue } from './StageUI'
 import type { VoiceLiveController } from './useVoiceLive'
+import {
+  MISSED_SPEECH_MS,
+  MIC_PHASE_META,
+  SPEAKING_LEVEL_THRESHOLD,
+  computeMeterBars,
+  deriveMicPhase,
+  deriveYouLine,
+  getMicStatusLabel,
+  isMuteShortcut,
+} from './micState'
 
 export type DirectorSegment = { text: string; cues: StageCue[] }
 export type DirectorSentence = { text: string; cues: StageCue[] }
@@ -297,8 +307,18 @@ export function DirectorBar({
   const [activeChar, setActiveChar] = useState(-1)
   const [listening, setListening] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [speakingHold, setSpeakingHold] = useState(false)
+  const [missedSpeech, setMissedSpeech] = useState(false)
+  const [answeredFinal, setAnsweredFinal] = useState<string | null>(null)
+  const [lastAttemptHadSpeech, setLastAttemptHadSpeech] = useState(false)
 
   const genRef = useRef(0)
+  const speakingHoldRef = useRef<number | null>(null)
+  const missedTimerRef = useRef<number | null>(null)
+  const awaitingTranscriptRef = useRef(false)
+  const prevFinalRef = useRef('')
+  const prevPttRef = useRef(false)
+  const finalAtPressRef = useRef<string | null | undefined>(undefined)
   const playingRef = useRef(false)
   const idxRef = useRef(0)
   const charOffsetRef = useRef(0) // word-start offset used when pausing or live-restarting
@@ -658,6 +678,150 @@ export function DirectorBar({
     if (liveActive) pause()
   }, [liveActive, pause])
 
+  // Keyboard shortcut: M toggles mute in active Talk mode (never while typing in an input).
+  const canMuteShortcut = Boolean(liveVoice?.active && liveVoice?.showBar && active)
+  const toggleLiveMute = liveVoice?.toggleMute
+  useEffect(() => {
+    if (!canMuteShortcut || !toggleLiveMute) return
+    const onKey = (e: KeyboardEvent) => {
+      if (!isMuteShortcut(e)) return
+      e.preventDefault()
+      toggleLiveMute()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [canMuteShortcut, toggleLiveMute])
+
+  // Live speaking holdover so level meter & "You're speaking" don't flicker between syllables.
+  const liveMuted = Boolean(liveVoice?.muted)
+  const liveLevel = liveVoice?.audioLevel ?? 0
+  const livePartial = liveVoice?.partial ?? ''
+  const liveLastFinal = liveVoice?.lastFinal ?? ''
+  const livePtt = Boolean(liveVoice?.pttActive)
+  const liveState = liveVoice?.state ?? 'idle'
+  const liveHasCaption = Boolean(liveVoice?.caption && liveVoice.caption.words.length > 0)
+  const liveTeacherAnswering = Boolean(liveVoice?.liveTeacherActive || liveState === 'speaking' || liveHasCaption)
+
+  useEffect(() => {
+    if (!liveActive || liveMuted || liveState === 'speaking' || liveState === 'thinking' || liveState === 'loading') {
+      if (speakingHoldRef.current !== null) {
+        window.clearTimeout(speakingHoldRef.current)
+        speakingHoldRef.current = null
+      }
+      setSpeakingHold(false)
+      return
+    }
+    if (liveLevel >= SPEAKING_LEVEL_THRESHOLD || livePartial.trim().length > 0) {
+      setSpeakingHold(true)
+      setMissedSpeech(false)
+      if (speakingHoldRef.current !== null) window.clearTimeout(speakingHoldRef.current)
+      speakingHoldRef.current = window.setTimeout(() => {
+        speakingHoldRef.current = null
+        setSpeakingHold(false)
+      }, 450)
+    }
+  }, [liveActive, liveMuted, liveState, liveLevel, livePartial])
+
+  // Track when the teacher starts answering so "Heard: …" stays visible until the reply begins.
+  useEffect(() => {
+    if (!liveActive) {
+      setAnsweredFinal(null)
+      setMissedSpeech(false)
+      setLastAttemptHadSpeech(false)
+      awaitingTranscriptRef.current = false
+      prevFinalRef.current = ''
+      prevPttRef.current = false
+      if (missedTimerRef.current !== null) {
+        window.clearTimeout(missedTimerRef.current)
+        missedTimerRef.current = null
+      }
+      return
+    }
+    if (liveLastFinal && liveLastFinal !== prevFinalRef.current) {
+      prevFinalRef.current = liveLastFinal
+      setAnsweredFinal(null)
+      setMissedSpeech(false)
+      awaitingTranscriptRef.current = false
+      if (missedTimerRef.current !== null) {
+        window.clearTimeout(missedTimerRef.current)
+        missedTimerRef.current = null
+      }
+    }
+    if (liveTeacherAnswering && liveLastFinal) {
+      setAnsweredFinal(liveLastFinal)
+      setMissedSpeech(false)
+      awaitingTranscriptRef.current = false
+      if (missedTimerRef.current !== null) {
+        window.clearTimeout(missedTimerRef.current)
+        missedTimerRef.current = null
+      }
+    }
+  }, [liveActive, liveLastFinal, liveTeacherAnswering])
+
+  // Detect a speech burst (or completed PTT press) with no transcript coming back -> gentle retry hint.
+  useEffect(() => {
+    const clearMissedTimer = () => {
+      if (missedTimerRef.current !== null) {
+        window.clearTimeout(missedTimerRef.current)
+        missedTimerRef.current = null
+      }
+    }
+    if (!liveActive || liveMuted || liveTeacherAnswering || liveState === 'thinking' || liveState === 'loading') {
+      if (liveMuted) setMissedSpeech(false)
+      awaitingTranscriptRef.current = false
+      prevPttRef.current = livePtt
+      clearMissedTimer()
+      return
+    }
+    if (livePartial.trim().length > 0) {
+      awaitingTranscriptRef.current = false
+      setMissedSpeech(false)
+      clearMissedTimer()
+      prevPttRef.current = livePtt
+      return
+    }
+    const pttPressed = !prevPttRef.current && livePtt
+    const pttReleased = prevPttRef.current && !livePtt
+    if (pttPressed) finalAtPressRef.current = liveLastFinal  // what had been heard before this press
+    prevPttRef.current = livePtt
+    if (liveLevel >= SPEAKING_LEVEL_THRESHOLD) {
+      setLastAttemptHadSpeech(true)
+      awaitingTranscriptRef.current = true
+      clearMissedTimer()
+      missedTimerRef.current = window.setTimeout(() => {
+        missedTimerRef.current = null
+        if (awaitingTranscriptRef.current) {
+          awaitingTranscriptRef.current = false
+          setMissedSpeech(true)
+        }
+      }, MISSED_SPEECH_MS)
+    } else if (pttReleased && liveLastFinal === finalAtPressRef.current) {  // nothing new heard during this press
+      setLastAttemptHadSpeech(true)
+      awaitingTranscriptRef.current = true
+      clearMissedTimer()
+      missedTimerRef.current = window.setTimeout(() => {
+        missedTimerRef.current = null
+        if (awaitingTranscriptRef.current) {
+          awaitingTranscriptRef.current = false
+          setMissedSpeech(true)
+        }
+      }, MISSED_SPEECH_MS)
+    } else if (lastAttemptHadSpeech && awaitingTranscriptRef.current && missedTimerRef.current === null) {
+      missedTimerRef.current = window.setTimeout(() => {
+        missedTimerRef.current = null
+        if (awaitingTranscriptRef.current) {
+          awaitingTranscriptRef.current = false
+          setMissedSpeech(true)
+        }
+      }, MISSED_SPEECH_MS)
+    }
+  }, [liveActive, liveMuted, liveTeacherAnswering, liveState, livePartial, liveLevel, livePtt, liveLastFinal, lastAttemptHadSpeech])
+
+  useEffect(() => () => {
+    if (speakingHoldRef.current !== null) window.clearTimeout(speakingHoldRef.current)
+    if (missedTimerRef.current !== null) window.clearTimeout(missedTimerRef.current)
+  }, [])
+
   // Spacebar toggles play/pause only when Stage is active and not typing or interacting with controls.
   useEffect(() => {
     if (!active || !spacebarShortcut || liveActive) return
@@ -730,42 +894,105 @@ export function DirectorBar({
   const effectiveMuted = muted || prefs.volume === 0
 
   if (liveVoice && liveVoice.showBar) {
-    const stateLabel =
-      liveVoice.state === 'loading'
-        ? 'Loading voice…'
-        : liveVoice.state === 'thinking'
-          ? 'Thinking…'
-          : liveVoice.state === 'speaking'
-            ? 'Speaking'
-            : liveVoice.pttActive
-              ? 'Listening · release Space'
-              : liveVoice.muted
-                ? 'Muted'
-                : 'Listening'
-
-    const ringScale = liveVoice.muted ? 1 : 1 + Math.min(0.28, liveVoice.audioLevel * 0.28)
+    const micPhase = deriveMicPhase({
+      state: liveVoice.state,
+      connected: liveVoice.connected,
+      muted: liveVoice.muted,
+      pttActive: liveVoice.pttActive,
+      partial: liveVoice.partial,
+      audioLevel: liveVoice.audioLevel,
+      speakingHold,
+    })
+    const phaseMeta = MIC_PHASE_META[micPhase]
+    const stateLabel = getMicStatusLabel(micPhase, liveVoice.pttActive)
+    const meterBars = computeMeterBars(liveVoice.audioLevel, liveVoice.muted || micPhase === 'muted')
+    const ringScale =
+      micPhase === 'user_speaking'
+        ? 1 + Math.min(0.32, Math.max(0.06, liveVoice.audioLevel * 0.34))
+        : 1
     const cap = liveVoice.caption
+    const visibleFinal =
+      liveVoice.lastFinal && liveVoice.lastFinal !== answeredFinal && !liveTeacherAnswering
+        ? liveVoice.lastFinal
+        : ''
+    const youLine = deriveYouLine({
+      phase: micPhase,
+      pttActive: liveVoice.pttActive,
+      partial: liveVoice.partial,
+      visibleFinal,
+      missedSpeech,
+    })
+
+    const micCaption =
+      micPhase === 'muted'
+        ? 'Mic off'
+        : micPhase === 'user_speaking'
+          ? 'Speaking'
+          : micPhase === 'teacher_speaking'
+            ? 'Mic open'
+            : micPhase === 'thinking'
+              ? 'Thinking'
+              : micPhase === 'connecting'
+                ? 'Connecting'
+                : micPhase === 'loading'
+                  ? 'Loading'
+                  : 'Listening'
 
     return (
-      <div className={`director-bar director-live is-${liveVoice.state}`} data-testid="voice-live-bar">
-        <button
-          type="button"
-          className={`vl-mic-btn${liveVoice.muted ? ' is-muted' : ''}${liveVoice.state === 'listening' && !liveVoice.muted ? ' is-listening' : ''}`}
-          style={{ '--vl-scale': String(ringScale) } as React.CSSProperties}
-          onClick={liveVoice.active ? liveVoice.toggleMute : liveVoice.stopVoice}
-          title={liveVoice.active ? (liveVoice.muted ? 'Unmute microphone' : 'Mute microphone') : 'Stop'}
-          aria-label={liveVoice.muted ? 'Unmute microphone' : 'Mute microphone'}
-          data-testid="voice-mute-btn"
-        >
-          {liveVoice.muted ? <MicOff size={18} /> : <Mic size={18} />}
-        </button>
+      <div
+        className={`director-bar director-live is-${liveVoice.state} is-phase-${micPhase}`}
+        data-testid="voice-live-bar"
+        data-mic-phase={micPhase}
+      >
+        <div className="vl-mic-wrap">
+          <button
+            type="button"
+            className={`vl-mic-btn is-${micPhase}${liveVoice.muted ? ' is-muted' : ''}${micPhase === 'listening' ? ' is-listening' : ''}`}
+            style={{ '--vl-scale': String(ringScale) } as React.CSSProperties}
+            onClick={liveVoice.active ? liveVoice.toggleMute : liveVoice.stopVoice}
+            title={liveVoice.active ? phaseMeta.ariaAction : 'Stop'}
+            aria-label={liveVoice.active ? phaseMeta.ariaAction : 'Stop voice session'}
+            aria-pressed={liveVoice.muted}
+            data-testid="voice-mute-btn"
+          >
+            {phaseMeta.showSpinner ? (
+              <Loader2 size={22} className="vl-spinner" aria-hidden="true" />
+            ) : micPhase === 'muted' ? (
+              <MicOff size={22} aria-hidden="true" />
+            ) : (
+              <Mic size={22} aria-hidden="true" />
+            )}
+          </button>
+          <span className={`vl-mic-label is-${micPhase}`} data-testid="voice-mic-label">
+            {micCaption}
+          </span>
+        </div>
 
         <div className="dir-caption vl-caption">
           <div className="vl-status-row">
-            <span className={`vl-pill is-${liveVoice.state}${liveVoice.muted ? ' is-muted' : ''}`} data-testid="voice-state-pill">
+            <span
+              className={`vl-pill is-${liveVoice.state} is-phase-${micPhase}${liveVoice.muted ? ' is-muted' : ''}`}
+              data-testid="voice-state-pill"
+              aria-live="polite"
+            >
               <span className="vl-pill-dot" aria-hidden="true" />
               {stateLabel}
             </span>
+
+            {phaseMeta.showMeter && (
+              <span className="vl-meter" aria-hidden="true" data-testid="voice-level-meter">
+                {meterBars.map((h, i) => (
+                  <span key={i} className="vl-meter-bar" style={{ transform: `scaleY(${h})` }} />
+                ))}
+              </span>
+            )}
+
+            {micPhase === 'teacher_speaking' && (
+              <span className="vl-open-hint" data-testid="voice-open-hint">
+                <Mic size={10} aria-hidden="true" /> mic open
+              </span>
+            )}
+
             {liveVoice.state === 'speaking' && (
               <button
                 type="button"
@@ -775,6 +1002,12 @@ export function DirectorBar({
               >
                 <Square size={10} /> Interrupt
               </button>
+            )}
+
+            {liveVoice.active && (
+              <span className="vl-kbd-hint" title="Press M to toggle mute">
+                <kbd>M</kbd> {liveVoice.muted ? 'unmute' : 'mute'}
+              </span>
             )}
           </div>
 
@@ -813,17 +1046,30 @@ export function DirectorBar({
             </p>
           )}
 
-          {!liveVoice.error && (liveVoice.partial || (!cap && liveVoice.lastFinal)) && (
-            <p className={`vl-transcript${liveVoice.partial ? ' is-partial' : ' is-final'}`} data-testid="voice-transcript">
-              {liveVoice.partial || liveVoice.lastFinal}
-            </p>
-          )}
-
-          {!liveVoice.error && !cap && !liveVoice.partial && !liveVoice.lastFinal && (
-            <p className="vl-transcript is-hint">
-              {liveVoice.state === 'loading'
-                ? 'Starting local voice model…'
-                : 'Speak anytime — talk over me to interrupt.'}
+          {!liveVoice.error && !(youLine.kind === 'hint' && cap) && (
+            <p
+              className={`vl-you-line vl-transcript is-${youLine.kind}`}
+              data-testid="voice-you-line"
+              aria-live={youLine.kind === 'partial' || youLine.kind === 'final' ? 'polite' : 'off'}
+            >
+              {youLine.kind === 'partial' && (
+                <>
+                  <span className="vl-you-tag">You</span>{' '}
+                  <em data-testid="voice-transcript">{youLine.text}</em>
+                </>
+              )}
+              {youLine.kind === 'final' && (
+                <>
+                  <span className="vl-you-tag">Heard:</span>{' '}
+                  <span data-testid="voice-transcript">{youLine.text}</span>
+                </>
+              )}
+              {youLine.kind === 'missed' && (
+                <span className="vl-you-missed" data-testid="voice-transcript">{youLine.text}</span>
+              )}
+              {youLine.kind === 'hint' && (
+                <span className="vl-you-hint">{youLine.text}</span>
+              )}
             </p>
           )}
         </div>

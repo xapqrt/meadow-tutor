@@ -70,12 +70,37 @@ _ENV_STT_LANG = os.environ.get("JEE_STT_LANG", "hi").strip().lower()
 DEFAULT_STT_LANGUAGE: str | None = None if _ENV_STT_LANG in ("", "auto", "none") else _ENV_STT_LANG
 DEFAULT_STT_TEMPERATURE: float | tuple[float, ...] = 0.0
 
-# Common Whisper hallucinations on tiny/quiet clips
+# Common Whisper hallucinations on tiny/quiet/echo clips
+_CONFIRMATION_RE = re.compile(
+    r"^(?:okay|ok|yeah|yes|yep|alright|all right|thank you|thanks|got it|sure)[.!]?$", re.IGNORECASE)
 _HALLUCINATION_RE = re.compile(
-    r"^(?:\s*|\.+|\[.*\]|\(.*\)|thank you\.?|thanks for watching\.?|bye\.?|you\.?|"
-    r"subtitles by.*|mbc.*|amara\.org.*)$",
+    r"^(?:\s*|\.+|\[.*\]|\(.*\)|thank you\.?|thanks(?: for watching)?\.?|bye(?: bye)?\.?|you\.?|"
+    r"okay\.?|ok\.?|all right\.?|alright\.?|ask\.?|yeah\.?|yep\.?|uh-huh\.?|hmm+\.?|"
+    r"subtitles by.*|mbc.*|amara\.org.*|english\.?|hinglish\.?|bang!?)$",
     re.IGNORECASE,
 )
+
+# Tokens that should never form a standalone final transcript on their own
+_FILLER_ONLY_WORDS = frozenset({
+    "um", "uh", "uhh", "umm", "er", "erm", "ah", "ahh", "hmm", "hm", "mm", "mmm",
+    "like", "you", "english", "hinglish",
+})
+
+# Short header/meta phrases inside style primers that Whisper sometimes echoes
+_PRIMER_META_WORDS = frozenset({
+    "roman", "script", "conversation", "english", "hinglish", "tutor", "tutoring",
+    "discussing", "chemistry", "physics", "maths", "jee",
+})
+
+MIN_VOICED_MS = int(os.environ.get("JEE_VAD_MIN_VOICED_MS", "280"))
+MIN_VOICED_RATIO = float(os.environ.get("JEE_VAD_MIN_VOICED_RATIO", "0.18"))
+MIN_UTT_RMS = float(os.environ.get("JEE_VAD_MIN_RMS", "0.010"))
+DEFAULT_VAD_RMS = float(os.environ.get("JEE_VAD_RMS", "0.008"))
+
+_LOW_CONF_LOGPROB = -1.0
+_NO_SPEECH_HARD = 0.85
+_NO_SPEECH_SOFT = 0.60
+_MAX_COMPRESSION_RATIO = 2.4
 
 MODEL_CATALOG: list[dict[str, Any]] = [
     {
@@ -175,19 +200,200 @@ def estimate_word_timings(text: str, duration_s: float) -> list[dict[str, Any]]:
     return out
 
 
+def kokoro_word_times(tokens, offset: float = 0.0) -> list[dict]:
+    """Kokoro tokens (with start_ts/end_ts seconds) as caption words: punctuation joins the word before it."""
+    out: list[dict] = []
+    for t in tokens:
+        text = (getattr(t, "text", "") or "").strip()
+        start, end = getattr(t, "start_ts", None), getattr(t, "end_ts", None)
+        if not text:
+            continue
+        if out and (start is None or not any(ch.isalnum() for ch in text)):
+            out[-1]["w"] += text  # "equilibrium" + "," -> "equilibrium,"
+            if end is not None:
+                out[-1]["end"] = round(offset + end, 3)
+            continue
+        if start is None or end is None:
+            continue
+        out.append({"w": text, "start": round(offset + start, 3), "end": round(offset + end, 3)})
+    return out
+
+
 def float32_to_pcm16_b64(audio: np.ndarray) -> str:
     clipped = np.clip(audio.astype(np.float32, copy=False), -1.0, 1.0)
     pcm16 = (clipped * 32767.0).astype("<i2")
     return base64.b64encode(pcm16.tobytes()).decode("ascii")
 
 
-def _is_hallucination(text: str, audio_s: float, rms: float) -> bool:
+def _norm_tokens(text: str) -> list[str]:
+    return re.findall(r"[a-z0-9']+", (text or "").lower())
+
+
+def has_enough_speech(
+    pcm_bytes: bytes,
+    *,
+    rms_threshold: float = DEFAULT_VAD_RMS,
+    min_voiced_ms: int = MIN_VOICED_MS,
+    min_voiced_ratio: float = MIN_VOICED_RATIO,
+    min_utt_rms: float = MIN_UTT_RMS,
+) -> tuple[bool, dict[str, Any]]:
+    """Check whether PCM16 16 kHz audio contains enough real voiced speech for Whisper."""
+    if not pcm_bytes or len(pcm_bytes) < FRAME_BYTES:
+        return False, {"voiced_ms": 0, "voiced_ratio": 0.0, "rms": 0.0, "duration_s": 0.0}
+
+    samples_i16 = np.frombuffer(pcm_bytes, dtype="<i2")
+    audio = samples_i16.astype(np.float32) / 32768.0
+    dur = len(audio) / SAMPLE_RATE_STT
+    overall_rms = float(np.sqrt(np.mean(audio * audio))) if audio.size else 0.0
+
+    vad = webrtcvad.Vad(2)
+    voiced_frames = 0
+    total_frames = 0
+    active_rms_sq: list[float] = []
+    for off in range(0, len(pcm_bytes) - FRAME_BYTES + 1, FRAME_BYTES):
+        frame = pcm_bytes[off:off + FRAME_BYTES]
+        arr = np.frombuffer(frame, dtype="<i2").astype(np.float32) / 32768.0
+        fr = float(np.sqrt(np.mean(arr * arr))) if arr.size else 0.0
+        total_frames += 1
+        try:
+            voiced = fr >= rms_threshold and vad.is_speech(frame, SAMPLE_RATE_STT)
+        except Exception:
+            voiced = fr >= rms_threshold
+        if voiced:
+            voiced_frames += 1
+            active_rms_sq.append(fr * fr)
+
+    voiced_ms = voiced_frames * FRAME_MS
+    voiced_ratio = voiced_frames / max(1, total_frames)
+    voiced_rms = math.sqrt(sum(active_rms_sq) / len(active_rms_sq)) if active_rms_sq else 0.0
+    stats = {
+        "voiced_ms": voiced_ms,
+        "voiced_ratio": round(voiced_ratio, 3),
+        "rms": round(overall_rms, 5),
+        "voiced_rms": round(voiced_rms, 5),
+        "duration_s": round(dur, 3),
+    }
+    if voiced_ms < min_voiced_ms:
+        return False, stats
+    if voiced_ratio < min_voiced_ratio:
+        return False, stats
+    if max(overall_rms, voiced_rms) < min_utt_rms:
+        return False, stats
+    return True, stats
+
+
+def _is_repetition(text: str) -> bool:
+    """Detect Whisper decoder loops like 'Kp, Kx, Kx, Kx...', 'ba ba ba...', or 'Okay. Okay.'."""
+    toks = _norm_tokens(text)
+    if len(toks) < 2:
+        return False
+    # Exact 2-word repeat of short filler/acknowledgement (e.g. "Okay. Okay.")
+    if len(toks) == 2 and toks[0] == toks[1] and toks[0] in {"okay", "ok", "thanks", "thank", "yes", "yeah", "right", "english", "hinglish", "hm", "hmm", "uh", "um"}:
+        return True
+    # 3+ identical consecutive tokens
+    run = 1
+    for i in range(1, len(toks)):
+        if toks[i] == toks[i - 1]:
+            run += 1
+            if run >= 3:
+                return True
+        else:
+            run = 1
+    # Dominant single token or tiny bigram loop in longer output
+    if len(toks) >= 4:
+        counts = collections.Counter(toks)
+        most_common_cnt = counts.most_common(1)[0][1]
+        if most_common_cnt / len(toks) >= 0.65:
+            return True
+    if len(toks) >= 6:
+        unique_ratio = len(set(toks)) / len(toks)
+        if unique_ratio <= 0.30:
+            return True
+    return False
+
+
+def _is_prompt_echo(text: str, prompt: str | None) -> bool:
+    """Detect when Whisper echoes the style primer or 'We are discussing ...' list."""
+    if not prompt:
+        return False
+    toks = _norm_tokens(text)
+    if not toks:
+        return False
+    p_low = prompt.lower()
+    if "we are discussing" in p_low and "we are discussing" in (text or "").lower():
+        return True
+    # Pure meta-header echo (e.g. "Roman script conversation")
+    if len(toks) <= 5 and sum(1 for t in toks if t in _PRIMER_META_WORDS) / len(toks) >= 0.75:
+        return True
+    # Verbatim >= 5-gram match against the style primer / prompt
+    p_toks = _norm_tokens(prompt)
+    if len(toks) >= 5 and len(p_toks) >= 5:
+        prompt_5grams = {tuple(p_toks[i:i + 5]) for i in range(len(p_toks) - 4)}
+        for i in range(len(toks) - 4):
+            if tuple(toks[i:i + 5]) in prompt_5grams:
+                return True
+    # Output consisting only of chapter terms separated by commas (prompt list bleed)
+    if "we are discussing " in p_low:
+        terms_part = p_low.split("we are discussing ", 1)[1]
+        term_toks = set(_norm_tokens(terms_part))
+        if len(toks) >= 2 and all(t in term_toks for t in toks) and "," in (text or ""):
+            return True
+    return False
+
+
+def hallucination_reason(
+    text: str,
+    audio_s: float,
+    rms: float,
+    *,
+    voiced_ms: int | None = None,
+    avg_logprob: float | None = None,
+    no_speech_prob: float | None = None,
+    compression_ratio: float | None = None,
+    prompt: str | None = None,
+) -> str | None:
+    """Return a short drop reason if a transcript looks like a Whisper hallucination, else None."""
     s = (text or "").strip()
     if not s:
-        return True
-    if _HALLUCINATION_RE.match(s) and (audio_s < 1.2 or rms < 0.015):
-        return True
-    return False
+        return "empty"
+    if compression_ratio is not None and compression_ratio > _MAX_COMPRESSION_RATIO:
+        return "high_compression"
+    if no_speech_prob is not None:
+        if no_speech_prob > _NO_SPEECH_HARD:
+            return "no_speech"
+        if no_speech_prob > _NO_SPEECH_SOFT and (avg_logprob is None or avg_logprob < -0.5):
+            return "no_speech"
+    if avg_logprob is not None and avg_logprob < _LOW_CONF_LOGPROB:
+        return "low_logprob"
+    if _is_repetition(s):
+        return "repetition"
+    if _is_prompt_echo(s, prompt):
+        return "prompt_echo"
+
+    toks = _norm_tokens(s)
+    if not toks or all(t in _FILLER_ONLY_WORDS for t in toks):
+        return "filler_only"
+    # Mixed repeated filler + echo label such as "Okay, okay, English"
+    if all(t in (_FILLER_ONLY_WORDS | {"okay", "ok"}) for t in toks) and any(t in _FILLER_ONLY_WORDS for t in toks):
+        return "filler_only"
+
+    # "Okay." / "Yeah." / "Thank you." are real answers to the teacher's check-ins: keep them unless Whisper itself
+    # doubts there was speech (energy and length say nothing here: short quiet replies are normal on a laptop mic).
+    # Without Whisper's confidence numbers, the energy rules below still apply ("Thank you." is its classic silence output).
+    if _CONFIRMATION_RE.match(s) and avg_logprob is not None and no_speech_prob is not None:
+        doubtful = (no_speech_prob is not None and no_speech_prob > 0.5) or (avg_logprob is not None and avg_logprob < -0.7)
+        return "hallucination_phrase" if doubtful else None
+    if _HALLUCINATION_RE.match(s):
+        low_energy = rms < 0.025
+        low_voiced = voiced_ms is not None and voiced_ms < 380
+        low_conf = avg_logprob is not None and avg_logprob < -0.45
+        if low_energy or low_voiced or low_conf or (audio_s < 1.5 and rms < 0.03):
+            return "hallucination_phrase"
+    return None
+
+
+def _is_hallucination(text: str, audio_s: float, rms: float) -> bool:
+    return hallucination_reason(text, audio_s, rms) is not None
 
 
 # ---------------- Lazy MLX model engine ----------------
@@ -306,14 +512,13 @@ class MLXEngine:
             model = self._load_tts_locked(mid)
             chunks: list[np.ndarray] = []
             sr = 24000
+            timed: list[dict] | None = None
             if meta["family"] == "kokoro":
+                # The pipeline itself, not model.generate(): its results carry each word's real start/end
+                # time, so the caption highlights the word actually being said (not a length estimate).
                 lc = vinfo.get("lang_code", "a")
-                gen = model.generate(
-                    text=clean_text,
-                    voice=vinfo["id"],
-                    lang_code=lc,
-                    speed=speed,
-                )
+                gen = model._get_pipeline(lc)(clean_text, voice=vinfo["id"], speed=speed)
+                timed = []
             elif meta["family"] == "qwen3_tts":
                 speaker = vinfo.get("speaker", vinfo["id"])
                 kw: dict[str, Any] = {
@@ -329,11 +534,15 @@ class MLXEngine:
             else:
                 gen = model.generate(text=clean_text, voice=vinfo["id"])
 
+            offset = 0.0
             for res in gen:
                 arr = np.asarray(res.audio, dtype=np.float32).reshape(-1)
                 if arr.size > 0:
                     chunks.append(arr)
                 sr = int(getattr(res, "sample_rate", sr) or sr)
+                if timed is not None:
+                    timed.extend(kokoro_word_times(getattr(res, "tokens", None) or [], offset))
+                offset += arr.size / sr if sr > 0 else 0.0
             mx.clear_cache()
 
         audio = np.concatenate(chunks) if chunks else np.zeros(0, dtype=np.float32)
@@ -352,7 +561,7 @@ class MLXEngine:
             "audio": float32_to_pcm16_b64(audio) if audio.size > 0 else "",
             "sampleRate": sr,
             "duration_s": round(dur, 3),
-            "words": estimate_word_timings(clean_text, dur),
+            "words": timed if timed else estimate_word_timings(clean_text, dur),
             "model": mid,
             "voice": vinfo["id"],
         }
@@ -382,6 +591,24 @@ class MLXEngine:
         dur = len(audio) / SAMPLE_RATE_STT
         rms = float(np.sqrt(np.mean(audio * audio))) if audio.size else 0.0
 
+        has_speech, vad_stats = has_enough_speech(pcm_bytes)
+        if not has_speech:
+            return {
+                "text": "",
+                "raw_text": "",
+                "words": [],
+                "duration_s": round(dur, 3),
+                "avg_logprob": None,
+                "no_speech_prob": None,
+                "compression_ratio": None,
+                "voiced_ms": vad_stats["voiced_ms"],
+                "voiced_ratio": vad_stats["voiced_ratio"],
+                "rms": vad_stats["rms"],
+                "drop_reason": "insufficient_speech",
+                "post_correct_ms": 0.0,
+                "corrections": [],
+            }
+
         use_lang = language if language is not None else DEFAULT_STT_LANGUAGE
         use_temp = temperature if temperature is not None else DEFAULT_STT_TEMPERATURE
 
@@ -404,6 +631,8 @@ class MLXEngine:
                 "temperature": use_temp,
                 "condition_on_previous_text": False,
                 "no_speech_threshold": 0.6,
+                "compression_ratio_threshold": _MAX_COMPRESSION_RATIO,
+                "logprob_threshold": _LOW_CONF_LOGPROB,
             }
             if use_lang:
                 gen_kw["language"] = use_lang
@@ -413,12 +642,12 @@ class MLXEngine:
 
         raw_text = (getattr(res, "text", str(res)) or "").strip()
         roman_text = hinglish.to_roman_hinglish(raw_text).strip()
-        if _is_hallucination(roman_text, dur, rms):
-            return {"text": "", "raw_text": raw_text, "words": [], "duration_s": round(dur, 3), "post_correct_ms": 0.0, "corrections": []}
 
         words: list[dict[str, Any]] = []
         word_infos: list[dict[str, Any]] = []
         avg_logprobs: list[float] = []
+        no_speech_probs: list[float] = []
+        compression_ratios: list[float] = []
         segs = getattr(res, "segments", None) or []
         for seg in segs:
             if not isinstance(seg, dict):
@@ -427,6 +656,18 @@ class MLXEngine:
             if alp is not None:
                 try:
                     avg_logprobs.append(float(alp))
+                except (TypeError, ValueError):
+                    pass
+            nsp = seg.get("no_speech_prob")
+            if nsp is not None:
+                try:
+                    no_speech_probs.append(float(nsp))
+                except (TypeError, ValueError):
+                    pass
+            cr = seg.get("compression_ratio")
+            if cr is not None:
+                try:
+                    compression_ratios.append(float(cr))
                 except (TypeError, ValueError):
                     pass
             if word_timestamps:
@@ -454,6 +695,39 @@ class MLXEngine:
                     })
 
         avg_logprob = (sum(avg_logprobs) / len(avg_logprobs)) if avg_logprobs else None
+        no_speech_prob = max(no_speech_probs) if no_speech_probs else None
+        compression_ratio = max(compression_ratios) if compression_ratios else None
+
+        drop = hallucination_reason(
+            roman_text,
+            dur,
+            max(rms, vad_stats.get("voiced_rms", 0.0)),
+            voiced_ms=vad_stats["voiced_ms"],
+            avg_logprob=avg_logprob,
+            no_speech_prob=no_speech_prob,
+            compression_ratio=compression_ratio,
+            prompt=prompt,
+        )
+        if drop is not None:
+            log.info(
+                "STT dropped (%s, dur=%.2fs, voiced=%dms, rms=%.4f, logprob=%s, nsp=%s, cr=%s): %r",
+                drop, dur, vad_stats["voiced_ms"], rms, avg_logprob, no_speech_prob, compression_ratio, roman_text[:80],
+            )
+            return {
+                "text": "",
+                "raw_text": raw_text,
+                "words": [],
+                "duration_s": round(dur, 3),
+                "avg_logprob": round(avg_logprob, 3) if avg_logprob is not None else None,
+                "no_speech_prob": round(no_speech_prob, 3) if no_speech_prob is not None else None,
+                "compression_ratio": round(compression_ratio, 3) if compression_ratio is not None else None,
+                "voiced_ms": vad_stats["voiced_ms"],
+                "voiced_ratio": vad_stats["voiced_ratio"],
+                "rms": vad_stats["rms"],
+                "drop_reason": drop,
+                "post_correct_ms": 0.0,
+                "corrections": [],
+            }
 
         pp_ms = 0.0
         corrections: list[dict[str, Any]] = []
@@ -487,6 +761,12 @@ class MLXEngine:
             "words": words,
             "duration_s": round(dur, 3),
             "avg_logprob": round(avg_logprob, 3) if avg_logprob is not None else None,
+            "no_speech_prob": round(no_speech_prob, 3) if no_speech_prob is not None else None,
+            "compression_ratio": round(compression_ratio, 3) if compression_ratio is not None else None,
+            "voiced_ms": vad_stats["voiced_ms"],
+            "voiced_ratio": vad_stats["voiced_ratio"],
+            "rms": vad_stats["rms"],
+            "drop_reason": None,
             "post_correct_ms": round(pp_ms, 2),
             "corrections": corrections,
         }
@@ -562,19 +842,20 @@ async def stt_ws(ws: WebSocket) -> None:
         loop.run_in_executor(engine.executor, engine.warm_stt_sync)
 
     vad = webrtcvad.Vad(2)  # balanced aggressiveness (0..3)
-    rms_threshold = float(os.environ.get("JEE_VAD_RMS", "0.008"))
+    rms_threshold = DEFAULT_VAD_RMS
     partial_interval_bytes = int(SAMPLE_RATE_STT * 2 * 0.45)  # ~450 ms of new audio
     max_utt_bytes = SAMPLE_RATE_STT * 2 * 30  # 30 s safety cap
-    vad_ping_s = 0.10  # re-emit vad:true periodically so backend 300 ms barge-in fires reliably
+    vad_ping_s = 0.10  # re-emit vad:true periodically so backend barge-in tracks sustained speech
 
     pending_bytes = bytearray()
     pre_roll: collections.deque[bytes] = collections.deque(maxlen=10)  # 200 ms pre-roll
-    recent_voiced: collections.deque[bool] = collections.deque(maxlen=5)
+    recent_voiced: collections.deque[bool] = collections.deque(maxlen=7)  # 140 ms onset window
     utt_buf = bytearray()
 
     in_speech = False
     first_speech_at: float | None = None
     silence_ms = 0.0
+    vad_off_emitted = False
     last_vad_emit = 0.0
     last_partial_text = ""
     last_partial_len = 0
@@ -594,10 +875,11 @@ async def stt_ws(ws: WebSocket) -> None:
                 closed = True
 
     def reset_utterance() -> None:
-        nonlocal in_speech, first_speech_at, silence_ms, last_partial_text, last_partial_len, gen_id
+        nonlocal in_speech, first_speech_at, silence_ms, vad_off_emitted, last_partial_text, last_partial_len, gen_id
         in_speech = False
         first_speech_at = None
         silence_ms = 0.0
+        vad_off_emitted = False
         last_partial_text = ""
         last_partial_len = 0
         utt_buf.clear()
@@ -607,6 +889,9 @@ async def stt_ws(ws: WebSocket) -> None:
     async def run_partial(buf_snapshot: bytes, my_gen: int) -> None:
         nonlocal partial_running, last_partial_text
         try:
+            # Skip Whisper entirely if the buffer doesn't contain enough real voiced speech
+            if not has_enough_speech(buf_snapshot, min_voiced_ms=MIN_VOICED_MS, min_voiced_ratio=MIN_VOICED_RATIO)[0]:
+                return
             # Transcribe at most the last 15 s for responsive partials (skip post-correction for speed)
             window = buf_snapshot[-(SAMPLE_RATE_STT * 2 * 15):]
             ctx_snap = list(context_terms)
@@ -634,7 +919,7 @@ async def stt_ws(ws: WebSocket) -> None:
 
     async def emit_final(*, reason: str) -> None:
         nonlocal partial_running
-        if len(utt_buf) < int(SAMPLE_RATE_STT * 2 * 0.15):
+        if len(utt_buf) < int(SAMPLE_RATE_STT * 2 * (MIN_VOICED_MS / 1000.0)):
             if in_speech:
                 await send_json({"type": "vad", "speaking": False})
             reset_utterance()
@@ -645,10 +930,17 @@ async def stt_ws(ws: WebSocket) -> None:
         keep_tail_ms = 250.0
         if reason == "eot" and silence_ms > keep_tail_ms:
             trim_bytes = int((silence_ms - keep_tail_ms) / 1000.0 * SAMPLE_RATE_STT) * 2
-            if trim_bytes > 0 and len(buf_snapshot) - trim_bytes >= int(SAMPLE_RATE_STT * 2 * 0.2):
+            if trim_bytes > 0 and len(buf_snapshot) - trim_bytes >= int(SAMPLE_RATE_STT * 2 * (MIN_VOICED_MS / 1000.0)):
                 buf_snapshot = buf_snapshot[:-trim_bytes]
         reset_utterance()
         await send_json({"type": "vad", "speaking": False})
+        ok, vad_stats = has_enough_speech(buf_snapshot)
+        if not ok:
+            log.info(
+                "STT skipped (%s): insufficient speech (voiced=%dms, ratio=%.3f, rms=%.4f, dur=%.2fs)",
+                reason, vad_stats["voiced_ms"], vad_stats["voiced_ratio"], vad_stats["rms"], vad_stats["duration_s"],
+            )
+            return
         ctx_snap = list(context_terms)
         lh_snap = lang_hint
         try:
@@ -697,6 +989,7 @@ async def stt_ws(ws: WebSocket) -> None:
                     if in_speech:
                         await send_json({"type": "vad", "speaking": False})
                     reset_utterance()
+                    pre_roll.clear()
                 elif data.get("type") == "context":
                     terms_in = data.get("terms") or []
                     if isinstance(terms_in, list):
@@ -724,10 +1017,11 @@ async def stt_ws(ws: WebSocket) -> None:
                 if not in_speech:
                     pre_roll.append(frame)
                     recent_voiced.append(is_voiced)
-                    if sum(recent_voiced) >= 3:
+                    if sum(recent_voiced) >= 5:
                         in_speech = True
                         first_speech_at = time.monotonic() - (len(pre_roll) * FRAME_MS / 1000.0)
                         silence_ms = 0.0
+                        vad_off_emitted = False
                         last_partial_text = ""
                         last_partial_len = 0
                         utt_buf.extend(b"".join(pre_roll))
@@ -741,12 +1035,14 @@ async def stt_ws(ws: WebSocket) -> None:
                 now = time.monotonic()
                 if is_voiced:
                     silence_ms = 0.0
+                    vad_off_emitted = False
                     if now - last_vad_emit >= vad_ping_s:
                         last_vad_emit = now
                         await send_json({"type": "vad", "speaking": True})
                 else:
                     silence_ms += FRAME_MS
-                    if silence_ms == 260.0:
+                    if silence_ms >= 260.0 and not vad_off_emitted:
+                        vad_off_emitted = True
                         await send_json({"type": "vad", "speaking": False})
 
                 # Periodic streaming partial while speaking
@@ -802,7 +1098,14 @@ def main() -> None:
     parser.add_argument("--port", type=int, default=8796)
     args = parser.parse_args()
     log.info("Starting voice server on %s:%d (TTS=%s, STT=%s)", args.host, args.port, DEFAULT_TTS_MODEL, DEFAULT_STT_MODEL)
-    uvicorn.run(app, host=args.host, port=args.port, log_level="info")
+    uvicorn.run(
+        app,
+        host=args.host,
+        port=args.port,
+        log_level="info",
+        ws_ping_interval=30.0,
+        ws_ping_timeout=30.0,
+    )
 
 
 if __name__ == "__main__":

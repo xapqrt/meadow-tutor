@@ -274,7 +274,7 @@ def test_websocket_full_flow_with_fake_stt_tts(fake_llm):
             assert "final" in types
             final_ev = next(e for e in seen if e["type"] == "final")
             assert final_ev["signals"]["fillers"] == 1
-            assert "backchannel" in types
+            assert "backchannel" not in types  # off by default (repetitive filler)
             assert "teacher_text" in types
             assert "cue" in types
             assert "say" in types
@@ -284,7 +284,7 @@ def test_websocket_full_flow_with_fake_stt_tts(fake_llm):
             cue_idx = types.index("cue")
             say_idx = types.index("say")
             assert cue_idx < say_idx
-            assert seen[cue_idx] == {"type": "cue", "kind": "focus", "arg": "kc"}
+            assert seen[cue_idx] == {"type": "cue", "kind": "focus", "arg": "kc", "turn_id": 1}
 
             says = [e for e in seen if e["type"] == "say"]
             assert "K c" in says[0]["text"]
@@ -340,6 +340,7 @@ def test_websocket_interrupt_stops_speech(fake_llm):
 def test_missing_venv_reports_setup_command(monkeypatch, tmp_path):
     monkeypatch.setattr(voicelive, "VOICE_PYTHON", tmp_path / "nonexistent" / "python")
     monkeypatch.delenv("JEE_VOICE_URL", raising=False)
+    monkeypatch.setattr(voicelive, "VOICE_BASE_URL", "http://127.0.0.1:9")  # never a live voice server
     vm = voicelive.VoiceManager()
 
     with pytest.raises(voicelive.VoiceProcessError, match=r"\./voice/setup\.sh"):
@@ -515,3 +516,260 @@ def test_stt_socket_receives_context_on_connect_and_doc_change(fake_llm):
             assert ctx2["lang_hint"] == "hi"
     finally:
         stt.close()
+
+
+def test_first_clause_is_spoken_before_its_sentence_ends():
+    sp = voicelive.StreamingSentenceSplitter()
+    out = sp.feed("Q is a snapshot of the ratio right now, while K is the target")
+    assert [o["text"] for o in out] == ["Q is a snapshot of the ratio right now,"]
+    out = sp.feed(" ratio at equilibrium. Short one, here. ")
+    assert [o["text"] for o in out] == ["while K is the target ratio at equilibrium.", "Short one, here."]
+
+
+# ---------------- echo-aware barge-in, playback_end, turn_id, reconnect ----------------
+
+def test_is_echo_transcript_rejects_teacher_words_and_allows_real_interrupts():
+    spoken = ["Watch the lab on screen when reactants are crowded the forward traffic is fast."]
+    assert voicelive.is_echo_transcript("when reactants are crowded", spoken)
+    assert voicelive.is_echo_transcript("forward traffic is fast", spoken)
+    assert voicelive.is_echo_transcript("Watch the lab on screen", spoken)
+    # Real student interruptions must NOT be suppressed
+    assert not voicelive.is_echo_transcript("wait stop", spoken)
+    assert not voicelive.is_echo_transcript("hold on what about temperature", spoken)
+    assert not voicelive.is_echo_transcript("no why does Q decrease", spoken)
+    assert not voicelive.is_echo_transcript("nahi samajh aaya", spoken)
+
+
+def test_server_barge_in_ignores_raw_vad_and_echo_but_stops_on_real_speech(fake_llm):
+    fake_llm.reply = (
+        "Watch the lab on screen when reactants are crowded the forward traffic is fast. "
+        "Notice how reverse traffic slowly catches up until both rates match completely.\n\n"
+        "```meta\n{\"move\":\"explain\"}\n```"
+    )
+    vm = FakeVoiceManager()
+    stt = _FakeSTTServer()
+    try:
+        app = _make_test_app(vm, f"ws://127.0.0.1:{stt.port}")
+        client = TestClient(app)
+        with client.websocket_connect(f"/api/voice/live?doc={BINOMIAL}") as ws:
+            ws.send_text(json.dumps({"type": "hello", "voice": "af_heart", "tts": "fake-tts", "rate": 1.0}))
+            for _ in range(3):
+                ws.receive_text()
+            assert stt.connected.wait(timeout=3)
+
+            ws.send_text(json.dumps({"type": "text", "text": "explain dynamic equilibrium"}))
+            # Wait for first say + turn_end (playback still active!)
+            seen = []
+            deadline = time.monotonic() + 5
+            while time.monotonic() < deadline:
+                ev = json.loads(ws.receive_text())
+                seen.append(ev)
+                if ev["type"] == "turn_end":
+                    break
+            assert any(e["type"] == "say" and "turn_id" in e for e in seen)
+            assert any(e["type"] == "turn_end" and "turn_id" in e for e in seen)
+            # Server must stay in speaking until playback_end (clips have 1.2s+ duration!)
+            assert not any(e["type"] == "state" and e["state"] == "listening" for e in seen)
+
+            # 1) Raw vad:true alone > 550 ms must NOT interrupt
+            stt.send_event({"type": "vad", "speaking": True})
+            time.sleep(0.6)
+            stt.send_event({"type": "vad", "speaking": True})
+
+            # 2) Echo partial matching teacher's words must NOT interrupt
+            stt.send_event({"type": "partial", "text": "when reactants are crowded"})
+            # 3) Echo final matching teacher's words must be DROPPED (no new turn, no stopped)
+            stt.send_event({"type": "final", "text": "forward traffic is fast", "duration_s": 1.2})
+
+            # 4) Non-student settings message must NOT cancel playback
+            ws.send_text(json.dumps({"type": "settings", "rate": 1.1}))
+            # 5) mute:true while playback is active sends reset, NOT finalize
+            ws.send_text(json.dumps({"type": "mute", "on": True}))
+            ws.send_text(json.dumps({"type": "mute", "on": False}))
+
+            # Send client playback_end and verify no stopped occurred and no bogus turn started
+            time.sleep(0.15)
+            assert any(json.loads(m) == {"type": "reset"} for m in stt.received)
+            ws.send_text(json.dumps({"type": "playback_end"}))
+            events_after = []
+            deadline = time.monotonic() + 2
+            while time.monotonic() < deadline:
+                ev = json.loads(ws.receive_text())
+                events_after.append(ev)
+                if ev["type"] == "state" and ev["state"] == "listening":
+                    break
+            assert not any(e["type"] == "stopped" for e in events_after)
+            assert not any(e["type"] == "final" for e in events_after)
+            assert any(e["type"] == "state" and e["state"] == "listening" for e in events_after)
+    finally:
+        stt.close()
+
+
+def test_real_non_echo_partial_after_500ms_barges_in(fake_llm):
+    fake_llm.reply = (
+        "Sentence one is quite clear and long enough. "
+        "Sentence two should be interrupted.\n\n"
+        "```meta\n{\"move\":\"explain\"}\n```"
+    )
+    vm = FakeVoiceManager()
+    vm.delay_s = 0.45
+    stt = _FakeSTTServer()
+    try:
+        app = _make_test_app(vm, f"ws://127.0.0.1:{stt.port}")
+        client = TestClient(app)
+        with client.websocket_connect(f"/api/voice/live?doc={BINOMIAL}") as ws:
+            ws.send_text(json.dumps({"type": "hello", "voice": "af_heart", "tts": "fake-tts", "rate": 1.0}))
+            for _ in range(3):
+                ws.receive_text()
+            assert stt.connected.wait(timeout=3)
+            ws.send_text(json.dumps({"type": "text", "text": "explain equilibrium"}))
+            while True:
+                ev = json.loads(ws.receive_text())
+                if ev["type"] == "state" and ev["state"] == "speaking":
+                    break
+            stt.send_event({"type": "vad", "speaking": True})
+            time.sleep(0.55)
+            stt.send_event({"type": "partial", "text": "wait stop why does it shift"})
+            seen = []
+            deadline = time.monotonic() + 3
+            while time.monotonic() < deadline:
+                ev = json.loads(ws.receive_text())
+                seen.append(ev)
+                if ev["type"] == "stopped":
+                    break
+            stopped_ev = next(e for e in seen if e["type"] == "stopped")
+            assert isinstance(stopped_ev.get("turn_id"), int)
+    finally:
+        stt.close()
+
+
+class _ReconnectingSTTServer:
+    """Fake STT server that can forcibly close the current connection to test backend auto-reconnect."""
+
+    def __init__(self):
+        self.loop = asyncio.new_event_loop()
+        self.port = 0
+        self.ready = threading.Event()
+        self.connections = 0
+        self.connected_event = threading.Event()
+        self._ws = None
+        self.received: list[str] = []
+        self._thread = threading.Thread(target=self._run, daemon=True)
+        self._thread.start()
+        self.ready.wait(timeout=5)
+
+    def _run(self):
+        asyncio.set_event_loop(self.loop)
+        self.loop.run_until_complete(self._serve())
+
+    async def _serve(self):
+        async def handler(ws):
+            self._ws = ws
+            self.connections += 1
+            self.connected_event.set()
+            try:
+                async for msg in ws:
+                    if isinstance(msg, str):
+                        self.received.append(msg)
+            except Exception:
+                pass
+
+        async with websockets.serve(handler, "127.0.0.1", 0) as srv:
+            self.port = srv.sockets[0].getsockname()[1]
+            self.ready.set()
+            self._stop = self.loop.create_future()
+            await self._stop
+
+    def drop_current(self):
+        assert self._ws is not None
+        self.connected_event.clear()
+        fut = asyncio.run_coroutine_threadsafe(self._ws.close(code=1011, reason="ping timeout"), self.loop)
+        fut.result(timeout=5)
+
+    def send_event(self, ev: dict):
+        assert self._ws is not None
+        fut = asyncio.run_coroutine_threadsafe(self._ws.send(json.dumps(ev)), self.loop)
+        fut.result(timeout=5)
+
+    def close(self):
+        if hasattr(self, "_stop") and not self._stop.done():
+            self.loop.call_soon_threadsafe(self._stop.set_result, None)
+        self._thread.join(timeout=3)
+
+
+def test_stt_websocket_reconnects_after_drop_and_keeps_accepting_turns(fake_llm):
+    fake_llm.reply = "Got your follow up.\n\n```meta\n{\"move\":\"chat\"}\n```"
+    vm = FakeVoiceManager()
+    stt = _ReconnectingSTTServer()
+    try:
+        app = _make_test_app(vm, f"ws://127.0.0.1:{stt.port}")
+        client = TestClient(app)
+        with client.websocket_connect(f"/api/voice/live?doc={BINOMIAL}") as ws:
+            ws.send_text(json.dumps({"type": "hello", "voice": "af_heart", "tts": "fake-tts", "rate": 1.0}))
+            for _ in range(3):
+                ws.receive_text()
+            assert stt.connected_event.wait(timeout=3)
+            assert stt.connections == 1
+            deadline = time.monotonic() + 2
+            while time.monotonic() < deadline and not any('"context"' in m for m in stt.received):
+                time.sleep(0.02)
+            assert sum(1 for m in stt.received if '"context"' in m) == 1
+
+            # Drop STT socket like the 1011 keepalive ping timeout from data/tutor.log
+            stt.drop_current()
+            assert stt.connected_event.wait(timeout=5), "backend failed to reconnect to STT server"
+            assert stt.connections == 2
+
+            # Verify context was resent on reconnect
+            deadline = time.monotonic() + 2
+            while time.monotonic() < deadline and sum(1 for m in stt.received if '"context"' in m) < 2:
+                time.sleep(0.05)
+            assert sum(1 for m in stt.received if '"context"' in m) >= 2
+
+            # Verify a turn after reconnect still works end-to-end
+            stt.send_event({"type": "final", "text": "what is Kp?", "duration_s": 1.2})
+            seen = []
+            deadline = time.monotonic() + 5
+            while time.monotonic() < deadline:
+                ev = json.loads(ws.receive_text())
+                seen.append(ev)
+                if ev["type"] == "turn_end":
+                    break
+            assert any(e["type"] == "final" and e["text"] == "what is Kp?" for e in seen)
+            assert any(e["type"] == "say" for e in seen)
+    finally:
+        stt.close()
+
+
+def test_spare_session_refill_opens_only_one():
+    from app import llm
+    acp = llm._Acp()
+    calls = []
+
+    async def fake_new():
+        calls.append(1)
+        await asyncio.sleep(0.01)
+        return f"s{len(calls)}"
+
+    class P:
+        returncode = None
+    acp.proc = P()
+    acp._new_session = fake_new
+
+    async def run():
+        await asyncio.gather(acp._refill(), acp._refill(), acp._refill())
+    asyncio.run(run())
+    assert len(calls) == 1 and acp.spares == ["s1"]
+
+
+def test_real_question_reusing_teacher_words_is_not_echo():
+    said = ["When pressure increases, the reaction shifts right to fewer moles."]
+    assert not voicelive.is_echo_transcript("Wait, why does the reaction shift right?", said)
+    assert not voicelive.is_echo_transcript("No, why does pressure increase?", said)
+    assert voicelive.is_echo_transcript("when pressure increases the reaction shifts right", said)
+
+
+def test_first_clause_never_splits_inside_inline_maths():
+    sp = voicelive.StreamingSentenceSplitter()
+    out = sp.feed("Take the two points on the line at $(x_1, y_1)$ and $(x_2, y_2)$ then find the slope. ")
+    assert len(out) == 1 and out[0]["text"].endswith("slope.")

@@ -9,16 +9,17 @@ from __future__ import annotations
 import re
 from typing import Any, Iterable
 
-# Short romanized-Hinglish primer: biases Whisper toward Latin script (not Devanagari)
-# and common student spellings using natural sentence structure (avoids Title-Case/comma hallucinations).
+# Short romanized style primer: biases Whisper toward Latin script (not Devanagari)
+# and common student spellings using natural phrasing.
+# Intentionally avoids words like "English" or "Hinglish" that Whisper echoes on quiet audio.
 HINGLISH_STYLE_PRIMER = (
-    "Hinglish JEE tutor conversation in Roman script (English letters only): "
+    "Roman script conversation: "
     "Yaar ye formula samajh nahi aaya, bhai mujhe batao kaise nikalte hain, "
     "mein aur ki power hai na? Haan samajh gaya, phir se batao, ruko thoda."
 )
 
 ENGLISH_STYLE_PRIMER = (
-    "Indian English JEE tutor conversation with Chemistry, Physics, and Maths terms."
+    "JEE Chemistry, Physics, and Maths tutoring conversation."
 )
 
 MAX_PROMPT_TOKENS = 210  # safe margin under Whisper's 224-token prompt limit

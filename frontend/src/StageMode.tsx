@@ -9,8 +9,19 @@ import type { Entry } from './Chat'
 import { DirectorBar, stripCues } from './Director'
 import { TeacherTurn } from './Turn'
 import type { StageCue } from './StageUI'
-import type { OvernightSession } from './api'
+import { api, type OvernightSession } from './api'
 import { useVoiceLive } from './useVoiceLive'
+import { LessonSlidesBar, PastSlideHeader } from './LessonSlides'
+import {
+  LIVE_SLIDE_CURSOR,
+  buildSlides,
+  goNextSlide,
+  goPrevSlide,
+  goToSlide,
+  isSlideNavShortcut,
+  resolveSlideView,
+  type SlideCursor,
+} from './slides'
 import {
   formatLabFinishedMessage,
   parseOpenLab,
@@ -104,7 +115,11 @@ export function StageMode({
   const [composerFocused, setComposerFocused] = useState(false)
   const [autoOpenedLab, setAutoOpenedLab] = useState<OpenLab | null>(null)
   const [pendingAutoOpen, setPendingAutoOpen] = useState<OpenLab | null>(null)
+  const [slideCursor, setSlideCursor] = useState<SlideCursor>(LIVE_SLIDE_CURSOR)
+  const [slideOverviewOpen, setSlideOverviewOpen] = useState(false)
+  const [tsByMsgId, setTsByMsgId] = useState<Record<number, number | null>>({})
   const stageStateRef = useRef<Record<string, unknown>>({})
+  const isBrowsingPastRef = useRef(false)
   const jumpInputRef = useRef<HTMLInputElement>(null)
   const lastDocIdRef = useRef<number | null>(null)
   const sawLiveForDocRef = useRef(false)
@@ -137,6 +152,7 @@ export function StageMode({
   }, [applyLab])
 
   const requestTeacherOpen = useCallback((next: OpenLab) => {
+    if (isBrowsingPastRef.current) return
     if (composerFocused && draft.trim().length > 0) {
       setPendingAutoOpen(next)
       return
@@ -254,6 +270,56 @@ export function StageMode({
     return null
   }, [entries])
 
+  const slides = useMemo(() => buildSlides(entries, tsByMsgId), [entries, tsByMsgId])
+  const slideView = useMemo(() => resolveSlideView(slides, slideCursor), [slides, slideCursor])
+  const { activeIndex: activeSlideIndex, activeSlide, isBrowsingPast, newSlideCount } = slideView
+  useEffect(() => {
+    isBrowsingPastRef.current = isBrowsingPast
+  }, [isBrowsingPast])
+
+  // Fetch message timestamps once per chapter / new persisted teacher turn (read-only).
+  const latestMsgId = latestTeacher?.msgId ?? null
+  useEffect(() => {
+    let dead = false
+    api.messages(docId).then((msgs) => {
+      if (dead) return
+      const next: Record<number, number | null> = {}
+      for (const m of msgs) {
+        if (m.id != null) next[m.id] = m.ts ?? null
+      }
+      setTsByMsgId(next)
+    }).catch(() => {})
+    return () => { dead = true }
+  }, [docId, latestMsgId])
+
+  const handlePrevSlide = useCallback(() => {
+    setSlideCursor((cur) => goPrevSlide(slides, cur))
+  }, [slides])
+  const handleNextSlide = useCallback(() => {
+    setSlideCursor((cur) => goNextSlide(slides, cur))
+  }, [slides])
+  const handleJumpSlide = useCallback((idx: number) => {
+    setSlideCursor((cur) => goToSlide(slides, idx, cur))
+    setSlideOverviewOpen(false)
+  }, [slides])
+  const handleBackToLive = useCallback(() => {
+    setSlideCursor(LIVE_SLIDE_CURSOR)
+  }, [])
+
+  // Keyboard navigation: ← / → page through lesson slides when not typing.
+  useEffect(() => {
+    if (lab !== 'stage' || jumpOpen || helpOpen || slides.length <= 1) return
+    const onKey = (e: KeyboardEvent) => {
+      const dir = isSlideNavShortcut(e)
+      if (!dir) return
+      e.preventDefault()
+      if (dir === 'prev') handlePrevSlide()
+      else handleNextSlide()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [lab, jumpOpen, helpOpen, slides.length, handlePrevSlide, handleNextSlide])
+
   const activeTeacherText = voice.liveTeacherText !== null ? voice.liveTeacherText : (latestTeacher?.text ?? '')
   const activeTeacherLive = voice.liveTeacherText !== null ? voice.liveTeacherActive : !!latestTeacher?.live
   const hasTeacherTurn = voice.liveTeacherText !== null || !!latestTeacher
@@ -262,7 +328,7 @@ export function StageMode({
     [hasTeacherTurn, activeTeacherText],
   )
 
-  // Reset per-chapter driver state when switching chapters.
+  // Reset per-chapter driver and slide navigation state when switching chapters.
   useEffect(() => {
     if (lastDocIdRef.current !== docId) {
       lastDocIdRef.current = docId
@@ -270,6 +336,9 @@ export function StageMode({
       handledCueSigRef.current = null
       setAutoOpenedLab(null)
       setPendingAutoOpen(null)
+      setSlideCursor(LIVE_SLIDE_CURSOR)
+      setSlideOverviewOpen(false)
+      setTsByMsgId({})
     }
   }, [docId])
 
@@ -319,6 +388,7 @@ export function StageMode({
     if (!clean) return
     setAutoOpenedLab(null)
     setPendingAutoOpen(null)
+    setSlideCursor(LIVE_SLIDE_CURSOR)
     setDraft('')
     setLab('stage')
     if (voice.active && voice.ready && voice.sendText(clean)) {
@@ -446,12 +516,40 @@ export function StageMode({
 
       <div className="stage-viewport" data-testid="stage-viewport"><Suspense fallback={<div className="v2-loading">Loading…</div>}>
         {lab === 'stage' && (
-          <div className="ed-stage-canvas">
-            {!hasTeacherTurn && <p className="ed-punchline">{punchline}</p>}
+          <div className={`ed-stage-canvas${isBrowsingPast ? ' is-past-slide' : ''}`}>
+            {!hasTeacherTurn && !isBrowsingPast && <p className="ed-punchline">{punchline}</p>}
 
-            <div className="ed-surface">
-              {/* the teacher's whole turn (text, maths, visuals): only the first two sentences showed before */}
-              {hasTeacherTurn ? (
+            {slides.length > 0 && (
+              <LessonSlidesBar
+                slides={slides}
+                activeIndex={activeSlideIndex}
+                isBrowsingPast={isBrowsingPast}
+                newSlideCount={newSlideCount}
+                liveIncoming={isBrowsingPast && voice.liveTeacherText !== null}
+                overviewOpen={slideOverviewOpen}
+                onPrev={handlePrevSlide}
+                onNext={handleNextSlide}
+                onJump={handleJumpSlide}
+                onBackToLive={handleBackToLive}
+                onToggleOverview={() => setSlideOverviewOpen((v) => !v)}
+              />
+            )}
+
+            <div className={`ed-surface${isBrowsingPast ? ' is-readonly-slide' : ''}`}>
+              {/* Past slide: read-only replay with no answer inputs, no auto-open cues, no voice narration */}
+              {isBrowsingPast && activeSlide ? (
+                <>
+                  <PastSlideHeader slide={activeSlide} total={slides.length} />
+                  <TeacherTurn
+                    key={activeSlide.id}
+                    text={activeSlide.cleanMarkdown}
+                    live={false}
+                    latest={false}
+                    docId={docId}
+                    onPick={() => {}}
+                  />
+                </>
+              ) : hasTeacherTurn ? (
                 <TeacherTurn
                   text={cleanTeacherText}
                   live={activeTeacherLive}
@@ -482,14 +580,16 @@ export function StageMode({
               )}
             </div>
 
-            <DirectorBar
-              script={activeScript}
-              active={lab === 'stage' && !jumpOpen}
-              spacebarShortcut={false}
-              liveVoice={voice}
-              onCue={handleDirectorCue}
-              onVoiceAsk={(transcript) => sendWithState(transcript)}
-            />
+            {(!isBrowsingPast || voice.showBar) && (
+              <DirectorBar
+                script={isBrowsingPast ? '' : activeScript}
+                active={lab === 'stage' && !jumpOpen && !helpOpen}
+                spacebarShortcut={false}
+                liveVoice={voice}
+                onCue={handleDirectorCue}
+                onVoiceAsk={(transcript) => sendWithState(transcript)}
+              />
+            )}
           </div>
         )}
 
@@ -610,9 +710,10 @@ export function StageMode({
               <div><kbd>⌘K</kbd><span>Search chapters &amp; messages</span></div>
               <div><kbd>⌘1–⌘0</kbd><span>Direct switch (Stage → Autopsy)</span></div>
               <div><kbd>Hold Space</kbd><span>Push-to-talk (when voice mode is off)</span></div>
+              <div><kbd>M</kbd><span>Mute / unmute mic in Talk mode</span></div>
               <div><kbd>1–4</kbd><span>Instant answer / Autopsy tag</span></div>
               <div><kbd>↵</kbd><span>Next drill / Compile equation</span></div>
-              <div><kbd>← / →</kbd><span>Cycle Organic Chem pathways</span></div>
+              <div><kbd>← / →</kbd><span>Previous / next lesson slide (or Chem pathway)</span></div>
               <div><kbd>Esc</kbd><span>Return to Stage</span></div>
             </div>
           </div>

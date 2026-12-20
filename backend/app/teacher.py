@@ -482,6 +482,8 @@ VOICE MODE IS ACTIVE (live spoken conversation):
 - React naturally to any hesitation signals in the student's message (e.g. if they paused long, used fillers, or sounded unsure, reassure them and slow down or give a nudge).
 - Never read formulas symbol by symbol in prose. Put maths and visuals on the Stage in ```ui blocks or $...$ (which are shown on screen, not read aloud) and refer to them naturally ("take a look at the equation on screen").
 - Keep the spoken part under ~60 words per turn unless the student explicitly asks for a longer explanation.
+- No filler. Never open with an acknowledgement or praise ("Okay", "Right", "Great", "That's right", "Exactly", "Good question", "Awesome"). Start with the content. If the student was right, say so in at most three words inside the first sentence, then move on.
+- Everything you say must also be on screen: speak the prose you write, in the order you write it; do not say things that are not in the text.
 """
 
 
@@ -523,7 +525,7 @@ async def turn(doc_id: int, message: str, images: list[dict] | None = None, conf
                  ", ".join(_short(d["name"]) for d in srcs))
 
     hist_rows = con.execute("SELECT role, text FROM messages WHERE doc_id=? AND kind IN ('text','turn') "
-                            "ORDER BY id DESC LIMIT 14", (doc_id,)).fetchall()[::-1]
+                            "ORDER BY id DESC LIMIT ?", (doc_id, 8 if voice_mode else 14)).fetchall()[::-1]
     history = "\n\n".join(f"{'STUDENT' if r['role'] == 'student' else 'YOU'}: {strip_fences(r['text'])}" for r in hist_rows)
     due = _due(con, doc_id)
     has_cts = any(d["kind"] == "cts" for d in srcs)
@@ -596,7 +598,7 @@ async def turn(doc_id: int, message: str, images: list[dict] | None = None, conf
     bank = curriculum.questions_for(doc_id, st["concept"], k=14)
     if bank:
         ctx.append("CTS QUESTION BANK (their real questions; show only READY ones, with show_question and the id):\n"
-                   + "\n".join(ledger.bank_lines(doc_id, bank)[:8]))
+                   + "\n".join(ledger.bank_lines(doc_id, bank)[:4 if voice_mode else 8]))
     mis = curriculum.active_misconceptions(doc_id)
     if mis:
         ctx.append("ACTIVE MISCONCEPTIONS (target these):\n" + "\n".join(f"- {m['name']} (seen {m['count']}x; e.g. {m['evidence'][:120]})" for m in mis))
@@ -636,7 +638,7 @@ async def turn(doc_id: int, message: str, images: list[dict] | None = None, conf
     if hits:
         ctx.append("RELEVANT PAGES FROM OTHER SOURCES:\n" + "\n\n".join(
             f"[[{h['doc_id']}:{h['page']}]] {_short(h['name'])} ({h['kind']}) p{h['page']}:\n{h['text'][:900]}" for h in hits[:3]))
-    ctx.append(f"MODULE TEXT (doc_id {doc_id}, pages {page}-{hi}, OCR may have small errors):\n" + module_text[:7000])
+    ctx.append(f"MODULE TEXT (doc_id {doc_id}, pages {page}-{hi}, OCR may have small errors):\n" + module_text[:4000 if voice_mode else 7000])
 
     if start:
         last = con.execute("SELECT ts FROM messages WHERE doc_id=? ORDER BY id DESC LIMIT 1", (doc_id,)).fetchone()
@@ -660,7 +662,9 @@ async def turn(doc_id: int, message: str, images: list[dict] | None = None, conf
     if images:
         yield status("Looking at your photo", "img", True)
         prompt += "\n\n(The student attached a photo: read it carefully, e.g. their handwritten working; point to the exact line that goes wrong.)"
-    async for d in llm.stream(prompt, model=cfg.get("speed", "fast"), timeout=300, images=images):
+    # A spoken conversation can't wait for deep thinking: voice turns always use low thinking (~5 s to the
+    # first word instead of ~11 s), and a smaller prompt (fewer past messages, less module text).
+    async for d in llm.stream(prompt, model="fast" if voice_mode else cfg.get("speed", "fast"), timeout=300, images=images):
         if first:
             yield status("Writing", "think", True)
             first = False

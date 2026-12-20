@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import {
+  spokenRevealEnd,
   buildVoiceWsUrl,
   computeClipSchedule,
   computeRmsEnergy,
+  computeRmsEnvelope,
   createCaptureWorkletSource,
   createVadState,
   decodePcm16Base64,
@@ -11,11 +13,13 @@ import {
   estimateWordTimings,
   findWordIndexAtTime,
   floatToPcm16,
+  isEchoTranscript,
   loadVoicePrefs,
   parseServerMessage,
   pcm16ToFloat32,
   resetVadTrigger,
   saveVoicePrefs,
+  shouldIgnoreStopped,
   stepVad,
   VOICE_LIVE_PREFS_KEY,
 } from '../src/voiceLive'
@@ -67,17 +71,17 @@ describe('voiceLive PCM16 & downsampling', () => {
 })
 
 describe('voiceLive adaptive VAD state machine', () => {
-  it('triggers barge-in once after ~260 ms of sustained speech while teacher speaks', () => {
+  it('triggers barge-in once after ~500 ms of sustained speech while teacher speaks', () => {
     let vad = createVadState(0.005)
     let bargeIns = 0
-    for (let i = 0; i < 6; i++) {
-      const res = stepVad(vad, 0.08, 40, true) // 240 ms
+    for (let i = 0; i < 12; i++) {
+      const res = stepVad(vad, 0.08, 40, true) // 480 ms
       vad = res.state
       if (res.bargeIn) bargeIns++
     }
     expect(bargeIns).toBe(0)
 
-    const hit = stepVad(vad, 0.08, 40, true) // 280 ms
+    const hit = stepVad(vad, 0.08, 40, true) // 520 ms
     vad = hit.state
     expect(hit.bargeIn).toBe(true)
     expect(hit.isSpeech).toBe(true)
@@ -113,9 +117,9 @@ describe('voiceLive adaptive VAD state machine', () => {
     expect(vad.noiseFloor).toBeGreaterThan(0.004)
     expect(stepVad(vad, 0.014, 40, false).threshold).toBeGreaterThan(initialThreshold)
 
-    // Trigger and then drop to silence past hangoverMs.
+    // Trigger (>= 500 ms) and then drop to silence past hangoverMs.
     let s = createVadState(0.004)
-    for (let i = 0; i < 8; i++) s = stepVad(s, 0.09, 40, true).state
+    for (let i = 0; i < 13; i++) s = stepVad(s, 0.09, 40, true).state
     expect(s.triggered).toBe(true)
     for (let i = 0; i < 7; i++) s = stepVad(s, 0.002, 40, true).state
     expect(s.speaking).toBe(false)
@@ -294,5 +298,84 @@ describe('voiceLive protocol parsing, prefs & URL', () => {
     expect(src).toContain('class VoiceCaptureProcessor extends AudioWorkletProcessor')
     expect(src).toContain("registerProcessor('voice-capture-processor'")
     expect(src).toContain('this.frameSize = 640')
+  })
+})
+
+describe('voice-synced Stage text', () => {
+  const md = 'At equilibrium, $K_c$ stays constant [[35:2]].\n\n```ui\nreturn <Stage/>\n```\n\nNow push the **pressure** up. What happens?'
+  it('finds where each spoken sentence ends in the Markdown', () => {
+    const a = spokenRevealEnd(md, 'At equilibrium, K c stays constant.', 0)!
+    expect(md.slice(0, a.reveal)).toBe('At equilibrium, $K_c$ stays constant [[35:2]].')
+    const b = spokenRevealEnd(md, 'Now push the pressure up.', a.next)!
+    expect(md.slice(0, b.reveal)).toContain('```ui')            // the lab before it shows with it
+    expect(md.slice(0, b.reveal).endsWith('up.')).toBe(true)
+    expect(spokenRevealEnd(md, 'Something never said.', b.next)).toBeNull()
+  })
+})
+
+describe('echo-resistant barge-in, playback envelope & turn_id', () => {
+  it('requires >= 500 ms sustained speech and scales threshold with playbackRms', () => {
+    let vad = createVadState(0.005)
+    // 480 ms of loud speech while teacher speaks must NOT barge in yet
+    for (let i = 0; i < 12; i++) {
+      const res = stepVad(vad, 0.08, 40, true, { playbackRms: 0.02 })
+      vad = res.state
+      expect(res.bargeIn).toBe(false)
+    }
+    // 520 ms triggers barge-in candidate
+    const hit = stepVad(vad, 0.08, 40, true, { playbackRms: 0.02 })
+    expect(hit.bargeIn).toBe(true)
+
+    // With loud playback (playbackRms = 0.25), moderate echo (0.08) must NOT trigger
+    let echoVad = createVadState(0.005)
+    for (let i = 0; i < 20; i++) {
+      const res = stepVad(echoVad, 0.08, 40, true, { playbackRms: 0.25 })
+      echoVad = res.state
+      expect(res.bargeIn).toBe(false)
+    }
+  })
+
+  it('detects teacher echo transcripts while allowing real student interrupts', () => {
+    const spoken = ['Watch the lab on screen when reactants are crowded the forward traffic is fast.']
+    expect(isEchoTranscript('when reactants are crowded', spoken)).toBe(true)
+    expect(isEchoTranscript('the forward traffic is fast', spoken)).toBe(true)
+    expect(isEchoTranscript('', spoken)).toBe(true)
+    // Real interrupts must pass through
+    expect(isEchoTranscript('wait stop', spoken)).toBe(false)
+    expect(isEchoTranscript('no why does Q shift right', spoken)).toBe(false)
+    expect(isEchoTranscript('hold on explain Kc again', spoken)).toBe(false)
+    expect(isEchoTranscript('nahi samajh aaya', spoken)).toBe(false)
+  })
+
+  it('computes playback RMS envelope and ignores stale stopped turn_id', () => {
+    const samples = new Float32Array(2400) // 100 ms @ 24 kHz
+    for (let i = 0; i < 1200; i++) samples[i] = 0.0 // first 50 ms silent
+    for (let i = 1200; i < 2400; i++) samples[i] = 0.5 // second 50 ms loud
+    const env = computeRmsEnvelope(samples, 24000, 0.05)
+    expect(env.length).toBe(2)
+    expect(env[0]).toBeCloseTo(0.0, 4)
+    expect(env[1]).toBeCloseTo(0.5, 3)
+
+    expect(shouldIgnoreStopped(1, 2)).toBe(true)
+    expect(shouldIgnoreStopped(2, 2)).toBe(false)
+    expect(shouldIgnoreStopped(undefined, 2)).toBe(false)
+
+    expect(parseServerMessage(JSON.stringify({ type: 'stopped', turn_id: 3 }))).toEqual({
+      type: 'stopped',
+      turn_id: 3,
+    })
+    expect(parseServerMessage(JSON.stringify({ type: 'turn_end', turn_id: 4 }))).toEqual({
+      type: 'turn_end',
+      turn_id: 4,
+    })
+  })
+})
+
+describe('echo vs a real question', () => {
+  const said = ['When pressure increases, the reaction shifts right to fewer moles.']
+  it('keeps questions that reuse a teacher phrase, drops the teacher heard back', () => {
+    expect(isEchoTranscript('Wait, why does the reaction shift right?', said)).toBe(false)
+    expect(isEchoTranscript('No, why does pressure increase?', said)).toBe(false)
+    expect(isEchoTranscript('when pressure increases the reaction shifts right', said)).toBe(true)
   })
 })

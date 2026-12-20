@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import collections
 import json
 import logging
 import os
@@ -48,7 +49,44 @@ VOICE_WS_URL = os.environ.get("JEE_VOICE_WS_URL", f"ws://{VOICE_HOST}:{VOICE_POR
 IDLE_SHUTDOWN_S = float(os.environ.get("JEE_VOICE_IDLE_S", "300"))  # 5 minutes
 
 BACKCHANNEL_PHRASES = ["Mm-hm.", "Okay.", "Right, so...", "Got it.", "Let's see..."]
-BARGE_IN_MS = 300.0
+BARGE_IN_MS = 500.0
+FIRST_CLAUSE_WORDS = 7
+BACKCHANNELS = os.environ.get("JEE_VOICE_BACKCHANNELS") == "1"
+
+_INTERRUPT_KEYWORDS = frozenset({
+    "stop", "wait", "hold", "pause", "repeat", "sorry", "excuse", "no",
+    "why", "what", "how", "when", "where", "nahi", "ruko",
+    "but", "actually", "can", "could", "is", "does", "do", "kya", "kyun", "kaise", "matlab", "arre",
+})
+
+
+def is_echo_transcript(candidate: str, spoken_texts: list[str] | collections.deque[str]) -> bool:
+    """Return True when a student STT transcript looks like leaked teacher playback."""
+    c_toks = re.findall(r"[a-z0-9']+", (candidate or "").lower())
+    if not c_toks:
+        return True
+    if not spoken_texts:
+        return False
+    # Short explicit interrupt or question words are always real student input.
+    if len(c_toks) <= 2 and all(t in _INTERRUPT_KEYWORDS for t in c_toks):
+        return False
+
+    ref_toks = re.findall(r"[a-z0-9']+", " ".join(spoken_texts).lower())
+    if not ref_toks:
+        return False
+    ref_set = set(ref_toks)
+    if len(c_toks) == 1:
+        return c_toks[0] in ref_set and c_toks[0] not in _INTERRUPT_KEYWORDS
+
+    overlap = sum(1 for t in c_toks if t in ref_set) / len(c_toks)
+    # The student starting with a question or interruption is real input unless it repeats the teacher nearly word for word.
+    if c_toks[0] in _INTERRUPT_KEYWORDS and overlap < 0.9:
+        return False
+    if len(c_toks) >= 3 and len(ref_toks) >= 3:
+        ref_3grams = {tuple(ref_toks[i:i + 3]) for i in range(len(ref_toks) - 2)}
+        if overlap >= 0.6 and any(tuple(c_toks[i:i + 3]) in ref_3grams for i in range(len(c_toks) - 2)):
+            return True
+    return overlap >= (0.67 if len(c_toks) <= 3 else 0.8)
 
 CUE_RE = re.compile(r"\[(focus|animate|pause|step|highlight|open):([^\]]+)\]")
 FENCE_RE = re.compile(r"```[\s\S]*?```")
@@ -288,6 +326,7 @@ class StreamingSentenceSplitter:
         self._in_display_math = False
         self._prose_buf = ""
         self._pending_cues: list[dict] = []
+        self._spoke = False  # nothing said yet this turn: the first clause may go out before its sentence ends
 
     def feed(self, delta: str) -> list[dict]:
         if not delta:
@@ -442,8 +481,16 @@ class StreamingSentenceSplitter:
         last_emitted = 0
         i = 0
         n = len(scan)
+        in_math = False  # never split inside closed inline maths like $(x_1, y_1)$
         while i < n:
             ch = scan[i]
+            if ch == "$":
+                in_math = not in_math
+                i += 1
+                continue
+            if in_math:
+                i += 1
+                continue
             # Paragraph break (\n\n)
             if ch == "\n" and i + 1 < n and scan[i + 1] == "\n":
                 # Avoid splitting inside an unclosed cue/citation right before \n\n (already guarded by limit)
@@ -456,6 +503,18 @@ class StreamingSentenceSplitter:
                 last_emitted = j
                 i = j
                 continue
+            # The first thing said in a turn: a long enough clause can go to the voice before its sentence
+            # ends, so speech starts about a second sooner.
+            if not self._spoke and ch in ",;:\u2014" and i + 1 < n and scan[i + 1].isspace() \
+                    and len(scan[last_emitted:i].split()) >= FIRST_CLAUSE_WORDS:
+                chunk = scan[last_emitted:i + 1].strip()
+                emitted = self._emit_chunk(chunk)
+                if emitted:
+                    out.extend(emitted)
+                    self._spoke = True
+                    last_emitted = i + 2
+                    i += 2
+                    continue
             if ch in ".!?":
                 if ch == "." and _is_non_splitting_dot(scan, i):
                     i += 1
@@ -469,7 +528,9 @@ class StreamingSentenceSplitter:
                 if end < n and scan[end].isspace():
                     chunk = scan[last_emitted:end].strip()
                     if chunk:
-                        out.extend(self._emit_chunk(chunk))
+                        emitted = self._emit_chunk(chunk)
+                        out.extend(emitted)
+                        self._spoke = self._spoke or bool(emitted)
                     while end < n and scan[end].isspace():
                         end += 1
                     last_emitted = end
@@ -1065,6 +1126,9 @@ class _SessionState:
     turn_id: int = 0
     next_say_id: int = 1
     barge_in_since: float | None = None
+    playback_until: float = 0.0
+    playback_timer: asyncio.Task | None = None
+    spoken_texts: collections.deque[str] = field(default_factory=lambda: collections.deque(maxlen=8))
     extra_models: list[dict] = field(default_factory=list)
 
 
@@ -1077,6 +1141,8 @@ async def handle_voice_live(
 ) -> None:
     """Handle one `/api/voice/live?doc=<id>` WebSocket session."""
     await ws.accept()
+    # Open the teacher's Gemini session now, while the voice models load: the first answer starts ~4 s sooner.
+    asyncio.get_running_loop().create_task(llm.prewarm())
     vm = voice_mgr or manager
     st = _SessionState()
     send_lock = asyncio.Lock()
@@ -1093,11 +1159,43 @@ async def handle_voice_live(
             except Exception:
                 closed.set()
 
+    def is_playback_active() -> bool:
+        return st.state == "speaking" or time.monotonic() < st.playback_until
+
+    def cancel_playback_timer() -> None:
+        pt = st.playback_timer
+        if pt and not pt.done():
+            pt.cancel()
+        st.playback_timer = None
+
+    def schedule_playback_end_timer(my_turn: int) -> None:
+        cancel_playback_timer()
+        remaining = st.playback_until - time.monotonic()
+        if remaining <= 0.0:
+            return
+
+        async def _expire() -> None:
+            try:
+                await asyncio.sleep(remaining + 0.15)
+                if closed.is_set() or my_turn != st.turn_id:
+                    return
+                if st.turn_task is None or st.turn_task.done():
+                    st.playback_until = 0.0
+                    st.barge_in_since = None
+                    st.teacher_stopped_at = time.monotonic()
+                    await set_state("listening")
+            except asyncio.CancelledError:
+                pass
+
+        st.playback_timer = asyncio.create_task(_expire())
+
     async def set_state(new_state: str) -> None:
         st.state = new_state
         await send_json({"type": "state", "state": new_state})
 
     async def cancel_turn(*, send_stopped: bool = True) -> None:
+        cancel_playback_timer()
+        stopped_turn_id = st.turn_id
         t = st.turn_task
         if t and not t.done():
             t.cancel()
@@ -1107,14 +1205,18 @@ async def handle_voice_live(
                 pass
         st.turn_task = None
         st.barge_in_since = None
+        st.playback_until = 0.0
         if send_stopped:
             st.teacher_stopped_at = time.monotonic()
-            await send_json({"type": "stopped"})
+            await send_json({"type": "stopped", "turn_id": stopped_turn_id})
             await set_state("listening")
 
     async def run_teacher_turn(user_text: str, signals: dict | None = None) -> None:
         st.turn_id += 1
         my_turn = st.turn_id
+        cancel_playback_timer()
+        st.playback_until = 0.0
+        st.spoken_texts.clear()
         full_raw = ""
         saved_by_teacher = False
         splitter = StreamingSentenceSplitter()
@@ -1125,8 +1227,8 @@ async def handle_voice_live(
 
         await set_state("thinking")
 
-        # Instant backchannel while Gemini thinks
-        if st.tts and turn_voice:
+        # Backchannels ("Okay.", "Right, so...") are off by default: the student found them repetitive filler.
+        if BACKCHANNELS and st.tts and turn_voice:
             bc = await vm.get_backchannel(session_key=session_key, model=st.tts, voice=turn_voice, rate=st.rate)
             if bc and my_turn == st.turn_id:
                 await send_json({
@@ -1148,13 +1250,13 @@ async def handle_voice_live(
                 text = (item.get("text") or "").strip()
                 if not text or not re.search(r"[A-Za-z0-9\u0900-\u097F]", text):
                     for c in cues:
-                        await send_json({"type": "cue", "kind": c["kind"], "arg": c["arg"]})
+                        await send_json({"type": "cue", "kind": c["kind"], "arg": c["arg"], "turn_id": my_turn})
                     continue
                 if not sent_speaking:
                     sent_speaking = True
                     await set_state("speaking")
                 for c in cues:
-                    await send_json({"type": "cue", "kind": c["kind"], "arg": c["arg"]})
+                    await send_json({"type": "cue", "kind": c["kind"], "arg": c["arg"], "turn_id": my_turn})
                 try:
                     res = await vm.synthesize(text, model=st.tts, voice=turn_voice, rate=st.rate)
                 except asyncio.CancelledError:
@@ -1167,17 +1269,21 @@ async def handle_voice_live(
                     break
                 audio_b64 = res.get("audio", "")
                 sr = int(res.get("sampleRate", 24000))
+                dur = float(res.get("duration_s") or 0.0)
+                if dur <= 0 and audio_b64:
+                    dur = (len(base64.b64decode(audio_b64)) / 2) / max(1, sr)
                 words = res.get("words")
                 if not words:
-                    dur = float(res.get("duration_s") or 0.0)
-                    if dur <= 0 and audio_b64:
-                        dur = (len(base64.b64decode(audio_b64)) / 2) / max(1, sr)
                     words = estimate_word_timings(text, dur)
+                st.spoken_texts.append(text)
+                if dur > 0:
+                    st.playback_until = max(time.monotonic(), st.playback_until) + dur
                 say_id = st.next_say_id
                 st.next_say_id += 1
                 await send_json({
                     "type": "say",
                     "id": say_id,
+                    "turn_id": my_turn,
                     "text": text,
                     "audio": audio_b64,
                     "sampleRate": sr,
@@ -1199,7 +1305,7 @@ async def handle_voice_live(
                     delta = ev.get("text", "")
                     if delta:
                         full_raw += delta
-                        await send_json({"type": "teacher_text", "delta": delta})
+                        await send_json({"type": "teacher_text", "delta": delta, "turn_id": my_turn})
                         for unit in splitter.feed(delta):
                             await say_queue.put(unit)
                 elif t == "meta":
@@ -1213,15 +1319,15 @@ async def handle_voice_live(
             await say_queue.put(None)
             await worker_task
             if my_turn == st.turn_id:
-                st.teacher_stopped_at = time.monotonic()
-                await send_json({"type": "turn_end"})
-                await set_state("listening")
+                await send_json({"type": "turn_end", "turn_id": my_turn})
+                if st.playback_until > time.monotonic():
+                    # Audio clips are still playing in the browser: stay in speaking/echo-protection
+                    # until client sends playback_end (or fallback timer expires).
+                    schedule_playback_end_timer(my_turn)
+                else:
+                    st.teacher_stopped_at = time.monotonic()
+                    await set_state("listening")
         except asyncio.CancelledError:
-            worker_task.cancel()
-            try:
-                await worker_task
-            except (asyncio.CancelledError, Exception):
-                pass
             # Preserve partial tutor reply in chat history on barge-in
             if full_raw.strip() and not saved_by_teacher:
                 try:
@@ -1235,14 +1341,19 @@ async def handle_voice_live(
                     log.warning("failed to save partial voice turn: %s", e)
             raise
         except llm.LLMError as e:
-            worker_task.cancel()
             await send_json({"type": "error", "message": str(e)})
             await set_state("listening")
         except Exception as e:
-            worker_task.cancel()
             log.exception("voice live teacher turn failed")
             await send_json({"type": "error", "message": f"Teacher turn failed: {e}"})
             await set_state("listening")
+        finally:
+            if not worker_task.done():
+                worker_task.cancel()
+            try:
+                await worker_task
+            except (asyncio.CancelledError, Exception):
+                pass
 
     async def start_turn(user_text: str, signals: dict | None = None) -> None:
         text = (user_text or "").strip()
@@ -1281,17 +1392,22 @@ async def handle_voice_live(
                 et = ev.get("type")
                 if et == "partial":
                     text = (ev.get("text") or "").strip()
-                    if text:
+                    if not text:
+                        continue
+                    playing = is_playback_active()
+                    if playing and not st.muted:
+                        if is_echo_transcript(text, st.spoken_texts):
+                            log.debug("Ignoring echo partial during playback: %r", text)
+                            continue
                         await send_json({"type": "partial", "text": text})
-                        # Server-side barge-in: speech > 300 ms while speaking
-                        if st.state == "speaking" and not st.muted:
-                            now = time.monotonic()
-                            if st.barge_in_since is None:
-                                st.barge_in_since = now
-                            elif (now - st.barge_in_since) * 1000.0 >= BARGE_IN_MS:
-                                await cancel_turn(send_stopped=True)
-                        else:
-                            st.barge_in_since = None
+                        now = time.monotonic()
+                        if st.barge_in_since is None:
+                            st.barge_in_since = now
+                        elif (now - st.barge_in_since) * 1000.0 >= BARGE_IN_MS:
+                            await cancel_turn(send_stopped=True)
+                    else:
+                        st.barge_in_since = None
+                        await send_json({"type": "partial", "text": text})
                 elif et == "final":
                     text = (ev.get("text") or "").strip()
                     if not text:
@@ -1299,7 +1415,11 @@ async def handle_voice_live(
                     words = ev.get("words") or []
                     first_speech_at = ev.get("first_speech_at")
                     dur = ev.get("duration_s")
-                    if st.state == "speaking":
+                    if is_playback_active():
+                        if is_echo_transcript(text, st.spoken_texts):
+                            log.info("Dropping echo final during playback: %r", text)
+                            st.barge_in_since = None
+                            continue
                         await cancel_turn(send_stopped=True)
                     signals = compute_signals(
                         words,
@@ -1312,18 +1432,16 @@ async def handle_voice_live(
                     await send_json({"type": "final", "text": text, "signals": signals})
                     await start_turn(text, signals)
                 elif et == "vad":
-                    if ev.get("speaking") and st.state == "speaking" and not st.muted:
-                        now = time.monotonic()
+                    # Track sustained speech timing for barge-in, but NEVER interrupt on raw VAD alone.
+                    if ev.get("speaking") and is_playback_active() and not st.muted:
                         if st.barge_in_since is None:
-                            st.barge_in_since = now
-                        elif (now - st.barge_in_since) * 1000.0 >= BARGE_IN_MS:
-                            await cancel_turn(send_stopped=True)
+                            st.barge_in_since = time.monotonic()
                     elif not ev.get("speaking"):
                         st.barge_in_since = None
                 elif et == "error":
                     await send_json({"type": "error", "message": str(ev.get("message", "STT error"))})
         except asyncio.CancelledError:
-            pass
+            raise
         except Exception as e:
             log.warning("STT reader stopped: %s", e)
 
@@ -1343,6 +1461,49 @@ async def handle_voice_live(
 
     current_doc_id = doc_id
     current_lang_hint: str | None = None
+
+    async def stt_supervisor(target_stt: str) -> None:
+        """Keep the streaming STT WebSocket connected across transient drops (e.g. ping timeouts)."""
+        attempt = 0
+        while not closed.is_set():
+            try:
+                stt_ws = await websockets.connect(
+                    target_stt,
+                    max_size=None,
+                    ping_interval=30,
+                    ping_timeout=30,
+                )
+                stt_ws_holder["ws"] = stt_ws
+                connected_at = time.monotonic()
+                await send_stt_context(current_doc_id, current_lang_hint)
+                await stt_reader(stt_ws)
+                if time.monotonic() - connected_at >= 10.0:
+                    attempt = 0  # it stayed up: a later drop starts the retry count afresh
+            except asyncio.CancelledError:
+                raise
+            except Exception as e:
+                log.warning("STT websocket connect/loop error (%s): %s", target_stt, e)
+                if attempt == 0 and stt_ws_holder["ws"] is None:
+                    # Initial connect failure: report immediately
+                    await send_json({"type": "error", "message": f"Speech recognition unavailable: {e}"})
+                    return
+            finally:
+                old_ws = stt_ws_holder["ws"]
+                stt_ws_holder["ws"] = None
+                if old_ws is not None:
+                    try:
+                        await old_ws.close()
+                    except Exception:
+                        pass
+            if closed.is_set():
+                return
+            attempt += 1
+            if attempt > 5:
+                await send_json({"type": "error", "message": "Speech recognition disconnected. Tap End and Talk to retry."})
+                return
+            delay = min(4.0, 0.25 * (2 ** (attempt - 1)))
+            log.info("Reconnecting STT websocket in %.2fs (attempt %d/5)...", delay, attempt)
+            await asyncio.sleep(delay)
 
     vm.session_opened()
     stt_task: asyncio.Task | None = None
@@ -1377,17 +1538,10 @@ async def handle_voice_live(
         st.teacher_stopped_at = time.monotonic()
         await set_state("listening")
 
-        # Connect to voice server's streaming STT WebSocket if available
+        # Connect to voice server's streaming STT WebSocket with auto-reconnect
         target_stt = stt_ws_url or VOICE_WS_URL
         if target_stt:
-            try:
-                stt_ws = await websockets.connect(target_stt, max_size=None)
-                stt_ws_holder["ws"] = stt_ws
-                await send_stt_context(current_doc_id, current_lang_hint)
-                stt_task = asyncio.create_task(stt_reader(stt_ws))
-            except Exception as e:
-                log.warning("Could not connect to STT websocket %s: %s", target_stt, e)
-                await send_json({"type": "error", "message": f"Speech recognition unavailable: {e}"})
+            stt_task = asyncio.create_task(stt_supervisor(target_stt))
 
         # Main client receive loop
         while not closed.is_set():
@@ -1431,12 +1585,22 @@ async def handle_voice_live(
                 st.muted = bool(data.get("on"))
                 if st.muted:
                     st.barge_in_since = None
-                    # Push-to-talk release: finalize STT immediately without waiting for silence/EoT
                     if stt_ws_holder["ws"] is not None:
+                        # During active teacher playback, discard any leaked echo buffer instead of finalizing it.
+                        ctrl = {"type": "reset"} if is_playback_active() else {"type": "finalize"}
                         try:
-                            await stt_ws_holder["ws"].send(json.dumps({"type": "finalize"}))
+                            await stt_ws_holder["ws"].send(json.dumps(ctrl))
                         except Exception:
                             pass
+            elif mt == "playback_end":
+                if data.get("turn_id") is not None and data.get("turn_id") != st.turn_id:
+                    continue  # an older turn finished playing after a newer one began
+                cancel_playback_timer()
+                st.playback_until = 0.0
+                st.barge_in_since = None
+                if st.turn_task is None or st.turn_task.done():
+                    st.teacher_stopped_at = time.monotonic()
+                    await set_state("listening")
             elif mt == "interrupt":
                 await cancel_turn(send_stopped=True)
             elif mt == "text":
@@ -1447,6 +1611,7 @@ async def handle_voice_live(
         pass
     finally:
         closed.set()
+        cancel_playback_timer()
         if st.turn_task and not st.turn_task.done():
             st.turn_task.cancel()
             try:

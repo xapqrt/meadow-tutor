@@ -131,7 +131,10 @@ def test_context_prompt_respects_max_tokens_and_deduplicates():
     assert len(tok.encode(prompt)) <= 60
     assert "Kc" in prompt
     assert prompt.lower().count("kc") == 1  # deduplicated
-    assert "Hinglish" in prompt
+    assert "roman script" in prompt.lower()
+    # Primers must never contain echo-prone meta words like "english" or "hinglish"
+    assert "english" not in prompt.lower()
+    assert "hinglish" not in prompt.lower()
 
 
 def test_context_prompt_fallback_estimator_stays_bounded():
@@ -143,9 +146,154 @@ def test_context_prompt_fallback_estimator_stays_bounded():
 
 def test_context_prompt_english_hint_uses_english_primer():
     prompt = stt_context.build_initial_prompt(["Kc", "Kp", "Le Chatelier"], lang_hint="en")
-    assert "Indian English" in prompt
+    assert "english" not in prompt.lower()
+    assert "hinglish" not in prompt.lower()
+    assert "chemistry" in prompt.lower()
     assert "Kc" in prompt
     assert "Le Chatelier" in prompt
+
+
+def test_primers_exclude_echo_prone_language_labels():
+    for p in (stt_context.HINGLISH_STYLE_PRIMER, stt_context.ENGLISH_STYLE_PRIMER):
+        low = p.lower()
+        assert "english" not in low
+        assert "hinglish" not in low
+
+
+def test_has_enough_speech_filters_silence_noise_and_short_clicks():
+    import numpy as np
+    import server
+
+    sr = 16000
+    rng = np.random.default_rng(7)
+
+    def _to_pcm(arr: np.ndarray) -> bytes:
+        return (np.clip(arr, -1.0, 1.0) * 32767.0).astype("<i2").tobytes()
+
+    # Digital silence, quiet noise, hum, short click + 2s silence -> rejected
+    assert not server.has_enough_speech(_to_pcm(np.zeros(sr * 2, dtype=np.float32)))[0]
+    assert not server.has_enough_speech(_to_pcm(rng.normal(0.0, 0.003, sr * 2).astype(np.float32)))[0]
+    click = np.zeros(int(sr * 2.2), dtype=np.float32)
+    click[int(sr * 0.2):int(sr * 0.24)] = 0.08 * np.sin(np.linspace(0, 16 * np.pi, int(sr * 0.04)))
+    assert not server.has_enough_speech(_to_pcm(click))[0]
+
+    # Real speech wav from eval corpus -> accepted
+    import wave
+    sample = next(Path(VOICE_DIR / "eval" / "wavs").rglob("*.wav"), None)
+    if sample is not None:
+        with wave.open(str(sample), "rb") as wf:
+            pcm = wf.readframes(wf.getnframes())
+        ok, stats = server.has_enough_speech(pcm)
+        assert ok, f"real speech rejected: {stats}"
+
+
+def test_hallucination_filters_reject_noise_loops_prompt_echo_and_fillers():
+    import server
+
+    prompt = stt_context.build_initial_prompt(["Kc", "Kp", "Kx", "NH3"])
+
+    # Segment quality gates
+    assert server.hallucination_reason("some words", 1.5, 0.06, avg_logprob=-1.4) == "low_logprob"
+    assert server.hallucination_reason("some words", 1.5, 0.06, no_speech_prob=0.92) == "no_speech"
+    assert server.hallucination_reason("some words", 1.5, 0.06, no_speech_prob=0.70, avg_logprob=-0.6) == "no_speech"
+    assert server.hallucination_reason("some words", 1.5, 0.06, compression_ratio=2.8) == "high_compression"
+
+    # Repetition loops (seen in real data/voice-server.log!)
+    assert server.hallucination_reason(
+        "Kp, Kx, Kx, Kx, Kx, Kx, Kx, Kx, Kx, Kx", 5.66, 0.05
+    ) == "repetition"
+    assert server.hallucination_reason("Okay. Okay.", 3.27, 0.02) == "repetition"
+    assert server.hallucination_reason("ba ba ba ba ba ba", 2.0, 0.05) == "repetition"
+
+    # Prompt echoes (seen in silence repro!)
+    assert server.hallucination_reason(
+        "hir se batao kaise nikalte hain, mein aur kiwaa, ba ba ba ba", 2.0, 0.05, prompt=prompt
+    ) in {"repetition", "prompt_echo"}
+    assert server.hallucination_reason("Roman script conversation", 1.2, 0.02, prompt=prompt) == "prompt_echo"
+
+    # Filler-only and echo-label outputs always dropped
+    assert server.hallucination_reason("um uh hmm", 1.5, 0.08) == "filler_only"
+    assert server.hallucination_reason("English", 1.5, 0.08) == "filler_only"
+    assert server.hallucination_reason("Okay, okay, English", 1.5, 0.08) in {"repetition", "hallucination_phrase", "filler_only"}
+
+    # Classic hallucination phrases dropped on low energy / low confidence
+    assert server.hallucination_reason("Thank you.", 1.5, 0.012) == "hallucination_phrase"
+    assert server.hallucination_reason("Okay.", 1.5, 0.012) == "hallucination_phrase"
+    assert server.hallucination_reason("All right.", 2.22, 0.012) == "hallucination_phrase"
+    assert server.hallucination_reason("Ask.", 2.22, 0.012) == "hallucination_phrase"
+    # Real clear speech saying "Okay." or "What is Kc?" is kept
+    assert server.hallucination_reason("Okay.", 0.8, 0.08, avg_logprob=-0.2, voiced_ms=420) is None
+    assert server.hallucination_reason("What is the equilibrium constant Kc?", 3.0, 0.08, avg_logprob=-0.2, voiced_ms=2000) is None
+
+
+def test_stt_ws_handles_multiple_turns_and_drops_short_click(monkeypatch):
+    import json
+    import wave
+    import numpy as np
+    from fastapi.testclient import TestClient
+    import server
+
+    sample = sorted(Path(VOICE_DIR / "eval" / "wavs").rglob("*.wav"))[0]
+    with wave.open(str(sample), "rb") as wf:
+        speech_pcm = wf.readframes(wf.getnframes())
+    # Clip to ~1.0s of real speech
+    speech_pcm = speech_pcm[: 16000 * 2]
+    click_arr = np.zeros(int(16000 * 0.2), dtype=np.float32)
+    click_arr[160:640] = 0.08 * np.sin(np.linspace(0, 12 * np.pi, 480))
+    click_pcm = (click_arr * 32767.0).astype("<i2").tobytes()
+    silence_pcm = b"\x00" * (640 * 50)  # 1.0s silence
+    frame_bytes = 640
+
+    calls = []
+
+    def fake_transcribe(pcm_bytes, *, word_timestamps=False, **kw):
+        calls.append(len(pcm_bytes))
+        if not server.has_enough_speech(pcm_bytes)[0]:
+            return {"text": "", "raw_text": "", "words": [], "duration_s": 0.0, "drop_reason": "insufficient_speech"}
+        idx = sum(1 for _ in calls)
+        text = f"what is equilibrium constant number {idx}?"
+        return {"text": text, "raw_text": text, "words": [{"w": w, "start": i * 0.2, "end": i * 0.2 + 0.15} for i, w in enumerate(text.split())], "duration_s": 1.0}
+
+    monkeypatch.setattr(server.engine, "_stt_model", object())
+    monkeypatch.setattr(server.engine, "transcribe_sync", fake_transcribe)
+
+    def send_frames(ws, data: bytes):
+        for i in range(0, len(data), frame_bytes):
+            ws.send_bytes(data[i:i + frame_bytes])
+
+    def drain_finals(ws, expected: int = 1):
+        finals = []
+        # Send enough trailing silence to cross EoT (~2.0s max)
+        for _ in range(110):
+            ws.send_bytes(b"\x00" * frame_bytes)
+        while len(finals) < expected:
+            ev = json.loads(ws.receive_text())
+            assert ev.get("type") != "error", ev
+            if ev.get("type") == "final":
+                finals.append(ev["text"])
+        return finals
+
+    client = TestClient(server.app)
+    with client.websocket_connect("/stt") as ws:
+        # Turn 1
+        send_frames(ws, speech_pcm)
+        f1 = drain_finals(ws, 1)
+        assert len(f1) == 1
+
+        # Noise click + silence should produce no final and keep socket alive
+        send_frames(ws, click_pcm)
+        send_frames(ws, silence_pcm)
+
+        # Turn 2
+        send_frames(ws, speech_pcm)
+        f2 = drain_finals(ws, 1)
+        assert len(f2) == 1
+
+        # Turn 3
+        send_frames(ws, speech_pcm)
+        f3 = drain_finals(ws, 1)
+        assert len(f3) == 1
+        assert len({f1[0], f2[0], f3[0]}) == 3
 
 
 def test_tts_catalog_offers_only_english_kokoro_voices():
@@ -181,3 +329,10 @@ def test_corrector_guards_against_hyphen_and_digit_corruption(corrector: lc.Hing
     assert "delta n g" in out3
     assert "N2O4" in out3
     assert "ICE table" in out3
+
+
+def test_short_confirmations_are_kept_unless_whisper_doubts_speech():
+    import server
+    for t in ("Okay.", "Yeah.", "Thank you.", "Got it."):
+        assert server.hallucination_reason(t, 0.6, 0.012, voiced_ms=300, avg_logprob=-0.2, no_speech_prob=0.05) is None
+    assert server.hallucination_reason("Okay.", 0.6, 0.004, voiced_ms=120, avg_logprob=-0.9, no_speech_prob=0.7) is not None
