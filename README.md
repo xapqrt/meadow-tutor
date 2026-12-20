@@ -1,83 +1,235 @@
-# Tutor
+# Meadow Tutor
 
-![demo](frontend/demo.gif)
+![The study desk and a lesson on the Stage](frontend/demo.gif)
 
-A personal JEE tutor that runs on this Mac. Gemini comes through your Google subscription via the Antigravity CLI (`agy`); no API key.
+A personal JEE tutor that runs on your Mac. You give it a chapter's PDFs (module, CTS sheets, solutions). It plans the chapter, teaches it one idea at a time on an interactive Stage, talks with you in English or Hinglish, checks your maths with SymPy, and schedules reviews so you keep what you learned.
 
-**Just open http://127.0.0.1:8787** (bookmark it). macOS starts the tutor the moment you open the page (~3 s the
-first time) and it shuts itself down, Gemini sessions included, after 15 idle minutes with nothing in progress, so
-it uses nothing while you are not studying. `./start.sh` is the one-time setup (already done on this Mac);
-`./stop.sh` stops it now, `./stop.sh --off` stops it starting on its own.
-After changing frontend code, run `cd frontend && npm run build` (the server serves the built site); for live
-editing, `npx vite` still works on :5173.
-- **Desk**: a weekly note from your teacher, a session planner ("I have 40 min"), your **idea garden** (seed = not
-  taught, sprout = taught, flower = you used it; plants wilt as FSRS says you are forgetting), how sure vs how right
-  you are (and whether guessing pays under +4/-1 marking), and habits to fix, found across all your mistakes.
-- **In a lesson**: the idea you are learning is pinned on top; under every reply: simpler / deeper / another
-  example / make a review card / save to My notes; select any words for a quick "Explain this"; when the teacher
-  asks something you can say how sure you are. Cmd+K searches every chat.
-- UI text lives in `frontend/src/copy.ts`; each chapter's notation and answer style is written by the agent when it
-  plans the chapter (`backend/app/style.py`), so prompts no longer carry one chapter's examples.
-- **Review** (Today → Review now): one fresh question per due idea, mixed across chapters, FSRS spacing, answer
-  keys checked with SymPy. Every idea you are taught gets a card automatically.
+Gemini is the teacher. It comes through your Google subscription via the Antigravity CLI (`agy`), so you need no API key. Everything else runs on the Mac.
 
-## Daily use
-- **Today** (home): what to study next per chapter, reviews due, weak spots with one-tap fixes, weekly progress, daily goal, timed test.
-- **A chapter**: Sources on the left (tick what the teacher may use), the conversation in the middle, Notebook / Studio on the right.
-- **Teach mode**: just talk. The teacher plans from the chapter map, uses your module + CTS + solutions, shows live visuals and Manim animations, and checks maths with SymPy.
-- **Agent mode** (switch in the message box, or `+ New` / Cmd+K): give it a big job ("full notes with worked examples and CTS solved"). It works for minutes and saves a document.
-- **Studio**: study guide, formula sheet, mind map, flashcards, quiz, or "make anything".
-- **Σ** types maths, **camera** sends a photo of your working.
-
-## What runs where
-- `backend/app/teacher.py` teacher turns (streamed), `curriculum.py` chapter map / CTS bank / mastery gate, `agent.py` agent jobs (write-sandboxed),
-  `animate.py` + `manim/templates.py` Manim videos (cached in `data/anim`), `exam.py` timed tests, `llm.py` warm Gemini session.
-- OCR (only after you say yes, per PDF): Apple Vision reads scanned pages on-device in seconds, then Gemini reads the page images and writes the maths as LaTeX. Nothing heavy runs on the Mac.
-- Quality check: `cd backend && .venv/bin/python -m evals.run_eval --doc 3 --turns 4` (runs on a copy of the database).
-
-## Tests
-
-Everything runs on a throwaway copy of your database; your real data is never touched.
+## Set up in one command
 
 ```sh
-cd backend && .venv/bin/python -m pytest tests -q -p no:warnings   # 84 tests, ~4 s, Gemini and agents faked
-cd frontend && npm test                                            # text formatting (highlights, maths, reveal)
+git clone https://github.com/xapqrt/meadow-tutor.git
+cd meadow-tutor
+./setup.sh
 ```
 
-The backend suite covers the teaching ledger (taught-before-tested gate, a brand-new chapter's full build, map
-rebuilds keeping progress, history backfill), agent jobs (their checks, saving, and the chat fallback when an agent fails), whole teacher turns through the real code path, and every HTTP
-endpoint. For a browser run against an isolated copy, start a second backend with `JEE_DB=<copy>` on another port
-and point a second Vite at it with `TUTOR_API=http://127.0.0.1:<port> npx vite --port 5183`.
+The wizard checks the Mac, installs what is missing, and asks before each large download. Run it again at any time. It skips the steps that are already done.
 
-## How a new chapter gets ready (automatic)
-
-Upload the PDFs → pages are read (text layer, else on-Mac OCR) → CTS question bank → **chapter plan by an agent**:
-it reads the whole module, the questions and the solutions, and writes the concept map, the ideas in each concept
-(the **teaching ledger**) and which ideas every question needs → the chat model checks the past conversation for
-what was already taught. The teacher can only show a CTS question once every idea it needs is taught; the server
-enforces it. As more pages are read, the plan is redone and your progress is kept (matched by name).
-
-## Agent vs chat: who does what
-
-| Chat model (warm session, streams, seconds) | Agent (`agy` with tools, background, minutes) |
+| Command | What it does |
 |---|---|
-| Teaching turns, grading, hints | Chapter plan: concept map + ideas + what each question needs |
-| Extracting questions page by page | Tagging a new CTS sheet against the ideas (reads the solutions) |
-| Reading the chat once for what was taught | Answer keys from the solutions PDF, checked with SymPy |
-| Fixing a broken visual, Studio items, exams | Big notes jobs you give it (Agent button) |
+| `./setup.sh` | Interactive setup. |
+| `./setup.sh --yes` | The same, with every question answered by its recommended default. |
+| `./setup.sh --check` | Reports what is installed and what is missing. Changes nothing. |
 
-Rule of thumb: if a job needs reading a whole book, cross-checking or verifying its own work, an agent does it;
-if you are waiting for it live, the chat model does it. Every agent job runs in a folder it alone can write to,
-runs `check.py` on its own output until it passes, and the server re-runs the same checks before saving. If an
-agent fails, the older chat pipeline does that job instead, so a chapter never gets stuck. The Notebook shows what
-the agent is doing live. Code: `backend/app/builders.py`, checks in `backend/app/checks.py`.
+Full output goes to `data/setup.log`.
 
-## Working on this repo (fresh clone)
+<details>
+<summary><b>What the wizard installs</b></summary>
 
-Not in the repo (kept local on purpose): `data/` (the SQLite database with chats, progress and the imported PDFs),
-all PDFs, the Python virtualenvs, `node_modules`, the built `frontend/dist`, rendered videos and the OCR model.
-- Backend: `cd backend && uv venv && uv pip install -r requirements.txt` (or the deps in `pyproject.toml`), needs the
-  Antigravity CLI `agy` logged in for Gemini. Frontend: `cd frontend && npm install && npm run build`.
-- Manim (`manim/.venv`) needs TinyTeX; OCR needs only the Vision tool in `ocr/` (built on first use).
-- The backend tests copy `data/tutor.db` and expect a chapter with id 3 (see `backend/tests/conftest.py`); on a fresh clone the conftest seeds a synthetic database (two chapters, ideas, a question
-  bank, answer keys and a cached animation), so the suite runs with no developer data. Frontend tests: `npm test`.
+| Step | Needed? | Download | Notes |
+|---|---|---|---|
+| Xcode Command Line Tools | Yes on macOS | Apple installer | Builds the on-device OCR tool. |
+| [uv](https://docs.astral.sh/uv/) | Yes | ~20 MB | Installs Python 3.12 and every Python package. |
+| Node.js 20 or newer | Yes | install it yourself (`brew install node`) | Builds the web app. |
+| Antigravity CLI `agy`, signed in | Yes | install it yourself | The wizard checks that Gemini answers. |
+| Tutor server (`backend/.venv`) | Yes | ~400 MB | FastAPI, SQLite, SymPy, SciPy, PyMuPDF. |
+| Web app (`frontend/dist`) | Yes | ~550 MB of npm packages | React, KaTeX, the Stage and labs. |
+| Vision OCR tool (`ocr/vision-ocr`) | Recommended | none | Reads scanned PDFs on the Mac's Neural Engine. |
+| Voice mode (`voice/.venv`) | Optional | ~3.5 GB | Kokoro voice and Whisper hearing. Apple Silicon only. |
+| Animations (`manim/.venv`) | Optional | ~280 MB + TinyTeX ~350 MB | Short animated explanations. |
+| 3:00 AM session builder | Optional, off by default | none | Prepares tomorrow's session with Gemini while the Mac is idle. |
+| On-demand start (launchd) | Yes on macOS | none | Starts the tutor when you open the page. |
+
+</details>
+
+<details>
+<summary><b>Requirements</b></summary>
+
+- A Mac with Apple Silicon for every feature. An Intel Mac works without voice mode. Linux runs the tutor with `./start.sh` in a terminal, without voice mode, Apple Vision OCR, or launchd.
+- 16 GB of memory is comfortable. Voice mode uses about 2.5 GB while it is on.
+- About 8 GB of free disk with voice mode, 2 GB without.
+- A Google account with a Gemini subscription, signed in to `agy`.
+
+</details>
+
+## First session checklist
+
+- [ ] Open <http://127.0.0.1:8787> and bookmark it. macOS starts the tutor in about 3 seconds.
+- [ ] Select **+ New chapter**, pick the module, CTS and solutions PDFs together, and name the chapter.
+- [ ] Under **Sources**, select **Read** for any scanned PDF. Gemini reads the page images, so the Mac stays cool.
+- [ ] Wait for **Ready · N concepts mapped**. An agent plans the chapter in the background.
+- [ ] Select **Talk** on the Stage and say "let's start", or type in the message box.
+
+## How you learn
+
+The **Stage** is the middle of the screen. The teacher puts each idea there: the explanation with real maths, an interactive lab you can drag and break, and an animation when it helps. When it wants to check you, the teacher opens the right tool itself, such as a 45-second X-Ray before a new idea or a Sanity drill after it, and picks the lesson back up when you finish.
+
+Every teaching turn becomes a **slide**. Use the arrows above the lesson to page back through everything it taught you, exactly as it was shown. Select **Back to live** to return.
+
+<details>
+<summary><b>Voice mode: talk to your teacher</b></summary>
+
+Select **Talk** to open the mic. Speak in English or Hinglish. The teacher answers aloud in English, and each word lights up as it is spoken. The text on the Stage appears sentence by sentence, in step with the voice.
+
+- The mic button always shows its state: **Listening**, **Speaking** with a live level meter, **Mic open** while the teacher talks, **Thinking**, or **Mic off**.
+- Press **M** or select the mic button to mute. While muted, you can still type.
+- Talk over the teacher to interrupt it. Its own voice from your speakers does not count as you.
+- Hold **Space** to talk only while the key is down.
+- The line under the mic shows what was heard. If nothing came through, it says so.
+- Change the voice and speed with the settings button. The default voice is Kokoro's **Heart**.
+
+The first answer of a session takes about 7 seconds while the voice models load. After that, the teacher starts speaking about 6 seconds after you stop. Most of that time is Gemini writing its first words.
+
+</details>
+
+<details>
+<summary><b>Keyboard shortcuts</b></summary>
+
+| Key | Action |
+|---|---|
+| **Space** (hold) | Talk while held |
+| **M** | Mute or unmute the mic in voice mode |
+| **←** / **→** | Previous or next slide |
+| **⌘J** | Jump to any lab |
+| **⌘1** to **⌘0** | Open a lab directly |
+| **⌘K** | Search every chat, start a chapter, or give the agent a job |
+| **?** | Show all shortcuts |
+
+Shortcuts never fire while you type in a box.
+
+</details>
+
+<details>
+<summary><b>The labs</b></summary>
+
+All labs use the current chapter's own content. Sanity and Ghost are written from the module by Gemini once per chapter and saved. Radar and Triage use the chapter's question bank, which is built from the CTS sheets, or from the workbook and the module's illustrations when a chapter has no CTS sheet.
+
+| Lab | What you practise |
+|---|---|
+| 45-second X-Ray | What you already know, so the teacher skips it |
+| 10-second Radar | Spotting the first move in a problem |
+| 5-second Sanity | Killing wrong options with units and limiting cases |
+| Ghost Derivation | Filling in the key step of a derivation, with fewer hints each time |
+| 15-second Triage | Deciding solve, skip, or later under +4/−1 marking |
+| Wrong-Equation | Comparing your formula against reality on a graph |
+| Formula DAG | Compressing a chapter to its first principles |
+| Chem Studio | Mechanism flips and inorganic exceptions |
+| Autopsy | Your mistakes by type, and a pre-exam checklist |
+
+</details>
+
+<details>
+<summary><b>Everything else</b></summary>
+
+- **Desk** (home): what to study next, reviews due, your idea garden (ideas wilt as you forget them), how sure you are versus how right, and a session planner.
+- **Review**: one fresh question per idea that is due, spaced with FSRS. Every idea you are taught gets a review card.
+- **Studio**: a study guide, formula sheet, mind map, flashcards, or quiz for the chapter.
+- **Documents**: open in a reader with contents, find, practice mode, and a **Stuck? Learn** link under every problem that jumps to the theory it needs.
+- **Agent mode**: give it a big job, such as "full notes with worked examples and every CTS question solved". It works for minutes and saves a document.
+- **Σ** types maths. The camera button sends a photo of your working.
+
+</details>
+
+## How it works
+
+```mermaid
+flowchart LR
+	you([You]) -->|speech| mic[Mic + VAD in the browser]
+	mic -->|16 kHz audio| stt[Whisper on MLX<br/>chapter terms + Hinglish lexicon]
+	stt -->|what you said + hesitation| teach[Teacher turn<br/>backend/app/teacher.py]
+	you -->|typing| teach
+	teach <-->|prompt / streamed reply| gem[(Gemini via agy)]
+	teach -->|sentences| tts[Kokoro TTS on MLX<br/>real word timings]
+	tts -->|audio + timings| stage[Stage: text, labs, slides<br/>in step with the voice]
+	teach -->|maths| sympy[SymPy checks]
+	teach --> db[(SQLite: chapters, progress, reviews)]
+```
+
+<details>
+<summary><b>How a new chapter gets ready</b></summary>
+
+1. The server reads each PDF's text layer. Scanned pages wait for you to select **Read**.
+2. Apple Vision reads scanned pages on the Mac in seconds. Gemini then reads the page images and writes the maths as LaTeX.
+3. Gemini builds the question bank from the CTS sheets, or from the workbook and the module when there is no CTS sheet.
+4. An agent reads the whole module, the questions, and the solutions. It writes the concept map, the ideas in each concept, and which ideas every question needs.
+5. The teacher may show a question only after it has taught every idea that the question needs. The server enforces the rule.
+
+</details>
+
+<details>
+<summary><b>What leaves your Mac</b></summary>
+
+Only Gemini requests leave the Mac. They carry the prompt for each teaching turn: chapter text, your recent messages, and your progress notes. Page images go to Gemini only for PDFs you chose to read. Your voice never leaves the Mac. Speech-to-text and text-to-speech run locally. Your database, PDFs, and recordings stay in `data/`, which git ignores.
+
+</details>
+
+<details>
+<summary><b>Configuration</b></summary>
+
+| Variable | Default | Effect |
+|---|---|---|
+| `JEE_DB` | `data/tutor.db` | Database path. Tests and evals point this at a copy. |
+| `TUTOR_IDLE_MIN` | `15` | Minutes of quiet before the server stops itself. |
+| `JEE_OVERNIGHT` | `0` | `JEE_OVERNIGHT=1 ./start.sh` also installs the 3:00 AM session builder. |
+| `JEE_VOICE_IDLE_S` | `300` | Seconds without a voice session before the voice process exits. |
+| `JEE_VOICE_PORT` | `8796` | Port of the local voice process. |
+| `JEE_STT_LANG` | `hi` | Whisper language hint. `hi` handles Hinglish and English. `auto` lets Whisper detect it, which is slower. |
+| `JEE_STT_MODEL` / `JEE_TTS_MODEL` | Whisper large-v3-turbo / Kokoro-82M | Swap the voice models. |
+| `JEE_VOICE_BACKCHANNELS` | off | `1` plays a short "mm-hm" while Gemini thinks. |
+
+</details>
+
+<details>
+<summary><b>Troubleshooting</b></summary>
+
+- **The page does not load.** Run `./setup.sh --check`. If the tutor is installed but idle, open the page again and wait 3 seconds. The log is `data/backend.log`.
+- **The teacher never answers.** Gemini is not reachable. Run `agy` in a terminal and sign in again.
+- **Voice mode says "Voice isn't set up".** Run `./setup.sh` and answer yes to voice mode, or run `./voice/setup.sh`.
+- **The mic shows Listening but nothing is heard.** Check that the browser has microphone permission for `127.0.0.1`, then select **End** and **Talk** again.
+- **The teacher keeps stopping.** Use headphones, or lower the speaker volume. Interruptions need half a second of real speech, but very loud speakers can still leak into the mic.
+- **The Mac gets warm.** Look under **Sources** for a PDF that is still being read, and select **Stop**. Voice mode uses the GPU briefly for each sentence. The voice process exits 5 minutes after you leave voice mode.
+- **Stop everything now.** `./stop.sh` stops the tutor until you open the page again. `./stop.sh --off` also stops it from starting on its own.
+
+</details>
+
+## Develop
+
+```sh
+cd backend && .venv/bin/python -m pytest -q          # 160 tests, Gemini and agents faked, on a copy of the database
+cd voice && .venv/bin/python -m pytest -q tests      # 18 tests: speech gating, hallucination filters, lexicon
+cd frontend && npm test                              # 117 tests: formatting, voice sync, mic state, slides
+cd frontend && npm run build                         # the server serves frontend/dist
+```
+
+- On a fresh clone, the backend tests seed a synthetic database. They never touch `data/tutor.db`.
+- For live editing, run `npx vite` in `frontend/` and open port 5173.
+- To test against a copy of your data, start a second server: `JEE_DB=/tmp/copy.db .venv/bin/python -m uvicorn app.main:app --port 8795`.
+- Voice accuracy: `voice/.venv/bin/python voice/eval/run_eval.py` (speech) and `voice/eval/hallucination_eval.py` (silence and noise). Record your own voice with `run_eval.py --record`.
+
+<details>
+<summary><b>Project layout</b></summary>
+
+| Path | What it holds |
+|---|---|
+| `backend/app/teacher.py` | Teacher turns, the prompt, grading, mastery |
+| `backend/app/voicelive.py` | The live voice WebSocket (`docs/voice-live-protocol.md`) |
+| `backend/app/curriculum.py`, `ledger.py`, `builders.py` | Chapter map, question bank, teaching ledger, agent jobs |
+| `backend/app/accuracy.py`, `radar.py`, `xray.py`, `neuro.py` | The labs |
+| `backend/app/cloudocr.py`, `fastocr.py` | Reading PDFs (Gemini and Apple Vision) |
+| `backend/app/llm.py` | Gemini through `agy`, with a session opened ahead of time |
+| `voice/server.py` | Local speech-to-text and text-to-speech |
+| `voice/lexicon/` | Hinglish and English word lists and the JEE glossary |
+| `frontend/src/StageMode.tsx` | The Stage, labs, slides, and voice mode |
+| `frontend/src/useVoiceLive.ts` | Mic capture, playback, barge-in, and text sync |
+| `setup.sh`, `start.sh`, `stop.sh` | Setup wizard, on-demand start, stop |
+
+</details>
+
+## Credits and licences
+
+The code is under the [MIT licence](LICENSE). The voice models and word lists keep their own licences:
+
+- [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0) and [Whisper large-v3-turbo](https://github.com/openai/whisper) (MIT), run with [mlx-audio](https://github.com/Blaizzy/mlx-audio).
+- `voice/lexicon/hinglish_*.tsv` derive from Google's [Dakshina dataset](https://github.com/google-research-datasets/dakshina) (CC BY-SA 4.0) and stay under that licence.
+- `voice/lexicon/en_freq.tsv` derives from [wordfreq](https://github.com/rspeer/wordfreq) data (CC BY-SA 4.0).

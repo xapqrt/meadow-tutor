@@ -1,7 +1,8 @@
 #!/bin/sh
 # Meadow Tutor (macOS) — one-time setup & daily-driver health check.
 # Usage:
-#   ./start.sh          Install/start launchd agents (on-demand app + 3:00 AM overnight director) and open browser
+#   ./start.sh          Install the on-demand app (launchd) and open the browser
+#                       (JEE_OVERNIGHT=1 ./start.sh also installs the 3:00 AM overnight session builder)
 #   ./start.sh doctor   Verify Apple Silicon Mac environment, SQLite WAL/FTS5, SymPy, voice engine, and launchd agents
 
 cd "$(dirname "$0")" || exit 1
@@ -67,6 +68,8 @@ fi
 mkdir -p "$HOME/Library/LaunchAgents"
 [ -d "$R/frontend/dist" ] || (cd "$R/frontend" && npm run build)
 
+# The 3:00 AM overnight session builder runs Gemini while the Mac sleeps: only when asked for (JEE_OVERNIGHT=1).
+if [ "${JEE_OVERNIGHT:-0}" = "1" ]; then
 OP="$HOME/Library/LaunchAgents/com.jeetutor.overnight.plist"
 cat > "$OP" <<OPL
 <?xml version="1.0" encoding="UTF-8"?>
@@ -87,6 +90,7 @@ cat > "$OP" <<OPL
 </plist>
 OPL
 launchctl print "gui/$(id -u)/com.jeetutor.overnight" >/dev/null 2>&1 || launchctl bootstrap "gui/$(id -u)" "$OP"
+fi
 
 P="$HOME/Library/LaunchAgents/com.jeetutor.app.plist"
 cat > "$P" <<PL
