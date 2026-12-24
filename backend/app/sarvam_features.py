@@ -20,6 +20,8 @@ Feature -> product map (the mandate's five):
 from __future__ import annotations
 
 import json
+
+from .hinglish import hinglishify
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -287,6 +289,7 @@ def daily_audio_revision(srs, provider=None):
     due_keys = srs.due()[:5]
     cards = [srs.all_cards()[k] for k in due_keys]
     lines = _script_lines(cards, p) if cards else ["Aaj kuch due nahi, kal ke liye taiyaar raho."]
+    lines = [hinglishify(line) for line in lines]
     audio = p.speak(" ".join(lines))
     return {"lines": lines, "audio": audio, "cards": [c["question"] for c in cards]}
 
