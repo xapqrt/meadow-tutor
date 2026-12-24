@@ -12,7 +12,7 @@ import json
 import re
 import time
 
-from . import library, curriculum, ledger, llm, pedagogy as P, sources, tutor, verify
+from . import fmt, library, curriculum, ledger, llm, pedagogy as P, sources, tutor, verify
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS progress(doc_id INTEGER PRIMARY KEY, page INTEGER DEFAULT 1, concept TEXT,
@@ -119,8 +119,12 @@ reply and act on it: personalise, follow up on gaps, and keep evolving with them
 HOW YOUR TEXT LOOKS (the app renders it; make every turn scannable, spacious and alive, never a wall of text):
 - Short paragraphs: 1-2 sentences each, blank line between. Prefer a few bullets over a long sentence.
 - Display equations: $$...$$ ALWAYS on its own line with a BLANK LINE before and after it (otherwise it renders
-squashed into the sentence). Inside the JSON of any visual or tool block, write maths in $...$ (e.g.
-"points":["so $p \\propto \\sqrt{m}$"]), never bare \\sqrt.
+squashed into the sentence). Put the $$ fences on lines of their own when the equation spans lines. Give
+equations room: one step per line (a multi-step derivation goes in \\begin{aligned} with one step per row), a short
+sentence between separate equations, never two display blocks back to back with nothing between them.
+- Inside the JSON of a visual or tool block: fields named formula / tex / reduced / latex take PURE LaTeX with no $
+(e.g. "formula":"p \\propto \\sqrt{m}"); every other text field writes maths in $...$ (e.g. "points":["so $p
+\\propto \\sqrt{m}$"]), never bare \\sqrt.
 - Highlight the 1-3 key terms or results of the turn with ==double equals== (rendered as a green highlight). Only in plain text, NEVER inside $...$ maths: to stress a result in maths use \boxed{120}.
 - When you state the core idea of a concept, put it in a callout: a line starting with "> **Key idea:** ...".
   Traps go in "> **Trap:** ...". Use at most one or two callouts per turn.
@@ -180,6 +184,7 @@ e.g. their prediction. Prefer one strong visual over several weak ones.)
 ...full Markdown of a document...
 ```
 (ONLY when the student asks for a formula sheet / notes / summary / mind map; give its title in meta.publish)
+(In a sheet with problems: """ + fmt.LEARN_RULE + """)
 
 Then ALWAYS end the turn with exactly one meta block (JSON, no comments):
 ```meta
@@ -439,7 +444,50 @@ def _student_model(con, doc_id: int) -> str:
     return "\n".join(out) or "New student on this chapter."
 
 
-async def turn(doc_id: int, message: str, images: list[dict] | None = None, confidence: str | None = None):
+
+STAGE_MODE_INSTRUCTIONS = """
+STAGE MODE IS ACTIVE (Persistent 80% Interactive Canvas + Voice Director):
+- TEXT CAP: Keep prose short and spoken-style (max ~4 short sentences per turn, no textbook paragraphs). While explaining, prefer an interactive ```ui micro-lab on the stage over prose.
+- DRIVE THE SCREEN WITH `[open:<lab>]`: Put ONE cue line `[open:<lab>]` at the end of a turn to switch the student's screen automatically when your turn finishes streaming. Never wait for the student to click menus.
+  - `[open:xray]` 45s cognitive probe — start a NEW idea when the student's knowledge of it is unknown.
+  - `[open:radar]` 10s trigger-spotting drill — right after explaining, to practice spotting the first move in a problem.
+  - `[open:sanity]` 5s limiting-case/units elimination — right after explaining, to build units and limit sense.
+  - `[open:ghost]` faded multi-step derivations — right after explaining, to practice multi-step derivations.
+  - `[open:triage]` 15s +4/-1 skip-sense sprint — before a test or when the student asks for exam practice.
+  - `[open:counterfactual]` wrong-equation compiler — when a student's candidate equation fails reality.
+  - `[open:dag]` formula collapse DAG — for formula-heavy chapters to compress formulas.
+  - `[open:chem]` organic flips & inorganic exceptions — in chemistry when relevant.
+  - `[open:stage]` main interactive canvas — to return the lesson to the stage.
+  Rules: at most ONE `[open:...]` per turn; never open the same instrument two turns in a row; never emit `[open:...]` when the student just asked a direct question (answer it first).
+  You drive: when you would next ask a typed check question, open an instrument instead at least every other time
+  (a chemistry or maths check -> [open:sanity] or [open:radar]; a derivation -> [open:ghost]). Say in one short line what is coming.
+- VOICE DIRECTOR CUES: Embed inline cues in your spoken text so the stage animates in sync with your voice:
+  [focus:<id>] [animate:<var> <from>-><to>] [step:<n>] [pause:interact]
+- COMPOSABLE JSX PRIMITIVE RUNTIME (```ui block — preferred over raw HTML ```sim):
+  Write a 15-35 line React function body using `useState` and ONLY these pre-styled Meadow Paper primitives:
+  `<Stage title subtitle>`, `<Split>`, `<Slider label value min max step unit onChange>`, `<Formula tex highlight onTermClick>`,
+  `<Plot fn fn2? domain={[-5,5]} xLabel yLabel markerX shade?={[a,b]}>`, `<Vector2D vectors={[{label,x,y}]} showResultant />`, `<Canvas2D width height draw={(ctx,w,h)=>{...}} />`,
+  `<Metric label value unit status="ok|warn|bad">`, `<Callout tone="info|warn|ok">`, `<Toggle label checked onChange>`,
+  `<StepDeck steps={[{title, tex, note}]} active={step} onStep={setStep} />`, `<Compare left={{title,body}} right={{title,body}} />`,
+  `<ActionButton onClick={() => ask("...")}>Label</ActionButton>`.
+  `useStageParam('var', initial)` (auto-tweens when Voice Director emits `[animate:var a->b]`), `useState`, `useMemo`, `useCallback`, `useRef`, `Math`, `ask(prompt)`, and `reportState(obj)` are in scope. Prefer `useStageParam` for slider parameters and call `reportState({...})` on key interactions.
+- BREAK-IT-FIRST: When introducing a new concept, drop the student directly into a playable ```ui scene with a 1-line challenge
+  to break/push a parameter before stating the formal formula.
+"""
+
+VOICE_MODE_INSTRUCTIONS = """
+VOICE MODE IS ACTIVE (live spoken conversation):
+- Speak like a warm, quick human tutor in conversation: use contractions, short sentences, one idea at a time, and check in briefly with the student.
+- Always reply in clear, simple English (the voice is English-only), even when the student speaks Hinglish: understand the Hindi parts fully, answer in English.
+- React naturally to any hesitation signals in the student's message (e.g. if they paused long, used fillers, or sounded unsure, reassure them and slow down or give a nudge).
+- Never read formulas symbol by symbol in prose. Put maths and visuals on the Stage in ```ui blocks or $...$ (which are shown on screen, not read aloud) and refer to them naturally ("take a look at the equation on screen").
+- Keep the spoken part under ~60 words per turn unless the student explicitly asks for a longer explanation.
+- No filler. Never open with an acknowledgement or praise ("Okay", "Right", "Great", "That's right", "Exactly", "Good question", "Awesome"). Start with the content. If the student was right, say so in at most three words inside the first sentence, then move on.
+- Everything you say must also be on screen: speak the prose you write, in the order you write it; do not say things that are not in the text.
+"""
+
+
+async def turn(doc_id: int, message: str, images: list[dict] | None = None, confidence: str | None = None, stage_mode: bool = False, stage_state: dict | None = None, voice_mode: bool = False):
     """Async generator of events. `status` events narrate the work behind the scenes as it happens."""
     from . import profile
     profile.current.set(doc_id)  # every prompt in this turn is adapted to the chapter's subject
@@ -465,7 +513,7 @@ async def turn(doc_id: int, message: str, images: list[dict] | None = None, conf
                      + ("indexing your CTS questions" if "bank" in building else "") + " in the background", "build", True)
     missing = con.execute("SELECT COUNT(*) FROM pages WHERE doc_id=? AND n BETWEEN ? AND ? AND clean IS NULL",
                           (doc_id, page, hi)).fetchone()[0]
-    if missing:
+    if missing and tutor.ocr_allowed(doc_id):  # OCR only with the student's yes (it heats the Mac)
         yield status(f"Reading module pages {page}–{hi}", "ocr")
         await tutor.ensure_ocr(doc_id, page, hi)
         yield status(f"Read module pages {page}–{hi}", "ocr", True)
@@ -473,11 +521,11 @@ async def turn(doc_id: int, message: str, images: list[dict] | None = None, conf
     read, total = sources.ensure_all_reading(doc_id)
     srcs = sources.chapter_docs(con, doc_id, enabled_only=True)
     yield status(f"Using {len(srcs)} source{'s' if len(srcs) != 1 else ''}"
-                 + (f" · still reading {total - read} pages in the background" if read < total else ""), "src", True,
+                 + (f" · {total - read} pages not read yet" if read < total else ""), "src", True,
                  ", ".join(_short(d["name"]) for d in srcs))
 
     hist_rows = con.execute("SELECT role, text FROM messages WHERE doc_id=? AND kind IN ('text','turn') "
-                            "ORDER BY id DESC LIMIT 14", (doc_id,)).fetchall()[::-1]
+                            "ORDER BY id DESC LIMIT ?", (doc_id, 8 if voice_mode else 14)).fetchall()[::-1]
     history = "\n\n".join(f"{'STUDENT' if r['role'] == 'student' else 'YOU'}: {strip_fences(r['text'])}" for r in hist_rows)
     due = _due(con, doc_id)
     has_cts = any(d["kind"] == "cts" for d in srcs)
@@ -503,6 +551,12 @@ async def turn(doc_id: int, message: str, images: list[dict] | None = None, conf
            "YOUR PRIVATE DIARY:\n" + (diary["text"] if diary else "(empty: first session on this chapter)"),
            "STUDENT PROFILE (all chapters):\n" + (profile["v"] if profile else "(nothing yet)"),
            "STUDENT MODEL:\n" + _student_model(con, doc_id)]
+    if stage_mode:
+        ctx.append(STAGE_MODE_INSTRUCTIONS)
+    if voice_mode:
+        ctx.append(VOICE_MODE_INSTRUCTIONS)
+    if stage_state:
+        ctx.append("LIVE STAGE STATE (what the student just touched/dragged/clicked on the canvas): " + json.dumps(stage_state)[:800])
     if cmap:
         ci = cmap.index(cur) if cur in cmap else next((i for i, c in enumerate(cmap) if c["status"] != "mastered"), 0)
         lines = []
@@ -544,7 +598,7 @@ async def turn(doc_id: int, message: str, images: list[dict] | None = None, conf
     bank = curriculum.questions_for(doc_id, st["concept"], k=14)
     if bank:
         ctx.append("CTS QUESTION BANK (their real questions; show only READY ones, with show_question and the id):\n"
-                   + "\n".join(ledger.bank_lines(doc_id, bank)[:8]))
+                   + "\n".join(ledger.bank_lines(doc_id, bank)[:4 if voice_mode else 8]))
     mis = curriculum.active_misconceptions(doc_id)
     if mis:
         ctx.append("ACTIVE MISCONCEPTIONS (target these):\n" + "\n".join(f"- {m['name']} (seen {m['count']}x; e.g. {m['evidence'][:120]})" for m in mis))
@@ -584,7 +638,7 @@ async def turn(doc_id: int, message: str, images: list[dict] | None = None, conf
     if hits:
         ctx.append("RELEVANT PAGES FROM OTHER SOURCES:\n" + "\n\n".join(
             f"[[{h['doc_id']}:{h['page']}]] {_short(h['name'])} ({h['kind']}) p{h['page']}:\n{h['text'][:900]}" for h in hits[:3]))
-    ctx.append(f"MODULE TEXT (doc_id {doc_id}, pages {page}-{hi}, OCR may have small errors):\n" + module_text[:7000])
+    ctx.append(f"MODULE TEXT (doc_id {doc_id}, pages {page}-{hi}, OCR may have small errors):\n" + module_text[:4000 if voice_mode else 7000])
 
     if start:
         last = con.execute("SELECT ts FROM messages WHERE doc_id=? ORDER BY id DESC LIMIT 1", (doc_id,)).fetchone()
@@ -608,7 +662,9 @@ async def turn(doc_id: int, message: str, images: list[dict] | None = None, conf
     if images:
         yield status("Looking at your photo", "img", True)
         prompt += "\n\n(The student attached a photo: read it carefully, e.g. their handwritten working; point to the exact line that goes wrong.)"
-    async for d in llm.stream(prompt, model=cfg.get("speed", "fast"), timeout=300, images=images):
+    # A spoken conversation can't wait for deep thinking: voice turns always use low thinking (~5 s to the
+    # first word instead of ~11 s), and a smaller prompt (fewer past messages, less module text).
+    async for d in llm.stream(prompt, model="fast" if voice_mode else cfg.get("speed", "fast"), timeout=300, images=images):
         if first:
             yield status("Writing", "think", True)
             first = False
@@ -622,7 +678,7 @@ async def turn(doc_id: int, message: str, images: list[dict] | None = None, conf
                 meta = json.loads(body)
             except json.JSONDecodeError:
                 meta = tutor.llm._extract_json(body) if "{" in body else {}
-    cur = con.execute("INSERT INTO messages(doc_id,role,text,kind) VALUES(?,?,?,?)", (doc_id, "tutor", full, "turn"))
+    cur = con.execute("INSERT INTO messages(doc_id,role,text,kind) VALUES(?,?,?,?)", (doc_id, "tutor", fmt.clean(full), "turn"))  # stored tidy (fences untouched)
     msg_id = cur.lastrowid
     con.commit()
     events = await _apply(con, doc, st, meta, full, msg_id, due)
@@ -793,7 +849,7 @@ async def _apply(con, doc, st: dict, meta: dict, full: str, msg_id: int, due: li
     sheet_md = next((b for k, b in FENCE.findall(full) if k == "sheet"), None)
     if isinstance(pub, dict) and sheet_md:
         cur = con.execute("INSERT INTO sheets(doc_id,title,markdown,kind,updated) VALUES(?,?,?,?,?)",
-                          (doc_id, pub.get("title") or "Notes", sheet_md.strip(), pub.get("kind") or "notes", now))
+                          (doc_id, pub.get("title") or "Notes", fmt.clean(sheet_md.strip()), pub.get("kind") or "notes", now))
         events.append({"t": "sheet", "id": cur.lastrowid, "title": pub.get("title") or "Notes"})
     con.commit()
     if meta.get("want_cts") and concept and not meta.get("show_question") and not curriculum.questions_for(doc_id, concept):

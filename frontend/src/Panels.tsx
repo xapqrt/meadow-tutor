@@ -1,10 +1,10 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react'
 import { motion } from 'motion/react'
-import { ArrowRight, BookOpen, Download, FileText, Pencil, Plus, Printer, RefreshCw, Trash2, TriangleAlert, X } from 'lucide-react'
+import { ArrowRight, BookOpen, Download, FileText, Maximize2, Minimize2, Pencil, Plus, Printer, RefreshCw, Trash2, TriangleAlert, X } from 'lucide-react'
 import { api } from './api'
 import type { Chapter, Doc, MistakeList, Notebook, Sheet } from './types'
 import { Md } from './Md'
-import { RichDoc } from './Turn'
+import { Reader } from './Reader'
 const DocEditor = lazy(() => import('./Editor').then((m) => ({ default: m.DocEditor })))
 
 import { SUBJECTS, T } from './copy'
@@ -16,6 +16,12 @@ const ago = (ts: number | null) => {
   return d <= 0 ? 'Today' : d === 1 ? 'Yesterday' : `${d} days ago`
 }
 export const masteryColor = (p: number | null) => (p == null ? 'var(--line-strong)' : p >= 0.95 ? 'var(--ok)' : p >= 0.6 ? 'var(--warn)' : 'var(--bad)')
+
+/** What the studio call made, in words the student used to ask for it. */
+const KIND_LABEL: Record<string, string> = {
+  guide: 'Study guide', formula: 'Formula sheet', mindmap: 'Mind map',
+  flashcards: 'Flashcards', quiz: 'Quiz', custom: 'Made for you',
+}
 
 /* ---------- chapters menu (the start screen) ---------- */
 export function Home({ chapters, onResume, onUploaded, goalSlot }: {
@@ -210,10 +216,22 @@ export function SheetPane({ sheet, updating, onClose, onSaved, onDeleted, onRefr
   sheet: Sheet; updating: boolean; onClose: () => void; onSaved: (s: Sheet) => void; onDeleted: () => void; onRefreshed: () => void
 }) {
   const [edit, setEdit] = useState(false)
+  const [full, setFull] = useState(false)
   const [md, setMd] = useState(sheet.markdown)
   const [title, setTitle] = useState(sheet.title)
   const [confirm, setConfirm] = useState(false)
   useEffect(() => { setMd(sheet.markdown); setTitle(sheet.title) }, [sheet.markdown, sheet.title])
+  useEffect(() => {
+    if (!full) return
+    // Escape leaves full screen and stops there: the app-level handler would otherwise close the sheet too.
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      e.preventDefault(); e.stopPropagation(); setFull(false)
+    }
+    document.addEventListener('keydown', esc)
+    document.body.classList.add('sheetfull')
+    return () => { document.removeEventListener('keydown', esc); document.body.classList.remove('sheetfull') }
+  }, [full])
 
   const save = async () => { await api.putSheet(sheet.id, { title, markdown: md }); onSaved({ ...sheet, title, markdown: md }); setEdit(false) }
   const download = () => {
@@ -225,9 +243,12 @@ export function SheetPane({ sheet, updating, onClose, onSaved, onDeleted, onRefr
     URL.revokeObjectURL(a.href)
   }
   return (
-    <aside className="sheetpane">
+    <aside className={"sheetpane" + (full ? " full" : "")}>
       <div className="sheethead">
-        {edit ? <input className="titlein" value={title} onChange={(e) => setTitle(e.target.value)} /> : <h2>{sheet.title}</h2>}
+        <div className="sheettop">
+          <span className="sheetkind">{KIND_LABEL[sheet.kind] ?? 'Study sheet'}</span>
+          {edit ? <input className="titlein" value={title} onChange={(e) => setTitle(e.target.value)} /> : <h2 title={sheet.title}>{sheet.title}</h2>}
+        </div>
         <div className="acts">
           {edit ? (
             <><button className="btn" onClick={save}>Save</button><button className="icon" aria-label="Cancel" onClick={() => setEdit(false)}><X size={16} /></button></>
@@ -238,6 +259,7 @@ export function SheetPane({ sheet, updating, onClose, onSaved, onDeleted, onRefr
               <button className="icon" title="Edit" aria-label="Edit" onClick={() => setEdit(true)}><Pencil size={15} /></button>
               <button className="icon" title="Download Markdown" aria-label="Download Markdown" onClick={download}><Download size={15} /></button>
               <button className="icon" title="Print or save as PDF" aria-label="Print" onClick={() => window.print()}><Printer size={15} /></button>
+              <button className="icon" title={full ? 'Exit full screen' : 'Full screen'} aria-label={full ? 'Exit full screen' : 'Full screen'} aria-pressed={full} onClick={() => setFull((v) => !v)}>{full ? <Minimize2 size={15} /> : <Maximize2 size={15} />}</button>
               {confirm
                 ? <button className="btn danger" onClick={async () => { await api.delSheet(sheet.id); onDeleted() }}>Delete?</button>
                 : <button className="icon" title="Delete" aria-label="Delete" onClick={() => { setConfirm(true); setTimeout(() => setConfirm(false), 3000) }}><Trash2 size={15} /></button>}
@@ -246,10 +268,9 @@ export function SheetPane({ sheet, updating, onClose, onSaved, onDeleted, onRefr
           )}
         </div>
       </div>
-      <div className="sheetbody printable">
-        {edit ? <><p className="muted small">Maths shows as LaTeX while editing; it renders again when you save.</p><Suspense fallback={<p className="muted small">Loading editor…</p>}><DocEditor markdown={sheet.markdown} onChange={setMd} /></Suspense></>
-          : <><h1 className="printtitle">{sheet.title}</h1><RichDoc text={sheet.markdown} /></>}
-      </div>
+      {edit
+        ? <div className="sheetbody"><p className="muted small">Maths shows as LaTeX while editing; it renders again when you save.</p><Suspense fallback={<p className="muted small">Loading editor…</p>}><DocEditor markdown={sheet.markdown} onChange={setMd} /></Suspense></div>
+        : <Reader id={sheet.id} title={sheet.title} markdown={sheet.markdown} full={full} />}
     </aside>
   )
 }

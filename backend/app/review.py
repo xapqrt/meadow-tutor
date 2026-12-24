@@ -67,6 +67,8 @@ def add_ideas(doc_id: int, ids, status: str) -> int:
 
 def sync(doc_id: int | None = None) -> int:
     """Cards for every taught idea that has none yet (ideas taught before this existed, or after a replan)."""
+    from . import ledger
+    ledger.db()
     con = db()
     made = 0
     for d in [doc_id] if doc_id else [r["doc_id"] for r in con.execute("SELECT DISTINCT doc_id FROM ideas")]:

@@ -1,10 +1,13 @@
-import { Suspense, lazy, useState } from 'react'
+import { Suspense, lazy, useEffect, useRef, useState } from 'react'
+import { api } from './api'
 import { motion } from 'motion/react'
 import { Maximize2, X } from 'lucide-react'
 import type { Block, Diagram as D } from './types'
 import { Md, Tex } from './Md'
+import { SOL_END, SOL_START } from './docnav'
 const Diagram = lazy(() => import('./Diagram').then((m) => ({ default: m.Diagram })))
 import { SimFrame } from './Sim'
+const StageUI = lazy(() => import('./StageUI').then((m) => ({ default: m.StageUI })))
 import { ManimVideo } from './Manim'
 import { QuestionCard, answered, splitOptions, type Expect } from './QuestionCard'
 import { KINDS, StructuredCard, cardDone, type CardExpect } from './Cards'
@@ -17,6 +20,7 @@ type Seg =
   | { k: 'choices'; options: string[] }
   | { k: 'sheet' }
   | { k: 'sim'; code: string }
+  | { k: 'ui'; code: string }
   | { k: 'manim'; spec: Record<string, unknown> }
   | { k: 'anatomy'; spec: AnatomySpec }
   | { k: 'morph'; spec: MorphSpec }
@@ -46,6 +50,7 @@ export function parse(text: string): Seg[] {
     else if (kind === 'steps') { const s = json<{ steps: { say: string; latex?: string }[] }>(body); if (s?.steps) out.push({ k: 'steps', steps: s.steps }) }
     else if (kind === 'choices') { const c = json<{ options: string[] }>(body); if (c?.options) out.push({ k: 'choices', options: c.options }) }
     else if (kind === 'sheet') out.push({ k: 'sheet' })
+    else if (kind === 'ui' || kind === 'jsx') out.push({ k: 'ui', code: body })
     else if (kind === 'sim' || kind === 'html') out.push({ k: 'sim', code: body })
     else if (kind === 'manim') { const m = json<Record<string, unknown>>(body); if (m) out.push({ k: 'manim', spec: m }) }
     else if (kind === 'anatomy') { const a = json<AnatomySpec>(body); if (a?.parts) out.push({ k: 'anatomy', spec: a }) }
@@ -79,10 +84,22 @@ const metaOf = (text: string): { expect?: Expect & CardExpect; concept?: string 
   return m ? json(m[1]) : null
 }
 
-export function TeacherTurn({ text, live, latest, onPick, docId, onAnswer }: {
+export function TeacherTurn({ text, live, latest, onPick, docId, onAnswer, msgId, onRepaired }: {
   text: string; live: boolean; latest: boolean; onPick: (t: string) => void
   docId?: number; onAnswer?: (text: string, confidence: string | null) => void
+  msgId?: number; onRepaired?: (text: string) => void
 }) {
+  const root = useRef<HTMLDivElement>(null)
+  useEffect(() => {  // a formula still broken after the renderer's repairs: ask Gemini to fix this message, once
+    if (live || !msgId || !onRepaired) return
+    const t = setTimeout(() => {
+      const errs = [...(root.current?.querySelectorAll('.katex-error') ?? [])].map((e) => (e as HTMLElement).title || e.textContent || '').filter(Boolean)
+      const key = `repaired:${msgId}`
+      try { if (!errs.length || sessionStorage.getItem(key)) return; sessionStorage.setItem(key, '1') } catch { if (!errs.length) return }
+      api.repairMsg(msgId, errs).then((r) => { if (r.repaired) onRepaired(r.text) }).catch(() => {})
+    }, 400)
+    return () => clearTimeout(t)
+  }, [text, live, msgId, onRepaired])
   const segs = parse(text)
   const cardId = `${docId}:${text.length}:${text.slice(0, 40)}`
   const meta = !live && docId && onAnswer && (latest || answered.has(cardId) || cardDone(cardId)) ? metaOf(text) : null
@@ -93,13 +110,14 @@ export function TeacherTurn({ text, live, latest, onPick, docId, onAnswer }: {
     for (const s of segs) if (s.k === 'md' && !options.length) { const r = splitOptions(s.text); if (r.options.length) { s.text = r.rest; options = r.options } }
   }
   return (
-    <div className={`turn ${live ? 'live' : ''}`}>
+    <div ref={root} className={`turn ${live ? 'live' : ''}`}>
       {segs.map((s, i) => {
         if (s.k === 'md') return <Md key={i}>{s.text}</Md>
         if (s.k === 'diagram') return <Suspense key={i} fallback={<div className="muted small">Loading diagram…</div>}><Diagram d={s.d} /></Suspense>
         if (s.k === 'steps') return <Steps key={i} steps={s.steps} />
         if (s.k === 'choices') return card ? null : <Choices key={i} options={s.options} enabled={latest && !live} onPick={onPick} />  // the card has the tiles
         if (s.k === 'sheet') return null
+        if (s.k === 'ui') return <Suspense key={'ui' + i} fallback={<div className="mui-streaming">Loading stage…</div>}><StageUI code={s.code} live={live} onAsk={latest ? (t) => onPick(t) : undefined} /></Suspense>
         if (s.k === 'sim') return <SimFrame key={'sim' + s.code.length + s.code.slice(0, 40)} code={s.code} onSay={latest ? (t) => onPick(t) : undefined} />
         if (s.k === 'anatomy') return <EquationAnatomy key={i} spec={s.spec} />
         if (s.k === 'morph') return <StepMorph key={i} spec={s.spec} />
@@ -173,18 +191,39 @@ export function CtsInline({ item }: { item: Block; latest?: boolean; onPick?: (t
 }
 
 
-/** Long documents (agent notes, study guides) with the same live visuals as the chat. */
-export function RichDoc({ text }: { text: string }) {
-  return (
-    <div className="richdoc">
-      {parse(text).map((s, i) => {
-        if (s.k === 'md') return <Md key={i}>{s.text}</Md>
-        if (s.k === 'diagram') return <Diagram key={i} d={s.d} />
-        if (s.k === 'steps') return <Steps key={i} steps={s.steps} />
-        if (s.k === 'sim') return <SimFrame key={'sim' + s.code.length + s.code.slice(0, 40)} code={s.code} />
-        if (s.k === 'manim') return <ManimVideo key={i} spec={s.spec} />
-        return null
-      })}
-    </div>
+/** Long documents (agent notes, study guides) with the same live visuals as the chat. In the reader, solutions
+ *  (fenced by docnav.ts) can be hidden behind "Show solution" for practice. */
+export function RichDoc({ text, practice = false }: { text: string; practice?: boolean }) {
+  const out: { sol: boolean; node: React.ReactNode }[] = []
+  let sol = false
+  parse(text).forEach((s, i) => {
+    if (s.k !== 'md') {
+      const node = s.k === 'diagram' ? <Diagram key={i} d={s.d} /> : s.k === 'steps' ? <Steps key={i} steps={s.steps} />
+        : s.k === 'sim' ? <SimFrame key={'sim' + s.code.length + s.code.slice(0, 40)} code={s.code} />
+        : s.k === 'manim' ? <ManimVideo key={i} spec={s.spec} /> : null
+      if (node) out.push({ sol, node })
+      return
+    }
+    s.text.split(/^[ \t]*(%%sol-(?:start|end)%%)[ \t]*$/m).forEach((part, j) => {
+      if (part === SOL_START || part === SOL_END) { sol = part === SOL_START; return }
+      if (part.trim()) out.push({ sol, node: <Md key={`${i}.${j}`}>{part}</Md> })
+    })
+  })
+  const groups: React.ReactNode[] = []
+  for (let k = 0; k < out.length;) {
+    if (!out[k].sol) { groups.push(out[k].node); k++; continue }
+    const run: React.ReactNode[] = []
+    while (k < out.length && out[k].sol) run.push(out[k++].node)
+    groups.push(<Solution key={'sol' + k} hidden={practice}>{run}</Solution>)
+  }
+  return <div className="richdoc">{groups}</div>
+}
+
+function Solution({ hidden, children }: { hidden: boolean; children: React.ReactNode }) {
+  const [open, setOpen] = useState(false)
+  useEffect(() => { if (!hidden) setOpen(false) }, [hidden])
+  if (hidden && !open) return (
+    <button className="solhide" onClick={() => setOpen(true)}>Try it first. <b>Show solution</b></button>
   )
+  return <div className={'solution' + (hidden ? ' revealed' : '')}>{children}</div>
 }

@@ -19,3 +19,8 @@ manim/media/
 
 # compiled Vision OCR tool (built from ocr/vision-ocr.swift on first use)
 ocr/vision-ocr
+
+# voice: local test recordings and samples (regenerate with voice/eval/generate_wavs.py)
+voice/eval/wavs/
+voice/samples/
+voice/sample_*.wav

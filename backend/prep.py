@@ -7,7 +7,6 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
-import subprocess
 import sys
 import time
 from pathlib import Path
@@ -111,7 +110,9 @@ def ocr_rest(doc: int) -> None:
     if p["done"] >= p["total"]:
         return mark(f"read doc {doc}", "done", "all pages read")
     mark(f"read doc {doc}", "running", f"{p['done']}/{p['total']} pages")
-    subprocess.run([str(tutor.OCR_PY), str(tutor.OCR_WORKER), str(doc)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    tutor.set_ocr(doc, True)  # running prep is asking for it
+    while tutor.ocr_progress(doc)["running"]:
+        time.sleep(3)
     mark(f"read doc {doc}", "done", f"{tutor.ocr_progress(doc)['done']} pages read")
 
 

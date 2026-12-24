@@ -89,11 +89,15 @@ def test_rating_rules():
     assert review.rating_for(True, False, 90) == "good"
 
 
-def test_ratings_space_cards_differently(db, fresh_chapter):
+def test_ratings_space_cards_differently(db, fresh_chapter, monkeypatch):
+    from fsrs import Scheduler
+    monkeypatch.setattr(review.teacher, "_FSRS", Scheduler(desired_retention=0.88, learning_steps=(), relearning_steps=(), enable_fuzzing=False))
     ch = fresh_chapter
     days = {}
     for r in ("again", "hard", "good", "easy"):
         i = new_idea(db, ch, f"rate {r}")
+        db.execute("UPDATE ideas SET ts=? WHERE id=?", (time.time() - 86400, i))
+        db.commit()
         review.add_ideas(ch["mod"], [i], "checked")
         days[r] = review.rate(review.db(), card_for(db, ch["mod"], f"rate {r}")["id"], r)
     assert days["again"] < days["hard"] < days["good"] < days["easy"]

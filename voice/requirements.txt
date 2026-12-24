@@ -1,0 +1,22 @@
+# Pinned direct dependencies for the local MLX voice server (voice/server.py).
+# Tested on macOS Apple Silicon (M4, 16 GB RAM) with Python 3.12 via uv.
+fastapi==0.168.3
+huggingface-hub==2.8.0
+mlx==0.33.0
+mlx-audio==0.6.12
+mlx-metal==0.33.0
+numpy==2.5.5
+psutil==7.2.2
+pydantic==2.14.4
+scipy==1.18.1
+soundfile==0.14.0
+transformers==5.27.1
+uvicorn==0.58.0
+webrtcvad-wheels==2.0.14.post1
+websockets==17.4
+# Kokoro English/Hindi G2P
+misaki==0.9.4
+espeakng-loader==0.2.4
+phonemizer-fork==3.3.2
+num2words==0.5.14
+spacy==3.8.21

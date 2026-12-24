@@ -10,8 +10,11 @@ export default defineConfig({
     rolldownOptions: {
       output: {
         manualChunks(id) {
-          if (id.includes('node_modules/katex') || id.includes('node_modules/react-markdown') || id.includes('node_modules/remark-') || id.includes('node_modules/rehype-')) {
-            return 'markdown-math'
+          if (id.includes('node_modules/sucrase')) return 'stage-compiler'
+          if (id.includes('node_modules/mathjs')) return 'math-engine'
+          if (id.includes('node_modules/katex')) return 'katex-vendor'
+          if (id.includes('node_modules/react-markdown') || id.includes('node_modules/remark-') || id.includes('node_modules/rehype-') || id.includes('node_modules/micromark') || id.includes('node_modules/mdast') || id.includes('node_modules/hast')) {
+            return 'markdown-vendor'
           }
           if (id.includes('node_modules/react/') || id.includes('node_modules/react-dom/') || id.includes('node_modules/motion/') || id.includes('node_modules/lucide-react/')) {
             return 'react-vendor'
@@ -20,5 +23,5 @@ export default defineConfig({
       },
     },
   },
-  server: { port: 5173, cors: true, proxy: { '/api': process.env.TUTOR_API ?? 'http://127.0.0.1:8787' } },
+  server: { port: 5173, cors: true, proxy: { '/api': { target: process.env.TUTOR_API ?? 'http://127.0.0.1:8787', ws: true } } },
 })

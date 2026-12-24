@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "ocr" / "vision-ocr.swift"
 BIN = ROOT / "ocr" / "vision-ocr"
 _running: set[int] = set()
+_procs: dict[int, subprocess.Popen] = {}
 _lock = threading.Lock()
 
 
@@ -55,6 +56,7 @@ def read_now(doc_id: int) -> int:
         if not r:
             return 0
         proc = subprocess.Popen([str(tool), r[0], ",".join(map(str, todo))], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+        _procs[doc_id] = proc
         con = library.db()
         filled = 0
         assert proc.stdout
@@ -80,6 +82,14 @@ def read_now(doc_id: int) -> int:
     finally:
         with _lock:
             _running.discard(doc_id)
+            _procs.pop(doc_id, None)
+
+
+def stop(doc_id: int) -> None:
+    """The student said stop: end this document's Vision pass now."""
+    p = _procs.get(doc_id)
+    if p is not None and p.poll() is None:
+        p.terminate()
 
 
 def start(doc_id: int) -> None:

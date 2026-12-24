@@ -18,14 +18,20 @@ export function Review({ onExit, onDiscuss }: { onExit: () => void; onDiscuss: (
   const [err, setErr] = useState<string | null>(null)
   const [done, setDone] = useState(0)
   const [conf, setConf] = useState<string | null>(null)
+  const [autopsyLogged, setAutopsyLogged] = useState<string | null>(null)
+  const [cbmInfo, setCbmInfo] = useState<{ actual_marks: number; quarantined: boolean; brier: number } | null>(null)
+  const [rpktSteps, setRpktSteps] = useState<{ level: string; node: string; prompt: string }[] | null>(null)
+  const [rpktIdx, setRpktIdx] = useState(0)
+  const [rpktRoot, setRpktRoot] = useState<string | null>(null)
+  const [fireInfo, setFireInfo] = useState<{ count: number; cards: number; dir: string } | null>(null)
   const [math, setMath] = useState(false)
   const [log, setLog] = useState<{ name: string; correct: boolean; days: number | null }[]>([])
-  const started = useRef(Date.now())
+  const started = useRef(0)
   const skip = useRef<number[]>([])
   const box = useRef<HTMLTextAreaElement>(null)
 
   const next = useCallback(async (lastDoc: number | null) => {
-    setBusy('next'); setErr(null); setRes(null); setAnswer(''); setHint(false); setConf(null); setMath(false)
+    setBusy('next'); setErr(null); setRes(null); setAnswer(''); setHint(false); setConf(null); setAutopsyLogged(null); setCbmInfo(null); setRpktSteps(null); setRpktIdx(0); setRpktRoot(null); setFireInfo(null); setMath(false)
     try {
       const c = await api.reviewNext(lastDoc, skip.current)
       setCard(c); started.current = Date.now()
@@ -41,15 +47,40 @@ export function Review({ onExit, onDiscuss }: { onExit: () => void; onDiscuss: (
     try {
       const r = await api.reviewAnswer(card.id, { answer, hinted: hint, seconds: (Date.now() - started.current) / 1000, gave_up: gaveUp, confidence: conf })
       setRes(r); setDone((d) => d + 1)
+      const tier = conf === 'sure' ? 3 : conf === 'guess' ? 1 : 2
+      void api.neuroCbmLog({
+        item_id: String(card.id), certainty_tier: tier, correct: r.correct,
+        doc_id: card.doc_id, chapter: card.chapter, concept: card.idea || card.concept || '',
+        prompt: card.question.slice(0, 200), rt_ms: Math.max(0, Date.now() - started.current),
+      }).then((c) => setCbmInfo(c)).catch(() => {})
+      if (card.idea) {
+        void api.fireTrickle(card.doc_id, card.idea, r.correct)
+          .then((f) => { if (f.propagated.length > 0) setFireInfo({ count: f.propagated.length, cards: f.updated_review_cards, dir: f.direction }) })
+          .catch(() => {})
+      }
       setLog((l) => [...l, { name: r.idea?.name ?? card.idea ?? card.concept ?? 'Saved card', correct: r.correct, days: r.days }])
     } catch (e) { setErr((e as Error).message) } finally { setBusy(null) }
   }
-  useEffect(() => {  // Enter moves on from a result
-    if (!res) return
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Enter' && card && !card.done) { e.preventDefault(); next(card.doc_id) } }
+  useEffect(() => {  // Enter moves on from a result; 1-4 logs Autopsy on a missed review card
+    if (!res || !card || card.done) return
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement)?.tagName === 'TEXTAREA' || (e.target as HTMLElement)?.tagName === 'INPUT') return
+      if (e.metaKey || e.ctrlKey || e.altKey) return
+      if (e.key === 'Enter') { e.preventDefault(); next(card.doc_id); return }
+      if (!res.correct && !autopsyLogged) {
+        const map: Record<string, ['misread' | 'algebra' | 'guess' | 'concept', string]> = {
+          '1': ['misread', 'Misread'], '2': ['algebra', 'Algebra'], '3': ['guess', 'Guess'], '4': ['concept', 'Concept'],
+        }
+        const hit = map[e.key]
+        if (hit) {
+          setAutopsyLogged(hit[1])
+          void api.logAutopsy({ doc_id: card.doc_id, concept: card.idea || card.chapter, mode: hit[0], note: card.question.slice(0, 120), marks_lost: 5 }).catch(() => {})
+        }
+      }
+    }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [res, card, next])
+  }, [res, card, next, autopsyLogged])
 
   if (card?.done) return (
     <div className="review"><div className="rv-done">
@@ -62,6 +93,7 @@ export function Review({ onExit, onDiscuss }: { onExit: () => void; onDiscuss: (
       <button className="btn primary" onClick={onExit}>Back to the desk</button>
     </div></div>
   )
+
   const total = card && !card.done ? done + card.remaining : 0
   return (
     <div className="review">
@@ -76,7 +108,7 @@ export function Review({ onExit, onDiscuss }: { onExit: () => void; onDiscuss: (
       {err && <p className="note">{err} <button className="link" onClick={() => (res || !card ? next(card && !card.done ? card.doc_id : null) : check())}>Try again</button></p>}
       {busy === 'next' && !card && <div className="rv-card skeleton"><p className="muted">Writing you a fresh question…</p></div>}
       {card && !card.done && (
-        <div className={`rv-card ${busy === 'next' ? 'dim' : ''}`}>
+        <div data-testid="review-card" className={`rv-card ${busy === 'next' ? 'dim' : ''}`}>
           <div className="rv-tags"><span>{card.chapter}</span>{card.idea && <span className="idea">{card.idea}</span>}</div>
           <div className="rv-q"><Md>{card.question}</Md></div>
           {hint && !res && <div className="rv-hint"><Lightbulb size={14} /><Md inline>{card.hint}</Md></div>}
@@ -105,8 +137,55 @@ export function Review({ onExit, onDiscuss }: { onExit: () => void; onDiscuss: (
               {res.feedback && <Md>{res.feedback}</Md>}
               {res.idea && <div className="rv-idea"><small>The idea behind it</small><b>{res.idea.name}</b><Md inline>{res.idea.statement}</Md></div>}
               <div className="rv-sol"><b>Answer:</b> <Md inline>{res.answer}</Md>{res.verified && <span className="rv-ver" title="This answer key was checked with SymPy"><Check size={12} /> SymPy-checked</span>}<Md>{res.solution}</Md></div>
+              {cbmInfo && (
+                <div className={`ns-diff-bar ${cbmInfo.quarantined ? 'is-bad' : ''}`} style={{ marginBottom: 8 }}>
+                  <strong>JEE +4/−2: {cbmInfo.actual_marks > 0 ? `+${cbmInfo.actual_marks}` : cbmInfo.actual_marks}</strong> · Brier {cbmInfo.brier.toFixed(2)}
+                  {cbmInfo.quarantined && <span> · <b>Quarantined (Day +2 & Day +7 isomorphic retest scheduled)</b></span>}
+                </div>
+              )}
+              {!res.correct && (
+                <div className="rv-autopsy">
+                  <span className="ed-kicker">{autopsyLogged ? `Logged to Pre-Flight (${autopsyLogged})` : 'Log why (−5 marks)'}</span>
+                  {!autopsyLogged && (
+                    <div className="rv-autopsy-row">
+                      {([['misread', '1', 'Misread'], ['algebra', '2', 'Algebra'], ['guess', '3', 'Guess'], ['concept', '4', 'Concept']] as const).map(([mode, k, lbl]) => (
+                        <button key={mode} type="button" className="ed-ghost" onClick={() => {
+                          setAutopsyLogged(lbl)
+                          void api.logAutopsy({ doc_id: card.doc_id, concept: card.idea || card.chapter, mode, note: card.question.slice(0, 120), marks_lost: 5 }).catch(() => {})
+                        }}>
+                          <kbd>{k}</kbd> {lbl}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+              {rpktSteps && !rpktRoot && rpktSteps[rpktIdx] && (
+                <div className="ns-diff-bar" style={{ marginTop: 8 }}>
+                  <strong>RPKT {rpktSteps[rpktIdx].level}:</strong> {rpktSteps[rpktIdx].prompt}
+                  <button type="button" className="ns-btn" onClick={() => {
+                    if (rpktIdx + 1 < rpktSteps.length) setRpktIdx(rpktIdx + 1)
+                    else setRpktRoot('Foundation solid — error was execution/algebra.')
+                  }}>Yes (Know it)</button>
+                  <button type="button" className="ns-btn ns-btn-primary" onClick={() => setRpktRoot(`Root gap found at ${rpktSteps[rpktIdx].level}: ${rpktSteps[rpktIdx].node}`)}>No (Gap here)</button>
+                </div>
+              )}
+              {fireInfo && (
+                <div className="ns-diff-bar is-ok" style={{ marginBottom: 8 }}>
+                  <strong>FIRe {fireInfo.dir === 'downward_credit' ? 'Domino Credit' : 'Upward Penalty'}:</strong> propagated across {fireInfo.count} prerequisite node(s){fireInfo.cards > 0 ? ` · ${fireInfo.cards} FSRS card(s) updated` : ''}.
+                </div>
+              )}
+              {rpktRoot && (
+                <div className="ns-diff-bar is-bad" style={{ marginTop: 8 }}>
+                  <strong>{rpktRoot}</strong>
+                  <button type="button" className="ns-btn ns-btn-primary" onClick={() => onDiscuss(card.doc_id, `RPKT root-cause patch: I failed "${card.idea || card.chapter}" and traced the root gap to: ${rpktRoot}. Build a focused 3-minute interactive Stage lab to patch this exact prerequisite.`)}>
+                    Patch Root in Stage
+                  </button>
+                </div>
+              )}
               <div className="rv-actions">
                 <button className="btn primary" onClick={() => next(card.doc_id)} disabled={!!busy}>{busy === 'next' ? 'Loading…' : 'Next'}</button>
+                {!res.correct && !rpktSteps && <button className="btn" data-testid="review-rpkt-btn" onClick={() => void api.rpktProbe(card.doc_id, card.idea || card.chapter).then((d) => setRpktSteps(d.steps)).catch(() => {})}>Trace Root (RPKT)</button>}
                 {!res.correct && <button className="btn" onClick={() => onDiscuss(card.doc_id, `Can you reteach this? I got a review question wrong: ${card.question}`)}>Ask the teacher</button>}
               </div>
             </div>

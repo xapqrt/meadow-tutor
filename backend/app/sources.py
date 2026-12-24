@@ -40,7 +40,7 @@ def list_sources(doc_id: int) -> list[dict]:
             if r["kind"] == "module":
                 n = con.execute("SELECT COUNT(*) FROM concepts WHERE doc_id=?", (r["id"],)).fetchone()[0]
                 found = f"{n} concepts mapped" if n else ""
-            elif r["kind"] == "cts":
+            elif r["kind"] in ("cts", "solution"):
                 n = con.execute("SELECT COUNT(*) FROM questions WHERE doc_id=?", (r["id"],)).fetchone()[0]
                 found = f"{n} questions indexed" if n else ""
         except Exception:

@@ -35,11 +35,11 @@ export function confetti(x = window.innerWidth / 2, y = window.innerHeight / 2) 
 
 /* ---------- Studio launcher ---------- */
 export const STUDIO_TILES = [
-  { kind: 'guide', label: 'Study guide', icon: BookOpenCheck, hue: 'var(--hue-guide)' },
-  { kind: 'formula', label: 'Formula sheet', icon: Sigma, hue: 'var(--hue-formula)' },
-  { kind: 'mindmap', label: 'Mind map', icon: Network, hue: 'var(--hue-mindmap)' },
-  { kind: 'flashcards', label: 'Flashcards', icon: Layers, hue: 'var(--hue-cards)' },
-  { kind: 'quiz', label: 'Quiz', icon: ListChecks, hue: 'var(--hue-quiz)' },
+  { kind: 'guide', label: 'Study guide', hint: 'The chapter, written out', icon: BookOpenCheck, hue: 'var(--hue-guide)' },
+  { kind: 'formula', label: 'Formula sheet', hint: 'Every formula in one place', icon: Sigma, hue: 'var(--hue-formula)' },
+  { kind: 'mindmap', label: 'Mind map', hint: 'How the ideas connect', icon: Network, hue: 'var(--hue-mindmap)' },
+  { kind: 'flashcards', label: 'Flashcards', hint: 'Facts to memorise', icon: Layers, hue: 'var(--hue-cards)' },
+  { kind: 'quiz', label: 'Quiz', hint: 'Check yourself, from easy to JEE', icon: ListChecks, hue: 'var(--hue-quiz)' },
 ] as const
 
 export function StudioPanel({ items, making, onMake, onOpen }: {
@@ -52,15 +52,24 @@ export function StudioPanel({ items, making, onMake, onOpen }: {
   const iconFor = (kind?: string) => STUDIO_TILES.find((t) => t.kind === kind) ?? { icon: Wand2, hue: 'var(--hue-other)' }
   return (
     <div className="studio">
+      <header className="studiohead">
+        <h2>Studio</h2>
+        <p>Turn this chapter's sources into something to read, revise or test yourself with.</p>
+      </header>
       <div className="tiles">
         {STUDIO_TILES.map((t, i) => {
           const busy = making.includes(t.kind)
+          const wide = i === STUDIO_TILES.length - 1 && STUDIO_TILES.length % 2 === 1
           return (
-            <motion.button key={t.kind} className={`tile ${busy ? 'busy' : ''}`} style={{ '--h': t.hue } as React.CSSProperties}
+            <motion.button key={t.kind} className={`tile ${busy ? 'busy' : ''} ${wide ? 'wide' : ''}`} style={{ '--h': t.hue } as React.CSSProperties}
               initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04, duration: 0.25 }}
-              whileTap={{ scale: 0.96 }} disabled={busy} onClick={() => onMake(t.kind)}>
-              <t.icon size={18} />
-              <span>{busy ? 'Making…' : t.label}</span>
+              whileTap={{ scale: 0.97 }} disabled={busy} onClick={() => onMake(t.kind)}>
+              <t.icon size={16} />
+              <span className="tt">
+                <b>{busy ? 'Making…' : t.label}</b>
+                <small>{busy ? 'This takes a moment' : t.hint}</small>
+              </span>
+              {!busy && <ChevronRight size={14} className="chev" />}
               {busy && <i className="shimmer" />}
             </motion.button>
           )
@@ -71,6 +80,7 @@ export function StudioPanel({ items, making, onMake, onOpen }: {
         <input value={ask} onChange={(e) => setAsk(e.target.value)} placeholder="Make me anything, e.g. “one-page cheat sheet for CTS 1”" />
       </form>
       {making.includes('custom') && <p className="making"><i className="shimmer" />Making what you asked for…</p>}
+      {items.length > 0 && <div className="madehead"><span>Made for you</span><b>{items.length}</b></div>}
       <div className="made">
         {items.map((x) => {
           const ic = iconFor(x.kind)
@@ -78,6 +88,7 @@ export function StudioPanel({ items, making, onMake, onOpen }: {
             <button key={x.id} className="madeitem" onClick={() => onOpen(x.id)}>
               <span className="mi" style={{ background: ic.hue }}><ic.icon size={14} /></span>
               <span className="t">{x.title}</span>
+              <ChevronRight size={14} className="chev" />
             </button>
           )
         })}

@@ -14,7 +14,7 @@ import threading
 import time
 from pathlib import Path
 
-from . import library, curriculum, llm, teacher, tutor
+from . import fmt, library, curriculum, llm, teacher, tutor
 
 ROOT = tutor.ROOT
 JOBS = ROOT / "data" / "agent"
@@ -77,6 +77,7 @@ Rules:
 - You may add interactive visuals as ```sim blocks (see SIM_GUIDE.md; everything you need is in this folder) (self-contained HTML/JS; first line `<!-- libs: plotly -->` etc.
   from p5, three, plotly, jsxgraph, katex).
 - Write the FINAL document to OUTPUT.md (Markdown, $LaTeX$ maths, ## headings). The first line must be `# <title>`.
+- {learn}
 - Stay inside this folder: never list or read paths outside it. Do not browse the web.
 """
 
@@ -173,7 +174,7 @@ async def _run(job_id: int) -> None:
     steps[-1]["done"] = True
     _set(con, job_id, steps=json.dumps(steps))
     from . import profile
-    prompt = profile.adapt(BRIEF.format(task=job["task"], py=PY), job["doc_id"])
+    prompt = profile.adapt(BRIEF.format(task=job["task"], py=PY, learn=fmt.LEARN_RULE), job["doc_id"])
 
     def step(line: str) -> None:
         steps[-1]["done"] = True
@@ -188,7 +189,7 @@ async def _run(job_id: int) -> None:
     title = (md.splitlines()[0].lstrip("# ").strip() if md.startswith("#") else job["task"][:60]) or "Notes"
     body = "\n".join(md.splitlines()[1:]) if md.startswith("#") else md
     cur = con.execute("INSERT INTO sheets(doc_id,title,markdown,kind,updated) VALUES(?,?,?,?,?)",
-                      (job["doc_id"], title, body.strip(), "notes", time.time()))
+                      (job["doc_id"], title, fmt.clean(body.strip()), "notes", time.time()))
     for s_ in steps:
         s_["done"] = True
     steps.append({"text": "Saved to your documents", "done": True})

@@ -4,16 +4,14 @@ from __future__ import annotations
 import asyncio
 import json
 import re
-import subprocess
 import sys
 import time
 from pathlib import Path
 
-from . import library, llm, pedagogy as P, verify
+from . import fmt, library, llm, pedagogy as P, verify
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-OCR_PY = ROOT / "ocr" / ".venv" / "bin" / "python"
-OCR_WORKER = Path(__file__).resolve().parent / "ocr_worker.py"
+
 
 EXTRA_SCHEMA = """
 CREATE TABLE IF NOT EXISTS lessons(
@@ -63,30 +61,29 @@ def db():
 
 # ---------------- OCR ----------------
 # Pass 1 (instant): fastocr reads pages with no text layer via Apple Vision, in seconds.
-# Pass 2 (quality): ONE PaddleOCR-VL worker upgrades pages, most important first (see ocr_worker.py).
-_quality: subprocess.Popen | None = None
-_UPGRADABLE = ("SELECT 1 FROM pages p JOIN documents d ON d.id=p.doc_id WHERE COALESCE(d.enabled,1)=1 AND "
+# Pass 2 (quality): Gemini reads the page images and writes the maths as LaTeX, most important first (cloudocr.py).
+_UPGRADABLE = ("SELECT 1 FROM pages p JOIN documents d ON d.id=p.doc_id WHERE COALESCE(d.enabled,1)=1 AND d.ocr='yes' AND "
                "(p.clean IS NULL OR p.method='vision' OR (p.method='textlayer' AND p.garbled=1)) LIMIT 1")
 
 
 def kick_quality() -> None:
-    """Make sure the single quality worker is running while anything is left to upgrade (it exits when done)."""
-    global _quality
-    if _quality is not None and _quality.poll() is None:
-        return
-    if not OCR_PY.exists() or not db().execute(_UPGRADABLE).fetchone():
-        return
-    _quality = subprocess.Popen([str(OCR_PY), str(OCR_WORKER)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    """Make sure the quality pass is running while anything is left to upgrade (it stops when done)."""
+    from . import cloudocr
+    if db().execute(_UPGRADABLE).fetchone():
+        cloudocr.start()
 
 
 def _quality_running() -> bool:
-    return _quality is not None and _quality.poll() is None
+    from . import cloudocr
+    return cloudocr.running()
 
 
 async def ensure_ocr(doc_id: int, lo: int, hi: int) -> None:
     """The teacher needs pages lo..hi: read any unread ones instantly (Vision, seconds) and put them first in the
     quality queue. Never waits on the slow model."""
     from . import fastocr
+    if not ocr_allowed(doc_id):
+        return
     fastocr.want(doc_id, lo, hi)
     missing = db().execute("SELECT COUNT(*) FROM pages WHERE doc_id=? AND n BETWEEN ? AND ? AND clean IS NULL",
                            (doc_id, lo, hi)).fetchone()[0]
@@ -103,16 +100,43 @@ def _ocr_busy() -> bool:
 def ensure_ocr_bg(doc_id: int, lo: int, hi: int) -> None:
     """Pages coming up next in the lesson: first in the quality queue."""
     from . import fastocr
+    if not ocr_allowed(doc_id):
+        return
     fastocr.want(doc_id, lo, hi)
     if db().execute("SELECT 1 FROM pages WHERE doc_id=? AND clean IS NULL LIMIT 1", (doc_id,)).fetchone():
         fastocr.start(doc_id)
     kick_quality()
 
 
+def ocr_allowed(doc_id: int) -> bool:
+    r = db().execute("SELECT ocr FROM documents WHERE id=?", (doc_id,)).fetchone()
+    return bool(r) and r[0] == "yes"
+
+
+def set_ocr(doc_id: int, yes: bool) -> None:
+    """The student's answer to "read this with OCR?". No stops any reading of it at once."""
+    con = db()
+    con.execute("UPDATE documents SET ocr=? WHERE id=?", ("yes" if yes else "no", doc_id))
+    con.commit()
+    if yes:
+        start_background_ocr(doc_id)
+    else:
+        stop_ocr(doc_id)
+
+
+def stop_ocr(doc_id: int) -> None:
+    """Stop reading one document: its Vision pass now, and the quality worker unless another document wants it."""
+    from . import cloudocr, fastocr
+    fastocr.stop(doc_id)
+    if not db().execute(_UPGRADABLE).fetchone():
+        cloudocr.stop()
+
+
 def start_background_ocr(doc_id: int) -> None:
-    """A new or unread document: instant pass now, then the quality worker."""
+    """A new or unread document: instant pass now, then the quality worker. Only with the student's yes."""
     from . import fastocr
-    fastocr.start(doc_id)
+    if ocr_allowed(doc_id):
+        fastocr.start(doc_id)
 
 
 def ocr_progress(doc_id: int) -> dict:
@@ -122,7 +146,10 @@ def ocr_progress(doc_id: int) -> dict:
                               (doc_id,)).fetchone()
     upgrade = con.execute("SELECT COUNT(*) FROM pages WHERE doc_id=? AND (method='vision' OR (method='textlayer' AND garbled=1))",
                           (doc_id,)).fetchone()[0]
-    return {"total": total, "done": done or 0, "running": fastocr.busy(doc_id) or _quality_running(), "upgrade": upgrade}
+    choice = con.execute("SELECT ocr FROM documents WHERE id=?", (doc_id,)).fetchone()
+    choice = choice[0] if choice else None
+    return {"total": total, "done": done or 0, "upgrade": upgrade, "choice": choice,
+            "running": fastocr.busy(doc_id) or (choice == "yes" and _quality_running() and bool(upgrade or (done or 0) < total))}
 
 
 # ---------------- lessons ----------------
@@ -328,6 +355,42 @@ async def _sources_for(con, doc_id: int, message: str) -> str:
     return "SOURCE MATERIAL:\n" + "\n\n".join(out) + "\n\nLESSONS TAUGHT SO FAR:\n" + "\n".join(lessons)
 
 
+_CITE = re.compile(r"\[\[(\d+):(\d+)\]\]")
+
+
+def _excerpts(doc_id: int, message: str, k: int = 3) -> str:
+    """The few pages of the chapter that actually match the question, in the exact [[doc:page]] form the
+    frontend turns into a clickable citation. Grounds normal answers the way the sheet path already is."""
+    from . import sources as S
+    try:
+        hits = S.search(doc_id, message, k=k)
+    except Exception:
+        return ""
+    if not hits:
+        return ""
+    blocks = []
+    for h in hits:
+        body = (h.get("text") or "").strip()[:1200]
+        blocks.append(f"[[{h['doc_id']}:{h['page']}]] {h['name']} p{h['page']}\n{body}")
+    return "SOURCE EXCERPTS (cite as [[doc_id:page]]):\n" + "\n\n".join(blocks)
+
+
+def _citations(con, text: str) -> tuple[str, list[dict]]:
+    """Keep only citations whose page exists, drop invented ones, and return them for the client."""
+    found: list[tuple[int, int]] = []
+
+    def keep(m: re.Match) -> str:
+        d, p = int(m.group(1)), int(m.group(2))
+        if not con.execute("SELECT 1 FROM pages WHERE doc_id=? AND n=?", (d, p)).fetchone():
+            return ""
+        if (d, p) not in found:
+            found.append((d, p))
+        return m.group(0)
+
+    return _CITE.sub(keep, text), [{"doc_id": d, "page": p} for d, p in found]
+
+
+
 async def chat(doc_id: int, lesson: dict | None, message: str, check: dict | None, confidence: str | None,
                hints_used: int, seconds: float | None, source: str = "lesson", lesson_id: int | None = None) -> dict:
     con = db()
@@ -358,6 +421,8 @@ async def chat(doc_id: int, lesson: dict | None, message: str, check: dict | Non
     wants_sheet = bool(re.search(r"sheet|notes|summar|formula|cheat|revision|publish", message, re.I)) and not check
     if wants_sheet:
         ctx += await _sources_for(con, doc_id, message) + "\n"
+    elif len(message) > 8 and not check:
+        ctx += _excerpts(doc_id, message) + "\n"
     if check:
         ctx += ("PENDING CHECK QUESTION (the student's message is probably an answer to it).\n"
                 f"Question: {check.get('question')}\nFormat: {check.get('format')}\nOptions: {check.get('options')}\n"
@@ -371,18 +436,22 @@ async def chat(doc_id: int, lesson: dict | None, message: str, check: dict | Non
                 "give_up_reveal=false and ask for their work first.\n")
     prompt = (P.SYSTEM_PROMPT + "\n" + ACTIONS + "\n" + ctx + f"\nRecent chat:\n{hist}\n\nStudent: {message}\n\n"
               "Reply as the tutor in `text` (short, Markdown with $LaTeX$). Set graded=true only if you graded a "
-              "check answer.")
+              "check answer. If you use a fact from a SOURCE EXCERPT or the module pages, put its citation "
+              "[[doc_id:page]] right after that claim — those numbers only, exactly as given. Never cite a page "
+              "that is not in the context, and never invent a page number.")
     out = await llm.ask(prompt, schema=CHAT_SCHEMA, model="balanced" if wants_sheet else "fast",
                         timeout=420 if wants_sheet else 240)
+    out["text"], cites = _citations(con, out.get("text") or "")
+    out["citations"] = cites
     con.execute("INSERT INTO messages(doc_id,role,text) VALUES(?,?,?)", (doc_id, "student", message))
-    con.execute("INSERT INTO messages(doc_id,role,text) VALUES(?,?,?)", (doc_id, "tutor", out.get("text", "")))
+    con.execute("INSERT INTO messages(doc_id,role,text) VALUES(?,?,?)", (doc_id, "tutor", out["text"]))
     if out.get("style_note"):
         con.execute("INSERT INTO prefs(k,v) VALUES('style',?) ON CONFLICT(k) DO UPDATE SET v=?",
                     (out["style_note"], out["style_note"]))
         con.commit()
     if out.get("action") == "publish_sheet" and out.get("sheet_markdown"):
         cur = con.execute("INSERT INTO sheets(doc_id,title,markdown,kind,updated) VALUES(?,?,?,?,?)",
-                          (doc_id, out.get("sheet_title") or "Notes", out["sheet_markdown"],
+                          (doc_id, out.get("sheet_title") or "Notes", fmt.clean(out["sheet_markdown"]),
                            out.get("sheet_kind") or "formula", time.time()))
         out["sheet"] = {"id": cur.lastrowid, "title": out.get("sheet_title") or "Notes"}
         con.execute("INSERT INTO messages(doc_id,role,text,kind,ref) VALUES(?,?,?,?,?)",
@@ -561,12 +630,12 @@ async def update_sheet(sheet_id: int) -> bool:
     try:
         prompt = (f"You maintain a student's {sh['kind']} document titled '{sh['title']}'. Below is its current Markdown "
                   "(the student may have edited it: keep their edits and structure). Merge in the NEW material in the "
-                  "right sections, keep it compact, $LaTeX$ for maths, do not remove existing content. Return the "
-                  "full updated Markdown.\n\nCURRENT:\n" + sh["markdown"] + "\n\nNEW CONCEPTS:\n" + "\n\n".join(news) +
+                  "right sections, keep it compact, $LaTeX$ for maths, do not remove existing content (keep every "
+                  "[[learn:...]] line). " + fmt.LEARN_RULE + " Return the full updated Markdown.\n\nCURRENT:\n" + sh["markdown"] + "\n\nNEW CONCEPTS:\n" + "\n\n".join(news) +
                   "\n\nNEW MISTAKES:\n" + "\n".join(new_m))
         out = await llm.ask(prompt, schema=SHEET_UPDATE_SCHEMA, model="balanced", timeout=420)
         if out.get("markdown"):
-            con.execute("UPDATE sheets SET markdown=?, updated=? WHERE id=?", (out["markdown"], time.time(), sheet_id))
+            con.execute("UPDATE sheets SET markdown=?, updated=? WHERE id=?", (fmt.clean(out["markdown"]), time.time(), sheet_id))
             con.commit()
             return True
     except Exception:

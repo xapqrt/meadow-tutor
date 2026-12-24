@@ -6,6 +6,7 @@ work directory so it has nothing to read or edit, and ask for structured JSON wh
 from __future__ import annotations
 
 import asyncio
+from collections import deque
 import json
 import shutil
 import tempfile
@@ -13,7 +14,7 @@ from pathlib import Path
 
 AGY = shutil.which("agy") or str(Path.home() / ".local/bin/agy")
 WORKDIR = Path(__file__).resolve().parent.parent.parent / "data" / "agy-blank"  # keep empty: agy indexes its cwd
-MODELS = {"fast": "gemini-3.8-flash-low", "balanced": "gemini-3.8-flash-medium", "deep": "gemini-3.8-flash-high"}
+MODELS = {"fast": "gemini-4-hydrogen-low", "balanced": "gemini-4-hydrogen-medium", "deep": "gemini-4-hydrogen-high"}
 NO_TOOLS = "You are a text-only generator. Do not use tools, read files or browse. "
 _ASK_SEM = asyncio.Semaphore(3)  # cap concurrent agy subprocesses to prevent CPU/RAM stampedes
 
@@ -115,13 +116,41 @@ class _Acp:
         self.pending: dict[int, asyncio.Future] = {}
         self.streams: dict[str, asyncio.Queue] = {}
         self.reader_task = None
+        self.stderr_tail: deque[str] = deque(maxlen=40)
+        self.sessions_run = 0
+        self.spares: list[str] = []  # sessions opened ahead of time: a new one costs ~4 s on a cold agy
+        self._refilling = False
+
+    async def _new_session(self) -> str:
+        return (await self._call("session/new", {"cwd": str(WORKDIR), "mcpServers": []}, timeout=60))["sessionId"]
+
+    async def _refill(self) -> None:
+        if self._refilling or self.spares or not self.proc or self.proc.returncode is not None:
+            return
+        self._refilling = True  # two turns ending together must not both open a spare
+        proc = self.proc
+        try:
+            sid = await self._new_session()
+            if self.proc is proc:  # agy restarted meanwhile: the session belongs to the old process
+                self.spares.append(sid)
+        except Exception:
+            pass
+        finally:
+            self._refilling = False
+
+    async def prewarm(self) -> None:
+        """Start agy and open a spare session now, so the next prompt starts at once."""
+        await self.ensure()
+        await self._refill()
 
     async def _start(self):
+        self.spares = []  # sessions belong to the agy process they were opened in
         WORKDIR.mkdir(parents=True, exist_ok=True)
         self.proc = await asyncio.create_subprocess_exec(
             AGY, "acp", cwd=WORKDIR, stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
-            stderr=asyncio.subprocess.DEVNULL, limit=1 << 24)
+            stderr=asyncio.subprocess.PIPE, limit=1 << 24)
         self.reader_task = asyncio.get_running_loop().create_task(self._read())
+        asyncio.get_running_loop().create_task(self._read_err())
         await self._call("initialize", {"protocolVersion": 1, "clientCapabilities": {}}, timeout=30)
 
     async def _read(self):
@@ -150,6 +179,12 @@ class _Acp:
                 fut.set_exception(LLMError("Gemini session ended"))
         self.pending.clear()
 
+    async def _read_err(self):
+        if not self.proc or not self.proc.stderr:
+            return
+        async for line in self.proc.stderr:
+            self.stderr_tail.append(line.decode(errors='replace').strip())
+
     def _send(self, obj):
         assert self.proc and self.proc.stdin
         self.proc.stdin.write((json.dumps(obj) + "\n").encode())
@@ -160,6 +195,8 @@ class _Acp:
         fut = asyncio.get_running_loop().create_future()
         self.pending[i] = fut
         self._send({"jsonrpc": "2.0", "id": i, "method": method, "params": params})
+        if self.proc and self.proc.stdin:
+            await self.proc.stdin.drain()
         m = await asyncio.wait_for(fut, timeout)
         if "error" in m:
             raise LLMError(str(m["error"].get("message") or m["error"])[:300])
@@ -167,13 +204,19 @@ class _Acp:
 
     async def ensure(self):
         async with self.lock:
+            if self.sessions_run >= 80 and not self.streams and self.proc and self.proc.returncode is None:
+                self.proc.terminate()
+                self.proc = None
+                self.sessions_run = 0
             if not self.proc or self.proc.returncode is not None:
+                self.sessions_run = 0
                 await self._start()
 
     async def stream(self, prompt: str, model: str, timeout: int, images: list[dict] | None = None):
         await self.ensure()
-        sess = await self._call("session/new", {"cwd": str(WORKDIR), "mcpServers": []}, timeout=60)
-        sid = sess["sessionId"]
+        sid = self.spares.pop() if self.spares else await self._new_session()
+        asyncio.get_running_loop().create_task(self._refill())  # the next prompt gets a ready session too
+        self.sessions_run += 1
         # The model name alone does not set thinking: agy defaults to thought_level=high (thousands of hidden
         # thinking tokens before the first word). Set it explicitly: fast=low, balanced=medium, deep=high.
         full = MODELS.get(model, model)
@@ -204,6 +247,14 @@ class _Acp:
 
 _acp = _Acp()      # reserved for live teaching turns, so background work never queues in front of you
 _acp_bg = _Acp()   # studio, maps, question banks, sheets
+
+
+async def prewarm() -> None:
+    """Open the live-teaching session ahead of time (voice mode calls this when it connects)."""
+    try:
+        await _acp.prewarm()
+    except Exception:
+        pass
 _cli_stream = stream
 
 
