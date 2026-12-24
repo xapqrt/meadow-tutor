@@ -13,7 +13,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel
 
-from . import agent, anki, animate, builders, curriculum, dashboard, events, exam, insights, library, llm, review, sources, studio, teacher, tutor
+from . import agent, anki, animate, builders, curriculum, dashboard, events, exam, insights, ledger, library, llm, review, sources, studio, teacher, tutor
 
 import logging  # noqa: E402
 
@@ -37,6 +37,7 @@ def _resume_reading() -> None:
 
 
 _resume_reading()
+ledger.db()  # fresh-boot: ensure ledger tables (ideas) exist before the import-time review sync
 review.sync()  # every idea already taught gets a review card
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
                    allow_methods=["*"], allow_headers=["*"])
