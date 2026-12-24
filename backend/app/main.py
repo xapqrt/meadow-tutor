@@ -20,6 +20,9 @@ import logging  # noqa: E402
 logging.basicConfig(filename=str(library.DATA / "tutor.log"), level=logging.WARNING,
                     format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 app = FastAPI(title="JEE Tutor")
+
+from . import sarvam_routes  # noqa: E402
+app.include_router(sarvam_routes.router)
 builders.reset_interrupted()  # agents cut off by a restart are stopped and redone
 
 

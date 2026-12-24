@@ -1,0 +1,219 @@
+"""FastAPI routes over the Sarvam feature layer (docs/sarvam-plan.md backlog item 1).
+
+Every feature runs on the mock provider with zero keys; the day SARVAM_API_KEY is set
+each route goes live with no code change. Stores live under backend/data by default and
+move with the SARVAM_STORE_DIR env var (tests use a tmp dir). SRS cards, mistake diary
+and exam logs get separate JSON files because the feature-layer writers replace the
+whole store on save, so a shared file would clobber the other feature keys.
+"""
+from __future__ import annotations
+
+import os
+from pathlib import Path
+from typing import Optional
+
+from fastapi import APIRouter, HTTPException, Request
+from pydantic import BaseModel
+
+from . import sarvam_features as sf
+
+router = APIRouter(prefix="/api/sarvam", tags=["sarvam"])
+
+
+def _store(name: str) -> sf.Store:
+    d = os.environ.get("SARVAM_STORE_DIR") or str(Path(__file__).resolve().parents[1] / "data")
+    p = Path(d)
+    p.mkdir(parents=True, exist_ok=True)
+    return sf.Store(p / name)
+
+
+def _diary() -> sf.MistakeDiary:
+    return sf.MistakeDiary(_store("sarvam_mistakes.json"))
+
+
+def _srs() -> sf.SRS:
+    return sf.SRS(_store("sarvam_cards.json"))
+
+
+def _exam_store() -> sf.Store:
+    return _store("sarvam_exams.json")
+
+
+class Eli5Body(BaseModel):
+    topic: str
+    target_lang: Optional[str] = None
+
+
+class TopicBody(BaseModel):
+    topic: str
+
+
+class QuestionBody(BaseModel):
+    question: str
+
+
+class BankBody(BaseModel):
+    topic: str
+    n: int = 5
+
+
+class GradeBody(BaseModel):
+    question: str
+    student_answer: str
+    max_marks: int = 4
+
+
+class ExamBody(BaseModel):
+    questions: list
+    answers: dict
+    minutes: int = 180
+    name: str = "mock-exam"
+
+
+class CountdownBody(BaseModel):
+    target_date: str
+    exam_name: str = "JEE"
+
+
+class MistakeBody(BaseModel):
+    topic: str
+    question: str
+    my_answer: str
+    correct_answer: str
+    note: str = ""
+
+
+class CardBody(BaseModel):
+    topic: str
+    question: str
+    answer: str
+
+
+class ReviewBody(BaseModel):
+    key: str
+    rating: str
+
+
+class CheatBody(BaseModel):
+    topic: str
+    notes_text: str
+
+
+class PanicBody(BaseModel):
+    minutes: int = 10
+
+
+class TeachBackBody(BaseModel):
+    topic: str
+    transcript_or_text: str
+
+
+@router.get("/product-map")
+def product_map():
+    return {"products": sf.product_map()}
+
+
+@router.post("/eli5")
+def eli5(body: Eli5Body):
+    return sf.eli5(body.topic, target_lang=body.target_lang)
+
+
+@router.post("/ladder")
+def ladder(body: TopicBody):
+    return sf.explanation_ladder(body.topic)
+
+
+@router.post("/doubt")
+def doubt(body: QuestionBody):
+    return sf.doubt_solver(body.question)
+
+
+@router.post("/question-bank")
+def question_bank(body: BankBody):
+    return {"topic": body.topic, "questions": sf.generate_question_bank(body.topic, body.n)}
+
+
+@router.post("/grade")
+def grade(body: GradeBody):
+    return sf.grade_with_marking_scheme(body.question, body.student_answer, body.max_marks)
+
+
+@router.post("/notes-quiz")
+async def notes_quiz(request: Request):
+    image = await request.body()
+    if not image:
+        raise HTTPException(400, "send the photo bytes in the request body")
+    if len(image) > 8 * 1024 * 1024:
+        raise HTTPException(413, "photo larger than 8 MB")
+    return sf.notes_to_quiz(image)
+
+
+@router.post("/exam")
+def exam(body: ExamBody):
+    if not body.questions:
+        raise HTTPException(400, "questions must not be empty")
+    return sf.run_exam(body.questions, body.answers, body.minutes,
+                       store=_exam_store(), name=body.name)
+
+
+@router.post("/countdown")
+def countdown(body: CountdownBody):
+    try:
+        return sf.exam_countdown(_exam_store(), body.target_date, body.exam_name)
+    except ValueError as ex:
+        raise HTTPException(400, str(ex))
+
+
+@router.post("/mistakes")
+def add_mistake(body: MistakeBody):
+    count = _diary().add(body.topic, body.question, body.my_answer,
+                         body.correct_answer, body.note)
+    return {"count": count}
+
+
+@router.get("/mistakes/analyze")
+def analyze_mistakes():
+    return _diary().analyze()
+
+
+@router.get("/heatmap")
+def heatmap():
+    return sf.build_heatmap(_diary(), _srs())
+
+
+@router.post("/cards")
+def add_card(body: CardBody):
+    return {"key": _srs().add(body.topic, body.question, body.answer)}
+
+
+@router.post("/review")
+def review_card(body: ReviewBody):
+    try:
+        return {"due": _srs().schedule(body.key, body.rating)}
+    except (ValueError, KeyError) as ex:
+        raise HTTPException(400, str(ex))
+
+
+@router.get("/daily-audio")
+def daily_audio():
+    return sf.daily_audio_revision(_srs())
+
+
+@router.get("/audio-flashcards")
+def audio_flashcards():
+    return {"flashcards": sf.audio_flashcards(_srs())}
+
+
+@router.post("/cheat-sheet")
+def cheat_sheet(body: CheatBody):
+    return sf.cheat_sheet(body.topic, body.notes_text)
+
+
+@router.post("/panic")
+def panic(body: PanicBody):
+    return sf.panic_mode(_diary(), _srs(), body.minutes)
+
+
+@router.post("/teach-back")
+def teach_back(body: TeachBackBody):
+    return sf.teach_back(body.topic, body.transcript_or_text)

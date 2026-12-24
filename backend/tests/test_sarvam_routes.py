@@ -1,0 +1,131 @@
+"""Routes over the Sarvam feature layer: mock provider, zero keys, no network."""
+import sys
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # backend/
+
+from app import main  # noqa: E402
+from app import sarvam  # noqa: E402
+
+
+@pytest.fixture
+def client(tmp_path, monkeypatch):
+    monkeypatch.delenv(sarvam.KEY_ENV, raising=False)
+    monkeypatch.setenv("SARVAM_STORE_DIR", str(tmp_path))
+    return TestClient(main.app)
+
+
+def test_product_map(client):
+    r = client.get("/api/sarvam/product-map")
+    assert r.status_code == 200
+    assert isinstance(r.json()["products"], dict) and r.json()["products"]
+
+
+def test_eli5(client):
+    r = client.post("/api/sarvam/eli5", json={"topic": "gravity"})
+    assert r.status_code == 200
+    assert "Mock ELI5" in r.json()["text"]
+
+
+def test_ladder(client):
+    r = client.post("/api/sarvam/ladder", json={"topic": "gravity"})
+    assert r.status_code == 200
+    assert set(r.json()["ladder"]) == {"eli5", "eli15", "jee"}
+
+
+def test_doubt(client):
+    r = client.post("/api/sarvam/doubt", json={"question": "why is the sky blue"})
+    assert r.status_code == 200
+    assert r.json()["steps"]
+
+
+def test_question_bank(client):
+    r = client.post("/api/sarvam/question-bank", json={"topic": "kinematics", "n": 5})
+    assert r.status_code == 200
+    assert isinstance(r.json()["questions"], list)
+
+
+def test_grade(client):
+    r = client.post("/api/sarvam/grade", json={"question": "q", "student_answer": "a"})
+    assert r.status_code == 200
+    assert "marks" in r.json()
+
+
+def test_exam_scores_and_stores(client):
+    qs = [{"id": "q1", "options": ["a", "b"], "answer_index": 0},
+          {"id": "q2", "options": ["a", "b"], "answer_index": 1}]
+    r = client.post("/api/sarvam/exam", json={"questions": qs, "answers": {"q1": 0, "q2": 0}})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["score"] == 1 and body["of"] == 2
+    assert [d["right"] for d in body["detail"]] == [True, False]
+
+
+def test_exam_empty_400(client):
+    r = client.post("/api/sarvam/exam", json={"questions": [], "answers": {}})
+    assert r.status_code == 400
+
+
+def test_countdown_and_bad_date(client):
+    r = client.post("/api/sarvam/countdown", json={"target_date": "2027-05-23"})
+    assert r.status_code == 200 and r.json()["days_left"] > 0
+    r = client.post("/api/sarvam/countdown", json={"target_date": "not-a-date"})
+    assert r.status_code == 400
+
+
+def test_mistake_feeds_heatmap(client):
+    r = client.post("/api/sarvam/mistakes", json={"topic": "thermo", "question": "q",
+                                                  "my_answer": "a", "correct_answer": "b"})
+    assert r.status_code == 200 and r.json()["count"] == 1
+    r = client.get("/api/sarvam/heatmap")
+    assert r.status_code == 200 and "thermo" in r.json()
+
+
+def test_heatmap_never_crashes(client):
+    r = client.get("/api/sarvam/heatmap")
+    assert r.status_code == 200 and isinstance(r.json(), dict)
+
+
+def test_card_then_daily_audio(client):
+    r = client.post("/api/sarvam/cards", json={"topic": "t", "question": "q", "answer": "a"})
+    assert r.status_code == 200 and "::" in r.json()["key"]
+    r = client.get("/api/sarvam/daily-audio")
+    assert r.status_code == 200 and r.json()["lines"]
+    assert r.json()["audio"]["audio_base64"]
+
+
+def test_review_ratings(client):
+    key = client.post("/api/sarvam/cards", json={"topic": "t", "question": "q", "answer": "a"}).json()["key"]
+    r = client.post("/api/sarvam/review", json={"key": key, "rating": "good"})
+    assert r.status_code == 200
+    r = client.post("/api/sarvam/review", json={"key": key, "rating": "bogus"})
+    assert r.status_code == 400
+
+
+def test_flashcards(client):
+    client.post("/api/sarvam/cards", json={"topic": "t", "question": "q", "answer": "a"})
+    r = client.get("/api/sarvam/audio-flashcards")
+    assert r.status_code == 200 and len(r.json()["flashcards"]) == 1
+
+
+def test_notes_quiz(client):
+    r = client.post("/api/sarvam/notes-quiz", content=b"fake-png-bytes")
+    assert r.status_code == 200
+    assert "notes_text" in r.json() and r.json()["quiz"]
+
+
+def test_notes_quiz_empty_400(client):
+    r = client.post("/api/sarvam/notes-quiz", content=b"")
+    assert r.status_code == 400
+
+
+def test_cheat_sheet_and_panic_and_teach_back(client):
+    r = client.post("/api/sarvam/cheat-sheet", json={"topic": "t", "notes_text": "n"})
+    assert r.status_code == 200 and r.json()["bullets"]
+    r = client.post("/api/sarvam/panic", json={"minutes": 10})
+    assert r.status_code == 200 and r.json()["steps"]
+    r = client.post("/api/sarvam/teach-back", json={"topic": "t", "transcript_or_text": "tt"})
+    assert r.status_code == 200 and r.json()["grade"]
