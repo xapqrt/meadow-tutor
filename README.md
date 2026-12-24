@@ -6,6 +6,33 @@ A personal JEE tutor that runs on your Mac. You give it a chapter's PDFs (module
 
 Gemini is the teacher. It comes through your Google subscription via the Antigravity CLI (`agy`), so you need no API key. Everything else runs on the Mac.
 
+## Sarvam edition (Dec 25, 2026)
+
+A second brain for the tutor: the five Sarvam AI products, behind the same features.
+`backend/app/sarvam.py` is the provider layer (Saaras STT hears you, sarvam-105b thinks,
+Bulbul TTS speaks, Document AI/Vision reads photos of notes, Mayura translate bridges
+Hinglish). `backend/app/sarvam_features.py` builds every feature on those five verbs:
+
+| Feature | Sarvam products | Keyless state |
+|---|---|---|
+| Voice revision | Saaras STT + sarvam-105b + Bulbul TTS | runs on the mock now |
+| Photo of notes -> quiz | Document AI (sarvam-vision-v1) + sarvam-105b | runs on the mock now |
+| Hinglish ELI5 | sarvam-105b + Mayura translate | runs on the mock now |
+| Spaced repetition | pure logic | fully working, no key |
+| Step-by-step doubt solver | sarvam-105b | runs on the mock now |
+| JEE exam mode | pure logic + 105b question banks | fully working, no key |
+| Teach-back mode | Saaras STT + sarvam-105b | runs on the mock now |
+| Mistake diary | pure logic | fully working, no key |
+| Daily 5-min revision audio | Bulbul TTS over the SRS due queue | runs on the mock now |
+
+Creative additions shipped in the same layer: mistake heat map, exam countdown,
+cheat-sheet generator, panic mode, marking-scheme simulator, audio flashcards and the
+explanation ladder (ELI5 -> ELI15 -> JEE). Scores and deferred ideas: `docs/sarvam-plan.md`.
+
+The mock answers deterministic fake Sarvam replies, so the whole product runs with zero
+keys and zero spend. The day `SARVAM_API_KEY` appears in the environment (Vivaan's owner
+tap), every feature goes live with no code change; the mock never calls the network.
+
 ## Set up in one command
 
 ```sh

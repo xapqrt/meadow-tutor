@@ -1,0 +1,278 @@
+"""Sarvam layer tests: mock provider, feature logic, key gating. Stdlib only, no network.
+
+Runs under pytest (repo CI on the Mac venv) and under plain unittest (keyless sandboxes),
+because it imports only app.sarvam and app.sarvam_features.
+"""
+import base64
+import json
+import os
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # backend/
+
+from app import sarvam, sarvam_features as sf  # noqa: E402
+
+
+def _store():
+    return sf.Store(Path(tempfile.mkdtemp()) / "meadow.json")
+
+
+class ProviderSelection(unittest.TestCase):
+    def test_mock_without_key(self):
+        saved = os.environ.pop(sarvam.KEY_ENV, None)
+        try:
+            self.assertEqual(sarvam.get_provider().name, "mock")
+        finally:
+            if saved:
+                os.environ[sarvam.KEY_ENV] = saved
+
+    def test_live_without_key_raises(self):
+        saved = os.environ.pop(sarvam.KEY_ENV, None)
+        try:
+            with self.assertRaises(sarvam.MissingKeyError):
+                sarvam.LiveSarvam()
+        finally:
+            if saved:
+                os.environ[sarvam.KEY_ENV] = saved
+
+    def test_live_with_key_constructs(self):
+        p = sarvam.LiveSarvam(key="test-key")
+        self.assertEqual(p.name, "live")
+        self.assertEqual(p.key, "test-key")
+
+    def test_missing_key_message_names_the_owner_tap(self):
+        try:
+            sarvam.LiveSarvam()
+        except sarvam.MissingKeyError as ex:
+            self.assertIn("indus.sarvam.ai", str(ex))
+        else:
+            self.fail("expected MissingKeyError")
+
+
+class MockProvider(unittest.TestCase):
+    def setUp(self):
+        self.p = sarvam.MockSarvam()
+
+    def test_deterministic(self):
+        m = [{"role": "user", "content": "eli5 photosynthesis"}]
+        self.assertEqual(self.p.chat(m), self.p.chat(m))
+
+    def test_chat_json_quiz_shape(self):
+        out = self.p.chat_json([{"role": "user", "content": "make a quiz on optics"}])
+        self.assertIn("questions", out)
+        self.assertGreaterEqual(len(out["questions"]), 2)
+        self.assertIn("answer_index", out["questions"][0])
+
+    def test_transcribe_shape(self):
+        out = self.p.transcribe(b"audio-bytes")
+        self.assertIn("text", out)
+        self.assertIn("language_code", out)
+
+    def test_speak_returns_base64(self):
+        out = self.p.speak("namaste")
+        base64.b64decode(out["audio_base64"])
+        self.assertEqual(out["format"], "wav")
+
+    def test_parse_document_pages(self):
+        out = self.p.parse_document(b"fake-png")
+        self.assertEqual(out["pages"], 1)
+        self.assertIn("text", out)
+
+    def test_translate_prefixes_target(self):
+        out = self.p.translate("hello", "en-IN", "ta-IN")
+        self.assertTrue(out["text"].startswith("[ta-IN]"))
+
+    def test_extract_json_skips_prose(self):
+        text = 'Sure! Here it is: {"a": 1} hope that helps {"b": [2,3]}'
+        self.assertEqual(sarvam.extract_json(text), {"b": [2, 3]})
+
+    def test_extract_json_raises_without_json(self):
+        with self.assertRaises(sarvam.SarvamError):
+            sarvam.extract_json("no json here at all")
+
+    def test_prices_are_declared(self):
+        for key in ("chat_in_per_1m", "stt_per_min", "tts_per_1k_chars"):
+            self.assertIn(key, sarvam.PRICES)
+
+
+class SRS(unittest.TestCase):
+    def setUp(self):
+        self.srs = sf.SRS(_store())
+        self.key = self.srs.add("optics", "What is focal length?", "distance from the pole")
+
+    def test_add_and_due(self):
+        self.assertIn(self.key, self.srs.due())
+
+    def test_good_grows_interval(self):
+        self.srs.schedule(self.key, "good")
+        self.assertEqual(self.srs.all_cards()[self.key]["interval_days"], 1)
+        self.srs.schedule(self.key, "good")
+        self.assertEqual(self.srs.all_cards()[self.key]["interval_days"], 6)
+
+    def test_again_resets(self):
+        self.srs.schedule(self.key, "good")
+        self.srs.schedule(self.key, "again")
+        self.assertEqual(self.srs.all_cards()[self.key]["interval_days"], 0)
+
+    def test_hard_shrinks(self):
+        self.srs.schedule(self.key, "good")
+        self.srs.schedule(self.key, "good")
+        self.srs.schedule(self.key, "hard")
+        self.assertLess(self.srs.all_cards()[self.key]["interval_days"], 6)
+
+    def test_easy_bumps_ease(self):
+        before = self.srs.all_cards()[self.key]["ease"]
+        self.srs.schedule(self.key, "easy")
+        self.assertGreater(self.srs.all_cards()[self.key]["ease"], before)
+
+    def test_bad_rating_raises(self):
+        with self.assertRaises(ValueError):
+            self.srs.schedule(self.key, "sort-of")
+
+
+class DiaryHeatmapExam(unittest.TestCase):
+    def setUp(self):
+        self.store = _store()
+        self.diary = sf.MistakeDiary(self.store)
+        self.srs = sf.SRS(_store())
+
+    def test_diary_add_and_filter(self):
+        self.diary.add("optics", "Q1", "A", "B")
+        self.diary.add("thermo", "Q2", "C", "D")
+        self.assertEqual(len(self.diary.entries("optics")), 1)
+        self.assertEqual(self.diary.analyze()["total"], 2)
+
+    def test_diary_worst_ordering(self):
+        for i in range(3):
+            self.diary.add("optics", "Q%d" % i, "A", "B")
+        self.diary.add("thermo", "Q9", "C", "D")
+        self.assertEqual(self.diary.analyze()["worst"][0], "optics")
+
+    def test_heatmap_combines_mistakes_and_overdue(self):
+        self.diary.add("optics", "Q1", "A", "B")
+        self.srs.add("optics", "Q2", "x")
+        heat = sf.build_heatmap(self.diary, self.srs)
+        self.assertEqual(heat["optics"], 3.0)  # 1 mistake + 2.0 overdue penalty
+
+    def test_heatmap_empty(self):
+        self.assertEqual(sf.build_heatmap(self.diary, self.srs), {})
+
+    def test_exam_countdown(self):
+        out = sf.exam_countdown(self.store, "2027-05-23")
+        self.assertGreater(out["days_left"], 0)
+        self.assertEqual(out["exam"], "JEE")
+
+    def test_exam_countdown_bad_date(self):
+        with self.assertRaises(ValueError):
+            sf.exam_countdown(self.store, "May 23")
+
+    def test_run_exam_scores(self):
+        questions = [{"id": "q1", "options": ["a", "b"], "answer_index": 0},
+                     {"id": "q2", "options": ["a", "b"], "answer_index": 1}]
+        out = sf.run_exam(questions, {"q1": 0, "q2": 0}, store=self.store)
+        self.assertEqual(out["score"], 1)
+        self.assertEqual(out["of"], 2)
+        self.assertEqual(len(self.store.read()["exams"]), 1)
+
+
+class SarvamFeatures(unittest.TestCase):
+    def setUp(self):
+        self.p = sarvam.MockSarvam()
+        self.srs = sf.SRS(_store())
+        self.srs.add("optics", "What is focal length?", "pole se doori")
+
+    def test_product_map_has_the_nine(self):
+        pm = sf.product_map()
+        for name in ("voice_revision", "notes_to_quiz", "eli5_hinglish", "spaced_repetition",
+                     "doubt_solver", "jee_exam_mode", "teach_back", "mistake_diary",
+                     "daily_audio_revision"):
+            self.assertIn(name, pm)
+        self.assertEqual(pm["voice_revision"], ["saaras:v4", "sarvam-105b", "bulbul:v4-flash"])
+        self.assertEqual(pm["notes_to_quiz"], ["sarvam-vision-v1", "sarvam-105b"])
+
+    def test_eli5_hinglish(self):
+        out = sf.eli5("photosynthesis", provider=self.p)
+        self.assertIn("Mock ELI5", out["text"])
+
+    def test_eli5_with_translate(self):
+        out = sf.eli5("photosynthesis", target_lang="ta-IN", provider=self.p)
+        self.assertTrue(out["text"].startswith("[ta-IN]"))
+
+    def test_ladder_three_levels(self):
+        out = sf.explanation_ladder("thermo", provider=self.p)
+        self.assertEqual(sorted(out["ladder"]), ["eli15", "eli5", "jee"])
+
+    def test_notes_to_quiz(self):
+        out = sf.notes_to_quiz(b"handwriting", provider=self.p)
+        self.assertIn("Mock notes text", out["notes_text"])
+        self.assertIn("questions", out["quiz"])
+
+    def test_doubt_solver_steps(self):
+        out = sf.doubt_solver("why is the sky blue", provider=self.p)
+        self.assertEqual(len(out["steps"]), 3)
+        self.assertIn("answer", out)
+
+    def test_question_bank(self):
+        bank = sf.generate_question_bank("kinematics", 2, provider=self.p)
+        self.assertEqual(len(bank), 2)
+
+    def test_marking_scheme(self):
+        out = sf.grade_with_marking_scheme("Q", "my answer", 4, provider=self.p)
+        self.assertIn("marks", out)
+        self.assertIn("examiner_note", out)
+
+    def test_teach_back_text(self):
+        out = sf.teach_back("optics", "light bends because...", provider=self.p)
+        self.assertIn("coverage", out["grade"])
+
+    def test_teach_back_with_audio_uses_stt(self):
+        out = sf.teach_back("optics", None, audio=b"voice", provider=self.p)
+        self.assertIn("Mock transcript", out["transcript"])
+
+    def test_daily_audio_with_due(self):
+        out = sf.daily_audio_revision(self.srs, provider=self.p)
+        self.assertIn("lines", out)
+        self.assertEqual(len(out["cards"]), 1)
+        base64.b64decode(out["audio"]["audio_base64"])
+
+    def test_daily_audio_empty_falls_back(self):
+        empty = sf.SRS(_store())
+        out = sf.daily_audio_revision(empty, provider=self.p)
+        self.assertEqual(out["lines"], ["Aaj kuch due nahi, kal ke liye taiyaar raho."])
+
+    def test_audio_flashcards(self):
+        out = sf.audio_flashcards(self.srs, provider=self.p)
+        self.assertEqual(len(out), 1)
+        self.assertIn("audio", out[0])
+
+    def test_voice_revision(self):
+        out = sf.voice_revision(self.srs, b"voice-bytes", provider=self.p)
+        self.assertIn("Mock transcript", out["heard"])
+        self.assertIn("verdict", out)
+
+    def test_cheat_sheet(self):
+        out = sf.cheat_sheet("optics", "lens formula notes", provider=self.p)
+        self.assertEqual(len(out["bullets"]), 5)
+
+    def test_panic_mode_orders_by_risk(self):
+        diary = sf.MistakeDiary(_store())
+        diary.add("thermo", "Q", "A", "B")
+        self.srs.add("optics", "Q2", "x")
+        plan = sf.panic_mode(diary, self.srs, provider=self.p)
+        self.assertEqual(plan["topics"][0], "optics")  # 2.0 overdue beats 1.0 mistake
+        self.assertIn("script", plan)
+
+    def test_panic_mode_empty(self):
+        plan = sf.panic_mode(sf.MistakeDiary(_store()), sf.SRS(_store()), provider=self.p)
+        self.assertEqual(plan["topics"], [])
+        self.assertEqual(len(plan["steps"]), 1)
+
+    def test_registry_size(self):
+        self.assertGreaterEqual(len(sf.FEATURES), 16)
+
+
+if __name__ == "__main__":
+    unittest.main()
