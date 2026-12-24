@@ -13,7 +13,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel
 
-from . import agent, animate, builders, curriculum, dashboard, events, exam, insights, library, llm, review, sources, studio, teacher, tutor
+from . import agent, anki, animate, builders, curriculum, dashboard, events, exam, insights, library, llm, review, sources, studio, teacher, tutor
 
 import logging  # noqa: E402
 
@@ -408,6 +408,14 @@ async def make_studio(doc_id: int, r: StudioReq):
         return await studio.make(doc_id, r.kind, r.request)
     except llm.LLMError as e:
         raise HTTPException(502, str(e))
+
+
+@app.get("/api/anki/export")
+async def anki_export(doc_id: int | None = None):
+    out = await asyncio.to_thread(anki.export_apkg, doc_id)
+    if out.get("error"):
+        raise HTTPException(status_code=400, detail=out["error"])
+    return FileResponse(out["path"], filename=out["name"], media_type="application/zip")
 
 
 @app.get("/api/stats")

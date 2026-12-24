@@ -6,6 +6,7 @@ click==8.5.1
 fastapi==0.165.0
 flatbuffers==25.12.19
 fsrs==6.1.0
+genanki==0.13.1
 h11==0.16.0
 httpcore==1.0.9
 httptools==0.9.0
