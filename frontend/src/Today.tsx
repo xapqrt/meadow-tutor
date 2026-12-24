@@ -6,6 +6,7 @@ import { Garden } from './Garden'
 import { T } from './copy'
 import { GoalPanel } from './Widgets'
 import { Md } from './Md'
+import { SarvamPhotoQuiz } from "./SarvamPhotoQuiz"
 import type { Goal } from './types'
 
 export type TodayData = {
@@ -135,6 +136,7 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
             <span className="pt"><b>{busy ? 'Adding…' : T.newChapter}</b><span>{T.newChapterHint}</span></span>
           </button>
           <input ref={input} type="file" accept="application/pdf" multiple hidden onChange={(e) => upload(e.target.files)} />
+          <SarvamPhotoQuiz />
 
           <h2>Weak spots</h2>
           {!data.weak.length && !data.shaky.length && <p className="muted small">Nothing yet. As you learn, the ideas you trip on collect here with a one-tap fix.</p>}
