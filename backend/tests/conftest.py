@@ -101,7 +101,15 @@ def _seed_fresh_clone():
     con.close()
 
 
-if not _real_db.exists():  # fresh clone: initialize every module's schema in the temp database
+_needs_seed = not _real_db.exists()
+if _real_db.exists():  # a real but empty database (fresh first boot) needs the seed too
+    try:
+        _c = sqlite3.connect(_db)
+        _needs_seed = _c.execute("SELECT COUNT(*) FROM documents").fetchone()[0] == 0
+        _c.close()
+    except Exception:
+        _needs_seed = True
+if _needs_seed:  # fresh clone or empty database: initialize every module's schema in the temp database
     from app import exam, insights, profile, review, sources, style  # noqa: E402,F401
     for m in (tutor, teacher, agent, curriculum, sources, ledger, exam, profile, style, review, insights):
         try:
