@@ -1,0 +1,342 @@
+"""Meadow Tutor's Sarvam feature layer: every studying feature mapped to its Sarvam product.
+
+The Dec 25 mandate names nine core features and asks for more, built creative and scored
+harsh. Each feature here is a small, testable unit against the provider in sarvam.py:
+keyless where the logic is pure, mock-driven where Sarvam thinks, and live the moment
+SARVAM_API_KEY lands. Nothing here talks to the network in mock mode.
+
+Feature -> product map (the mandate's five):
+    voice revision        Saaras STT + sarvam-105b + Bulbul TTS
+    photo-of-notes->quiz  Document AI/Vision + sarvam-105b
+    Hinglish ELI5         sarvam-105b + Mayura translate
+    spaced repetition     pure logic (keyless) + Bulbul for audio prompts
+    step-by-step doubts   sarvam-105b (+ Saaras when the doubt is spoken)
+    JEE exam mode         pure logic (keyless); 105b generates the bank
+    teach-back mode       Saaras STT + sarvam-105b grading
+    mistake diary         pure logic (keyless); 105b writes the narrative
+    daily 5-min audio     Bulbul TTS over the SRS due queue
+"""
+
+from __future__ import annotations
+
+import json
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+from . import sarvam
+from .sarvam import get_provider
+
+
+# --- the feature registry -----------------------------------------------------------
+
+FEATURES = {
+    "voice_revision":        {"products": ["saaras:v4", "sarvam-105b", "bulbul:v4-flash"], "keyless": "mock"},
+    "notes_to_quiz":         {"products": ["sarvam-vision-v1", "sarvam-105b"],              "keyless": "mock"},
+    "eli5_hinglish":         {"products": ["sarvam-105b", "mayura:v1"],                     "keyless": "mock"},
+    "spaced_repetition":     {"products": [],                                               "keyless": "full"},
+    "doubt_solver":          {"products": ["sarvam-105b"],                                  "keyless": "mock"},
+    "jee_exam_mode":         {"products": [],                                               "keyless": "full"},
+    "teach_back":            {"products": ["saaras:v4", "sarvam-105b"],                     "keyless": "mock"},
+    "mistake_diary":         {"products": [],                                               "keyless": "full"},
+    "daily_audio_revision":  {"products": ["bulbul:v4-flash", "sarvam-105b"],               "keyless": "mock"},
+    # creative set, harsh-scored Dec 25 (see docs/sarvam-plan.md):
+    "mistake_heatmap":       {"products": [],                                               "keyless": "full"},
+    "exam_countdown":        {"products": [],                                               "keyless": "full"},
+    "cheat_sheet":           {"products": ["sarvam-105b"],                                  "keyless": "mock"},
+    "panic_mode":            {"products": ["sarvam-105b", "bulbul:v4-flash"],               "keyless": "mock"},
+    "marking_scheme_sim":    {"products": ["sarvam-105b"],                                  "keyless": "mock"},
+    "audio_flashcards":      {"products": ["bulbul:v4-flash"],                              "keyless": "mock"},
+    "explanation_ladder":    {"products": ["sarvam-105b", "mayura:v1"],                     "keyless": "mock"},
+}
+
+
+def product_map():
+    """The mandate's explicit mapping, one row per feature, for the README and the API."""
+    return {name: spec["products"] for name, spec in FEATURES.items()}
+
+
+# --- tiny JSON store (the keyless backbone) ------------------------------------------
+
+class Store:
+    """A JSON file that survives restarts. Mistake diary, SRS cards and exam logs live here."""
+
+    def __init__(self, path):
+        self.path = Path(path)
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        if not self.path.exists():
+            self.path.write_text("{}")
+
+    def read(self):
+        return json.loads(self.path.read_text() or "{}")
+
+    def write(self, data):
+        self.path.write_text(json.dumps(data, ensure_ascii=False, indent=1))
+
+
+def _now():
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+# --- spaced repetition (SM-2 lite, fully keyless) ------------------------------------
+
+SRS_RATINGS = {"again": 0, "hard": 1, "good": 2, "easy": 3}
+
+
+class SRS:
+    """SM-2 style scheduler over the store. A card is (topic, question) with ease/interval."""
+
+    def __init__(self, store):
+        self.store = store
+        if "cards" not in self.store.read():
+            self.store.write({"cards": {}})
+
+    def add(self, topic, question, answer):
+        cards = self.store.read()["cards"]
+        key = "%s::%s" % (topic, question)
+        cards[key] = {"topic": topic, "question": question, "answer": answer,
+                      "ease": 2.5, "interval_days": 0, "reps": 0,
+                      "due": _now(), "history": []}
+        self.store.write({"cards": cards})
+        return key
+
+    def due(self, now=None):
+        now = now or _now()
+        cards = self.store.read()["cards"]
+        return [k for k, c in cards.items() if c["due"] <= now]
+
+    def all_cards(self):
+        return self.store.read()["cards"]
+
+    def schedule(self, key, rating):
+        """rating: again|hard|good|easy. Returns the card's new due time."""
+        if rating not in SRS_RATINGS:
+            raise ValueError("rating must be one of %s" % sorted(SRS_RATINGS))
+        import datetime as dt
+        data = self.store.read()
+        card = data["cards"][key]
+        q = SRS_RATINGS[rating]
+        if q < 2:
+            card["interval_days"] = 0 if q == 0 else max(1, int(card["interval_days"] * 0.6))
+            card["ease"] = max(1.3, card["ease"] - 0.2)
+        else:
+            card["reps"] += 1
+            if card["reps"] == 1:
+                card["interval_days"] = 1
+            elif card["reps"] == 2:
+                card["interval_days"] = 6
+            else:
+                card["interval_days"] = round(card["interval_days"] * card["ease"])
+            if q == 3:
+                card["ease"] = round(card["ease"] + 0.1, 2)
+        card["history"].append({"at": _now(), "rating": rating})
+        card["due"] = (dt.datetime.now(timezone.utc) + dt.timedelta(days=card["interval_days"])).isoformat(timespec="seconds")
+        self.store.write(data)
+        return card["due"]
+
+
+# --- mistake diary (keyless) ---------------------------------------------------------
+
+class MistakeDiary:
+    def __init__(self, store):
+        self.store = store
+        if "mistakes" not in self.store.read():
+            self.store.write({"mistakes": []})
+
+    def add(self, topic, question, my_answer, correct_answer, note=""):
+        data = self.store.read()
+        row = {"ts": _now(), "topic": topic, "question": question,
+               "my": my_answer, "correct": correct_answer, "note": note}
+        data["mistakes"].append(row)
+        self.store.write(data)
+        return len(data["mistakes"])
+
+    def entries(self, topic=None):
+        rows = self.store.read()["mistakes"]
+        return rows if topic is None else [r for r in rows if r["topic"] == topic]
+
+    def analyze(self, provider=None):
+        """Keyless counts by topic; a 105b narrative is added when a provider is given."""
+        rows = self.entries()
+        by_topic = {}
+        for r in rows:
+            by_topic[r["topic"]] = by_topic.get(r["topic"], 0) + 1
+        worst = sorted(by_topic.items(), key=lambda kv: -kv[1])
+        out = {"total": len(rows), "by_topic": by_topic, "worst": [t for t, _ in worst]}
+        if provider is not None and rows:
+            reply = provider.chat([{"role": "user", "content":
+                                    "Write a kind Hinglish note on these mistakes: %s" % json.dumps(rows[-10:])}])
+            out["narrative"] = reply
+        return out
+
+
+# --- mistake heat map (creative, keyless) --------------------------------------------
+
+def build_heatmap(diary, srs, overdue_penalty=2.0):
+    """Topic risk = mistakes in the diary + overdue SRS cards, so revision goes where it hurts."""
+    mistakes = diary.analyze()["by_topic"]
+    overdue = {}
+    for key in srs.due():
+        topic = srs.all_cards()[key]["topic"]
+        overdue[topic] = overdue.get(topic, 0) + 1
+    topics = sorted(set(mistakes) | set(overdue))
+    return {t: round(mistakes.get(t, 0) + overdue_penalty * overdue.get(t, 0), 1) for t in topics}
+
+
+# --- exam countdown (creative, keyless) ----------------------------------------------
+
+def exam_countdown(store, target_date, exam_name="JEE"):
+    data = store.read()
+    data.setdefault("targets", {})[exam_name] = {"date": target_date}
+    store.write(data)
+    try:
+        target = datetime.fromisoformat(target_date)
+    except ValueError as ex:
+        raise ValueError("target_date must be ISO, e.g. 2027-05-23") from ex
+    if target.tzinfo is None:
+        target = target.replace(tzinfo=timezone.utc)  # a bare date counts as UTC midnight
+    days = (target - datetime.now(timezone.utc)).days
+    return {"exam": exam_name, "days_left": days}
+
+
+# --- JEE exam mode (keyless runner) --------------------------------------------------
+
+def run_exam(questions, answers, minutes=180, store=None, name="mock-exam"):
+    """Time-boxed objective exam. questions: [{id, options, answer_index}], answers: {id: index}."""
+    started = time.time()
+    score = 0
+    detail = []
+    for q in questions:
+        given = answers.get(q["id"])
+        right = given is not None and given == q["answer_index"]
+        score += 1 if right else 0
+        detail.append({"id": q["id"], "given": given, "right": right})
+    result = {"name": name, "score": score, "of": len(questions),
+              "seconds_used": round(time.time() - started, 2), "detail": detail}
+    if store is not None:
+        data = store.read()
+        data.setdefault("exams", []).append(result)
+        store.write(data)
+    return result
+
+
+# --- Sarvam-backed features (mock now, live on the key) ------------------------------
+
+def eli5(topic, target_lang=None, provider=None):
+    """Hinglish ELI5 via 105b; Mayura bridges when the answer should land in another Indic tongue."""
+    p = provider or get_provider()
+    reply = p.chat([{"role": "user", "content": "eli5 %s in Hinglish, warm teacher tone" % topic}])
+    if target_lang:
+        reply = p.translate(reply, "en-IN", target_lang)["text"]
+    return {"topic": topic, "text": reply}
+
+
+def explanation_ladder(topic, provider=None):
+    """Creative: ELI5 -> ELI15 -> JEE-level, one topic climbed in three steps."""
+    p = provider or get_provider()
+    steps = {}
+    for level, ask in (("eli5", "explain %s like I am 5, Hinglish"),
+                       ("eli15", "explain %s like I am 15, Hinglish"),
+                       ("jee", "explain %s at full JEE rigour, Hinglish")):
+        steps[level] = p.chat([{"role": "user", "content": ask % topic}])
+    return {"topic": topic, "ladder": steps}
+
+
+def notes_to_quiz(image_bytes, provider=None):
+    """Photo of notes -> Document AI reads it -> 105b writes the quiz."""
+    p = provider or get_provider()
+    parsed = p.parse_document(image_bytes)
+    quiz = p.chat_json([{"role": "user",
+                         "content": "quiz from these notes, 2 questions, JSON: %s" % parsed["text"]}])
+    return {"notes_text": parsed["text"], "quiz": quiz}
+
+
+def doubt_solver(question, provider=None):
+    p = provider or get_provider()
+    return p.chat_json([{"role": "user", "content": "step by step solve this doubt: %s" % question}])
+
+
+def generate_question_bank(topic, n=5, provider=None):
+    p = provider or get_provider()
+    out = p.chat_json([{"role": "user", "content": "quiz bank on %s with %d questions JSON" % (topic, n)}])
+    return out.get("questions", [])
+
+
+def grade_with_marking_scheme(question, student_answer, max_marks=4, provider=None):
+    """Creative: the examiner's eye. Marks split like a real marking scheme."""
+    p = provider or get_provider()
+    return p.chat_json([{"role": "user",
+                         "content": "grade with marking scheme out of %d: %s | answer: %s"
+                                    % (max_marks, question, student_answer)}])
+
+
+def teach_back(topic, transcript_or_text, audio=None, provider=None):
+    """Student explains; Saaras hears (if audio), 105b grades coverage and names the gaps."""
+    p = provider or get_provider()
+    text = transcript_or_text
+    if audio is not None:
+        text = p.transcribe(audio)["text"]
+    grade = p.chat_json([{"role": "user",
+                          "content": "grade this teach-back on %s, JSON: %s" % (topic, text)}])
+    return {"transcript": text, "grade": grade}
+
+
+def daily_audio_revision(srs, provider=None):
+    """The daily 5-minute revision: due cards -> script -> Bulbul audio."""
+    p = provider or get_provider()
+    due_keys = srs.due()[:5]
+    cards = [srs.all_cards()[k] for k in due_keys]
+    lines = _script_lines(cards, p) if cards else ["Aaj kuch due nahi, kal ke liye taiyaar raho."]
+    audio = p.speak(" ".join(lines))
+    return {"lines": lines, "audio": audio, "cards": [c["question"] for c in cards]}
+
+
+def _script_lines(due_cards, provider):
+    reply = provider.chat_json([{"role": "user",
+                                 "content": "script for a 5 minute audio revision, JSON: %s"
+                                            % json.dumps([c["question"] for c in due_cards])}])
+    return reply.get("lines", [])
+
+
+def audio_flashcards(srs, provider=None):
+    """Creative: every card as one TTS prompt for the commute."""
+    p = provider or get_provider()
+    return [{"key": key, "audio": p.speak("Sawaal: %s" % card["question"])}
+            for key, card in srs.all_cards().items()]
+
+
+def voice_revision(srs, audio, provider=None):
+    """Voice in (Saaras), brain checks it against the due card, voice out (Bulbul)."""
+    p = provider or get_provider()
+    heard = p.transcribe(audio)["text"]
+    due_keys = srs.due()[:1]
+    card = srs.all_cards()[due_keys[0]] if due_keys else {"question": "mock card", "answer": "mock answer"}
+    verdict = p.chat_json([{"role": "user",
+                            "content": "did the student answer right? JSON. card: %s | heard: %s"
+                                       % (card["question"], heard)}])
+    spoken = p.speak(str(verdict))
+    return {"heard": heard, "card": card, "verdict": verdict, "spoken": spoken}
+
+
+def cheat_sheet(topic, notes_text, provider=None):
+    p = provider or get_provider()
+    return p.chat_json([{"role": "user",
+                         "content": "cheat sheet for %s from: %s" % (topic, notes_text[:4000])}])
+
+
+def panic_mode(diary, srs, minutes=10, provider=None):
+    """Creative: the night-before button. Worst topics first, one line each, then out."""
+    p = provider or get_provider()
+    heat = build_heatmap(diary, srs)
+    order = sorted(heat.items(), key=lambda kv: -kv[1])[:3]
+    plan = {"minutes": minutes, "topics": [t for t, _ in order], "steps": []}
+    for i, (topic, risk) in enumerate(order):
+        plan["steps"].append({"n": i + 1, "topic": topic, "risk": risk,
+                              "line": "%s pe 3 minute: sabse badi galti dohrao." % topic})
+    if not plan["topics"]:
+        plan["steps"].append({"n": 1, "topic": "general", "risk": 0,
+                              "line": "Kuch urgent nahi: ek chhota recap kar lo."})
+    plan["script"] = p.chat_json([{"role": "user",
+                                   "content": "script a %d minute panic revision audio, JSON: %s"
+                                              % (minutes, json.dumps(plan["topics"]))}])
+    return plan
