@@ -23,6 +23,7 @@ export const T = {
   loadingDesk: 'Loading your desk…',
   dueLine: (n: number) => (n ? `${n} idea${n > 1 ? 's' : ''} due for review` : 'Nothing due for review'),
   reviewNow: (n: number) => `Review now · ${n}`,
+  exportDeck: 'Export to Anki',
   pickChapter: 'Your chapters',
   newChapter: 'New chapter',
   newChapterHint: 'Drop a module, CTS or solutions PDF. It is sorted by subject and chapter for you.',

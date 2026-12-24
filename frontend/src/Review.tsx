@@ -71,6 +71,7 @@ export function Review({ onExit, onDiscuss }: { onExit: () => void; onDiscuss: (
           {total > 0 && <span className="spring" style={{ '--p': `${(done / total) * 360}deg` } as React.CSSProperties} />}
           <span className="muted">{done ? `${done} done · ` : ''}{card && !card.done ? `${card.remaining} due` : ''}</span>
         </span>
+        <a className="btn" href="/api/anki/export" download title="Take your cards into Anki">{T.exportDeck}</a>
       </header>
       {err && <p className="note">{err} <button className="link" onClick={() => (res || !card ? next(card && !card.done ? card.doc_id : null) : check())}>Try again</button></p>}
       {busy === 'next' && !card && <div className="rv-card skeleton"><p className="muted">Writing you a fresh question…</p></div>}
