@@ -1933,3 +1933,11 @@ body.sheetfull .pane.right { backdrop-filter: none !important; -webkit-backdrop-
 .mistan-log { display: flex; flex-direction: column; gap: 6px; }
 .mistan-two { display: flex; gap: 6px; }
 .mistan-two .cheat-input { flex: 1; min-width: 0; }
+
+/* grade card */
+.sgrade { display: flex; flex-direction: column; gap: 8px; }
+.sgrade-row { display: flex; gap: 6px; align-items: center; }
+.sgrade-max { width: 84px; }
+.sgrade-score { margin: 2px 0 0; font-size: 16px; font-weight: 700; color: #1A160E; }
+.sgrade-gaps { margin: 4px 0 0; padding-left: 18px; color: #6B6455; font-size: 13px; display: flex; flex-direction: column; gap: 2px; }
+.sgrade-note { margin: 4px 0 0; color: #6B6455; font-size: 13px; font-style: italic; }

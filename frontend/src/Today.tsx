@@ -20,6 +20,7 @@ import { SarvamTeachBack } from "./SarvamTeachBack"
 import { SarvamHeatmap } from "./SarvamHeatmap"
 import { SarvamDoubt } from "./SarvamDoubt"
 import { SarvamMistakes } from "./SarvamMistakes"
+import { SarvamGrade } from "./SarvamGrade"
 import type { Goal } from './types'
 
 export type TodayData = {
@@ -163,6 +164,7 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
           <SarvamHeatmap />
           <SarvamDoubt />
           <SarvamMistakes />
+          <SarvamGrade />
 
           <h2>Weak spots</h2>
           {!data.weak.length && !data.shaky.length && <p className="muted small">Nothing yet. As you learn, the ideas you trip on collect here with a one-tap fix.</p>}
