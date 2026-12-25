@@ -269,3 +269,9 @@ def build_deck(body: DeckBody):
         _srs().add(body.topic.strip(), card["question"], card["answer"])
     return {"topic": body.topic.strip(), "added": len(built["cards"]),
             "due": len(_srs().due()), "cards": built["cards"]}
+
+
+@router.get("/review/due")
+def review_due():
+    srs = _srs()
+    return {"count": len(srs.due()), "cards": sf.due_cards(srs)}

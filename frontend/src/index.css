@@ -1888,3 +1888,12 @@ body.sheetfull .pane.right { backdrop-filter: none !important; -webkit-backdrop-
 .fdeck-cards { display: flex; flex-direction: column; gap: 4px; }
 .fdeck-card { border: 1px solid #E7E1D6; border-radius: 8px; padding: 6px 10px; font-size: 13px; color: #1A160E; background: #FFFFFF; cursor: pointer; text-align: left; }
 .fdeck-ans { color: #6B6455; margin-top: 2px; }
+
+.freview { display: flex; flex-direction: column; gap: 6px; }
+.freview-head { display: flex; align-items: center; gap: 8px; }
+.freview-label { font-weight: 600; color: #1A160E; }
+.freview-count { color: #6B6455; font-size: 13px; }
+.freview-card { border: 1px solid #E7E1D6; border-radius: 8px; padding: 10px 12px; font-size: 14px; color: #1A160E; background: #FFFFFF; cursor: pointer; text-align: left; display: flex; flex-direction: column; gap: 6px; }
+.freview-ans { color: #6B6455; }
+.freview-grades { display: flex; gap: 6px; }
+.freview-tally { color: #6B6455; font-size: 13px; }

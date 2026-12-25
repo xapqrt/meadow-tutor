@@ -454,3 +454,19 @@ def deck_build(topic, count=10, provider=None):
         if isinstance(q, str) and q and isinstance(a, str) and a:
             cards.append({"question": q, "answer": a})
     return {"topic": topic, "cards": cards[:count]}
+
+
+def due_cards(srs):
+    """Review session (Dec 25 11:40 fire): the due flashcards with their
+    answers, ready to flip and grade on the desk; grading goes through
+    POST /api/sarvam/review into the SM-2 schedule. Keyless in mock."""
+    out = []
+    all_cards = srs.all_cards()
+    for key in srs.due():
+        c = all_cards.get(key)
+        if not isinstance(c, dict):
+            continue
+        out.append({"key": key, "topic": str(c.get("topic", "")),
+                    "question": str(c.get("question", "")),
+                    "answer": str(c.get("answer", ""))})
+    return out
