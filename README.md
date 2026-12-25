@@ -254,6 +254,12 @@ cd frontend && npm run build                         # the server serves fronten
 
 </details>
 
+## Keyboard shortcuts
+
+On the Today desk: `r` starts a review when something is due, `n` opens the new-chapter upload, and `e` starts a timed test when a question bank has content. The shortcuts stay quiet while you type in an input or hold a modifier. Keyboard focus is visible on buttons, chapter cards and sidebar entries (focus-visible outlines).
+
+A fresh account gets pointed, not blank stares: the due line, shelf and chapters sidebar each say what to do next until there is content.
+
 ## Credits and licences
 
 The code is under the [MIT licence](LICENSE). The voice models and word lists keep their own licences:
