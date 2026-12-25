@@ -255,3 +255,17 @@ def teach_back(body: TeachBackBody):
 @router.post("/speed-round")
 def speed_round(body: SpeedBody):
     return sf.speed_round(body.topic, body.count)
+
+
+class DeckBody(BaseModel):
+    topic: str
+    count: int = 10
+
+
+@router.post("/deck-build")
+def build_deck(body: DeckBody):
+    built = sf.deck_build(body.topic.strip(), count=max(1, min(body.count, 30)))
+    for card in built["cards"]:
+        _srs().add(body.topic.strip(), card["question"], card["answer"])
+    return {"topic": body.topic.strip(), "added": len(built["cards"]),
+            "due": len(_srs().due()), "cards": built["cards"]}

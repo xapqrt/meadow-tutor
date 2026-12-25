@@ -164,6 +164,14 @@ class MockSarvam(BaseSarvam):
                     "Mock point %d: name the common mistake to avoid." % (b % 6 + 4),
                 ]
             })
+        if "flashcard" in kind or "study cards" in kind:
+            return json.dumps({
+                "cards": [
+                    {"front": "Mock card %d: state the core definition in one line." % (a % 7 + 1),
+                     "back": "Mock answer %d: the definition, then one worked example." % (i + 1)}
+                    for i in range(6)
+                ]
+            })
         return "Mock reply (%s): %s" % (seed[:8], kind[:60] or "prompt")
 
     def transcribe(self, audio: bytes, language_code=None):

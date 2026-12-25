@@ -435,3 +435,22 @@ def speed_round(topic, count=12, provider=None):
             continue
         qs.append(q)
     return {"topic": topic, "questions": qs[:count]}
+
+
+def deck_build(topic, count=10, provider=None):
+    """Deck builder (Dec 25 11:20 fire): one tap turns a chapter into a
+    flashcard deck; every card lands in the SRS store so the existing
+    review schedule takes over from there. Keyless in mock."""
+    p = provider or get_provider()
+    out = p.chat_json([{"role": "user",
+        "content": "flashcard deck: %d study cards on %s, JSON cards each with front, back" % (count, topic)}])
+    body = out if isinstance(out, dict) else {}
+    cards = []
+    for c in body.get("cards") or []:
+        if not isinstance(c, dict):
+            continue
+        q = c.get("question", c.get("front"))
+        a = c.get("answer", c.get("back"))
+        if isinstance(q, str) and q and isinstance(a, str) and a:
+            cards.append({"question": q, "answer": a})
+    return {"topic": topic, "cards": cards[:count]}

@@ -1882,3 +1882,9 @@ body.sheetfull .pane.right { backdrop-filter: none !important; -webkit-backdrop-
 .sround-q { font-weight: 600; color: #1A160E; font-size: 15px; }
 .sround-opts { display: flex; flex-direction: column; gap: 6px; }
 .sround-result { display: flex; flex-direction: column; gap: 4px; }
+
+.fdeck { display: flex; flex-direction: column; gap: 6px; }
+.fdeck-head { display: flex; align-items: center; gap: 8px; }
+.fdeck-cards { display: flex; flex-direction: column; gap: 4px; }
+.fdeck-card { border: 1px solid #E7E1D6; border-radius: 8px; padding: 6px 10px; font-size: 13px; color: #1A160E; background: #FFFFFF; cursor: pointer; text-align: left; }
+.fdeck-ans { color: #6B6455; margin-top: 2px; }
