@@ -1941,3 +1941,12 @@ body.sheetfull .pane.right { backdrop-filter: none !important; -webkit-backdrop-
 .sgrade-score { margin: 2px 0 0; font-size: 16px; font-weight: 700; color: #1A160E; }
 .sgrade-gaps { margin: 4px 0 0; padding-left: 18px; color: #6B6455; font-size: 13px; display: flex; flex-direction: column; gap: 2px; }
 .sgrade-note { margin: 4px 0 0; color: #6B6455; font-size: 13px; font-style: italic; }
+
+/* exam card */
+.sexam { display: flex; flex-direction: column; gap: 8px; }
+.sexam-clock { font-variant-numeric: tabular-nums; font-weight: 700; color: #1A160E; font-size: 15px; }
+.sexam-q p { margin: 0 0 4px; color: #1A160E; font-size: 13px; font-weight: 600; }
+.sexam-opt { display: flex; gap: 6px; align-items: center; padding: 4px 8px; border: 1px solid #e5e1d8; border-radius: 8px; margin: 3px 0; font-size: 12.5px; color: #6B6455; cursor: pointer; }
+.sexam-opt.picked { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.sexam-score { margin: 0; color: #1A160E; font-size: 14px; }
+.sexam-detail { margin: 4px 0 0; padding-left: 18px; color: #6B6455; font-size: 12.5px; display: flex; flex-direction: column; gap: 2px; }

@@ -2,7 +2,7 @@ import { useState } from "react"
 import { ClipboardCheck, Loader2 } from "lucide-react"
 
 /** Grade card: write your answer, get marked the way an examiner marks, out of max marks. Keyless (mock provider). */
-export type Grade = { marks: number; coverage: number; gaps: string[]; note: string }
+export type Grade = { marks: number; coverage: number | null; gaps: string[]; note: string }
 
 export function normalizeGrade(data: unknown, maxMarks = 4): Grade | null {
   if (!data || typeof data !== "object") return null
