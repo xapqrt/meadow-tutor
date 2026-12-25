@@ -127,6 +127,7 @@ export function Sidebar({ docs, docId, chapterName, nb, onHome, onUploaded, onSh
         {!current && (
           <>
             <h5>Chapters</h5>
+            {chapters.length === 0 && <p className="empty">No chapters yet. Drop a PDF anywhere on this panel to start.</p>}
             {chapters.map((c) => (
               <button key={c.id} className="entry" onClick={() => onOpenChapter(c.id)}>
                 <span className="dot" style={{ background: SUBJECT_ACCENT[c.subject ?? ''] ?? 'var(--line-strong)' }} />

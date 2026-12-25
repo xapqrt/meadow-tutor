@@ -21,7 +21,7 @@ export const T = {
   desk: 'Study desk',
   hello: () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening' },
   loadingDesk: 'Loading your desk…',
-  dueLine: (n: number) => (n ? `${n} idea${n > 1 ? 's' : ''} due for review` : 'Nothing due for review'),
+  dueLine: (n: number) => (n ? `${n} idea${n > 1 ? 's' : ''} due for review` : 'Nothing due for review Â· add a PDF or ask for a quiz to get going'),
   reviewNow: (n: number) => `Review now · ${n}`,
   exportDeck: 'Export to Anki',
   pickChapter: 'Your chapters',

@@ -137,6 +137,7 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
       <div className="tgrid">
         <section className="tcol">
           <h2>Your chapters</h2>
+          {data.chapters.length === 0 && <p className="empty">Your shelf is empty. Drop a PDF below to build your first chapter.</p>}
           {data.chapters.map((c, i) => (
             <motion.button key={c.id} className="plan" onClick={() => onOpen(c.id)} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04, duration: 0.25 }}>
               <span className="ring" style={{ '--p': c.map_total ? (c.map_mastered / c.map_total) * 100 : 0 } as React.CSSProperties}><i>{c.map_total ? `${c.map_mastered}/${c.map_total}` : '–'}</i></span>
