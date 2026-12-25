@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { motion } from 'motion/react'
 import { ArrowRight, Clock, Flame, Gauge, Mail, Plus, Repeat, Route, Target, Timer, TriangleAlert, Trophy, X } from 'lucide-react'
 import { api, type Insights, type OvernightSession, type SessionPlan } from './api'
@@ -6,28 +6,28 @@ import { Garden } from './Garden'
 import { T } from './copy'
 import { GoalPanel } from './Widgets'
 import { Md } from './Md'
-import { SarvamPhotoQuiz } from "./SarvamPhotoQuiz"
-import { SarvamLadder } from "./SarvamLadder"
-import { SarvamBrainDump } from "./SarvamBrainDump"
-import { SarvamFormulaDrill } from "./SarvamFormulaDrill"
-import { SarvamMythCheck } from "./SarvamMythCheck"
-import { SarvamSpeedRound } from "./SarvamSpeedRound"
-import { SarvamFlashcards } from "./SarvamFlashcards"
-import { SarvamReview } from "./SarvamReview"
-import { SarvamCheatSheet } from "./SarvamCheatSheet"
-import { SarvamPanic } from "./SarvamPanic"
-import { SarvamTeachBack } from "./SarvamTeachBack"
-import { SarvamHeatmap } from "./SarvamHeatmap"
-import { SarvamExam } from "./SarvamExam"
-import { SarvamCountdown } from "./SarvamCountdown"
-import { SarvamAudio } from "./SarvamAudio"
-import { SarvamAudioFlashcards } from "./SarvamAudioFlashcards"
-import { SarvamEli5 } from "./SarvamEli5"
-import { SarvamProductMap } from "./SarvamProductMap"
-import { SarvamDoubt } from "./SarvamDoubt"
-import { SarvamMistakes } from "./SarvamMistakes"
-import { SarvamGrade } from "./SarvamGrade"
-import { SarvamTopic3D } from "./SarvamTopic3D"
+const SarvamPhotoQuiz = lazy(() => import("./SarvamPhotoQuiz").then(m => ({ default: m.SarvamPhotoQuiz })))
+const SarvamLadder = lazy(() => import("./SarvamLadder").then(m => ({ default: m.SarvamLadder })))
+const SarvamBrainDump = lazy(() => import("./SarvamBrainDump").then(m => ({ default: m.SarvamBrainDump })))
+const SarvamFormulaDrill = lazy(() => import("./SarvamFormulaDrill").then(m => ({ default: m.SarvamFormulaDrill })))
+const SarvamMythCheck = lazy(() => import("./SarvamMythCheck").then(m => ({ default: m.SarvamMythCheck })))
+const SarvamSpeedRound = lazy(() => import("./SarvamSpeedRound").then(m => ({ default: m.SarvamSpeedRound })))
+const SarvamFlashcards = lazy(() => import("./SarvamFlashcards").then(m => ({ default: m.SarvamFlashcards })))
+const SarvamReview = lazy(() => import("./SarvamReview").then(m => ({ default: m.SarvamReview })))
+const SarvamCheatSheet = lazy(() => import("./SarvamCheatSheet").then(m => ({ default: m.SarvamCheatSheet })))
+const SarvamPanic = lazy(() => import("./SarvamPanic").then(m => ({ default: m.SarvamPanic })))
+const SarvamTeachBack = lazy(() => import("./SarvamTeachBack").then(m => ({ default: m.SarvamTeachBack })))
+const SarvamHeatmap = lazy(() => import("./SarvamHeatmap").then(m => ({ default: m.SarvamHeatmap })))
+const SarvamExam = lazy(() => import("./SarvamExam").then(m => ({ default: m.SarvamExam })))
+const SarvamCountdown = lazy(() => import("./SarvamCountdown").then(m => ({ default: m.SarvamCountdown })))
+const SarvamAudio = lazy(() => import("./SarvamAudio").then(m => ({ default: m.SarvamAudio })))
+const SarvamAudioFlashcards = lazy(() => import("./SarvamAudioFlashcards").then(m => ({ default: m.SarvamAudioFlashcards })))
+const SarvamEli5 = lazy(() => import("./SarvamEli5").then(m => ({ default: m.SarvamEli5 })))
+const SarvamProductMap = lazy(() => import("./SarvamProductMap").then(m => ({ default: m.SarvamProductMap })))
+const SarvamDoubt = lazy(() => import("./SarvamDoubt").then(m => ({ default: m.SarvamDoubt })))
+const SarvamMistakes = lazy(() => import("./SarvamMistakes").then(m => ({ default: m.SarvamMistakes })))
+const SarvamGrade = lazy(() => import("./SarvamGrade").then(m => ({ default: m.SarvamGrade })))
+const SarvamTopic3D = lazy(() => import("./SarvamTopic3D").then(m => ({ default: m.SarvamTopic3D })))
 import type { Goal } from './types'
 
 export type TodayData = {
@@ -158,6 +158,7 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
             <span className="pt"><b>{busy ? 'Adding…' : T.newChapter}</b><span>{T.newChapterHint}</span></span>
           </button>
           <input ref={input} type="file" accept="application/pdf" multiple hidden onChange={(e) => upload(e.target.files)} />
+          <Suspense fallback={null}>
           <SarvamPhotoQuiz />
           <SarvamLadder />
           <SarvamBrainDump />
@@ -180,6 +181,7 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
           <SarvamMistakes />
           <SarvamGrade />
           <SarvamTopic3D />
+          </Suspense>
 
           <h2>Weak spots</h2>
           {!data.weak.length && !data.shaky.length && <p className="muted small">Nothing yet. As you learn, the ideas you trip on collect here with a one-tap fix.</p>}
