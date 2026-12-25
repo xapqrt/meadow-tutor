@@ -1908,3 +1908,5 @@ body.sheetfull .pane.right { backdrop-filter: none !important; -webkit-backdrop-
 .panic { display: flex; flex-direction: column; gap: 6px; }
 .panic-mins { width: auto; min-height: 0; padding: 6px 10px; }
 .cheat-risk { font-weight: 400; color: #6B6455; font-size: 12px; margin-left: 6px; }
+
+.teachback { display: flex; flex-direction: column; gap: 6px; }
