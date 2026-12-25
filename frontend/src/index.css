@@ -1976,3 +1976,21 @@ body.sheetfull .pane.right { backdrop-filter: none !important; -webkit-backdrop-
 .pmap-rows li { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; }
 .pmap-feat { color: #2E2A24; font-weight: 500; }
 .pmap-models { color: #6B6455; font-size: 11.5px; text-align: right; }
+
+
+/* ================= v10: mobile polish (Today + cards below 768px) ================= */
+@media (max-width: 768px) {
+  .today { padding: 26px 18px 64px; }
+  .ed-strip { flex-wrap: wrap; gap: 10px; }
+  .nextblock { flex-wrap: wrap; }
+  .plan { padding: 12px 14px; gap: 12px; border-radius: 14px; }
+  .plan .ring { width: 42px; height: 42px; }
+  .plan .ring i { width: 34px; height: 34px; font-size: 10.5px; }
+  .pt b { font-size: 17px; }
+  .pmeta { flex-wrap: wrap; }
+  .weak { flex-wrap: wrap; }
+}
+@media (max-width: 480px) {
+  .tactions .btn { flex: 1 1 auto; justify-content: center; }
+  .nextblock .btn { width: 100%; justify-content: center; }
+}
