@@ -1950,3 +1950,7 @@ body.sheetfull .pane.right { backdrop-filter: none !important; -webkit-backdrop-
 .sexam-opt.picked { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); }
 .sexam-score { margin: 0; color: #1A160E; font-size: 14px; }
 .sexam-detail { margin: 4px 0 0; padding-left: 18px; color: #6B6455; font-size: 12.5px; display: flex; flex-direction: column; gap: 2px; }
+
+/* countdown card */
+.scd { display: flex; flex-direction: column; gap: 8px; }
+.scd-days { margin: 0; color: #1A160E; font-size: 13.5px; }
