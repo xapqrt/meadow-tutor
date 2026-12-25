@@ -7,6 +7,7 @@ import { T } from './copy'
 import { GoalPanel } from './Widgets'
 import { Md } from './Md'
 import { SarvamPhotoQuiz } from "./SarvamPhotoQuiz"
+import { SarvamLadder } from "./SarvamLadder"
 import type { Goal } from './types'
 
 export type TodayData = {
@@ -137,6 +138,7 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
           </button>
           <input ref={input} type="file" accept="application/pdf" multiple hidden onChange={(e) => upload(e.target.files)} />
           <SarvamPhotoQuiz />
+          <SarvamLadder />
 
           <h2>Weak spots</h2>
           {!data.weak.length && !data.shaky.length && <p className="muted small">Nothing yet. As you learn, the ideas you trip on collect here with a one-tap fix.</p>}

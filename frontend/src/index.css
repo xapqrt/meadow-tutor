@@ -1835,3 +1835,9 @@ body.sheetfull .pane.right { backdrop-filter: none !important; -webkit-backdrop-
 .photoquiz { margin-top: 10px; display: grid; gap: 8px; }
 .photoquiz-err { color: var(--bad); font-size: 12px; }
 .photoquiz-short { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 13px; display: grid; gap: 4px; }
+
+/* Sarvam explanation ladder card */
+.ladder-row { display: flex; gap: 6px; margin: 6px 0 2px; }
+.ladder-input { flex: 1; height: 26px; padding: 0 9px; border-radius: 99px; border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); background: var(--panel); color: var(--ink); font-size: 12.5px; }
+.ladder-input:focus { outline: none; border-color: var(--accent); }
+.ladder-steps { display: flex; flex-direction: column; gap: 2px; }
