@@ -470,3 +470,29 @@ def due_cards(srs):
                     "question": str(c.get("question", "")),
                     "answer": str(c.get("answer", ""))})
     return out
+
+
+def cheat_sheet_build(topic, notes_text="", provider=None):
+    """Cheat sheet card (Dec 25 12:00 fire): one page of must-know points
+    and formulas for a chapter, built from optional notes; flat bullet+
+    formula replies reshape into sections. Keyless in mock."""
+    p = provider or get_provider()
+    out = p.chat_json([{"role": "user",
+                        "content": "cheat sheet for %s from: %s" % (topic, (notes_text or "")[:4000])}])
+    body = out if isinstance(out, dict) else {}
+    sections = []
+    for s in body.get("sections") or []:
+        if not isinstance(s, dict):
+            continue
+        title = s.get("title")
+        points = [pt for pt in (s.get("points") or []) if isinstance(pt, str) and pt]
+        if isinstance(title, str) and title and points:
+            sections.append({"title": title, "points": points})
+    if not sections:
+        bullets = [b for b in (body.get("bullets") or []) if isinstance(b, str) and b]
+        formulas = [f for f in (body.get("formulas") or []) if isinstance(f, str) and f]
+        if bullets:
+            sections.append({"title": "Must know", "points": bullets})
+        if formulas:
+            sections.append({"title": "Formulas", "points": formulas})
+    return {"topic": topic, "sections": sections}

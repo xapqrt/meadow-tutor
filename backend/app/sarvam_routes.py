@@ -239,7 +239,7 @@ def audio_flashcards():
 
 @router.post("/cheat-sheet")
 def cheat_sheet(body: CheatBody):
-    return sf.cheat_sheet(body.topic, body.notes_text)
+    return sf.cheat_sheet_build(body.topic, body.notes_text)
 
 
 @router.post("/panic")

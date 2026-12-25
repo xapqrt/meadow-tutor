@@ -1897,3 +1897,10 @@ body.sheetfull .pane.right { backdrop-filter: none !important; -webkit-backdrop-
 .freview-ans { color: #6B6455; }
 .freview-grades { display: flex; gap: 6px; }
 .freview-tally { color: #6B6455; font-size: 13px; }
+
+.cheat { display: flex; flex-direction: column; gap: 6px; }
+.cheat-head { display: flex; align-items: center; gap: 8px; }
+.cheat-notes { width: 100%; border: 1px solid #E7E1D6; border-radius: 8px; padding: 6px 10px; font-size: 13px; font-family: inherit; resize: vertical; min-height: 44px; background: #FFFFFF; color: #1A160E; box-sizing: border-box; }
+.cheat-sec { border: 1px solid #E7E1D6; border-radius: 8px; padding: 8px 10px; background: #FFFFFF; }
+.cheat-sec-title { font-weight: 600; color: #1A160E; font-size: 13px; }
+.cheat-sec ul { margin: 4px 0 0; padding-left: 18px; color: #6B6455; font-size: 13px; display: flex; flex-direction: column; gap: 2px; }
