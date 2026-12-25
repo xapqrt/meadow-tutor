@@ -124,7 +124,7 @@ def test_notes_quiz_empty_400(client):
 
 def test_cheat_sheet_and_panic_and_teach_back(client):
     r = client.post("/api/sarvam/cheat-sheet", json={"topic": "t", "notes_text": "n"})
-    assert r.status_code == 200 and r.json()["bullets"]
+    assert r.status_code == 200 and r.json()["sections"]
     r = client.post("/api/sarvam/panic", json={"minutes": 10})
     assert r.status_code == 200 and r.json()["steps"]
     r = client.post("/api/sarvam/teach-back", json={"topic": "t", "transcript_or_text": "tt"})
