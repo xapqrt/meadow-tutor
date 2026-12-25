@@ -9,6 +9,7 @@ import { Md } from './Md'
 import { SarvamPhotoQuiz } from "./SarvamPhotoQuiz"
 import { SarvamLadder } from "./SarvamLadder"
 import { SarvamBrainDump } from "./SarvamBrainDump"
+import { SarvamFormulaDrill } from "./SarvamFormulaDrill"
 import type { Goal } from './types'
 
 export type TodayData = {
@@ -141,6 +142,7 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
           <SarvamPhotoQuiz />
           <SarvamLadder />
           <SarvamBrainDump />
+          <SarvamFormulaDrill />
 
           <h2>Weak spots</h2>
           {!data.weak.length && !data.shaky.length && <p className="muted small">Nothing yet. As you learn, the ideas you trip on collect here with a one-tap fix.</p>}

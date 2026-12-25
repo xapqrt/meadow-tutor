@@ -1850,3 +1850,11 @@ body.sheetfull .pane.right { backdrop-filter: none !important; -webkit-backdrop-
 .recall-score { font-weight: 600; color: #1A160E; }
 .recall-missing { color: #C2410C; font-size: 13px; }
 .recall-err { color: #C2410C; font-size: 13px; margin: 0; }
+.fdrill { display: flex; flex-direction: column; gap: 6px; }
+.fdrill-head { display: flex; align-items: center; gap: 8px; }
+.fdrill-topic { flex: 1; padding: 8px 10px; border: 1px solid #e5e1d8; border-radius: 10px; background: #fff; }
+.fdrill-result { display: flex; flex-direction: column; gap: 6px; }
+.fdrill-item { display: flex; align-items: center; gap: 8px; }
+.fdrill-formula { font-family: ui-monospace, monospace; font-size: 14px; color: #1A160E; min-width: 180px; }
+.fdrill-answer { width: 130px; padding: 6px 8px; border: 1px solid #e5e1d8; border-radius: 10px; background: #fff; font: inherit; }
+.fdrill-ok { color: #166534; font-size: 13px; font-weight: 600; }

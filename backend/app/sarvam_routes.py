@@ -53,6 +53,10 @@ class RecallBody(BaseModel):
     dump: str
 
 
+class DrillBody(BaseModel):
+    topic: str
+
+
 class QuestionBody(BaseModel):
     question: str
 
@@ -131,6 +135,11 @@ def ladder(body: TopicBody):
 @router.post("/recall")
 def recall(body: RecallBody):
     return sf.free_recall(body.topic, body.dump)
+
+
+@router.post("/formula-drill")
+def formula_drill(body: DrillBody):
+    return sf.formula_drill(body.topic)
 
 
 @router.post("/doubt")

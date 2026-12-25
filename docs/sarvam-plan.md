@@ -37,6 +37,7 @@ that code (nothing deleted).
 | WhatsApp daily digest | 6 / 1 / 5 / 5 / 6 | DEFERRED: external channel, per-item yes |
 | Peer battle mode | 7 / 3 / 4 / 7 / 7 | DEFERRED: needs two users |
 | Brain dump (free recall check) | 8 / 9 / 6 / 8 / 3 | BUILT (Dec 25 09:30 fire) |
+| Formula drill (fill-in-the-blank recall of exam formulas) | 7 / 9 / 6 / 8 / 2 | BUILT (Dec 25 09:40 fire) |
 | Handwriting neatness scorer | 5 / 4 / 6 / 6 / 6 | DEFERRED: thin wow for effort |
 
 Built set = everything keyless-feasible now; deferred list carries the reason.

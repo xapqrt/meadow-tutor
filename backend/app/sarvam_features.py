@@ -51,6 +51,7 @@ FEATURES = {
     "marking_scheme_sim":    {"products": ["sarvam-105b"],                                  "keyless": "mock"},
     "audio_flashcards":      {"products": ["bulbul:v4-flash"],                              "keyless": "mock"},
     "explanation_ladder":    {"products": ["sarvam-105b", "mayura:v1"],                     "keyless": "mock"},    "free_recall":           {"products": ["sarvam-105b"],                                  "keyless": "mock"},
+    "formula_drill":         {"products": ["sarvam-105b"],                                 "keyless": "mock"},
 }
 
 
@@ -268,6 +269,38 @@ def free_recall(topic, dump, provider=None):
     return {"topic": topic, "expected_points": [p for p in expected if isinstance(p, str)],
             "covered": covered, "missing": missing,
             "score": round(100 * len(covered) / total)}
+
+def blank_formula(f):
+    """Deterministic blank for the drill: hide the longest word-like token once."""
+    tokens = re.findall(r"[A-Za-z]+|\d+(?:\.\d+)?", f)
+    pick = ""
+    for t in tokens:
+        if len(t) > len(pick) and not t.isdigit():
+            pick = t
+    if len(pick) < 2:
+        return f, ""
+    return f.replace(pick, "____", 1), pick
+
+
+def formula_drill(topic, provider=None):
+    """Formula drill (Dec 25 09:40 fire): the provider lists the exam-important
+    formulas for a topic, local logic blanks one token per formula, you recall
+    the blanks. Keyless in mock; the same topic drills the same way every time."""
+    p = provider or get_provider()
+    sheet = p.chat_json([{"role": "user",
+        "content": "cheat sheet: the 5 most exam-important formulas for %s, JSON with a formulas array" % topic}])
+    raw = sheet.get("formulas", []) if isinstance(sheet, dict) else (sheet if isinstance(sheet, list) else [])
+    items = []
+    for f in raw:
+        if not isinstance(f, str) or len(f) < 3:
+            continue
+        blanked, answer = blank_formula(f)
+        if not answer:
+            continue
+        items.append({"formula": f, "blanked": blanked, "answer": answer,
+                      "hint": "starts with '" + answer[0] + "'"})
+    return {"topic": topic, "items": items}
+
 
 def notes_to_quiz(image_bytes, provider=None):
     """Photo of notes -> Document AI reads it -> 105b writes the quiz."""
