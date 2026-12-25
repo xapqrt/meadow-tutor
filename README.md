@@ -1,6 +1,6 @@
 # Meadow Tutor
 
-![The study desk and a lesson on the Stage](frontend/demo.gif)
+![The study desk, a lesson, mistakes, and review](frontend/demo.gif)
 
 A personal JEE tutor that runs on your Mac. You give it a chapter's PDFs (module, CTS sheets, solutions). It plans the chapter, teaches it one idea at a time on an interactive Stage, talks with you in English or Hinglish, checks your maths with SymPy, and schedules reviews so you keep what you learned.
 
