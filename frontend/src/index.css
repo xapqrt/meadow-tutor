@@ -1962,3 +1962,9 @@ body.sheetfull .pane.right { backdrop-filter: none !important; -webkit-backdrop-
 .saud-cards { margin: 0; color: #6B6455; font-size: 12px; font-style: italic; }
 .saud-row { display: flex; align-items: center; gap: 6px; }
 .chip.tiny { padding: 2px 6px; display: inline-flex; }
+
+/* eli5 card */
+.eli5 { display: flex; flex-direction: column; gap: 8px; }
+.eli5-row { display: flex; gap: 6px; }
+.eli5-input { flex: 1; border: 1px solid #E2DDD2; border-radius: 8px; padding: 6px 10px; font-size: 12.5px; background: #fff; color: #2E2A24; }
+.eli5-text { margin: 0; color: #6B6455; font-size: 12.5px; white-space: pre-wrap; }

@@ -1,0 +1,65 @@
+import { useState } from "react"
+import { Lightbulb, Loader2 } from "lucide-react"
+
+/** ELI5 card: one topic explained simply in Hinglish via /api/sarvam/eli5.
+ *  Keyless (mock provider) - the same card turns live on the Sarvam key. */
+export type Eli5Answer = { topic: string; text: string }
+
+/** Adapter between the /api/sarvam/eli5 JSON and the card. */
+export function normalizeEli5(data: unknown): Eli5Answer | null {
+  if (!data || typeof data !== "object") return null
+  const d = data as Record<string, unknown>
+  if (typeof d.text !== "string" || d.text.trim().length === 0) return null
+  return { topic: typeof d.topic === "string" ? d.topic : "", text: d.text }
+}
+
+export function SarvamEli5() {
+  const [topic, setTopic] = useState("")
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState("")
+  const [ans, setAns] = useState<Eli5Answer | null>(null)
+
+  async function go() {
+    const t = topic.trim()
+    if (!t || busy) return
+    setBusy(true); setErr(""); setAns(null)
+    try {
+      const res = await fetch("/api/sarvam/eli5", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ topic: t }),
+      })
+      if (!res.ok) throw new Error(res.statusText)
+      const n = normalizeEli5(await res.json())
+      if (!n) throw new Error("No explanation came back")
+      setAns(n)
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Could not explain that")
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="eli5">
+      <div className="cheat-head">
+        <Lightbulb size={16} />
+        <span className="cheat-sec-title">Explain it simple</span>
+      </div>
+      <div className="eli5-row">
+        <input
+          value={topic}
+          onChange={(e) => setTopic(e.target.value)}
+          onKeyDown={(e) => { if (e.key === "Enter") go() }}
+          placeholder="Any concept, explained like you are 5"
+          className="eli5-input"
+        />
+        <button onClick={go} disabled={busy || !topic.trim()} className="chip action">
+          {busy ? <Loader2 className="spin" size={14} /> : null} Explain
+        </button>
+      </div>
+      {ans ? <p className="eli5-text">{ans.text}</p> : null}
+      {err ? <p className="recall-err">{err}</p> : null}
+    </div>
+  )
+}
