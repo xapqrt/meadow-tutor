@@ -773,3 +773,14 @@ def test_first_clause_never_splits_inside_inline_maths():
     sp = voicelive.StreamingSentenceSplitter()
     out = sp.feed("Take the two points on the line at $(x_1, y_1)$ and $(x_2, y_2)$ then find the slope. ")
     assert len(out) == 1 and out[0]["text"].endswith("slope.")
+
+
+def test_hinglish_lexicon_hook():
+    assert voicelive.is_hinglish("yaar ye Kc wala formula samajh nahi aaya")
+    assert not voicelive.is_hinglish("what is the equilibrium constant")
+    msg = voicelive.teacher_message("ye theorem samajh nahi aaya")
+    assert "theorem" in msg and "samajh" not in msg
+    assert "I did not understand" in msg
+    assert voicelive.teacher_message("explain Le Chatelier principle") == "explain Le Chatelier principle"
+    prefixed = voicelive.teacher_message("ye theorem samajh nahi aaya", "SIG")
+    assert prefixed.startswith("SIG" + chr(10)) and "I did not understand" in prefixed

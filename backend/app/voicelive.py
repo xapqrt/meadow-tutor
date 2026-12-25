@@ -35,6 +35,7 @@ import websockets
 from fastapi import WebSocket, WebSocketDisconnect
 
 from . import fmt, library, llm, teacher
+from .hinglish import canonize as _lex_canonize, is_hinglish as _lex_is_hinglish
 
 log = logging.getLogger(__name__)
 
@@ -549,36 +550,19 @@ def _norm_word(w: str) -> str:
     return re.sub(r"^[^A-Za-z0-9']+|[^A-Za-z0-9'-]+$", "", w).lower()
 
 
-_HINGLISH_MARKERS = frozenset({
-    "yaar", "bhai", "hai", "hain", "nahi", "kya", "kyun", "kyu", "kaise", "kahan",
-    "mein", "main", "ye", "yeh", "woh", "wala", "wali", "wale", "samajh", "aaya",
-    "aata", "aur", "matlab", "achha", "accha", "theek", "thik", "haan", "batao",
-    "bata", "karna", "karte", "karo", "hota", "hoti", "hote", "sakta", "sakte",
-    "lekin", "agar", "phir", "fir", "thoda", "zyada", "bahut", "sawaal", "jawaab",
-    "kaunsa", "kaunsi", "kisko", "iska", "uska", "unki", "apna", "apni", "mera",
-    "meri", "tera", "teri", "mujhe", "tujhe", "hum", "tum", "aap", "chahiye",
-    "lagta", "raha", "rahi", "rahe", "gaya", "gayi", "gaye", "hua", "hui", "hue",
-    "kuch", "sab", "bas", "abhi", "yahan", "wahan", "kyuki", "kyunki", "isliye",
-    "dobara", "samjhao", "samjha", "dekho", "bolo", "suno", "bilkul", "shukriya",
-})
-_AMBIGUOUS_HINGLISH = frozenset({"aur", "hai", "main", "par", "bas", "kam", "fir", "hum"})
-
-
 def is_hinglish(text: str) -> bool:
-    """Detect whether text is code-mixed Hinglish (Devanagari or romanized Hindi markers)."""
-    if not text:
-        return False
-    if re.search(r"[\u0900-\u097F]", text):
-        return True
-    toks = re.findall(r"[A-Za-z']+", text.lower())
-    if not toks:
-        return False
-    hits = [t for t in toks if t in _HINGLISH_MARKERS]
-    if len(hits) >= 2:
-        return True
-    if len(hits) == 1 and (len(toks) == 1 or hits[0] not in _AMBIGUOUS_HINGLISH):
-        return True
-    return False
+    """Detect code-mixed Hinglish; delegates to the shared lexicon module (keyless)."""
+    return _lex_is_hinglish(text)
+
+
+def teacher_message(user_text: str, signals_prefix: str = "") -> str:
+    """Teacher input for a voice turn: code-mixed Hinglish intake is canonized to English
+    study text with the keyless lexicon, so matching and search see English terms; pure
+    English passes through untouched. Signals were computed on the raw words and stay raw."""
+    body = user_text or ""
+    if body and is_hinglish(body):
+        body = _lex_canonize(body)
+    return (signals_prefix + chr(10) + body) if signals_prefix else body
 
 
 def compute_signals(
@@ -1292,9 +1276,7 @@ async def handle_voice_live(
                 })
 
         worker_task = asyncio.create_task(synth_worker())
-        msg_for_teacher = user_text
-        if signals:
-            msg_for_teacher = f"{format_signals_prefix(signals)}\n{user_text}"
+        msg_for_teacher = teacher_message(user_text, format_signals_prefix(signals) if signals else "")
 
         try:
             async for ev in teacher.turn(doc_id, msg_for_teacher, stage_mode=True, voice_mode=True):

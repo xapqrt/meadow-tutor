@@ -108,6 +108,10 @@ _MARKERS = frozenset({
 })
 _AMBIGUOUS = frozenset({"hai", "main", "par", "aur"})
 
+# voicelive marker set merged in Dec 25: one lexicon drives both the feature layer and the voice loop
+_MARKERS = _MARKERS | frozenset({"kyu", "kahan", "mein", "wala", "wali", "wale", "achha", "accha", "thik", "bata", "karna", "karte", "karo", "hota", "hoti", "hote", "sakta", "sakte", "agar", "phir", "fir", "kaunsa", "kaunsi", "kisko", "iska", "uska", "unki", "apna", "apni", "mera", "meri", "tera", "teri", "tujhe", "chahiye", "lagta", "raha", "rahi", "rahe", "gaya", "gayi", "gaye", "hua", "hui", "hue", "kuch", "sab", "kam", "yahan", "wahan", "kyuki", "kyunki", "isliye", "dobara", "samjhao", "samjha", "dekho", "bolo", "suno", "bilkul", "shukriya", "bas"})
+_AMBIGUOUS = _AMBIGUOUS | frozenset({"bas", "kam", "fir", "hum"})
+
 
 def is_hinglish(text: str) -> bool:
     """Cheap keyless check: Devanagari, 2+ glossary/marker hits, or one unambiguous marker."""

@@ -91,3 +91,10 @@ def test_lexicon_roundtrip():
     lex = lexicon()
     assert "sawaal" in lex["words"].values()
     assert any("chalo" in r for _, r in lex["phrases"])
+
+
+class UnifiedMarkers(unittest.TestCase):
+    def test_marker_union_covers_voice_set(self):
+        self.assertTrue(hl.is_hinglish("yaar ye Kc wala formula samajh nahi aaya"))
+        self.assertTrue(hl.is_hinglish("kya chal raha hai bata"))
+        self.assertFalse(hl.is_hinglish("what is the equilibrium constant"))
