@@ -30,7 +30,7 @@ export function normalizeFormulaDrill(data: unknown): DrillData | null {
   return { topic: d.topic.trim(), items }
 }
 
-export type Node3 = { x: number; y: number; z: number; label: string; sub: string; kind: "topic" | "formula" }
+export type Node3 = { x: number; y: number; z: number; label: string; sub: string; kind: "topic" | "formula"; idx?: number; answer?: string }
 
 const RADIUS = 130
 
@@ -50,6 +50,8 @@ export function layoutNodes(topic: string, items: FormulaItem[]): Node3[] {
       label: items[i].blanked,
       sub: items[i].hint,
       kind: "formula",
+      idx: i,
+      answer: items[i].answer,
     })
   }
   return nodes
@@ -80,7 +82,10 @@ export function SarvamTopic3D() {
   const [drill, setDrill] = useState<DrillData | null>(null)
   const [yaw, setYaw] = useState(0)
   const [pitch, setPitch] = useState(0)
+  const [labels, setLabels] = useState(false)
+  const [sel, setSel] = useState<number | null>(null)
   const drag = useRef<{ x: number; y: number } | null>(null)
+  const moved = useRef(0)
 
   async function go() {
     const t = topic.trim()
@@ -95,7 +100,7 @@ export function SarvamTopic3D() {
       if (!res.ok) throw new Error(res.statusText)
       const n = normalizeFormulaDrill(await res.json())
       if (!n) throw new Error("No formulas came back")
-      setDrill(n); setYaw(0.6); setPitch(-0.35)
+      setDrill(n); setYaw(0.6); setPitch(-0.35); setSel(null)
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Could not build the 3D view")
     } finally {
@@ -105,12 +110,14 @@ export function SarvamTopic3D() {
 
   const onDown = useCallback((e: React.PointerEvent) => {
     drag.current = { x: e.clientX, y: e.clientY }
+    moved.current = 0
     ;(e.target as HTMLElement).setPointerCapture?.(e.pointerId)
   }, [])
   const onMove = useCallback((e: React.PointerEvent) => {
     if (!drag.current) return
     const dx = e.clientX - drag.current.x
     const dy = e.clientY - drag.current.y
+    moved.current += Math.abs(dx) + Math.abs(dy)
     drag.current = { x: e.clientX, y: e.clientY }
     setYaw((y) => y + dx * 0.008)
     setPitch((p) => Math.max(-1.2, Math.min(1.2, p + dy * 0.008)))
@@ -122,6 +129,7 @@ export function SarvamTopic3D() {
     else if (e.key === "ArrowRight") setYaw((y) => y + step)
     else if (e.key === "ArrowUp") setPitch((p) => Math.max(-1.2, p - step))
     else if (e.key === "ArrowDown") setPitch((p) => Math.min(1.2, p + step))
+    else if (e.key === "Escape") setSel(null)
     else return
     e.preventDefault()
   }, [])
@@ -149,11 +157,12 @@ export function SarvamTopic3D() {
       </div>
       {err && <p className="muted small">{err}</p>}
       {drill && (
+        <>
         <div
           className="t3d-stage"
           tabIndex={0}
           role="img"
-          aria-label={`3D sky of ${drill.items.length} formulas for ${drill.topic}; drag or arrow keys to spin`}
+          aria-label={`3D sky of ${drill.items.length} formulas for ${drill.topic}; drag or arrow keys to spin, click a formula for its concept`}
           onPointerDown={onDown}
           onPointerMove={onMove}
           onPointerUp={onUp}
@@ -161,31 +170,69 @@ export function SarvamTopic3D() {
           onKeyDown={onKey}
         >
           <div className="t3d-scene">
-            {proj.map((p, i) => (
-              <div
-                key={i}
-                className={p.node.kind === "topic" ? "t3d-node t3d-center" : "t3d-node"}
-                style={{
-                  left: `calc(50% + ${p.sx.toFixed(1)}px)`,
-                  top: `calc(50% + ${p.sy.toFixed(1)}px)`,
-                  opacity: 0.35 + 0.65 * ((p.depth + RADIUS) / (2 * RADIUS)),
-                  zIndex: Math.round(50 + p.depth),
-                  transform: `translate(-50%, -50%) scale(${(0.8 + 0.3 * ((p.depth + RADIUS) / (2 * RADIUS))).toFixed(3)})`,
-                }}
-              >
-                <span className="t3d-formula">{p.node.label}</span>
-                {p.node.sub && <span className="t3d-hint">{p.node.sub}</span>}
-              </div>
-            ))}
+            {proj.map((p, i) =>
+              p.node.kind === "topic" ? (
+                <div
+                  key={i}
+                  className="t3d-node t3d-center"
+                  style={{
+                    left: `calc(50% + ${p.sx.toFixed(1)}px)`,
+                    top: `calc(50% + ${p.sy.toFixed(1)}px)`,
+                    opacity: 0.35 + 0.65 * ((p.depth + RADIUS) / (2 * RADIUS)),
+                    zIndex: Math.round(50 + p.depth),
+                    transform: `translate(-50%, -50%) scale(${(0.8 + 0.3 * ((p.depth + RADIUS) / (2 * RADIUS))).toFixed(3)})`,
+                  }}
+                >
+                  <span className="t3d-formula">{p.node.label}</span>
+                </div>
+              ) : (
+                <div
+                  key={i}
+                  role="button"
+                  tabIndex={0}
+                  aria-pressed={sel === p.node.idx}
+                  className={sel === p.node.idx ? "t3d-node t3d-selected" : "t3d-node"}
+                  style={{
+                    left: `calc(50% + ${p.sx.toFixed(1)}px)`,
+                    top: `calc(50% + ${p.sy.toFixed(1)}px)`,
+                    opacity: 0.35 + 0.65 * ((p.depth + RADIUS) / (2 * RADIUS)),
+                    zIndex: Math.round(50 + p.depth),
+                    transform: `translate(-50%, -50%) scale(${(0.8 + 0.3 * ((p.depth + RADIUS) / (2 * RADIUS))).toFixed(3)})`,
+                  }}
+                  onClick={() => { if (moved.current < 6) setSel((v) => (v === p.node.idx ? null : p.node.idx!)) }}
+                  onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSel((v) => (v === p.node.idx ? null : p.node.idx!)) } }}
+                >
+                  <span className="t3d-formula">{labels && p.node.answer ? p.node.answer : p.node.label}</span>
+                  {p.node.sub && <span className="t3d-hint">{p.node.sub}</span>}
+                </div>
+              )
+            )}
           </div>
           <button
             className="btn t3d-reset"
             onClick={() => { setYaw(0.6); setPitch(-0.35) }}
             title="reset view"
           >
-            <RotateCcw size={13} /> reset
+            <RotateCcw size={13} />
+            reset
+          </button>
+          <button
+            className="btn t3d-answers"
+            onClick={() => setLabels((v) => !v)}
+            aria-pressed={labels}
+            title="show answers on the stars"
+          >
+            {labels ? "hide answers" : "answers"}
           </button>
         </div>
+        {sel !== null && (
+          <div className="t3d-detail" role="status">
+            <strong>{drill.items[sel].formula}</strong>
+            <span className="t3d-detail-answer">= {drill.items[sel].answer}</span>
+            {drill.items[sel].hint && <span className="t3d-detail-hint">{drill.items[sel].hint}</span>}
+          </div>
+        )}
+        </>
       )}
       {!drill && !err && !busy && (
         <p className="muted small">Spin the topic&apos;s exam formulas in 3D: drag to rotate, arrow keys work too.</p>
