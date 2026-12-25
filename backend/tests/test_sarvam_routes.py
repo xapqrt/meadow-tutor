@@ -129,3 +129,15 @@ def test_cheat_sheet_and_panic_and_teach_back(client):
     assert r.status_code == 200 and r.json()["steps"]
     r = client.post("/api/sarvam/teach-back", json={"topic": "t", "transcript_or_text": "tt"})
     assert r.status_code == 200 and r.json()["grade"]
+
+
+def test_voice_revision(client):
+    r = client.post("/api/sarvam/voice-revision", content=b"fake-audio-bytes")
+    assert r.status_code == 200
+    body = r.json()
+    assert "heard" in body and "card" in body and "verdict" in body and "spoken" in body
+
+
+def test_voice_revision_empty_400(client):
+    r = client.post("/api/sarvam/voice-revision", content=b"")
+    assert r.status_code == 400

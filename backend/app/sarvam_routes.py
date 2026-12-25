@@ -293,3 +293,16 @@ class DoubtChainBody(BaseModel):
 @router.post('/doubt/chain')
 def build_doubt_chain(body: DoubtChainBody):
     return sf.doubt_chain(body.doubt)
+
+
+@router.post("/voice-revision")
+async def voice_revision(request: Request):
+    """Plan backlog item 1: voice in (Saaras), the brain checks it against the
+    due card, voice out (Bulbul). Audio arrives as raw request-body bytes, the
+    same contract as /notes-quiz."""
+    audio = await request.body()
+    if not audio:
+        raise HTTPException(400, "send the audio bytes in the request body")
+    if len(audio) > 8 * 1024 * 1024:
+        raise HTTPException(413, "audio larger than 8 MB")
+    return sf.voice_revision(_srs(), audio)
