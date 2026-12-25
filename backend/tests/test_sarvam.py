@@ -276,3 +276,44 @@ class SarvamFeatures(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SessionCompose(unittest.TestCase):
+    def setUp(self):
+        # one file per store: the stores overwrite their whole dict on write,
+        # so a shared file would clobber the other component's key
+        self.diary = sf.MistakeDiary(_store())
+        self.srs = sf.SRS(_store())
+
+    def test_totals_match_requested(self):
+        out = sf.session_compose(self.diary, self.srs, 45)
+        self.assertEqual(out['total'], 45)
+        self.assertEqual(out['minutes'], 45)
+
+    def test_empty_falls_back_to_mixed(self):
+        out = sf.session_compose(self.diary, self.srs, 30)
+        self.assertEqual(out['blocks'][0]['topic'], 'mixed')
+
+    def test_weakest_topic_first(self):
+        for i in range(3):
+            self.diary.add('optics', 'Q%d' % i, 'A', 'B')
+        self.diary.add('thermo', 'Q9', 'C', 'D')
+        out = sf.session_compose(self.diary, self.srs, 45)
+        self.assertEqual(out['blocks'][0]['topic'], 'optics')
+
+    def test_mode_rotation(self):
+        self.diary.add('optics', 'Q1', 'A', 'B')
+        self.diary.add('thermo', 'Q2', 'C', 'D')
+        self.diary.add('chem', 'Q3', 'E', 'F')
+        out = sf.session_compose(self.diary, self.srs, 45)
+        self.assertEqual([b['mode'] for b in out['blocks']],
+                         ['recall', 'practice', 'teach-back'])
+
+    def test_deterministic(self):
+        self.diary.add('optics', 'Q1', 'A', 'B')
+        self.assertEqual(sf.session_compose(self.diary, self.srs, 45),
+                         sf.session_compose(self.diary, self.srs, 45))
+
+    def test_clamps_low_minutes(self):
+        out = sf.session_compose(self.diary, self.srs, 1)
+        self.assertEqual(out['total'], 3)

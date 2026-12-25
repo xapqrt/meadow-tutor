@@ -275,3 +275,12 @@ def build_deck(body: DeckBody):
 def review_due():
     srs = _srs()
     return {"count": len(srs.due()), "cards": sf.due_cards(srs)}
+
+
+class MTSessionBody(BaseModel):
+    minutes: int = 45
+
+
+@router.post('/session')
+def compose_session(body: MTSessionBody):
+    return sf.session_compose(_diary(), _srs(), body.minutes)

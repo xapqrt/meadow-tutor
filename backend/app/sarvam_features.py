@@ -496,3 +496,28 @@ def cheat_sheet_build(topic, notes_text="", provider=None):
         if formulas:
             sections.append({"title": "Formulas", "points": formulas})
     return {"topic": topic, "sections": sections}
+
+
+def session_compose(diary, srs, minutes=45):
+    """Tonight's plan from live weakness signals; deterministic and keyless.
+
+    Weakest topic first (heatmap = mistakes + overdue penalty), mode rotation
+    recall -> practice -> teach-back, equal time slices with leftover minutes on
+    the weakest topic. minutes clamps to >= 3.
+    """
+    minutes = max(3, int(minutes))
+    heat = build_heatmap(diary, srs)
+    topics = sorted(heat.items(), key=lambda kv: (-kv[1], kv[0]))
+    if not topics:
+        topics = [('mixed', 1.0)]
+    modes = ['recall', 'practice', 'teach-back']
+    n = min(3, len(topics))
+    per = max(1, minutes // n)
+    blocks = []
+    for i, (topic, score) in enumerate(topics[:n]):
+        blocks.append({'topic': topic, 'mode': modes[i % len(modes)],
+                       'minutes': per, 'score': round(float(score), 2)})
+    used = sum(b['minutes'] for b in blocks)
+    blocks[0]['minutes'] += minutes - used
+    return {'minutes': minutes, 'blocks': blocks,
+            'total': sum(b['minutes'] for b in blocks)}
