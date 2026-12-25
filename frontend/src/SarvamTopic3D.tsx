@@ -1,0 +1,195 @@
+import { useCallback, useRef, useState } from "react"
+import { Box, Loader2, RotateCcw } from "lucide-react"
+
+/** 3D study visual (Dec 25 22:07 directive): a spinnable constellation of the
+ * topic's exam formulas. Data comes from /api/sarvam/formula-drill (mock provider
+ * keyless, live on the Sarvam key); layout and projection are pure keyless math,
+ * rendering is CSS 3D, so there is no new dependency. */
+
+export type FormulaItem = { formula: string; blanked: string; answer: string; hint: string }
+
+export type DrillData = { topic: string; items: FormulaItem[] }
+
+/** Adapter between the /api/sarvam/formula-drill JSON and the card. */
+export function normalizeFormulaDrill(data: unknown): DrillData | null {
+  if (!data || typeof data !== "object") return null
+  const d = data as Record<string, unknown>
+  if (typeof d.topic !== "string" || d.topic.trim().length === 0) return null
+  if (!Array.isArray(d.items)) return null
+  const items: FormulaItem[] = []
+  for (const raw of d.items) {
+    if (!raw || typeof raw !== "object") continue
+    const it = raw as Record<string, unknown>
+    const formula = typeof it.formula === "string" ? it.formula.trim() : ""
+    const blanked = typeof it.blanked === "string" ? it.blanked.trim() : ""
+    const answer = typeof it.answer === "string" ? it.answer.trim() : ""
+    const hint = typeof it.hint === "string" ? it.hint.trim() : ""
+    if (formula && blanked && answer) items.push({ formula, blanked, answer, hint })
+  }
+  if (items.length === 0) return null
+  return { topic: d.topic.trim(), items }
+}
+
+export type Node3 = { x: number; y: number; z: number; label: string; sub: string; kind: "topic" | "formula" }
+
+const RADIUS = 130
+
+/** Deterministic layout: the topic at the origin, formulas spread evenly on a
+ * sphere by the golden-angle spiral (same input, same sky, every time). */
+export function layoutNodes(topic: string, items: FormulaItem[]): Node3[] {
+  const nodes: Node3[] = [{ x: 0, y: 0, z: 0, label: topic, sub: "", kind: "topic" }]
+  const n = items.length
+  for (let i = 0; i < n; i++) {
+    const k = i + 1
+    const inc = Math.acos(1 - (2 * k) / (n + 1))
+    const az = k * 2.399963  // golden angle in radians
+    nodes.push({
+      x: RADIUS * Math.sin(inc) * Math.cos(az),
+      y: RADIUS * Math.cos(inc),
+      z: RADIUS * Math.sin(inc) * Math.sin(az),
+      label: items[i].blanked,
+      sub: items[i].hint,
+      kind: "formula",
+    })
+  }
+  return nodes
+}
+
+export type Projected = { sx: number; sy: number; depth: number; node: Node3 }
+
+/** Rotate the layout by yaw (around Y) then pitch (around X) and project.
+ * depth is the rotated z, larger means closer to the viewer. */
+export function rotateProject(nodes: Node3[], yaw: number, pitch: number): Projected[] {
+  const cy = Math.cos(yaw), sy = Math.sin(yaw)
+  const cp = Math.cos(pitch), sp = Math.sin(pitch)
+  const out: Projected[] = []
+  for (const nd of nodes) {
+    const x1 = nd.x * cy + nd.z * sy
+    const z1 = -nd.x * sy + nd.z * cy
+    const y2 = nd.y * cp - z1 * sp
+    const z2 = nd.y * sp + z1 * cp
+    out.push({ sx: x1, sy: y2, depth: z2, node: nd })
+  }
+  return out.sort((a, b) => a.depth - b.depth)  // far first so near paints on top
+}
+
+export function SarvamTopic3D() {
+  const [topic, setTopic] = useState("")
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState("")
+  const [drill, setDrill] = useState<DrillData | null>(null)
+  const [yaw, setYaw] = useState(0)
+  const [pitch, setPitch] = useState(0)
+  const drag = useRef<{ x: number; y: number } | null>(null)
+
+  async function go() {
+    const t = topic.trim()
+    if (!t || busy) return
+    setBusy(true); setErr(""); setDrill(null)
+    try {
+      const res = await fetch("/api/sarvam/formula-drill", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ topic: t }),
+      })
+      if (!res.ok) throw new Error(res.statusText)
+      const n = normalizeFormulaDrill(await res.json())
+      if (!n) throw new Error("No formulas came back")
+      setDrill(n); setYaw(0.6); setPitch(-0.35)
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Could not build the 3D view")
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const onDown = useCallback((e: React.PointerEvent) => {
+    drag.current = { x: e.clientX, y: e.clientY }
+    ;(e.target as HTMLElement).setPointerCapture?.(e.pointerId)
+  }, [])
+  const onMove = useCallback((e: React.PointerEvent) => {
+    if (!drag.current) return
+    const dx = e.clientX - drag.current.x
+    const dy = e.clientY - drag.current.y
+    drag.current = { x: e.clientX, y: e.clientY }
+    setYaw((y) => y + dx * 0.008)
+    setPitch((p) => Math.max(-1.2, Math.min(1.2, p + dy * 0.008)))
+  }, [])
+  const onUp = useCallback(() => { drag.current = null }, [])
+  const onKey = useCallback((e: React.KeyboardEvent) => {
+    const step = 0.15
+    if (e.key === "ArrowLeft") setYaw((y) => y - step)
+    else if (e.key === "ArrowRight") setYaw((y) => y + step)
+    else if (e.key === "ArrowUp") setPitch((p) => Math.max(-1.2, p - step))
+    else if (e.key === "ArrowDown") setPitch((p) => Math.min(1.2, p + step))
+    else return
+    e.preventDefault()
+  }, [])
+
+  const nodes = drill ? layoutNodes(drill.topic, drill.items) : []
+  const proj = nodes.length ? rotateProject(nodes, yaw, pitch) : []
+
+  return (
+    <div className="t3d">
+      <div className="cheat-head">
+        <Box size={16} />
+        <span className="cheat-sec-title">3D formula sky</span>
+      </div>
+      <div className="eli5-row">
+        <input
+          value={topic}
+          onChange={(e) => setTopic(e.target.value)}
+          onKeyDown={(e) => { if (e.key === "Enter") go() }}
+          placeholder="topic, e.g. thermodynamics"
+          aria-label="topic for the 3D formula sky"
+        />
+        <button className="btn" onClick={go} disabled={busy}>
+          {busy ? <Loader2 size={14} className="spin" /> : "Build"}
+        </button>
+      </div>
+      {err && <p className="muted small">{err}</p>}
+      {drill && (
+        <div
+          className="t3d-stage"
+          tabIndex={0}
+          role="img"
+          aria-label={`3D sky of ${drill.items.length} formulas for ${drill.topic}; drag or arrow keys to spin`}
+          onPointerDown={onDown}
+          onPointerMove={onMove}
+          onPointerUp={onUp}
+          onPointerLeave={onUp}
+          onKeyDown={onKey}
+        >
+          <div className="t3d-scene">
+            {proj.map((p, i) => (
+              <div
+                key={i}
+                className={p.node.kind === "topic" ? "t3d-node t3d-center" : "t3d-node"}
+                style={{
+                  left: `calc(50% + ${p.sx.toFixed(1)}px)`,
+                  top: `calc(50% + ${p.sy.toFixed(1)}px)`,
+                  opacity: 0.35 + 0.65 * ((p.depth + RADIUS) / (2 * RADIUS)),
+                  zIndex: Math.round(50 + p.depth),
+                  transform: `translate(-50%, -50%) scale(${(0.8 + 0.3 * ((p.depth + RADIUS) / (2 * RADIUS))).toFixed(3)})`,
+                }}
+              >
+                <span className="t3d-formula">{p.node.label}</span>
+                {p.node.sub && <span className="t3d-hint">{p.node.sub}</span>}
+              </div>
+            ))}
+          </div>
+          <button
+            className="btn t3d-reset"
+            onClick={() => { setYaw(0.6); setPitch(-0.35) }}
+            title="reset view"
+          >
+            <RotateCcw size={13} /> reset
+          </button>
+        </div>
+      )}
+      {!drill && !err && !busy && (
+        <p className="muted small">Spin the topic&apos;s exam formulas in 3D: drag to rotate, arrow keys work too.</p>
+      )}
+    </div>
+  )
+}

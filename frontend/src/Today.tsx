@@ -27,6 +27,7 @@ import { SarvamProductMap } from "./SarvamProductMap"
 import { SarvamDoubt } from "./SarvamDoubt"
 import { SarvamMistakes } from "./SarvamMistakes"
 import { SarvamGrade } from "./SarvamGrade"
+import { SarvamTopic3D } from "./SarvamTopic3D"
 import type { Goal } from './types'
 
 export type TodayData = {
@@ -177,6 +178,7 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
           <SarvamDoubt />
           <SarvamMistakes />
           <SarvamGrade />
+          <SarvamTopic3D />
 
           <h2>Weak spots</h2>
           {!data.weak.length && !data.shaky.length && <p className="muted small">Nothing yet. As you learn, the ideas you trip on collect here with a one-tap fix.</p>}
