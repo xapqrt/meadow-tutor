@@ -55,6 +55,7 @@ em { font-style: normal; }
 @media (hover: hover) { .icon:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink); } }
 .icon.on { color: var(--accent); background: var(--accent-soft); }
 .chip { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 9px; border-radius: 99px; background: color-mix(in srgb, var(--bad) 10%, var(--panel)); color: var(--bad); font-weight: 600; font-size: 12px; transition: transform 140ms var(--ease); }
+.chip.action { background: var(--accent-soft); color: var(--accent); }
 .spin { animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
