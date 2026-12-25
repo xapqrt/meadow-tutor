@@ -1413,3 +1413,6 @@
   align-items: center;
   gap: 4px;
 }
+
+/* keyboard + focus/a11y pass (Dec 26 speed/polish) */
+.btn:focus-visible, .plan:focus-visible, .entry:focus-visible, .icon:focus-visible, .plan.add:focus-visible { outline: 2px solid #2D6A4F; outline-offset: 2px; border-radius: 8px; }

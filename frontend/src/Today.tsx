@@ -53,6 +53,22 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
   const [letterOpen, setLetterOpen] = useState(true)
   const [overnight, setOvernight] = useState<OvernightSession | null>(null)
   const [prepping, setPrepping] = useState(false)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return
+      const tgt = e.target as HTMLElement | null
+      if (tgt && (tgt.tagName === 'INPUT' || tgt.tagName === 'TEXTAREA' || tgt.isContentEditable)) return
+      const k = e.key.toLowerCase()
+      if (k === 'r' && data && data.due_total > 0) { e.preventDefault(); onReview() }
+      else if (k === 'n') { e.preventDefault(); input.current?.click() }
+      else if (k === 'e' && data) {
+        const ex = data.chapters.filter((c) => c.bank > 0)
+        if (ex.length) { e.preventDefault(); onExam(ex.map((c) => c.id)) }
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [data, onReview, onExam])
   useEffect(() => { api.insights().then(setIns).catch(() => {}); api.overnightSession().then((r) => setOvernight(r.session)).catch(() => {}) }, [data])
   if (!data) return <div className="today"><p className="muted">{T.loadingDesk}</p></div>
   const hello = T.hello()
