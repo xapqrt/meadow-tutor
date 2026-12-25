@@ -1,0 +1,65 @@
+import { useEffect, useState } from "react"
+import { Flame, Loader2 } from "lucide-react"
+
+/** Mistake heatmap card: topic risk from the mistake diary + overdue cards,
+ *  worst first, so revision goes where it hurts. Keyless (local store). */
+export type HeatRow = { topic: string; risk: number }
+
+export function normalizeHeatmap(data: unknown): HeatRow[] {
+  if (!data || typeof data !== "object") return []
+  const rows: HeatRow[] = []
+  for (const [topic, risk] of Object.entries(data as Record<string, unknown>)) {
+    if (typeof risk === "number" && risk > 0) rows.push({ topic, risk })
+  }
+  return rows.sort((a, b) => b.risk - a.risk)
+}
+
+export function SarvamHeatmap() {
+  const [rows, setRows] = useState<HeatRow[] | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState("")
+
+  function load() {
+    setBusy(true); setErr("")
+    fetch("/api/sarvam/heatmap")
+      .then(async (r) => {
+        if (!r.ok) throw new Error(r.statusText)
+        const n = normalizeHeatmap(await r.json())
+        setRows(n)
+      })
+      .catch((e) => setErr(e instanceof Error ? e.message : "heatmap failed"))
+      .finally(() => setBusy(false))
+  }
+
+  useEffect(load, [])
+
+  const max = rows && rows.length ? rows[0].risk : 1
+  return (
+    <div className="heatmap">
+      <div className="cheat-head">
+        <Flame size={16} />
+        <span className="cheat-sec-title">Mistake heatmap</span>
+        <button onClick={load} disabled={busy} className="chip action" style={{ marginLeft: "auto" }}>
+          {busy ? <Loader2 className="spin" size={14} /> : null} Refresh
+        </button>
+      </div>
+      {err ? <p className="recall-err">{err}</p> : null}
+      {rows !== null && rows.length === 0 ? (
+        <p className="muted small">No mistakes logged yet. Wrong answers and overdue cards light this up.</p>
+      ) : null}
+      {rows && rows.length ? (
+        <div className="heat-rows">
+          {rows.map((r) => (
+            <div key={r.topic} className="heat-row">
+              <span className="heat-topic">{r.topic}</span>
+              <span className="heat-bar">
+                <span className="heat-fill" style={{ width: `${Math.max(8, Math.round((r.risk / max) * 100))}%` }} />
+              </span>
+              <span className="cheat-risk">{r.risk}</span>
+            </div>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  )
+}

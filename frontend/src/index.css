@@ -1910,3 +1910,10 @@ body.sheetfull .pane.right { backdrop-filter: none !important; -webkit-backdrop-
 .cheat-risk { font-weight: 400; color: #6B6455; font-size: 12px; margin-left: 6px; }
 
 .teachback { display: flex; flex-direction: column; gap: 6px; }
+
+.heatmap { display: flex; flex-direction: column; gap: 6px; }
+.heat-rows { display: flex; flex-direction: column; gap: 4px; }
+.heat-row { display: flex; align-items: center; gap: 8px; }
+.heat-topic { width: 150px; font-size: 13px; color: #1A160E; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.heat-bar { flex: 1; height: 8px; border-radius: 4px; background: #F0EBE1; overflow: hidden; }
+.heat-fill { display: block; height: 100%; border-radius: 4px; background: #C9552E; }
