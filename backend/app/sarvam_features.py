@@ -521,3 +521,16 @@ def session_compose(diary, srs, minutes=45):
     blocks[0]['minutes'] += minutes - used
     return {'minutes': minutes, 'blocks': blocks,
             'total': sum(b['minutes'] for b in blocks)}
+
+def doubt_chain(doubt):
+    'Two-step deepening follow-ups for a doubt; deterministic and keyless. A live provider can later author richer steps; the scaffold and shape stay fixed.'
+    doubt = (doubt or '').strip()
+    if not doubt:
+        return {'doubt': '', 'steps': []}
+    core = doubt.rstrip('?!. ')
+    return {'doubt': doubt, 'steps': [
+        {'level': 1, 'question': 'Why does %s hold?' % core,
+         'expected': 'the rule or definition behind it'},
+        {'level': 2, 'question': 'What breaks if %s were false?' % core,
+         'expected': 'a counterexample or limiting case'},
+    ]}

@@ -317,3 +317,16 @@ class SessionCompose(unittest.TestCase):
     def test_clamps_low_minutes(self):
         out = sf.session_compose(self.diary, self.srs, 1)
         self.assertEqual(out['total'], 3)
+
+
+class DoubtChain(unittest.TestCase):
+    def test_two_levels_in_order(self):
+        out = sf.doubt_chain('why does integration by parts work')
+        self.assertEqual([s['level'] for s in out['steps']], [1, 2])
+        self.assertIn('integration by parts', out['steps'][0]['question'])
+
+    def test_empty_doubt_gives_no_steps(self):
+        self.assertEqual(sf.doubt_chain('   ')['steps'], [])
+
+    def test_deterministic(self):
+        self.assertEqual(sf.doubt_chain('snells law?'), sf.doubt_chain('snells law?'))

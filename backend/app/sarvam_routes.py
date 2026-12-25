@@ -284,3 +284,12 @@ class MTSessionBody(BaseModel):
 @router.post('/session')
 def compose_session(body: MTSessionBody):
     return sf.session_compose(_diary(), _srs(), body.minutes)
+
+
+class DoubtChainBody(BaseModel):
+    doubt: str
+
+
+@router.post('/doubt/chain')
+def build_doubt_chain(body: DoubtChainBody):
+    return sf.doubt_chain(body.doubt)
