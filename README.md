@@ -2,13 +2,13 @@
 
 ![The study desk, a lesson, mistakes, and review](frontend/demo.gif)
 
-A personal JEE tutor that runs on your Mac. You give it a chapter's PDFs (module, CTS sheets, solutions). It plans the chapter, teaches it one idea at a time on an interactive Stage, talks with you in English or Hinglish, checks your maths with SymPy, and schedules reviews so you keep what you learned.
+A personal JEE tutor that runs as a web app. You give it a chapter's PDFs (module, CTS sheets, solutions). It plans the chapter, teaches one idea at a time on an interactive study desk, talks with you in English or Hinglish, checks your maths with SymPy, and schedules reviews so you keep what you learned.
 
-Gemini is the teacher. It comes through your Google subscription via the Antigravity CLI (`agy`), so you need no API key. Everything else runs on the Mac.
+Every Sarvam AI feature runs keyless today on a built-in mock provider, and flips to the real Sarvam models with one environment variable when credits land. Backend FastAPI, frontend React. On a Mac, the original voice mode (on-device speech, Gemini as teacher through the Antigravity CLI `agy`) still works alongside it.
 
 ## Sarvam edition (Dec 25, 2026)
 
-A second brain for the tutor: the five Sarvam AI products, behind the same features.
+A second brain for the tutor: the five Sarvam AI products, behind the same features. Shipped state (Dec 25): 25 routes under `/api/sarvam` and 21 feature cards mounted on the study desk, all keyless on the mock provider.
 `backend/app/sarvam.py` is the provider layer (Saaras STT hears you, sarvam-105b thinks,
 Bulbul TTS speaks, Document AI/Vision reads photos of notes, Mayura translate bridges
 Hinglish). `backend/app/sarvam_features.py` builds every feature on those five verbs:
