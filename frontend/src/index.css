@@ -1858,3 +1858,19 @@ body.sheetfull .pane.right { backdrop-filter: none !important; -webkit-backdrop-
 .fdrill-formula { font-family: ui-monospace, monospace; font-size: 14px; color: #1A160E; min-width: 180px; }
 .fdrill-answer { width: 130px; padding: 6px 8px; border: 1px solid #e5e1d8; border-radius: 10px; background: #fff; font: inherit; }
 .fdrill-ok { color: #166534; font-size: 13px; font-weight: 600; }
+.myth { display: flex; flex-direction: column; gap: 6px; }
+.myth-head { display: flex; align-items: center; gap: 8px; }
+.myth-topic { width: 160px; padding: 8px 10px; border: 1px solid #e5e1d8; border-radius: 10px; background: #fff; }
+.myth-claim { flex: 1; padding: 8px 10px; border: 1px solid #e5e1d8; border-radius: 10px; background: #fff; font: inherit; }
+.myth-result { display: flex; flex-direction: column; gap: 4px; }
+.myth-verdict { font-weight: 700; }
+.myth-true { color: #166534; }
+.myth-false { color: #C2410C; }
+.myth-partial { color: #B45309; }
+.myth-why { color: #1A160E; font-size: 14px; }
+.myth-fix { color: #4B5563; font-size: 13px; }
+.myth-retest { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.myth-options { display: flex; flex-wrap: wrap; gap: 6px; }
+.myth-opt { padding: 5px 12px; border: 1px solid #e5e1d8; border-radius: 999px; background: #fff; cursor: pointer; font: inherit; font-size: 13px; }
+.myth-opt.right { border-color: #166534; color: #166534; font-weight: 600; }
+.myth-opt.wrong { border-color: #C2410C; color: #C2410C; text-decoration: line-through; }

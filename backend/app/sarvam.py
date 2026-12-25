@@ -144,6 +144,17 @@ class MockSarvam(BaseSarvam):
                 "bullets": ["Mock bullet %d: core fact from the notes." % (i + 1) for i in range(5)],
                 "formulas": ["Mock formula 1", "Mock formula 2"],
             })
+        if "fact-check" in kind or "myth" in kind:
+            return json.dumps({
+                "verdict": ("true", "false", "partial")[a % 3],
+                "why": "Mock verdict %d: the claim holds in the common case, watch the edge." % (a % 9 + 1),
+                "fix": "Mock fix: state the exact condition that flips the answer.",
+                "retest": {
+                    "question": "Mock retest: which statement matches the corrected idea?",
+                    "options": ["A", "B", "C", "D"],
+                    "answer_index": a % 4,
+                },
+            })
         if "brain-dump" in kind or "recall" in kind or "key points" in kind:
             return json.dumps({
                 "points": [

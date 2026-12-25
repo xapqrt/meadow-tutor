@@ -53,6 +53,11 @@ class RecallBody(BaseModel):
     dump: str
 
 
+class MythBody(BaseModel):
+    topic: str
+    claim: str
+
+
 class DrillBody(BaseModel):
     topic: str
 
@@ -135,6 +140,11 @@ def ladder(body: TopicBody):
 @router.post("/recall")
 def recall(body: RecallBody):
     return sf.free_recall(body.topic, body.dump)
+
+
+@router.post("/myth")
+def myth(body: MythBody):
+    return sf.myth_check(body.topic, body.claim)
 
 
 @router.post("/formula-drill")

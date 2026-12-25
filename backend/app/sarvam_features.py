@@ -52,6 +52,7 @@ FEATURES = {
     "audio_flashcards":      {"products": ["bulbul:v4-flash"],                              "keyless": "mock"},
     "explanation_ladder":    {"products": ["sarvam-105b", "mayura:v1"],                     "keyless": "mock"},    "free_recall":           {"products": ["sarvam-105b"],                                  "keyless": "mock"},
     "formula_drill":         {"products": ["sarvam-105b"],                                 "keyless": "mock"},
+    "myth_check":             {"products": ["sarvam-105b"],                                 "keyless": "mock"},
 }
 
 
@@ -300,6 +301,17 @@ def formula_drill(topic, provider=None):
         items.append({"formula": f, "blanked": blanked, "answer": answer,
                       "hint": "starts with '" + answer[0] + "'"})
     return {"topic": topic, "items": items}
+
+
+def myth_check(topic, claim, provider=None):
+    """Misconception buster (Dec 25 10:00 fire): you state what you believe;
+    the provider fact-checks the claim, hands back the correction, and one
+    retest item so the fix sticks. Keyless in mock."""
+    p = provider or get_provider()
+    out = p.chat_json([{"role": "user",
+        "content": "fact-check this exam claim about %s: %s. JSON with verdict true/false/partial, why, fix, and a retest item with options and answer_index" % (topic, claim)}])
+    body = out if isinstance(out, dict) else {}
+    return {"topic": topic, "claim": claim, **body}
 
 
 def notes_to_quiz(image_bytes, provider=None):
