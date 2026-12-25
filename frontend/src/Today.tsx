@@ -21,6 +21,7 @@ import { SarvamHeatmap } from "./SarvamHeatmap"
 import { SarvamExam } from "./SarvamExam"
 import { SarvamCountdown } from "./SarvamCountdown"
 import { SarvamAudio } from "./SarvamAudio"
+import { SarvamAudioFlashcards } from "./SarvamAudioFlashcards"
 import { SarvamDoubt } from "./SarvamDoubt"
 import { SarvamMistakes } from "./SarvamMistakes"
 import { SarvamGrade } from "./SarvamGrade"
@@ -168,6 +169,7 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
           <SarvamExam />
           <SarvamCountdown />
           <SarvamAudio />
+          <SarvamAudioFlashcards />
           <SarvamDoubt />
           <SarvamMistakes />
           <SarvamGrade />
