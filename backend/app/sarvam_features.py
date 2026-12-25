@@ -413,3 +413,25 @@ def panic_mode(diary, srs, minutes=10, provider=None):
                                    "content": "script a %d minute panic revision audio, JSON: %s"
                                               % (minutes, json.dumps(plan["topics"]))}])
     return plan
+
+
+def speed_round(topic, count=12, provider=None):
+    """Speed round (Dec 25 10:40 fire): rapid-fire MCQs on one chapter for a
+    60-second self-timed drill. The card keeps score and streaks client-side;
+    this only supplies the question burst. Keyless in mock."""
+    p = provider or get_provider()
+    out = p.chat_json([{"role": "user",
+        "content": "rapid-fire quiz: %d short mcq questions on %s for a speed drill, JSON questions each with id, question, options, answer_index, why" % (count, topic)}])
+    body = out if isinstance(out, dict) else {}
+    qs = []
+    for q in body.get("questions") or []:
+        if not isinstance(q, dict):
+            continue
+        opts = q.get("options")
+        ai = q.get("answer_index")
+        if not isinstance(opts, list) or not opts:
+            continue
+        if not isinstance(ai, int) or ai < 0 or ai >= len(opts):
+            continue
+        qs.append(q)
+    return {"topic": topic, "questions": qs[:count]}

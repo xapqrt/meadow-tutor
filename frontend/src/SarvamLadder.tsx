@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Loader2, Stairs } from "lucide-react"
+import { Loader2, ChevronsUp } from "lucide-react"
 
 /** One topic climbed in three depths: like I'm 5, like I'm 15, full JEE rigour. */
 export type LadderData = { topic: string; eli5: string; eli15: string; jee: string }
@@ -61,7 +61,7 @@ export function SarvamLadder() {
           onKeyDown={(e) => { if (e.key === "Enter") void go() }}
         />
         <button className="chip action" onClick={() => void go()} disabled={busy || !topic.trim()}>
-          {busy ? <Loader2 size={13} className="spin" /> : <Stairs size={13} />} {busy ? "Climbing…" : "Ladder"}
+          {busy ? <Loader2 size={13} className="spin" /> : <ChevronsUp size={13} />} {busy ? "Climbing…" : "Ladder"}
         </button>
       </div>
       {err && <p className="photoquiz-err">{err}</p>}

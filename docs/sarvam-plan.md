@@ -39,6 +39,7 @@ that code (nothing deleted).
 | Brain dump (free recall check) | 8 / 9 / 6 / 8 / 3 | BUILT (Dec 25 09:30 fire) |
 | Formula drill (fill-in-the-blank recall of exam formulas) | 7 / 9 / 6 / 8 / 2 | BUILT (Dec 25 09:40 fire) |
 | Misconception buster (fact-check your own claim, fix + retest) | 8 / 9 / 6 / 9 / 2 | BUILT (Dec 25 10:10 fire) |
+| Speed round (60s rapid-fire drill on one chapter) | 7 / 9 / 5 / 9 / 2 | BUILT (Dec 25 10:50 fire) |
 | Handwriting neatness scorer | 5 / 4 / 6 / 6 / 6 | DEFERRED: thin wow for effort |
 
 Built set = everything keyless-feasible now; deferred list carries the reason.

@@ -1874,3 +1874,11 @@ body.sheetfull .pane.right { backdrop-filter: none !important; -webkit-backdrop-
 .myth-opt { padding: 5px 12px; border: 1px solid #e5e1d8; border-radius: 999px; background: #fff; cursor: pointer; font: inherit; font-size: 13px; }
 .myth-opt.right { border-color: #166534; color: #166534; font-weight: 600; }
 .myth-opt.wrong { border-color: #C2410C; color: #C2410C; text-decoration: line-through; }
+
+.sround { display: flex; flex-direction: column; gap: 6px; }
+.sround-head { display: flex; align-items: center; gap: 8px; }
+.sround-bar { display: flex; gap: 12px; align-items: center; color: #6B6455; font-size: 13px; }
+.sround-timer { font-weight: 700; color: #1A160E; }
+.sround-q { font-weight: 600; color: #1A160E; font-size: 15px; }
+.sround-opts { display: flex; flex-direction: column; gap: 6px; }
+.sround-result { display: flex; flex-direction: column; gap: 4px; }

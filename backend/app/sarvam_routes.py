@@ -62,6 +62,10 @@ class DrillBody(BaseModel):
     topic: str
 
 
+class SpeedBody(BaseModel):
+    topic: str
+    count: int = 12
+
 class QuestionBody(BaseModel):
     question: str
 
@@ -246,3 +250,8 @@ def panic(body: PanicBody):
 @router.post("/teach-back")
 def teach_back(body: TeachBackBody):
     return sf.teach_back(body.topic, body.transcript_or_text)
+
+
+@router.post("/speed-round")
+def speed_round(body: SpeedBody):
+    return sf.speed_round(body.topic, body.count)
