@@ -233,6 +233,8 @@ def test_stt_ws_handles_multiple_turns_and_drops_short_click(monkeypatch):
     from fastapi.testclient import TestClient
     import server
 
+    if not any(Path(VOICE_DIR / "eval" / "wavs").rglob("*.wav")):
+        pytest.skip("fixture missing: voice/eval/wavs empty (generate_wavs.py needs macOS say)")
     sample = sorted(Path(VOICE_DIR / "eval" / "wavs").rglob("*.wav"))[0]
     with wave.open(str(sample), "rb") as wf:
         speech_pcm = wf.readframes(wf.getnframes())
