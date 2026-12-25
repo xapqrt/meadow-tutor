@@ -1841,3 +1841,12 @@ body.sheetfull .pane.right { backdrop-filter: none !important; -webkit-backdrop-
 .ladder-input { flex: 1; height: 26px; padding: 0 9px; border-radius: 99px; border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); background: var(--panel); color: var(--ink); font-size: 12.5px; }
 .ladder-input:focus { outline: none; border-color: var(--accent); }
 .ladder-steps { display: flex; flex-direction: column; gap: 2px; }
+
+.braindump { display: flex; flex-direction: column; gap: 6px; margin: 6px 0; }
+.braindump-head { display: flex; gap: 6px; align-items: center; color: #166534; }
+.braindump-topic { flex: 1; padding: 8px 10px; border: 1px solid #e5e1d8; border-radius: 10px; background: #fff; }
+.braindump-dump { padding: 8px 10px; border: 1px solid #e5e1d8; border-radius: 10px; background: #fff; font: inherit; resize: vertical; }
+.braindump-result { display: flex; flex-direction: column; gap: 4px; }
+.recall-score { font-weight: 600; color: #1A160E; }
+.recall-missing { color: #C2410C; font-size: 13px; }
+.recall-err { color: #C2410C; font-size: 13px; margin: 0; }

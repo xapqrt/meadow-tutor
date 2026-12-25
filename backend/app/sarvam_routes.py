@@ -48,6 +48,11 @@ class TopicBody(BaseModel):
     topic: str
 
 
+class RecallBody(BaseModel):
+    topic: str
+    dump: str
+
+
 class QuestionBody(BaseModel):
     question: str
 
@@ -121,6 +126,11 @@ def eli5(body: Eli5Body):
 @router.post("/ladder")
 def ladder(body: TopicBody):
     return sf.explanation_ladder(body.topic)
+
+
+@router.post("/recall")
+def recall(body: RecallBody):
+    return sf.free_recall(body.topic, body.dump)
 
 
 @router.post("/doubt")

@@ -144,6 +144,15 @@ class MockSarvam(BaseSarvam):
                 "bullets": ["Mock bullet %d: core fact from the notes." % (i + 1) for i in range(5)],
                 "formulas": ["Mock formula 1", "Mock formula 2"],
             })
+        if "brain-dump" in kind or "recall" in kind or "key points" in kind:
+            return json.dumps({
+                "points": [
+                    "Mock point %d: state the core definition of the topic." % (a % 5 + 1),
+                    "Mock point %d: give the key formula or mechanism." % (b % 7 + 2),
+                    "Mock point %d: show one worked example step." % (a % 9 + 3),
+                    "Mock point %d: name the common mistake to avoid." % (b % 6 + 4),
+                ]
+            })
         return "Mock reply (%s): %s" % (seed[:8], kind[:60] or "prompt")
 
     def transcribe(self, audio: bytes, language_code=None):

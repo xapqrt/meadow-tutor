@@ -20,6 +20,7 @@ Feature -> product map (the mandate's five):
 from __future__ import annotations
 
 import json
+import re
 
 from .hinglish import hinglishify
 import time
@@ -49,7 +50,7 @@ FEATURES = {
     "panic_mode":            {"products": ["sarvam-105b", "bulbul:v4-flash"],               "keyless": "mock"},
     "marking_scheme_sim":    {"products": ["sarvam-105b"],                                  "keyless": "mock"},
     "audio_flashcards":      {"products": ["bulbul:v4-flash"],                              "keyless": "mock"},
-    "explanation_ladder":    {"products": ["sarvam-105b", "mayura:v1"],                     "keyless": "mock"},
+    "explanation_ladder":    {"products": ["sarvam-105b", "mayura:v1"],                     "keyless": "mock"},    "free_recall":           {"products": ["sarvam-105b"],                                  "keyless": "mock"},
 }
 
 
@@ -243,6 +244,30 @@ def explanation_ladder(topic, provider=None):
         steps[level] = p.chat([{"role": "user", "content": ask % topic}])
     return {"topic": topic, "ladder": steps}
 
+
+
+
+def free_recall(topic, dump, provider=None):
+    """Brain dump (Dec 25 fire): you write everything you remember about a topic;
+    the provider drafts the expected key points, and local coverage logic scores
+    which of them your dump actually hit. Active recall, keyless in mock."""
+    p = provider or get_provider()
+    expected = p.chat_json([{"role": "user",
+        "content": "a JEE aspirant brain-dumps %s. List 4 key points a full answer must hit, JSON array of short strings" % topic}])
+    if isinstance(expected, dict):
+        expected = expected.get("points", expected.get("expected_points", []))
+    words = set(re.findall(r"[a-z0-9]{4,}", dump.lower()))
+    covered, missing = [], []
+    for pt in expected:
+        if not isinstance(pt, str):
+            continue
+        pt_words = re.findall(r"[a-z0-9]{4,}", pt.lower())
+        hit = bool(pt_words) and sum(w in words for w in pt_words) >= max(1, len(pt_words) - 1)
+        (covered if hit else missing).append(pt)
+    total = max(1, len(covered) + len(missing))
+    return {"topic": topic, "expected_points": [p for p in expected if isinstance(p, str)],
+            "covered": covered, "missing": missing,
+            "score": round(100 * len(covered) / total)}
 
 def notes_to_quiz(image_bytes, provider=None):
     """Photo of notes -> Document AI reads it -> 105b writes the quiz."""

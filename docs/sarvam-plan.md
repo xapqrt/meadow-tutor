@@ -36,6 +36,7 @@ that code (nothing deleted).
 | Phone-call tutor (Sarvam voice agent calls you) | 9 / 2 / 9 / 9 / 8 | DEFERRED: needs key + outbound voice rail |
 | WhatsApp daily digest | 6 / 1 / 5 / 5 / 6 | DEFERRED: external channel, per-item yes |
 | Peer battle mode | 7 / 3 / 4 / 7 / 7 | DEFERRED: needs two users |
+| Brain dump (free recall check) | 8 / 9 / 6 / 8 / 3 | BUILT (Dec 25 09:30 fire) |
 | Handwriting neatness scorer | 5 / 4 / 6 / 6 / 6 | DEFERRED: thin wow for effort |
 
 Built set = everything keyless-feasible now; deferred list carries the reason.
