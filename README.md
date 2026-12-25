@@ -1,6 +1,7 @@
 # Meadow Tutor
 
 ![The study desk, a lesson, mistakes, and review](frontend/demo.gif)
+[Watch the 15-second product demo (1080p vertical)](docs/demo.mp4)
 
 A personal JEE tutor that runs as a web app. You give it a chapter's PDFs (module, CTS sheets, solutions). It plans the chapter, teaches one idea at a time on an interactive study desk, talks with you in English or Hinglish, checks your maths with SymPy, and schedules reviews so you keep what you learned.
 
