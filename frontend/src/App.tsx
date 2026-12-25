@@ -9,6 +9,7 @@ import { CiteContext, Md } from './Md'
 import { MistakesView, SheetPane, masteryColor } from './Panels'
 import { SessionPill } from './Widgets'
 import { ExamView, Today, type TodayData } from './Today'
+import { initialDeskView, writeDeskView, type DeskView } from './deskView'
 const Review = lazy(() => import('./Review').then((m) => ({ default: m.Review })))
 import { ChatThread, type Entry, type Img } from './Chat'
 const StageMode = lazy(() => import('./StageMode').then((m) => ({ default: m.StageMode })))
@@ -46,8 +47,13 @@ export default function App() {
   const [st, setSt] = useSettings()
   const [docs, setDocs] = useState<Doc[]>([])
   const [chapters, setChapters] = useState<Chapter[]>([])
-  const [docId, setDocId] = useState<number | null>(() => parseHash().docId)
-  const [view, setView] = useState<View>(() => parseHash().view)
+  const [restoredDesk] = useState<DeskView | null>(() => initialDeskView(parseHash()))
+  const [docId, setDocId] = useState<number | null>(() => parseHash().docId ?? restoredDesk?.docId ?? null)
+  const [view, setView] = useState<View>(() => {
+    const h = parseHash()
+    if (h.docId != null || h.view !== 'home') return h.view
+    return restoredDesk?.view ?? 'home'
+  })
   const [entries, setEntries] = useState<Entry[]>([])
   const [covered, setCovered] = useState<Covered | null>(null)
   const [sheets, setSheets] = useState<{ id: number; title: string; kind?: string }[]>([])
@@ -72,7 +78,7 @@ export default function App() {
   const [todayData, setTodayData] = useState<TodayData | null>(null)
   const [exam, setExam] = useState<Parameters<typeof ExamView>[0]['exam'] | null>(null)
   const [ledger, setLedger] = useState<Ledger | null>(null)
-  const [openC, setOpenC] = useState<string | null>(null)
+  const [openC, setOpenC] = useState<string | null>(() => restoredDesk?.card ?? null)
   const [cmap, setCmap] = useState<Awaited<ReturnType<typeof api.map>> | null>(null)
   const [now, setNow] = useState<NowLearning | null>(null)
   const [confidence, setConfidence] = useState<string | null>(null)  // how sure they are about the answer they are typing
@@ -130,6 +136,17 @@ export default function App() {
     if (!location.hash || location.hash === '#') history.replaceState(null, '', target)
     else { history.pushState(null, '', target); depth.current++ }
   }, [view, docId])
+  useEffect(() => {  // remember the desk: reopening the app lands on the chapter (and open concept card) you left
+    writeDeskView(docId != null && (view === 'chat' || view === 'mistakes') ? { docId, view, card: openC } : null)
+  }, [docId, view, openC])
+  useEffect(() => {  // an open concept card belongs to its own chapter, never the next one
+    setOpenC(docId != null && restoredDesk?.docId === docId && restoredDesk?.card ? restoredDesk.card : null)
+  }, [docId])  // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {  // a saved desk pointing at a chapter that no longer exists goes home
+    if (!restoredDesk || docId !== restoredDesk.docId || (view !== 'chat' && view !== 'mistakes')) return
+    if (!chapters.length || chapters.some((c) => c.id === docId)) return
+    setDocId(null); setView('home')
+  }, [chapters, docId, view, restoredDesk])
   useEffect(() => {
     const onPop = () => {
       depth.current = Math.max(0, depth.current - 1)
