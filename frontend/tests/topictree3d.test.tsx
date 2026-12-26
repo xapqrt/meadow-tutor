@@ -1,4 +1,5 @@
 import React from 'react'
+import { test as vt, expect as ve } from "vitest"
 ;(globalThis as unknown as { React: typeof React }).React = React
 import { describe, expect, it } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -58,4 +59,14 @@ describe('topic tree card', () => {
     expect(html).toContain('3D topic tree')
     expect(html).toContain('Mapping')
   })
+})
+
+vt("tree embed projection stays inside the clipped 240px stage", async () => {
+  const { treeLayout } = await import("../src/TopicTree3D")
+  const { rotateProject } = await import("../src/SarvamTopic3D")
+  const mod = await import("../src/TopicTree3D")
+  const nodes = treeLayout([{ subject: "Physics", chapters: [{ chapter: "Oscillations", docs: [{ id: 1, name: "main.pdf", kind: "doc" }] }], total: 1 }])
+  const proj = rotateProject(nodes, 0.6, -0.3)
+  const maxAbs = Math.max(...proj.map((p) => Math.abs(p.sy) * mod.TREE_SCALE))
+  ve(maxAbs).toBeLessThanOrEqual(118)
 })

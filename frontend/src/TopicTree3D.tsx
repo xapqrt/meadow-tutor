@@ -21,6 +21,11 @@ export const CHAPTER_RING = 120
 export const DOC_RING = 85
 export const SPAN = SUBJECT_RING + CHAPTER_RING + DOC_RING
 
+/** The Today embed renders the same ring geometry inside a 240px-tall clipped
+ * stage; scaling the projection keeps the outermost plates inside it instead
+ * of clipping them at the edges. */
+export const TREE_SCALE = 0.75
+
 /** Adapter between GET /api/library and the tree. Grouping is deterministic:
  * null subjects land under "Unsorted", null chapters under "General", both
  * lists sort by name, and each branch is capped so one huge chapter cannot
@@ -175,7 +180,9 @@ export function TopicTree3D() {
   }, [])
 
   const nodes = trees && trees.length > 0 ? treeLayout(trees) : []
-  const proj = nodes.length ? rotateProject(nodes, yaw, pitch) : []
+  const proj = nodes.length
+    ? rotateProject(nodes, yaw, pitch).map((p) => ({ ...p, sx: p.sx * TREE_SCALE, sy: p.sy * TREE_SCALE }))
+    : []
 
   return (
     <div className={cardClass(onscreen)} ref={rootRef} tabIndex={0} onKeyDown={onKey}>
