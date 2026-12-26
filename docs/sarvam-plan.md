@@ -44,6 +44,20 @@ that code (nothing deleted).
 
 Built set = everything keyless-feasible now; deferred list carries the reason.
 
+## Shipped state (Dec 26, 2026 sweep)
+
+All keyless, suite green on pushed head (68b68d3). Counts now: 29 @router routes / 25 sarvamCards.
+
+- Question-bank card (notes_to_quiz frontend): e5f5c6a, reveal-on-tap MCQ + short answer, junk-tolerant adapter, 3 tests (Dec 26).
+- Mock echo fix: 680e3f7, teacher-turn prompts echo the student question, suite 7/7 (Dec 26).
+- Landscape demo v2: 2c0c375, 26.8s full cut, echo-fixed chat beat, 5 beats + end card (Dec 26).
+- Mobile polish: 68b68d3, 44px tap targets, compact session chip under 420px, t3d reset pill contained (Dec 26).
+- 3D topic tree: recentered embed 23e00e8 (Dec 26), topic-tree beat in the demo GIF 2e1bf1c, touch audit queued.
+- Grade card (board-style marks with coverage, gaps, examiner note): ab43d06 (Dec 25); exam mode card 4850832, teach-back card fcddb75.
+- Video lesson planner: live on the desk (frontend/src/SarvamVideoLesson.tsx).
+
+Demo v2.1 candidate (adds a mobile beat + t3d pass) is built drafts-only; swapping demo.mp4/README stays a Vivaan per-item yes.
+
 ## Key gate (named every report until done)
 
 Owner tap, Vivaan only: log in to indus.sarvam.ai once (the Sarvam credit email asks
@@ -61,5 +75,5 @@ to main, before 02:13 IST. Scored at the 02:13 Muse check-in, element by element
 
 A daily build-and-commit driver fires once a day (21:00 IST): pick the next improvement
 from this doc's backlog, build it keyless, keep the suite green, commit with a real
-message, push. Backlog after tonight: FastAPI routes over the feature layer, Hinglish
-lexicon hooking into voice/, frontend quiz cards fed by notes_to_quiz, demo GIF refresh.
+message, push. Backlog after Dec 26: Hinglish
+lexicon hooking into voice/, mock-to-live swap once SARVAM_API_KEY lands in the vault, demo v2.1 swap pending the per-item yes.
