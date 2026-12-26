@@ -313,7 +313,10 @@ export default function App() {
         if (nIdx >= 0 && chapters[nIdx]) { e.preventDefault(); openChapter(chapters[nIdx].id); return }
       }
       if (e.key !== 'Escape' || palette || showSettings || (e.target as HTMLElement)?.closest?.('[contenteditable="true"],math-field')) return
-      if (right.kind === 'sheet' || right.kind === 'source') { setSheet(null); setRight({ kind: tab }) }
+      if (right.kind === 'sheet' || right.kind === 'source') {
+        setSheet(null); setRight({ kind: tab })
+        requestAnimationFrame(() => { const t = document.querySelector<HTMLElement>('.pane.right .tabs button'); t?.focus() })
+      }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
