@@ -30,8 +30,9 @@ const SarvamDoubt = lazy(() => import("./SarvamDoubt").then(m => ({ default: m.S
 const SarvamMistakes = lazy(() => import("./SarvamMistakes").then(m => ({ default: m.SarvamMistakes })))
 const SarvamGrade = lazy(() => import("./SarvamGrade").then(m => ({ default: m.SarvamGrade })))
 const SarvamTopic3D = lazy(() => import("./SarvamTopic3D").then(m => ({ default: m.SarvamTopic3D })))
+const TopicTree3D = lazy(() => import("./TopicTree3D").then(m => ({ default: m.TopicTree3D })))
 
-const sarvamCards = [SarvamPhotoQuiz, SarvamLadder, SarvamBrainDump, SarvamFormulaDrill, SarvamMythCheck, SarvamSpeedRound, SarvamFlashcards, SarvamReview, SarvamCheatSheet, SarvamPanic, SarvamTeachBack, SarvamHeatmap, SarvamExam, SarvamCountdown, SarvamAudio, SarvamAudioFlashcards, SarvamEli5, SarvamProductMap, SarvamDoubt, SarvamMistakes, SarvamGrade, SarvamTopic3D]
+const sarvamCards = [SarvamPhotoQuiz, SarvamLadder, SarvamBrainDump, SarvamFormulaDrill, SarvamMythCheck, SarvamSpeedRound, SarvamFlashcards, SarvamReview, SarvamCheatSheet, SarvamPanic, SarvamTeachBack, SarvamHeatmap, SarvamExam, SarvamCountdown, SarvamAudio, SarvamAudioFlashcards, SarvamEli5, SarvamProductMap, SarvamDoubt, SarvamMistakes, SarvamGrade, SarvamTopic3D, TopicTree3D]
 import { todayShortcuts } from './todayShortcuts'
 import type { Goal } from './types'
 
