@@ -2041,3 +2041,9 @@ body.sheetfull .pane.right { backdrop-filter: none !important; -webkit-backdrop-
 .slot-error { border: 1px dashed var(--line, #d6d3cc); border-radius: 10px; padding: 14px 16px; text-align: center; display: grid; gap: 8px; justify-items: center; }
 .slot-error p { margin: 0; color: var(--muted, #7a7668); font-size: 13px; }
 .cardslot { display: block; }
+
+/* MT-8 mobile: the desk column must shrink on phones. Unconstrained inputs/textareas
+   in the Sarvam cards forced .tcol's min-content to ~483px, overflowing 390px viewports. */
+.tgrid > * { min-width: 0; }
+.tcol input, .tcol textarea { max-width: 100%; box-sizing: border-box; }
+.tcol textarea { width: 100%; }
