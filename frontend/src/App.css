@@ -1443,6 +1443,19 @@
 }
 .t3d-detail-answer { color: #a5b4fc; font-weight: 600; }
 .t3d-detail-hint { opacity: 0.7; font-size: 11px; }
+.t3d-copy {
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(165, 180, 252, 0.5);
+  background: transparent;
+  color: #c7d2fe;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+.t3d-copy:hover { background: rgba(165, 180, 252, 0.15); }
+.t3d-detail-keys { opacity: 0.65; font-size: 10px; }
 
 /* keyboard + focus/a11y pass (Dec 26 speed/polish) */
 .btn:focus-visible, .plan:focus-visible, .entry:focus-visible, .icon:focus-visible, .plan.add:focus-visible { outline: 2px solid #2D6A4F; outline-offset: 2px; border-radius: 8px; }

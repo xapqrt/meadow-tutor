@@ -9,6 +9,7 @@ import { Box, Loader2, RotateCcw } from "lucide-react"
 export type FormulaItem = { formula: string; blanked: string; answer: string; hint: string }
 
 import { readRecentTopics, rememberTopic } from "./recentTopics"
+import { copyText } from "./clipboard"
 
 export type DrillData = { topic: string; items: FormulaItem[] }
 
@@ -86,6 +87,8 @@ export function SarvamTopic3D() {
   const [pitch, setPitch] = useState(0)
   const [labels, setLabels] = useState(false)
   const [sel, setSel] = useState<number | null>(null)
+  const [copied, setCopied] = useState(false)
+  const copyTimer = useRef<number | null>(null)
   const drag = useRef<{ x: number; y: number } | null>(null)
   const moved = useRef(0)
   const [recent, setRecent] = useState<string[]>([])
@@ -129,16 +132,30 @@ export function SarvamTopic3D() {
     setPitch((p) => Math.max(-1.2, Math.min(1.2, p + dy * 0.008)))
   }, [])
   const onUp = useCallback(() => { drag.current = null }, [])
+  const doCopy = useCallback(async () => {
+    if (sel === null || !drill) return
+    const ok = await copyText(drill.items[sel].formula)
+    setCopied(ok)
+    if (ok) {
+      if (copyTimer.current !== null) window.clearTimeout(copyTimer.current)
+      copyTimer.current = window.setTimeout(() => setCopied(false), 1400)
+    }
+  }, [sel, drill])
+
   const onKey = useCallback((e: React.KeyboardEvent) => {
     const step = 0.15
     if (e.key === "ArrowLeft") setYaw((y) => y - step)
     else if (e.key === "ArrowRight") setYaw((y) => y + step)
     else if (e.key === "ArrowUp") setPitch((p) => Math.max(-1.2, p - step))
     else if (e.key === "ArrowDown") setPitch((p) => Math.min(1.2, p + step))
+    else if (e.key === "c" || e.key === "C") {
+      void doCopy()
+      return
+    }
     else if (e.key === "Escape") setSel(null)
     else return
     e.preventDefault()
-  }, [])
+  }, [doCopy])
 
   const nodes = drill ? layoutNodes(drill.topic, drill.items) : []
   const proj = nodes.length ? rotateProject(nodes, yaw, pitch) : []
@@ -177,7 +194,7 @@ export function SarvamTopic3D() {
           className="t3d-stage"
           tabIndex={0}
           role="img"
-          aria-label={`3D sky of ${drill.items.length} formulas for ${drill.topic}; drag or arrow keys to spin, click a formula for its concept`}
+          aria-label={`3D sky of ${drill.items.length} formulas for ${drill.topic}; drag or arrow keys to spin, click a formula for its concept, c copies the selected formula`}
           onPointerDown={onDown}
           onPointerMove={onMove}
           onPointerUp={onUp}
@@ -245,6 +262,15 @@ export function SarvamTopic3D() {
             <strong>{drill.items[sel].formula}</strong>
             <span className="t3d-detail-answer">= {drill.items[sel].answer}</span>
             {drill.items[sel].hint && <span className="t3d-detail-hint">{drill.items[sel].hint}</span>}
+            <button
+              className="t3d-copy"
+              onClick={doCopy}
+              title="copy the formula"
+              aria-label={"copy formula " + drill.items[sel].formula}
+            >
+              {copied ? "copied ✓" : "copy"}
+            </button>
+            <span className="t3d-detail-keys">← → spin · esc close · c copy</span>
           </div>
         )}
         </>
