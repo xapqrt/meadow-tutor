@@ -43,3 +43,23 @@ def test_lesson_route_keyless(db, monkeypatch):
     r = TestClient(main.app).post("/api/lesson", json={"doc_id": 1, "start_page": 1, "count": 2, "force": True})
     assert r.status_code == 200, r.text
     assert r.json()["blocks"][0]["type"] == "explain"
+
+
+def test_mock_context_teacher_turn_prompt():
+    from app.llm import _mock_context
+    prompt = ("TEACHER\n\nCONVERSATION SO FAR:\nSTUDENT: what is a prism\n\nYOU: Start with refraction.\n\n"
+              "STUDENT: why does a prism split white light\n\nCHECKLIST SILENTLY\n\nYOU:")
+    assert _mock_context(prompt)[1] == "why does a prism split white light"
+
+
+def test_mock_context_teacher_start_guidance_not_echoed():
+    from app.llm import _mock_context
+    prompt = ("TEACHER\n\nCONVERSATION SO FAR:\n(none)\n\n"
+              "STUDENT: [The student just opened this chapter for the FIRST time; there is no previous session.]\n\nCHECKLIST\n\nYOU:")
+    assert _mock_context(prompt)[1] == ""
+
+
+def test_mock_context_lowercase_marker_unchanged():
+    from app.llm import _mock_context
+    assert _mock_context("hist\nstudent: old\n\nStudent: current question here")[1] == "current question here"
+

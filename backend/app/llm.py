@@ -302,6 +302,12 @@ def _mock_context(prompt: str) -> tuple[str, str]:
             concept = line.split(":", 1)[1].strip().rstrip(".").strip()
     if "\nStudent:" in prompt:
         student = prompt.split("\nStudent:", 1)[1].strip().splitlines()[0].strip()
+    elif "\nSTUDENT:" in prompt:
+        # teacher-turn prompts carry history and the current message as
+        # "STUDENT: ..." (uppercase); the LAST one is the current message.
+        student = prompt.rsplit("\nSTUDENT:", 1)[1].strip().splitlines()[0].strip()
+    if student.startswith("["):
+        student = ""  # start-of-chapter guidance, not a real question
     return concept, student
 
 def _mock_text(prompt: str, model: str) -> str:
