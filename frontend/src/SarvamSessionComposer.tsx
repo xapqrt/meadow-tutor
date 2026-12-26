@@ -88,7 +88,7 @@ export function SarvamSessionComposer() {
   useEffect(() => { compose(40) }, [])
 
   return (
-    <div className="composer">
+    <div className="scomposer">
       <div className="cheat-head">
         <ClipboardList aria-hidden="true" size={16} />
         <span className="cheat-sec-title">Session composer</span>
