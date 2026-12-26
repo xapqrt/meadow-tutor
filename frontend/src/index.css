@@ -2008,3 +2008,26 @@ body.sheetfull .pane.right { backdrop-filter: none !important; -webkit-backdrop-
   .chip { height: 36px; padding: 0 12px; }
   .spbtn { height: 40px; }
 }
+
+/* --- Mobile polish pass (Dec 26): Today / Chat / Reader on small screens --- */
+@media (max-width: 640px) {
+  html, body { overflow-x: clip; }
+  .today { padding: 26px 16px 64px; }
+  .thead { gap: 12px; margin-bottom: 18px; }
+  .thead h1 { font-size: clamp(28px, 8vw, 36px); }
+  .convo { padding: 22px 14px 150px; gap: 20px; }
+  .you { max-width: 88%; }
+  .vfooter { padding: 10px 12px 12px; }
+  .composer2 .box { padding: 6px 6px 6px 12px; }
+  .cinput { font-size: 16px; }
+  .qacts { flex-wrap: wrap; margin-left: 0; }
+  .rtoc { display: none; }
+  .sheetbody { padding: 18px 16px 44px; }
+  .sheetbody .md { font-size: 15.5px; }
+  .rbar { padding: 5px 8px; }
+  .rhits { min-width: 0; }
+  .fdrill-formula { min-width: 0; }
+  .heat-topic { width: auto; max-width: 132px; }
+  .md img, .md svg, .md video { max-width: 100%; height: auto; }
+  .tblock, .note { overflow-wrap: anywhere; }
+}
