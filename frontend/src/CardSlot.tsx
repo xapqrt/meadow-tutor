@@ -1,5 +1,4 @@
 import React from 'react'
-import { CardSkeleton } from './CardSkeleton'
 
 /** Copy shown when a lazy Sarvam card chunk fails to load. */
 export function slotErrorCopy(message?: string): string {
