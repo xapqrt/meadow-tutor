@@ -11,6 +11,7 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           if (id.includes('node_modules/sucrase')) return 'stage-compiler'
+          if (id.includes('node_modules/@babel/runtime')) return 'babel-helpers'
           if (id.includes('node_modules/mathjs')) return 'math-engine'
           if (id.includes('node_modules/katex')) return 'katex-vendor'
           if (id.includes('node_modules/react-markdown') || id.includes('node_modules/remark-') || id.includes('node_modules/rehype-') || id.includes('node_modules/micromark') || id.includes('node_modules/mdast') || id.includes('node_modules/hast')) {
