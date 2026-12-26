@@ -141,3 +141,12 @@ def test_voice_revision(client):
 def test_voice_revision_empty_400(client):
     r = client.post("/api/sarvam/voice-revision", content=b"")
     assert r.status_code == 400
+
+
+def test_video_lesson(client):
+    r = client.get("/api/sarvam/video-lesson", params={"topic": "thermodynamics"})
+    assert r.status_code == 200
+    d = r.json()
+    assert d["topic"] == "thermodynamics"
+    assert len(d["beats"]) == 5
+    assert all(b["chapter"] and b["script"] for b in d["beats"])

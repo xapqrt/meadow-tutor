@@ -1542,3 +1542,18 @@
   .reader a { color: inherit !important; text-decoration: underline; }
 }
 @page { margin: 14mm; }
+
+/* video-lesson plan card (MT-7b) */
+.vlesson { display: flex; flex-direction: column; gap: 8px; }
+.vlesson-form { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.vlesson-form input { flex: 1 1 160px; min-width: 140px; }
+.vlesson-err { color: var(--danger, #b91c1c); font-size: 12px; margin: 0; }
+.vlesson-poster { display: flex; flex-direction: column; gap: 4px; align-items: flex-start;
+  padding: 12px; border-radius: 10px; background: rgba(194, 65, 12, 0.08); }
+.vlesson-hook { font-style: italic; margin: 0; }
+.vlesson-beats { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.vlesson-beat { display: flex; gap: 8px; align-items: flex-start; }
+.vlesson-num { flex: none; width: 20px; height: 20px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 11px; background: rgba(26, 22, 14, 0.08); }
+.vlesson-beat p { margin: 2px 0 0; font-size: 12.5px; }

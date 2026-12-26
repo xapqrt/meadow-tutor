@@ -61,6 +61,24 @@ def product_map():
     return {name: spec["products"] for name, spec in FEATURES.items()}
 
 
+VIDEO_BEATS = (
+    ("Hook", "one spoken line on why {t} matters today"),
+    ("Core idea", "the one idea everything in {t} hangs on"),
+    ("Worked example", "a JEE-level example on {t} solved step by step"),
+    ("Trap check", "the mistake most students make with {t}"),
+    ("Recap", "one-breath recap of {t} and what to drill next"),
+)
+
+
+def video_lesson(topic, minutes=6, provider=None):
+    """MT-7b: video-lesson plan placeholder - the chapter beats an mp4 renderer films.
+    One provider call for the hook line; keyless mock returns a deterministic one."""
+    p = provider or get_provider()
+    beats = [{"chapter": name, "script": ask.format(t=topic)} for name, ask in VIDEO_BEATS]
+    hook = p.chat([{"role": "user", "content": "one-line spoken hook for a study video about %s, Hinglish" % topic}])
+    return {"topic": topic, "minutes": minutes, "beats": beats, "hook": hook}
+
+
 # --- tiny JSON store (the keyless backbone) ------------------------------------------
 
 class Store:

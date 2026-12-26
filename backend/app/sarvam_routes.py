@@ -130,6 +130,11 @@ class TeachBackBody(BaseModel):
 def product_map():
     return {"products": sf.product_map()}
 
+@router.get("/video-lesson")
+def video_lesson_route(topic: str = ""):
+    return sf.video_lesson(topic.strip() or "your topic")
+
+
 
 @router.post("/eli5")
 def eli5(body: Eli5Body):
