@@ -1532,6 +1532,8 @@
 
 /* ---- printing a chapter: chrome out, ink on paper, everything shows ---- */
 @media print {
+  html, body { height: auto !important; overflow: visible !important; }
+  .app, .pane.right, .sheetpane, .reader, .rmain { overflow: visible !important; height: auto !important; max-height: none !important; position: static !important; inset: auto !important; }
   .rbar, .rtoc, .rprog, .rfind, .rback, .rresume { display: none !important; }
   .topbar, .side-toggle, .side-scrim, .pane.left { display: none !important; }
   body { background: #fff !important; }
