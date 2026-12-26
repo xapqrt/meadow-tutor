@@ -81,6 +81,13 @@ export function ChatThread({ entries, busy, onSend, onCancel, onOpenSheet, heade
             <FollowBottom />
             <div className="convo">
               <SelectExplain />
+              {entries.length === 0 && (
+                <div className="chatwelcome">
+                  <GraduationCap size={20} />
+                  <p><b>Ask me anything about this chapter.</b></p>
+                  <p>Type below, attach a photo of your working, or switch to Agent mode for bigger jobs.</p>
+                </div>
+              )}
               {header}
               <ThreadPrimitive.Messages components={{ UserMessage, AssistantMessage }} />
             </div>

@@ -255,7 +255,11 @@ export function Reader({ id, title, markdown, full }: { id: number; title: strin
         )}
         <div className="sheetbody printable" ref={scroller} onScroll={onScroll} tabIndex={-1}>
           <h1 className="printtitle">{title}</h1>
-          <NavContext.Provider value={api}><RichDoc text={nav.text} practice={practice && !printing} /></NavContext.Provider>
+          <NavContext.Provider value={api}>
+            {nav.text.trim()
+              ? <RichDoc text={nav.text} practice={practice && !printing} />
+              : <p className="empty">This sheet is still empty. Ask the teacher for one in chat, or add content with the pencil button above.</p>}
+          </NavContext.Provider>
         </div>
       </div>
       {back.length > 0 && (

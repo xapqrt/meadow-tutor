@@ -527,6 +527,16 @@ export default function App() {
             onOpenSheet={(id) => api.getSheet(id).then((x) => { setSheet(x); setRight({ kind: 'sheet' }); setShowRight(true) })}
             header={<header className="chhead"><div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><span>{doc.subject}</span><button type="button" className="v2-pill-btn" onClick={() => setStageMode(true)}>Interactive stage</button></div><h1>{doc.chapter}</h1>{now && <NowCard now={now} />}</header>} />
         )}
+        {view === 'chat' && !doc && chapters.length > 0 && (
+          <div className="convo">
+            <div className="emptychat">
+              <BookOpen size={22} />
+              <p><b>No chapter open yet.</b></p>
+              <p>Pick a chapter from the shelf on the left, or drop a PDF on the desk to build one.</p>
+              <button className="btn primary" onClick={goHome}>Back to my desk</button>
+            </div>
+          </div>
+        )}
       </main>
 
       {showRight && view !== 'home' && view !== 'exam' && view !== 'review' && !st.focus && (
