@@ -28,6 +28,8 @@ const SarvamDoubt = lazy(() => import("./SarvamDoubt").then(m => ({ default: m.S
 const SarvamMistakes = lazy(() => import("./SarvamMistakes").then(m => ({ default: m.SarvamMistakes })))
 const SarvamGrade = lazy(() => import("./SarvamGrade").then(m => ({ default: m.SarvamGrade })))
 const SarvamTopic3D = lazy(() => import("./SarvamTopic3D").then(m => ({ default: m.SarvamTopic3D })))
+
+const sarvamCards = [SarvamPhotoQuiz, SarvamLadder, SarvamBrainDump, SarvamFormulaDrill, SarvamMythCheck, SarvamSpeedRound, SarvamFlashcards, SarvamReview, SarvamCheatSheet, SarvamPanic, SarvamTeachBack, SarvamHeatmap, SarvamExam, SarvamCountdown, SarvamAudio, SarvamAudioFlashcards, SarvamEli5, SarvamProductMap, SarvamDoubt, SarvamMistakes, SarvamGrade, SarvamTopic3D]
 import { todayShortcuts } from './todayShortcuts'
 import type { Goal } from './types'
 
@@ -184,30 +186,11 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
             <span className="pt"><b>{busy ? 'Adding…' : T.newChapter}</b><span>{T.newChapterHint}</span></span>
           </button>
           <input ref={input} type="file" accept="application/pdf" multiple hidden onChange={(e) => upload(e.target.files)} />
-          <Suspense fallback={null}>
-          <SarvamPhotoQuiz />
-          <SarvamLadder />
-          <SarvamBrainDump />
-          <SarvamFormulaDrill />
-          <SarvamMythCheck />
-          <SarvamSpeedRound />
-          <SarvamFlashcards />
-          <SarvamReview />
-          <SarvamCheatSheet />
-          <SarvamPanic />
-          <SarvamTeachBack />
-          <SarvamHeatmap />
-          <SarvamExam />
-          <SarvamCountdown />
-          <SarvamAudio />
-          <SarvamAudioFlashcards />
-          <SarvamEli5 />
-          <SarvamProductMap />
-          <SarvamDoubt />
-          <SarvamMistakes />
-          <SarvamGrade />
-          <SarvamTopic3D />
-          </Suspense>
+          {sarvamCards.map((Card, i) => (
+            <Suspense key={i} fallback={null}>
+              <Card />
+            </Suspense>
+          ))}
 
           <h2>Weak spots</h2>
           {!data.weak.length && !data.shaky.length && <p className="muted small">Nothing yet. As you learn, the ideas you trip on collect here with a one-tap fix.</p>}
