@@ -9,7 +9,7 @@ Every Sarvam AI feature runs keyless today on a built-in mock provider, and flip
 
 ## Sarvam edition (Dec 25, 2026)
 
-A second brain for the tutor: the five Sarvam AI products, behind the same features. Shipped state (Dec 25): 25 routes under `/api/sarvam` and 21 feature cards mounted on the study desk, all keyless on the mock provider.
+A second brain for the tutor: the five Sarvam AI products, behind the same features. Shipped state (Dec 26): 29 routes under `/api/sarvam` and 25 feature cards mounted on the study desk, all keyless on the mock provider.
 `backend/app/sarvam.py` is the provider layer (Saaras STT hears you, sarvam-105b thinks,
 Bulbul TTS speaks, Document AI/Vision reads photos of notes, Mayura translate bridges
 Hinglish). `backend/app/sarvam_features.py` builds every feature on those five verbs:
@@ -22,6 +22,7 @@ Hinglish). `backend/app/sarvam_features.py` builds every feature on those five v
 | Spaced repetition | pure logic | fully working, no key |
 | Step-by-step doubt solver | sarvam-105b | runs on the mock now |
 | JEE exam mode | pure logic + 105b question banks | fully working, no key |
+| Chapter question bank | sarvam-105b question banks | reveal-on-tap MCQ + short answers, runs on the mock |
 | Teach-back mode | Saaras STT + sarvam-105b | runs on the mock now |
 | Mistake diary | pure logic | fully working, no key |
 | Daily 5-min revision audio | Bulbul TTS over the SRS due queue | runs on the mock now |
@@ -31,7 +32,7 @@ cheat-sheet generator, panic mode, marking-scheme simulator, audio flashcards an
 explanation ladder (ELI5 -> ELI15 -> JEE). Scores and deferred ideas: `docs/sarvam-plan.md`.
 
 The mock answers deterministic fake Sarvam replies, so the whole product runs with zero
-keys and zero spend. The day `SARVAM_API_KEY` appears in the environment (Vivaan's owner
+keys and zero spend. On teacher turns the mock echoes the student question, so chat reads naturally without a key. The day `SARVAM_API_KEY` appears in the environment (Vivaan's owner
 tap), every feature goes live with no code change; the mock never calls the network.
 
 ## Set up in one command
@@ -95,6 +96,8 @@ The **Stage** is the middle of the screen. The teacher puts each idea there: the
 
 Every teaching turn becomes a **slide**. Use the arrows above the lesson to page back through everything it taught you, exactly as it was shown. Select **Back to live** to return.
 
+The chapters sidebar lists the sections of the sheet you have open. Select one and the Reader jumps straight to it. Press **Esc** to close the open sheet or source; focus lands back on the pane tab bar.
+
 <details>
 <summary><b>Voice mode: talk to your teacher</b></summary>
 
@@ -122,6 +125,7 @@ The first answer of a session takes about 7 seconds while the voice models load.
 | **⌘J** | Jump to any lab |
 | **⌘1** to **⌘0** | Open a lab directly |
 | **⌘K** | Search every chat, start a chapter, or give the agent a job |
+| **Esc** | Close the open sheet or source |
 | **?** | Show all shortcuts |
 
 Shortcuts never fire while you type in a box.
