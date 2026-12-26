@@ -1390,6 +1390,12 @@
   user-select: none;
   white-space: nowrap;
 }
+.t3d-root {
+  background: rgba(23, 27, 38, 0.92);
+  border: 1.5px solid #2D6A4F;
+  font-weight: 700;
+  font-size: 12.5px;
+}
 .t3d-node .t3d-formula { display: block; }
 .t3d-node .t3d-hint {
   display: block;
