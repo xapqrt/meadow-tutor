@@ -130,7 +130,7 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
           <>
             <div>
               <span className="ed-kicker">Overnight study director</span>
-              <strong>Pre-compile your next 0ms interactive session</strong>
+              <strong>Pre-compile your next interactive session</strong>
               <p className="muted">Builds your X-Ray probes, Break-It-First JSX lab, Voice Director script, and Formula DAG ahead of time.</p>
             </div>
             <button type="button" className="btn" disabled={prepping} onClick={() => { setPrepping(true); api.overnightPrepare().then((r) => { setOvernight(r.session); setPrepping(false) }).catch(() => setPrepping(false)) }}>
