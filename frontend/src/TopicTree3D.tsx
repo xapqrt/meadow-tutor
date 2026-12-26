@@ -202,7 +202,8 @@ export function TopicTree3D() {
             {trees.length} {trees.length === 1 ? "subject" : "subjects"}, {nodes.length} nodes. Drag to spin, arrows
             work too.
           </p>
-          <div className="t3d-scene" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerLeave={onUp}>
+          <div className="t3d-stage t3d-tree" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerLeave={onUp}>
+            <div className="t3d-scene">
             {proj.map((p, i) => (
               <div
                 key={i}
@@ -219,6 +220,7 @@ export function TopicTree3D() {
                 {p.node.sub && <span className="t3d-hint">{p.node.sub}</span>}
               </div>
             ))}
+            </div>
           </div>
           <button
             className="btn t3d-reset"

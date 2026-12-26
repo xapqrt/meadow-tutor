@@ -1373,6 +1373,11 @@
   outline: none;
 }
 .t3d-stage:focus-visible { border-color: rgba(129, 140, 248, 0.55); }
+
+/* t3d topic-tree embed (work queue Dec 26): the tree card renders its scene
+   inside its own clipped stage so node plates cannot escape the card and
+   paint over neighbouring Today content. */
+.t3d-stage.t3d-tree { height: 240px; margin-top: 6px; }
 .t3d-stage:active { cursor: grabbing; }
 .t3d-scene { position: absolute; inset: 0; transform-style: preserve-3d; }
 .t3d-node {
