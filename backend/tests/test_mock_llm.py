@@ -31,6 +31,11 @@ def test_chat_route_keyless(db, monkeypatch):
     msgs = c.get("/api/doc/1/messages").json()
     assert msgs[-1]["role"] == "tutor"
     assert msgs[-1]["text"] == r.json()["text"]
+    # the tutor row must carry kind=turn so the chat history actually renders it;
+    # with the schema default (text) the reply was persisted but invisible
+    assert msgs[-1]["kind"] == "turn"
+    assert msgs[-2]["role"] == "student" and msgs[-2]["kind"] == "text"
+    assert msgs[-2]["text"] == "why is acceleration negative in SHM?"
 
 
 def test_lesson_route_keyless(db, monkeypatch):

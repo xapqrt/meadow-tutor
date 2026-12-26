@@ -444,7 +444,8 @@ async def chat(doc_id: int, lesson: dict | None, message: str, check: dict | Non
     out["text"], cites = _citations(con, out.get("text") or "")
     out["citations"] = cites
     con.execute("INSERT INTO messages(doc_id,role,text) VALUES(?,?,?)", (doc_id, "student", message))
-    con.execute("INSERT INTO messages(doc_id,role,text) VALUES(?,?,?)", (doc_id, "tutor", out["text"]))
+    con.execute("INSERT INTO messages(doc_id,role,text,kind) VALUES(?,?,?,?)", (doc_id, "tutor", out["text"], "turn"))
+    con.commit()  # persist the exchange atomically before anything else can fail or roll it back
     if out.get("style_note"):
         con.execute("INSERT INTO prefs(k,v) VALUES('style',?) ON CONFLICT(k) DO UPDATE SET v=?",
                     (out["style_note"], out["style_note"]))

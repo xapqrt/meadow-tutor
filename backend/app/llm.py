@@ -44,6 +44,8 @@ def _extract_json(text: str):
 
 async def ask(prompt: str, *, schema: dict | None = None, model: str = "balanced", timeout: int = 300):
     """Return text, or parsed JSON when `schema` is given."""
+    if not _HAS_AGY:  # keyless mock: answer without the agy CLI
+        return _mock_ask(prompt, schema, model)
     WORKDIR.mkdir(parents=True, exist_ok=True)
     args = [AGY, "-p", NO_TOOLS + prompt, "--output-format", "json", "--model", MODELS.get(model, model)]
     tmp = None
@@ -263,6 +265,7 @@ async def stream(prompt: str, *, model: str = "balanced", timeout: int = 300, im
     if not _HAS_AGY:
         async for _d in _mock_stream(prompt, model=model, timeout=timeout):
             yield _d
+        return
     """images: [{"type":"image","mimeType":"image/png","data":<base64>}] (photos of working, figure pages)."""
     from . import profile
     prompt = profile.adapt_current(prompt)  # a non-JEE chapter: JEE wording becomes subject-neutral
