@@ -2018,7 +2018,9 @@ body.sheetfull .pane.right { backdrop-filter: none !important; -webkit-backdrop-
 /* --- Mobile polish pass (Dec 26): Today / Chat / Reader on small screens --- */
 @media (max-width: 640px) {
   html, body { overflow-x: clip; }
-  .today { padding: 26px 16px 64px; }
+  /* bottom padding clears the fixed .side-toggle FAB (44px + 12px offset) so the
+     "Your chapters" heading is not overlapped when the feed is scrolled to the bottom (queue item Dec 26). */
+  .today { padding: 26px 16px 88px; }
   .thead { gap: 12px; margin-bottom: 18px; }
   .thead h1 { font-size: clamp(28px, 8vw, 36px); }
   .convo { padding: 22px 14px 150px; gap: 20px; }
