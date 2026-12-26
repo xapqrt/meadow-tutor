@@ -467,7 +467,7 @@ export function StageMode({
             }}
             title={voice.active ? 'End live voice mode' : 'Start live voice mode (or hold Space to talk)'}
           >
-            <Mic size={14} />
+            <Mic aria-hidden="true" size={14} />
             <span>{voice.active ? 'Live' : 'Talk'}</span>
           </button>
           <button type="button" className="ed-jump-btn" data-testid="btn-jump" onClick={() => { setJumpIdx(0); setJumpOpen(true) }} title="Jump to any instrument (⌘J)">
@@ -644,7 +644,7 @@ export function StageMode({
             placeholder={busy ? 'Updating stage…' : voice.active ? 'Type or just speak…' : 'Direct the stage, ask why, or hold Space to talk…'}
           />
           <button type="submit" data-testid="stage-send" disabled={busy || !draft.trim()} className="ed-primary ed-send-btn">
-            <Send size={13} /> {busy ? 'Live' : 'Send'}
+            <Send aria-hidden="true" size={13} /> {busy ? 'Live' : 'Send'}
           </button>
         </div>
       </form>

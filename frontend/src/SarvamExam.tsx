@@ -114,7 +114,7 @@ export function SarvamExam() {
   return (
     <div className="sexam">
       <div className="cheat-head">
-        <Timer size={16} />
+        <Timer aria-hidden="true" size={16} />
         <span className="cheat-sec-title">Exam mode</span>
       </div>
       {!paper ? (
@@ -124,7 +124,7 @@ export function SarvamExam() {
               onChange={(e) => setTopic(e.target.value)} />
           </div>
           <button onClick={start} disabled={busy || !topic.trim()} className="chip action">
-            {busy ? <Loader2 className="spin" size={14} /> : null} Start exam
+            {busy ? <Loader2 aria-hidden="true" className="spin" size={14} /> : null} Start exam
           </button>
         </>
       ) : result ? (

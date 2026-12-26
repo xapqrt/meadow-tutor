@@ -236,12 +236,12 @@ export function TopicTree3D() {
   return (
     <div className={cardClass(onscreen)} ref={rootRef} tabIndex={0} onKeyDown={onKey}>
       <div className="cheat-head">
-        <GitBranch size={16} />
+        <GitBranch aria-hidden="true" size={16} />
         <span className="cheat-sec-title">3D topic tree</span>
       </div>
       {busy && (
         <p className="muted small" aria-live="polite">
-          <Loader2 size={14} className="spin" /> Mapping your library…
+          <Loader2 aria-hidden="true" size={14} className="spin" /> Mapping your library…
         </p>
       )}
       {!busy && err && (
@@ -286,7 +286,7 @@ export function TopicTree3D() {
             }}
             title="reset view"
           >
-            <RotateCcw size={13} />
+            <RotateCcw aria-hidden="true" size={13} />
             reset
           </button>
         </>

@@ -30,7 +30,7 @@ export function EquationAnatomy({ spec }: { spec: AnatomySpec }) {
   return (
     <div className="ttool t-anatomy">
       <div className="tt-head">
-        <span className="tt-badge"><Sparkles size={12} /> {T.tools.anatomy}</span>
+        <span className="tt-badge"><Sparkles aria-hidden="true" size={12} /> {T.tools.anatomy}</span>
         {spec.title && <strong>{spec.title}</strong>}
       </div>
       <div className="an-eq" role="group" aria-label={spec.title ?? T.tools.anatomy}>
@@ -101,11 +101,11 @@ export function StepMorph({ spec }: { spec: MorphSpec }) {
         </AnimatePresence>
       </div>
       <div className="tt-bar">
-        <button type="button" className="btn quiet" disabled={idx === 0} onClick={() => setIdx((v) => Math.max(0, v - 1))}><ChevronLeft size={14} /> {T.tools.prev}</button>
+        <button type="button" className="btn quiet" disabled={idx === 0} onClick={() => setIdx((v) => Math.max(0, v - 1))}><ChevronLeft aria-hidden="true" size={14} /> {T.tools.prev}</button>
         <div className="mp-dots">
           {steps.map((_, i) => <button key={i} type="button" className={i === idx ? 'on' : i < idx ? 'done' : ''} aria-label={`Step ${i + 1}`} onClick={() => setIdx(i)} />)}
         </div>
-        <button type="button" className="btn" disabled={idx === steps.length - 1} onClick={() => setIdx((v) => Math.min(steps.length - 1, v + 1))}>{T.tools.next} <ChevronRight size={14} /></button>
+        <button type="button" className="btn" disabled={idx === steps.length - 1} onClick={() => setIdx((v) => Math.min(steps.length - 1, v + 1))}>{T.tools.next} <ChevronRight aria-hidden="true" size={14} /></button>
       </div>
     </div>
   )
@@ -141,7 +141,7 @@ export function LinkedScrubber({ spec }: { spec: ScrubberSpec }) {
   return (
     <div className="ttool t-scrubber">
       <div className="tt-head">
-        <span className="tt-badge"><SlidersHorizontal size={12} /> {T.tools.scrubber}</span>
+        <span className="tt-badge"><SlidersHorizontal aria-hidden="true" size={12} /> {T.tools.scrubber}</span>
         {spec.title && <strong>{spec.title}</strong>}
         <span className="tt-meta">{p.symbol} = {val}{p.unit ?? ''}</span>
       </div>
@@ -291,10 +291,10 @@ export function TriplePlotStage({ spec }: { spec: StageSpec }) {
       </div>
       <div className="tt-bar">
         <button type="button" className="btn" onClick={() => setPlaying((p) => !p)}>
-          {playing ? <><Pause size={13} /> {T.tools.pause}</> : <><Play size={13} /> {T.tools.play}</>}
+          {playing ? <><Pause aria-hidden="true" size={13} /> {T.tools.pause}</> : <><Play aria-hidden="true" size={13} /> {T.tools.play}</>}
         </button>
         <input type="range" className="st-scrub" min={0} max={1} step={0.01} value={frac} onChange={(e) => { setPlaying(false); setFrac(+e.target.value) }} />
-        <button type="button" className="btn quiet" onClick={() => { setPlaying(false); setFrac(0) }} aria-label="Reset"><RotateCcw size={13} /></button>
+        <button type="button" className="btn quiet" onClick={() => { setPlaying(false); setFrac(0) }} aria-label="Reset"><RotateCcw aria-hidden="true" size={13} /></button>
       </div>
       {spec.caption && <p className="tt-foot"><Md inline>{spec.caption}</Md></p>}
     </div>
@@ -314,7 +314,7 @@ export function FrameCompare({ spec }: { spec: CompareSpec }) {
   return (
     <div className="ttool t-compare">
       <div className="tt-head">
-        <span className="tt-badge"><Columns2 size={12} /> {T.tools.compare}</span>
+        <span className="tt-badge"><Columns2 aria-hidden="true" size={12} /> {T.tools.compare}</span>
         {spec.title && <strong>{spec.title}</strong>}
       </div>
       <div className="cp-grid">
@@ -352,7 +352,7 @@ export function CameraTour3D({ spec }: { spec: Tour3DSpec }) {
   return (
     <div className="ttool t-tour3d">
       <div className="tt-head">
-        <span className="tt-badge"><Compass size={12} /> {T.tools.tour3d}</span>
+        <span className="tt-badge"><Compass aria-hidden="true" size={12} /> {T.tools.tour3d}</span>
         {spec.title && <strong>{spec.title}</strong>}
       </div>
       <div className="t3-stage">
@@ -390,7 +390,7 @@ export function ChalkReplay({ spec }: { spec: ChalkSpec }) {
   return (
     <div className="ttool t-chalk">
       <div className="tt-head">
-        <span className="tt-badge"><Layers size={12} /> {T.tools.chalk}</span>
+        <span className="tt-badge"><Layers aria-hidden="true" size={12} /> {T.tools.chalk}</span>
         {spec.title && <strong>{spec.title}</strong>}
         <span className="tt-meta">{shown} / {layers.length} · {cur.label}</span>
       </div>
@@ -401,13 +401,13 @@ export function ChalkReplay({ spec }: { spec: ChalkSpec }) {
       </svg>
       <div className="ck-cap"><Md inline>{cur.caption}</Md></div>
       <div className="tt-bar">
-        <button type="button" className="btn quiet" disabled={shown <= 1} onClick={() => setShown((n) => Math.max(1, n - 1))}><ChevronLeft size={14} /> {T.tools.prev}</button>
+        <button type="button" className="btn quiet" disabled={shown <= 1} onClick={() => setShown((n) => Math.max(1, n - 1))}><ChevronLeft aria-hidden="true" size={14} /> {T.tools.prev}</button>
         <div className="mp-dots">
           {layers.map((ly, i) => <button key={i} type="button" className={i + 1 === shown ? 'on' : i + 1 < shown ? 'done' : ''} title={ly.label} onClick={() => setShown(i + 1)} />)}
         </div>
         {shown < layers.length
-          ? <button type="button" className="btn primary" onClick={() => setShown((n) => Math.min(layers.length, n + 1))}>{T.tools.nextLayer} <ChevronRight size={14} /></button>
-          : <button type="button" className="btn quiet" onClick={() => setShown(1)}><RotateCcw size={13} /> {T.tools.replay}</button>}
+          ? <button type="button" className="btn primary" onClick={() => setShown((n) => Math.min(layers.length, n + 1))}>{T.tools.nextLayer} <ChevronRight aria-hidden="true" size={14} /></button>
+          : <button type="button" className="btn quiet" onClick={() => setShown(1)}><RotateCcw aria-hidden="true" size={13} /> {T.tools.replay}</button>}
       </div>
     </div>
   )
@@ -428,7 +428,7 @@ export function LimitInspector({ spec }: { spec: LimitSpec }) {
   return (
     <div className="ttool t-limit">
       <div className="tt-head">
-        <span className="tt-badge"><Scale size={12} /> {T.tools.limit}</span>
+        <span className="tt-badge"><Scale aria-hidden="true" size={12} /> {T.tools.limit}</span>
         {spec.title && <strong>{spec.title}</strong>}
       </div>
       <div className="lm-base"><Tex display>{spec.formula}</Tex></div>
@@ -470,9 +470,9 @@ export function MethodTree({ spec }: { spec: TreeSpec }) {
   return (
     <div className="ttool t-tree">
       <div className="tt-head">
-        <span className="tt-badge"><GitBranch size={12} /> {T.tools.tree}</span>
+        <span className="tt-badge"><GitBranch aria-hidden="true" size={12} /> {T.tools.tree}</span>
         {spec.title && <strong>{spec.title}</strong>}
-        {path.length > 0 && <button type="button" className="btn quiet tt-meta" onClick={() => setPath([])}><RotateCcw size={12} /> {T.tools.reset}</button>}
+        {path.length > 0 && <button type="button" className="btn quiet tt-meta" onClick={() => setPath([])}><RotateCcw aria-hidden="true" size={12} /> {T.tools.reset}</button>}
       </div>
       {trail.length > 0 && (
         <div className="tr-trail">
@@ -489,7 +489,7 @@ export function MethodTree({ spec }: { spec: TreeSpec }) {
           <div className="tr-opts">
             {cur.branches.map((br, i) => (
               <button key={i} type="button" className="btn" onClick={() => setPath([...path, i])}>
-                <Md inline>{br.label}</Md> <ChevronRight size={14} />
+                <Md inline>{br.label}</Md> <ChevronRight aria-hidden="true" size={14} />
               </button>
             ))}
           </div>
@@ -599,7 +599,7 @@ export function FieldExplorer({ spec }: { spec: FieldSpec }) {
   return (
     <div className="ttool t-field">
       <div className="tt-head">
-        <span className="tt-badge"><Magnet size={12} /> {T.tools.field}</span>
+        <span className="tt-badge"><Magnet aria-hidden="true" size={12} /> {T.tools.field}</span>
         {spec.title && <strong>{spec.title}</strong>}
         <span className="tt-meta">|E| = {pf.mag.toFixed(1)} · V = {pf.pot.toFixed(1)}</span>
       </div>
@@ -623,7 +623,7 @@ export function ZoomProof({ spec }: { spec: ProofSpec }) {
   return (
     <div className="ttool t-proof">
       <div className="tt-head">
-        <span className="tt-badge"><BookOpen size={12} /> {T.tools.proof}</span>
+        <span className="tt-badge"><BookOpen aria-hidden="true" size={12} /> {T.tools.proof}</span>
         {spec.title && <strong>{spec.title}</strong>}
         <div className="pr-tabs">
           <button type="button" className={depth === 'intuition' ? 'on' : ''} onClick={() => setDepth('intuition')}>{T.tools.depthIntuition}</button>

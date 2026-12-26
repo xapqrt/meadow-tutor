@@ -253,10 +253,10 @@ export function CounterfactualLab({ onClose }: { onClose: () => void }) {
           Compile <kbd>↵</kbd>
         </button>
         <button type="button" className="ed-ghost" onClick={() => setPlaying((p) => !p)} title="Play / Pause (Space)">
-          {playing ? <Pause size={13} /> : <Play size={13} />}
+          {playing ? <Pause aria-hidden="true" size={13} /> : <Play aria-hidden="true" size={13} />}
         </button>
         <button type="button" className="ed-ghost" onClick={() => { frameRef.current = 0; setPlaying(true) }} title="Replay">
-          <RotateCcw size={13} />
+          <RotateCcw aria-hidden="true" size={13} />
         </button>
       </form>
 

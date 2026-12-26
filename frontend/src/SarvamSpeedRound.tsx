@@ -130,7 +130,7 @@ export function SarvamSpeedRound() {
     <div className="sround">
       {phase.kind !== "running" ? (
         <div className="sround-head">
-          <Zap size={16} />
+          <Zap aria-hidden="true" size={16} />
           <input
             value={topic}
             onChange={(e) => setTopic(e.target.value)}
@@ -139,7 +139,7 @@ export function SarvamSpeedRound() {
             className="myth-topic"
           />
           <button onClick={start} disabled={busy || !topic.trim()} className="chip action">
-            {busy ? <Loader2 className="spin" size={14} /> : null} {phase.kind === "done" ? "Go again" : "Start 60s round"}
+            {busy ? <Loader2 aria-hidden="true" className="spin" size={14} /> : null} {phase.kind === "done" ? "Go again" : "Start 60s round"}
           </button>
         </div>
       ) : null}

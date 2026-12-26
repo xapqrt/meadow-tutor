@@ -59,7 +59,7 @@ export function SarvamTeachBack() {
   return (
     <div className="teachback">
       <div className="cheat-head">
-        <Mic size={16} />
+        <Mic aria-hidden="true" size={16} />
         <input
           value={topic}
           onChange={(e) => setTopic(e.target.value)}
@@ -79,7 +79,7 @@ export function SarvamTeachBack() {
       />
       <div>
         <button onClick={check} disabled={busy} className="chip action">
-          {busy ? <Loader2 className="spin" size={14} /> : null} Check teach-back
+          {busy ? <Loader2 aria-hidden="true" className="spin" size={14} /> : null} Check teach-back
         </button>
       </div>
       {err ? <p className="recall-err">{err}</p> : null}

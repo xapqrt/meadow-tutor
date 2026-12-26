@@ -181,7 +181,7 @@ export function SarvamTopic3D() {
   return (
     <div className={cardClass(onscreen)} ref={rootRef}>
       <div className="cheat-head">
-        <Box size={16} />
+        <Box aria-hidden="true" size={16} />
         <span className="cheat-sec-title">3D formula sky</span>
       </div>
       <div className="eli5-row">
@@ -193,7 +193,7 @@ export function SarvamTopic3D() {
           aria-label="topic for the 3D formula sky"
         />
         <button className="btn" onClick={go} disabled={busy}>
-          {busy ? <Loader2 size={14} className="spin" /> : "Build"}
+          {busy ? <Loader2 aria-hidden="true" size={14} className="spin" /> : "Build"}
         </button>
       </div>
       {recent.length > 0 && (
@@ -263,7 +263,7 @@ export function SarvamTopic3D() {
             onClick={() => { setYaw(0.6); setPitch(-0.35) }}
             title="reset view"
           >
-            <RotateCcw size={13} />
+            <RotateCcw aria-hidden="true" size={13} />
             reset
           </button>
           <button

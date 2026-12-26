@@ -80,10 +80,10 @@ export function SarvamQuestionBank() {
   return (
     <div className="qbank">
       <div className="sround-head">
-        <Library size={16} />
+        <Library aria-hidden="true" size={16} />
         <input value={topic} onChange={(e) => setTopic(e.target.value)} aria-label="Question bank chapter" placeholder="Chapter" className="myth-topic" />
         <button onClick={load} disabled={busy || !topic.trim()} className="chip action">
-          {busy ? <Loader2 className="spin" size={14} /> : null} {bank ? "Reload" : "Load questions"}
+          {busy ? <Loader2 aria-hidden="true" className="spin" size={14} /> : null} {bank ? "Reload" : "Load questions"}
         </button>
       </div>
       {err ? <p className="recall-err">{err}</p> : null}

@@ -66,10 +66,10 @@ export function SarvamMistakes() {
   return (
     <div className="mistan">
       <div className="cheat-head">
-        <Bug size={16} />
+        <Bug aria-hidden="true" size={16} />
         <span className="cheat-sec-title">Mistake analyzer</span>
         <button onClick={load} disabled={busy} className="chip action" style={{ marginLeft: "auto" }}>
-          {busy ? <Loader2 className="spin" size={14} /> : null} Refresh
+          {busy ? <Loader2 aria-hidden="true" className="spin" size={14} /> : null} Refresh
         </button>
       </div>
       {err ? <p className="recall-err">{err}</p> : null}
@@ -102,7 +102,7 @@ export function SarvamMistakes() {
           <input className="cheat-input" aria-label="Correct answer" placeholder="Correct answer" value={form.correct} onChange={(e) => setForm({ ...form, correct: e.target.value })} />
         </div>
         <button onClick={log} disabled={busy || !form.topic.trim() || !form.question.trim()} className="chip action">
-          {busy ? <Loader2 className="spin" size={14} /> : null} Log mistake
+          {busy ? <Loader2 aria-hidden="true" className="spin" size={14} /> : null} Log mistake
         </button>
         {logMsg ? <span className="muted small"> {logMsg}</span> : null}
       </div>

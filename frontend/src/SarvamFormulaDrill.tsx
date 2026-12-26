@@ -74,7 +74,7 @@ export function SarvamFormulaDrill() {
   return (
     <div className="fdrill">
       <div className="fdrill-head">
-        <Sigma size={16} />
+        <Sigma aria-hidden="true" size={16} />
         <input
           value={topic}
           onChange={(e) => setTopic(e.target.value)}
@@ -83,7 +83,7 @@ export function SarvamFormulaDrill() {
           className="fdrill-topic"
         />
         <button onClick={go} disabled={busy || !topic.trim()} className="chip action">
-          {busy ? <Loader2 className="spin" size={14} /> : null} Get drill
+          {busy ? <Loader2 aria-hidden="true" className="spin" size={14} /> : null} Get drill
         </button>
       </div>
       {err ? <p className="recall-err">{err}</p> : null}

@@ -43,7 +43,7 @@ export function Garden({ data, onReview, onLearn }: { data: Insights['garden']; 
       <div className="ghead">
         <h2>Your garden</h2>
         <span className="muted small">{bloom} in bloom · {all.length - bloom - seeds} growing · {seeds} {seeds === 1 ? 'seed' : 'seeds'}{wilting ? ` · ${wilting} wilting` : ''}</span>
-        {wilting > 0 && <button className="btn" onClick={onReview}><Droplet size={14} /> Water the wilting ones</button>}
+        {wilting > 0 && <button className="btn" onClick={onReview}><Droplet aria-hidden="true" size={14} /> Water the wilting ones</button>}
       </div>
 
       <AnimatePresence>
@@ -69,12 +69,12 @@ export function Garden({ data, onReview, onLearn }: { data: Insights['garden']; 
             </div>
             <div className="gcard-acts">
               {picked.plant.status !== 'todo' && (picked.plant.due || (picked.plant.health != null && picked.plant.health < WILT)) && (
-                <button className="btn primary" onClick={() => { setPicked(null); onReview() }}><Droplet size={14} /> Water now</button>
+                <button className="btn primary" onClick={() => { setPicked(null); onReview() }}><Droplet aria-hidden="true" size={14} /> Water now</button>
               )}
               <button className="btn" onClick={() => { const { docId, plant } = picked; setPicked(null); onLearn(docId, plant.name) }}>
-                <Sparkles size={14} /> {picked.plant.status === 'todo' ? 'Learn this' : 'Practice'} <ArrowRight size={13} />
+                <Sparkles aria-hidden="true" size={14} /> {picked.plant.status === 'todo' ? 'Learn this' : 'Practice'} <ArrowRight aria-hidden="true" size={13} />
               </button>
-              <button className="icon" aria-label="Close" onClick={() => setPicked(null)}><X size={14} /></button>
+              <button className="icon" aria-label="Close" onClick={() => setPicked(null)}><X aria-hidden="true" size={14} /></button>
             </div>
           </motion.div>
         )}

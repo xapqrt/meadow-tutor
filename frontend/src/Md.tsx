@@ -21,7 +21,7 @@ function DoneChip({ nav, id }: { nav: NavApi; id: string }) {
   return (
     <button className={'donechip' + (done ? ' on' : '')} aria-pressed={done} data-prob={id} onClick={() => nav.toggle(id)}
       title={done ? 'Marked as solved. Click to undo' : 'Mark as solved'}>
-      <Check size={13} /> {done ? 'Solved' : 'Got it'}
+      <Check aria-hidden="true" size={13} /> {done ? 'Solved' : 'Got it'}
     </button>
   )
 }
@@ -219,7 +219,7 @@ export const mdComponents = (setZoom: (src: string | null) => void): Components 
             if (href?.startsWith('#at-')) return <span className="anchor" data-at={href.slice(4)} />
             if (href?.startsWith('#learn-')) return nav
               ? <button className="learnchip" onClick={(e) => nav.learn(href.slice(7), e.currentTarget)} title="Jump to the part that teaches this">
-                  <CornerDownRight size={13} /><span className="lk">Stuck? Learn</span><span className="lt">{c}</span></button>
+                  <CornerDownRight aria-hidden="true" size={13} /><span className="lk">Stuck? Learn</span><span className="lt">{c}</span></button>
               : null
             if (href?.startsWith('#done-')) return nav ? <DoneChip nav={nav} id={href.slice(6)} /> : null
             if (href === '#mark') return <mark>{c}</mark>
@@ -262,7 +262,7 @@ export function Md({ children, inline }: { children: string; inline?: boolean })
         <div className="lightbox" onClick={() => setZoom(null)} role="dialog" aria-modal="true">
           <img src={zoom} alt="" />
           <button className="icon" aria-label="Close" onClick={(e) => { e.stopPropagation(); setZoom(null) }}>
-            <X size={18} />
+            <X aria-hidden="true" size={18} />
           </button>
         </div>
       )}

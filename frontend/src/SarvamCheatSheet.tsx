@@ -68,7 +68,7 @@ export function SarvamCheatSheet() {
   return (
     <div className="cheat">
       <div className="cheat-head">
-        <ScrollText size={16} />
+        <ScrollText aria-hidden="true" size={16} />
         <input
           value={topic}
           onChange={(e) => setTopic(e.target.value)}
@@ -77,7 +77,7 @@ export function SarvamCheatSheet() {
           className="myth-topic"
         />
         <button onClick={generate} disabled={busy || !topic.trim()} className="chip action">
-          {busy ? <Loader2 className="spin" size={14} /> : null} {sheet ? "Regenerate" : "Make cheat sheet"}
+          {busy ? <Loader2 aria-hidden="true" className="spin" size={14} /> : null} {sheet ? "Regenerate" : "Make cheat sheet"}
         </button>
       </div>
       <textarea

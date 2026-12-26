@@ -72,7 +72,7 @@ export function SarvamMythCheck() {
   return (
     <div className="myth">
       <div className="myth-head">
-        <Target size={16} />
+        <Target aria-hidden="true" size={16} />
         <input
           value={topic}
           onChange={(e) => setTopic(e.target.value)}
@@ -88,7 +88,7 @@ export function SarvamMythCheck() {
           className="myth-claim"
         />
         <button onClick={go} disabled={busy || !topic.trim() || !claim.trim()} className="chip action">
-          {busy ? <Loader2 className="spin" size={14} /> : null} Check it
+          {busy ? <Loader2 aria-hidden="true" className="spin" size={14} /> : null} Check it
         </button>
       </div>
       {err ? <p className="recall-err">{err}</p> : null}

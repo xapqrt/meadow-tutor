@@ -62,7 +62,7 @@ export function SarvamLadder() {
           onKeyDown={(e) => { if (e.key === "Enter") void go() }}
         />
         <button className="chip action" onClick={() => void go()} disabled={busy || !topic.trim()}>
-          {busy ? <Loader2 size={13} className="spin" /> : <ChevronsUp size={13} />} {busy ? "Climbing…" : "Ladder"}
+          {busy ? <Loader2 aria-hidden="true" size={13} className="spin" /> : <ChevronsUp aria-hidden="true" size={13} />} {busy ? "Climbing…" : "Ladder"}
         </button>
       </div>
       {err && <p className="photoquiz-err">{err}</p>}

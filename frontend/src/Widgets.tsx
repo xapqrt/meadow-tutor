@@ -40,7 +40,7 @@ export function SessionPill({ goal, streak, onGoal }: { goal: Goal | null; strea
       <button className={`spbtn ${pomo.running ? 'timing' : ''}`} onClick={() => setOpen((v) => !v)} aria-expanded={open} title="Your session">
         {g && <span className="spring" style={{ '--p': `${pct * 3.6}deg` } as React.CSSProperties} />}
         <span>{pomo.running ? `${pomo.mode === 'focus' ? 'Focus' : 'Break'} ${pomo.clock}` : g ? (g.minutes_left === 0 ? 'Goal done' : `${g.minutes_left} min left`) : 'Session'}</span>
-        {streak > 0 && <span className="spstreak"><Flame size={13} />{streak}</span>}
+        {streak > 0 && <span className="spstreak"><Flame aria-hidden="true" size={13} />{streak}</span>}
       </button>
       {open && (
         <>
@@ -58,10 +58,10 @@ export function SessionPill({ goal, streak, onGoal }: { goal: Goal | null; strea
             <div className="pomo2">
               <span className="ring" style={{ '--p': `${(1 - pomo.left / pomo.total) * 360}deg` } as React.CSSProperties} />
               <span className="time">{pomo.clock}</span><span className="mode">{pomo.mode === 'focus' ? 'Focus' : 'Break'}</span>
-              <button className="icon sm" onClick={pomo.toggle} aria-label={pomo.running ? 'Pause' : 'Start'}>{pomo.running ? <Pause size={14} /> : <Play size={14} />}</button>
-              <button className="icon sm" onClick={pomo.reset} aria-label="Reset"><RotateCcw size={13} /></button>
+              <button className="icon sm" onClick={pomo.toggle} aria-label={pomo.running ? 'Pause' : 'Start'}>{pomo.running ? <Pause aria-hidden="true" size={14} /> : <Play aria-hidden="true" size={14} />}</button>
+              <button className="icon sm" onClick={pomo.reset} aria-label="Reset"><RotateCcw aria-hidden="true" size={13} /></button>
             </div>
-            {streak > 0 && <p className="muted small"><Flame size={12} /> {streak}-day streak. Study a little every day to keep it.</p>}
+            {streak > 0 && <p className="muted small"><Flame aria-hidden="true" size={12} /> {streak}-day streak. Study a little every day to keep it.</p>}
           </div>
         </>
       )}
@@ -84,7 +84,7 @@ export function GoalPanel({ docId, goal, onChange, example }: { docId: number | 
   const hm = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`)
   return (
     <section className="goal">
-      <div className="goalhead"><Target size={16} /> <h2>Today’s goal</h2></div>
+      <div className="goalhead"><Target aria-hidden="true" size={16} /> <h2>Today’s goal</h2></div>
       {g ? (
         <>
           <p className="gsum">{g.summary}</p>

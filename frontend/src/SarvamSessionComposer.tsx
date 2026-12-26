@@ -90,7 +90,7 @@ export function SarvamSessionComposer() {
   return (
     <div className="composer">
       <div className="cheat-head">
-        <ClipboardList size={16} />
+        <ClipboardList aria-hidden="true" size={16} />
         <span className="cheat-sec-title">Session composer</span>
         <span style={{ marginLeft: "auto", display: "flex", gap: 6 }}>
           {[20, 40, 60].map((m) => (
@@ -100,7 +100,7 @@ export function SarvamSessionComposer() {
         </span>
       </div>
       {err ? <p className="recall-err">{err}</p> : null}
-      {busy && !plan ? <p className="muted small"><Loader2 className="spin" size={14} /> Composing…</p> : null}
+      {busy && !plan ? <p className="muted small"><Loader2 aria-hidden="true" className="spin" size={14} /> Composing…</p> : null}
       {plan && !plan.steps.length ? (
         <p className="muted small">No mistakes logged yet. Log a few wrong answers and the composer builds a plan around them.</p>
       ) : null}

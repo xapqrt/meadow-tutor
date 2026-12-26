@@ -64,7 +64,7 @@ export function SarvamPhotoQuiz() {
   return (
     <div className="photoquiz">
       <button className="chip action" onClick={() => input.current?.click()} disabled={busy}>
-        {busy ? <Loader2 size={13} className="spin" /> : <Camera size={13} />} {busy ? "Reading…" : "Photo quiz"}
+        {busy ? <Loader2 aria-hidden="true" size={13} className="spin" /> : <Camera aria-hidden="true" size={13} />} {busy ? "Reading…" : "Photo quiz"}
       </button>
       {err && <p className="photoquiz-err">{err}</p>}
       {data && (

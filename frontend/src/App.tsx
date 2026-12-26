@@ -403,7 +403,7 @@ export default function App() {
       <input id="newchapter" aria-label="Add chapter PDFs" type="file" accept="application/pdf" multiple hidden onChange={(e) => { newChapter(e.target.files); e.target.value = '' }} />
       {st.theme === 'meadow' && <Meadow />}
       {sideOpen && <div className="side-scrim" onClick={() => setSideOpen(false)} />}
-      <button className="side-toggle" aria-label="Toggle chapters sidebar" aria-expanded={sideOpen} aria-controls="chapterpicker-pane" onClick={() => setSideOpen((o) => !o)}><Menu size={18} /></button>
+      <button className="side-toggle" aria-label="Toggle chapters sidebar" aria-expanded={sideOpen} aria-controls="chapterpicker-pane" onClick={() => setSideOpen((o) => !o)}><Menu aria-hidden="true" size={18} /></button>
 
       {!st.focus && (st.left || sideOpen) && (
         <aside id="chapterpicker-pane" className={"pane left" + (sideOpen ? " left-open" : "")}>
@@ -413,7 +413,7 @@ export default function App() {
           {doc && view !== 'home' ? (
             <>
               <div className="panehead"><h3>Sources</h3>
-                <label className="icon" title="Add a PDF to this chapter"><Plus size={16} />
+                <label className="icon" title="Add a PDF to this chapter"><Plus aria-hidden="true" size={16} />
                   <input id="srcupload" aria-label="Upload source PDFs" type="file" accept="application/pdf" multiple hidden onChange={(e) => upload(e.target.files)} /></label>
               </div>
               <div className="srclist">
@@ -425,7 +425,7 @@ export default function App() {
                     <div key={x.id}>
                     <div className={`srcrow ${x.enabled ? '' : 'off'} ${right.kind === 'source' && right.doc === x.id ? 'on' : ''}`}>
                       <button className="srcmain" onClick={() => openSource(x.id, 1)}>
-                        <span className={`sic ${x.kind}`}>{x.kind === 'module' ? <BookOpen size={15} /> : x.kind === 'cts' ? <PencilLine size={15} /> : x.kind === 'solution' ? <CheckCheck size={15} /> : <StickyNote size={15} />}</span>
+                        <span className={`sic ${x.kind}`}>{x.kind === 'module' ? <BookOpen aria-hidden="true" size={15} /> : x.kind === 'cts' ? <PencilLine aria-hidden="true" size={15} /> : x.kind === 'solution' ? <CheckCheck aria-hidden="true" size={15} /> : <StickyNote aria-hidden="true" size={15} />}</span>
                         <span className="srct"><b>{x.name.replace(/\.pdf$/i, '').replace(/^\d{6,}_/, '')}</b>
                           <small>{x.kind === 'cts' ? 'Practice / CTS' : x.kind === 'solution' ? 'Solutions' : x.kind === 'module' ? 'Module' : 'Notes'} · {x.pages} pages</small>
                           <em className={`stage ${x.ocr.running ? 'busy' : ''}`}>{x.ocr.running ? (pct < 100 ? `Reading pages · ${pct}%` : 'Sharpening the maths…')
@@ -438,7 +438,7 @@ export default function App() {
                       </button>
                       <button className={`tick ${x.enabled ? 'on' : ''}`} title={x.enabled ? 'Used by your teacher' : 'Ignored'}
                         aria-label="Use this source" onClick={() => api.toggleSource(x.id, !x.enabled).then(() => refreshSide(doc.id))}>
-                        {x.enabled && <Check size={12} />}
+                        {x.enabled && <Check aria-hidden="true" size={12} />}
                       </button>
                     </div>
                     {x.ocr.running ? (
@@ -468,7 +468,7 @@ export default function App() {
             </>
           ) : (
             <div className="sidechap">
-              <button className="btn newchap" onClick={() => document.getElementById('newchapter')?.click()}><Plus size={15} /> {T.newChapter}</button>
+              <button className="btn newchap" onClick={() => document.getElementById('newchapter')?.click()}><Plus aria-hidden="true" size={15} /> {T.newChapter}</button>
               <h5>{T.pickChapter}</h5>
               {(todayData?.chapters ?? chapters.map((c) => ({ id: c.id, chapter: c.chapter, subject: c.subject, map_total: 0, map_mastered: 0, next: null, due: 0 }))).map((c) => (
                 <button key={c.id} className="entry" onClick={() => openChapter(c.id)}>
@@ -485,9 +485,9 @@ export default function App() {
       <main className="center">
         <div className="topbar">
           <div className="l">
-            <button className={`icon ${st.left ? 'on' : ''}`} title="Sources" aria-label="Toggle sources" onClick={() => setSt({ left: !st.left })}><PanelLeft size={17} /></button>
-            {view !== 'home' && <button className="icon" title="Back" aria-label="Back" onClick={back}><ChevronLeft size={18} /></button>}
-            <button className={`icon ${view === 'home' ? 'on' : ''}`} title="Home" aria-label="Home" onClick={goHome}><House size={17} /></button>
+            <button className={`icon ${st.left ? 'on' : ''}`} title="Sources" aria-label="Toggle sources" onClick={() => setSt({ left: !st.left })}><PanelLeft aria-hidden="true" size={17} /></button>
+            {view !== 'home' && <button className="icon" title="Back" aria-label="Back" onClick={back}><ChevronLeft aria-hidden="true" size={18} /></button>}
+            <button className={`icon ${view === 'home' ? 'on' : ''}`} title="Home" aria-label="Home" onClick={goHome}><House aria-hidden="true" size={17} /></button>
             <span className="crumb">{view === 'home' ? T.desk : view === 'exam' ? 'Exam' : view === 'review' ? 'Review' : <>
               <button className="crumblink" onClick={goHome}>Home</button><span className="sep">/</span>
               {view === 'mistakes' ? <><button className="crumblink" onClick={() => setView('chat')}>{doc?.chapter}</button><span className="sep">/</span>Mistakes</> : doc?.chapter}</>}</span>
@@ -495,9 +495,9 @@ export default function App() {
           <div className="r">
             <SessionPill goal={goal} streak={streak} onGoal={goHome} />
             <button className="btn newbtn" onClick={() => setPalette(true)} title="Search, new chapter, upload, agent job (Cmd+K)">+ New</button>
-            <button className={`icon ${st.focus ? 'on' : ''}`} title="Focus mode" aria-label="Focus mode" onClick={() => setSt({ focus: !st.focus })}><Focus size={17} /></button>
-            <button className="icon" title="Settings" aria-label="Settings" onClick={() => setShowSettings((v) => !v)}><Settings2 size={17} /></button>
-            {view !== 'home' && view !== 'exam' && view !== 'review' && <button className={`icon ${showRight ? 'on' : ''}`} title="Notebook" aria-label="Toggle notebook" onClick={() => setShowRight((v) => !v)}><PanelRight size={17} /></button>}
+            <button className={`icon ${st.focus ? 'on' : ''}`} title="Focus mode" aria-label="Focus mode" onClick={() => setSt({ focus: !st.focus })}><Focus aria-hidden="true" size={17} /></button>
+            <button className="icon" title="Settings" aria-label="Settings" onClick={() => setShowSettings((v) => !v)}><Settings2 aria-hidden="true" size={17} /></button>
+            {view !== 'home' && view !== 'exam' && view !== 'review' && <button className={`icon ${showRight ? 'on' : ''}`} title="Notebook" aria-label="Toggle notebook" onClick={() => setShowRight((v) => !v)}><PanelRight aria-hidden="true" size={17} /></button>}
           </div>
         </div>
         <AnimatePresence>{showSettings && <SettingsSheet st={st} setSt={setSt} onClose={() => setShowSettings(false)} />}</AnimatePresence>
@@ -549,7 +549,7 @@ export default function App() {
         {view === 'chat' && !doc && chapters.length > 0 && (
           <div className="convo">
             <div className="emptychat">
-              <BookOpen size={22} />
+              <BookOpen aria-hidden="true" size={22} />
               <p><b>No chapter open yet.</b></p>
               <p>Pick a chapter from the shelf on the left, or drop a PDF on the desk to build one.</p>
               <button className="btn primary" onClick={goHome}>Back to my desk</button>
@@ -576,7 +576,7 @@ export default function App() {
             <div className="tabs">
               <button className={right.kind === 'notebook' ? 'on' : ''} onClick={() => { setTab('notebook'); setRight({ kind: 'notebook' }) }}>Notebook</button>
               <button className={right.kind === 'studio' ? 'on' : ''} onClick={() => { setTab('studio'); setRight({ kind: 'studio' }) }}>Studio</button>
-              <button className="icon tabclose" title="Hide this panel" aria-label="Hide panel" onClick={() => setShowRight(false)}><X size={15} /></button>
+              <button className="icon tabclose" title="Hide this panel" aria-label="Hide panel" onClick={() => setShowRight(false)}><X aria-hidden="true" size={15} /></button>
             </div>
             {right.kind === 'studio' ? (
               <StudioPanel items={sheets} making={making} onOpen={(id) => api.getSheet(id).then((y) => { setSheet(y); setRight({ kind: 'sheet' }) })}
@@ -585,7 +585,7 @@ export default function App() {
             <div className="nbody">
               <h5>Chapter map{cmap?.building.length ? ' · building…' : ''}{ledger?.total ? ` · ${ledger.taught}/${ledger.total} ideas taught` : ''}</h5>
               {cmap?.agent && <div className="agentlive" title="Background work is done by an agent that reads everything and checks its own output">
-                <Bot size={13} /><span><b>Agent</b> {cmap.agent.task}</span><em>{cmap.agent.step}</em></div>}
+                <Bot aria-hidden="true" size={13} /><span><b>Agent</b> {cmap.agent.task}</span><em>{cmap.agent.step}</em></div>}
               {!cmap?.concepts.length && <p className="empty">{T.mapBuilding}{reading.length ? ` ${Math.round(reading.reduce((a, x) => a + x.ocr.done / x.ocr.total, 0) / reading.length * 100)}% read so far.` : ''}</p>}
               <div className="cmap">
                 {cmap?.concepts.map((c) => {
@@ -600,11 +600,11 @@ export default function App() {
                     <span className="t">{c.name}<small>{c.status === 'new' ? `p${c.page_from}–${c.page_to}` : c.phase || c.status}{c.weight === 'high' ? ' · high weight' : ''}{c.questions ? ` · ${c.questions} CTS` : ''}{ideas.length ? ` · ${done}/${ideas.length} taught` : ''}</small></span>
                   </button>
                   {ideas.length > 0 && <button className="icon cexp" aria-label="What's taught and what's left" title="What's taught and what's left"
-                    onClick={() => setOpenC(openC === c.name ? null : c.name)}><ChevronDown size={15} style={{ transform: openC === c.name ? 'rotate(180deg)' : undefined }} /></button>}
+                    onClick={() => setOpenC(openC === c.name ? null : c.name)}><ChevronDown aria-hidden="true" size={15} style={{ transform: openC === c.name ? 'rotate(180deg)' : undefined }} /></button>}
                   </div>
                   {openC === c.name && <ul className="ideas">
                     {ideas.map((i) => <li key={i.id} className={i.status} title={i.status === 'todo' ? 'Not taught yet' : i.status === 'taught' ? 'Taught' : 'Taught, and you used it yourself'}>
-                      <span className="mk">{i.status === 'todo' ? '' : <Check size={11} />}</span>
+                      <span className="mk">{i.status === 'todo' ? '' : <Check aria-hidden="true" size={11} />}</span>
                       <span><b>{i.name}</b><Md inline>{i.statement}</Md></span></li>)}
                   </ul>}
                   </div>)
@@ -622,7 +622,7 @@ export default function App() {
               {sheets.length === 0 && <div className="empty">{T.docsEmpty}<div className="emptyacts">{[['formula', 'Formula sheet'], ['mindmap', 'Mind map'], ['flashcards', 'Flashcards']].map(([kd, lb]) => <button key={kd} className="btn" disabled={making.includes(kd)} onClick={() => make(kd)}>{making.includes(kd) ? 'Making…' : lb}</button>)}</div></div>}
               {sheets.map((x) => (
                 <button key={x.id} className="entry" onClick={() => api.getSheet(x.id).then((y) => { setSheet(y); setRight({ kind: 'sheet' }) })}>
-                  <FileText size={14} className="ic" /><span className="t">{x.title}</span>
+                  <FileText aria-hidden="true" size={14} className="ic" /><span className="t">{x.title}</span>
                 </button>
               ))}
               <h5>Review</h5>
@@ -666,9 +666,9 @@ function ChapterPicker({ chapters, current, onPick, onHome }: { chapters: Chapte
   return (
     <div className="picker">
       <button className="pickbtn" onClick={() => setOpen((v) => !v)}>
-        <span className="brandic"><Sprout size={15} /></span>
+        <span className="brandic"><Sprout aria-hidden="true" size={15} /></span>
         <span>{current ? current.chapter : T.desk}</span>
-        <ChevronDown size={15} className={open ? 'flip' : ''} />
+        <ChevronDown aria-hidden="true" size={15} className={open ? 'flip' : ''} />
       </button>
       {open && (
         <div className="picklist">
@@ -696,22 +696,22 @@ function SourceViewer({ src, page, onPage, onClose, onAsk }: {
     document.addEventListener('keydown', esc)
     return () => document.removeEventListener('keydown', esc)
   }, [full])
-  if (!src) return <aside className="pane right"><div className="panehead"><button className="icon" onClick={onClose}><X size={16} /></button></div></aside>
+  if (!src) return <aside className="pane right"><div className="panehead"><button className="icon" onClick={onClose}><X aria-hidden="true" size={16} /></button></div></aside>
   const p = Math.min(Math.max(1, page), src.pages)
   return (
     <aside className={"pane right viewer" + (full ? " full" : "")}>
       <div className="panehead">
-        <button className="icon" aria-label="Back to notebook" onClick={onClose}><ChevronLeft size={17} /></button>
+        <button className="icon" aria-label="Back to notebook" onClick={onClose}><ChevronLeft aria-hidden="true" size={17} /></button>
         <h3 title={src.name}>{src.name.replace(/\.pdf$/i, '').replace(/^\d{6,}_/, '')}</h3>
-        <button className="icon" style={{ marginLeft: 'auto' }} aria-label={full ? 'Exit full screen' : 'Full screen'} title={full ? 'Exit full screen' : 'Full screen'} onClick={() => setFull((v) => !v)}>{full ? <Minimize2 size={16} /> : <Maximize2 size={16} />}</button>
+        <button className="icon" style={{ marginLeft: 'auto' }} aria-label={full ? 'Exit full screen' : 'Full screen'} title={full ? 'Exit full screen' : 'Full screen'} onClick={() => setFull((v) => !v)}>{full ? <Minimize2 aria-hidden="true" size={16} /> : <Maximize2 aria-hidden="true" size={16} />}</button>
       </div>
       <div className="vbody">
         <img key={`${src.id}-${p}`} src={`/api/doc/${src.id}/page/${p}/image`} alt={`page ${p}`} />
       </div>
       <div className="vnav">
-        <button className="icon" disabled={p <= 1} onClick={() => onPage(p - 1)} aria-label="Previous page"><ChevronLeft size={16} /></button>
+        <button className="icon" disabled={p <= 1} onClick={() => onPage(p - 1)} aria-label="Previous page"><ChevronLeft aria-hidden="true" size={16} /></button>
         <span>Page {p} of {src.pages}</span>
-        <button className="icon" disabled={p >= src.pages} onClick={() => onPage(p + 1)} aria-label="Next page"><ChevronRight size={16} /></button>
+        <button className="icon" disabled={p >= src.pages} onClick={() => onPage(p + 1)} aria-label="Next page"><ChevronRight aria-hidden="true" size={16} /></button>
         <button className="btn quiet" onClick={() => onAsk(`Teach me what's on page ${p} of ${src.name.replace(/\.pdf$/i, '')} [[${src.id}:${p}]]`)}>Teach me this page</button>
       </div>
     </aside>
@@ -757,7 +757,7 @@ function SettingsSheet({ st, setSt, onClose }: { st: Settings; setSt: (p: Partia
     <>
       <motion.div className="scrim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />
       <motion.div className="settingsheet" initial={{ x: 40, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: 40, opacity: 0 }} transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}>
-        <div className="panehead"><h3>Settings</h3><button className="icon" onClick={onClose} aria-label="Close"><X size={16} /></button></div>
+        <div className="panehead"><h3>Settings</h3><button className="icon" onClick={onClose} aria-label="Close"><X aria-hidden="true" size={16} /></button></div>
         <div className="sbody">
           <h4>Your teacher</h4>
           {cfg ? (
@@ -819,7 +819,7 @@ function NewChapterDialog({ files, subjects, onCancel, onCreate }: {
     <div className="palscrim" onClick={onCancel}>
       <div className="ncdlg" onClick={(e) => e.stopPropagation()}>
         <h3>New chapter</h3>
-        <ul className="ncfiles">{files.map((f) => <li key={f.name}><FileText size={13} /> {f.name}</li>)}</ul>
+        <ul className="ncfiles">{files.map((f) => <li key={f.name}><FileText aria-hidden="true" size={13} /> {f.name}</li>)}</ul>
         <label>Chapter or topic
           <input autoFocus value={name} onChange={(e) => { touched.current = true; setName(e.target.value) }}
             onKeyDown={(e) => { if (e.key === 'Enter') go() }} placeholder="e.g. Ionic Equilibrium, Process Scheduling, Transformers" />

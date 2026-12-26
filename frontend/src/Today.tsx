@@ -101,9 +101,9 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
           </p>
         </div>
         <div className="tactions">
-        {data.due_total > 0 && <button className="btn primary" onClick={onReview}><Repeat size={16} /> {T.reviewNow(data.due_total)}</button>}
+        {data.due_total > 0 && <button className="btn primary" onClick={onReview}><Repeat aria-hidden="true" size={16} /> {T.reviewNow(data.due_total)}</button>}
         {examable.length > 0 && (
-          <button className="btn" onClick={() => onExam(examable.map((c) => c.id))}><Timer size={16} /> Start a timed test</button>
+          <button className="btn" onClick={() => onExam(examable.map((c) => c.id))}><Timer aria-hidden="true" size={16} /> Start a timed test</button>
         )}
         </div>
       </header>
@@ -153,7 +153,7 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
               <strong>{title}</strong>
             </div>
             <button className="btn primary" onClick={() => (data.due_total > 0 ? onReview() : onOpen(nextChap.id))}>
-              {data.due_total > 0 ? <><Repeat size={15} /> {T.startNow}</> : <>{T.openChapter} <ArrowRight size={15} /></>}
+              {data.due_total > 0 ? <><Repeat aria-hidden="true" size={15} /> {T.startNow}</> : <>{T.openChapter} <ArrowRight aria-hidden="true" size={15} /></>}
             </button>
           </section>
         )
@@ -161,8 +161,8 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
 
       {ins?.letter && letterOpen && (
         <motion.section className="letter" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>
-          <div className="ch2"><Mail size={16} /><h3>A note from your teacher</h3>
-            <button className="icon" aria-label="Dismiss" onClick={() => { setLetterOpen(false); api.dismissLetter().catch(() => {}) }}><X size={15} /></button></div>
+          <div className="ch2"><Mail aria-hidden="true" size={16} /><h3>A note from your teacher</h3>
+            <button className="icon" aria-label="Dismiss" onClick={() => { setLetterOpen(false); api.dismissLetter().catch(() => {}) }}><X aria-hidden="true" size={15} /></button></div>
           <Md>{ins.letter.text}</Md>
         </motion.section>
       )}
@@ -183,14 +183,14 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
                   : c.map_error ? <span className="mapfail" title={c.map_error} onClick={(e) => { e.stopPropagation(); api.remap(c.id).catch(() => {}); setTimeout(onUploaded, 2500) }}>Mapping paused · tap to retry</span> : 'Mapping the chapter…'}</span>
               </span>
               <span className="pmeta">
-                {c.due > 0 && <em><Repeat size={12} /> {c.due} due</em>}
-                {c.mistakes > 0 && <em className="bad"><TriangleAlert size={12} /> {c.mistakes}</em>}
-                <ArrowRight size={16} />
+                {c.due > 0 && <em><Repeat aria-hidden="true" size={12} /> {c.due} due</em>}
+                {c.mistakes > 0 && <em className="bad"><TriangleAlert aria-hidden="true" size={12} /> {c.mistakes}</em>}
+                <ArrowRight aria-hidden="true" size={16} />
               </span>
             </motion.button>
           ))}
           <button className="plan add" onClick={() => input.current?.click()}>
-            <span className="ring add"><Plus size={16} /></span>
+            <span className="ring add"><Plus aria-hidden="true" size={16} /></span>
             <span className="pt"><b>{busy ? 'Adding…' : T.newChapter}</b><span>{T.newChapterHint}</span></span>
           </button>
           <input ref={input} aria-label="Upload PDFs" type="file" accept="application/pdf" multiple hidden onChange={(e) => upload(e.target.files)} />
@@ -224,7 +224,7 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
           {ins && ins.calibration.total > 0 && <Calibration c={ins.calibration} />}
           {ins?.patterns?.patterns.length ? (
             <section className="card2">
-              <div className="ch2"><Route size={16} /><h3>Habits to fix</h3></div>
+              <div className="ch2"><Route aria-hidden="true" size={16} /><h3>Habits to fix</h3></div>
               {ins.patterns.patterns.map((p) => (
                 <div key={p.name} className="habit">
                   <b>{p.name}</b><small>{p.why}</small><p>{p.fix}</p>
@@ -234,7 +234,7 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
             </section>
           ) : null}
           <section className="card2">
-            <div className="ch2"><Trophy size={16} /><h3>This week</h3></div>
+            <div className="ch2"><Trophy aria-hidden="true" size={16} /><h3>This week</h3></div>
             <div className="bars">
               {data.week.map((w, i) => (
                 <div key={w.day} className="bar1" title={`${w.right} right · ${w.messages} messages`}>
@@ -247,13 +247,13 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
           </section>
           {data.tags.length > 0 && (
             <section className="card2">
-              <div className="ch2"><Target size={16} /><h3>Why answers go wrong</h3></div>
+              <div className="ch2"><Target aria-hidden="true" size={16} /><h3>Why answers go wrong</h3></div>
               {data.tags.map((t) => (
                 <div key={t.tag} className="tagrow"><span>{t.tag}</span><i style={{ width: `${(t.n / data.tags[0].n) * 100}%` }} /><b>{t.n}</b></div>
               ))}
             </section>
           )}
-          <p className="muted small streakline"><Flame size={13} /> Study a little every day to keep your streak.</p>
+          <p className="muted small streakline"><Flame aria-hidden="true" size={13} /> Study a little every day to keep your streak.</p>
         </aside>
       </div>
     </div>
@@ -266,7 +266,7 @@ function Planner({ onReview, onAsk }: { onReview: () => void; onAsk: (docId: num
   const [done, setDone] = useState<number[]>([])
   return (
     <section className="planner">
-      <div className="ch2"><Clock size={16} /><h3>{T.planTitle}</h3><span className="muted small">{T.planHint}</span>
+      <div className="ch2"><Clock aria-hidden="true" size={16} /><h3>{T.planTitle}</h3><span className="muted small">{T.planHint}</span>
         {[20, 40, 60, 90].map((m) => <button key={m} className={`btn ${plan?.minutes === m ? 'primary' : ''}`} onClick={() => { setDone([]); api.plan(m).then(setPlan).catch(() => {}) }}>{m} min</button>)}
       </div>
       {plan && (plan.steps.length ? (
@@ -293,7 +293,7 @@ function Calibration({ c }: { c: Insights['calibration'] }) {
   }
   return (
     <section className="card2">
-      <div className="ch2"><Gauge size={16} /><h3>How sure vs how right</h3></div>
+      <div className="ch2"><Gauge aria-hidden="true" size={16} /><h3>How sure vs how right</h3></div>
       {row('sure', `${T.sure.sure} (${c.by.sure?.n ?? 0})`)}{row('unsure', `${T.sure.unsure} (${c.by.unsure?.n ?? 0})`)}{row('guess', `${T.sure.guess} (${c.by.guess?.n ?? 0})`)}
       <p className="muted small">{c.advice ?? 'Tell your teacher how sure you are when you answer; after a few answers this shows whether guessing pays under JEE marking.'}</p>
     </section>
@@ -347,7 +347,7 @@ export function ExamView({ exam, onExit, onDiscuss }: {
     <div className="exam">
       <div className="exhead">
         <h2>Timed test</h2>
-        <span className={`extime ${left < 120 ? 'low' : ''}`}><Clock size={15} /> {mm}:{ss}</span>
+        <span className={`extime ${left < 120 ? 'low' : ''}`}><Clock aria-hidden="true" size={15} /> {mm}:{ss}</span>
         <button className="btn primary" onClick={submit}>Submit</button>
       </div>
       <div className="dots">

@@ -77,10 +77,10 @@ function Predict({ b }: { b: Block }) {
   const [open, setOpen] = useState(false)
   return (
     <div className="predict">
-      <div className="label"><CircleHelp size={14} /> Guess first</div>
+      <div className="label"><CircleHelp aria-hidden="true" size={14} /> Guess first</div>
       <Md>{b.question ?? b.text ?? ''}</Md>
       {!open ? (
-        <button className="btn" onClick={() => setOpen(true)}><Eye size={15} /> Reveal</button>
+        <button className="btn" onClick={() => setOpen(true)}><Eye aria-hidden="true" size={15} /> Reveal</button>
       ) : (
         <motion.div className="reveal" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
           {b.answer && <p><b>Answer:</b> <Md inline>{b.answer}</Md></p>}
@@ -92,7 +92,7 @@ function Predict({ b }: { b: Block }) {
 }
 
 export function Verified({ v }: { v?: boolean | null }) {
-  if (v === true) return <span className="vbadge ok" title="Answer re-computed with SymPy"><BadgeCheck size={13} /> Checked with SymPy</span>
+  if (v === true) return <span className="vbadge ok" title="Answer re-computed with SymPy"><BadgeCheck aria-hidden="true" size={13} /> Checked with SymPy</span>
   if (v === false) return <span className="vbadge bad" title="SymPy disagreed with the model's answer">Answer not verified</span>
   return null
 }
@@ -109,7 +109,7 @@ function Check({ b, tag, active, answered, onPick }: { tag?: string; b: Block; a
         <button className="qimg" onClick={() => setZoom(true)} aria-label="Enlarge question page">
           <img src={`/api/doc/${b.image.doc_id}/page/${b.image.page}/image`} alt={`CTS page ${b.image.page}`} loading="lazy"
             onError={(e) => ((e.target as HTMLImageElement).style.display = 'none')} />
-          <span className="zoom"><Maximize2 size={14} /></span>
+          <span className="zoom"><Maximize2 aria-hidden="true" size={14} /></span>
         </button>
       )}
       {!b.image && <Md>{b.question ?? ''}</Md>}
@@ -126,7 +126,7 @@ function Check({ b, tag, active, answered, onPick }: { tag?: string; b: Block; a
       )}
       {answered && b.solution_doc_id && b.solution_page && (
         <a className="btn quiet" href={`/api/doc/${b.solution_doc_id}/page/${b.solution_page}/image`} target="_blank" rel="noreferrer">
-          <ImageOff size={14} /> Open solution page
+          <ImageOff aria-hidden="true" size={14} /> Open solution page
         </a>
       )}
       {!answered && <p className="hint">Type your reasoning in the box below.</p>}
@@ -134,7 +134,7 @@ function Check({ b, tag, active, answered, onPick }: { tag?: string; b: Block; a
         {zoom && b.image && (
           <motion.div className="lightbox" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} onClick={() => setZoom(false)}>
             <img src={`/api/doc/${b.image.doc_id}/page/${b.image.page}/image`} alt="" />
-            <button className="icon" aria-label="Close"><X size={18} /></button>
+            <button className="icon" aria-label="Close"><X aria-hidden="true" size={18} /></button>
           </motion.div>
         )}
       </AnimatePresence>

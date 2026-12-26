@@ -77,7 +77,7 @@ export function FormulaDAGPanel({ docId, onClose }: { docId: number; onClose: ()
           <h2>{dag?.chapter || 'Compressing chapter to First Principles…'}</h2>
         </div>
         <div className="v2-head-actions">
-          <button type="button" className="ed-ghost" onClick={() => load(true)} title="Rebuild DAG"><RefreshCw size={13} /></button>
+          <button type="button" className="ed-ghost" onClick={() => load(true)} title="Rebuild DAG"><RefreshCw aria-hidden="true" size={13} /></button>
           <button type="button" className="ed-link" onClick={onClose}>Stage <kbd>Esc</kbd></button>
         </div>
       </div>

@@ -65,17 +65,17 @@ export function Home({ chapters, onResume, onUploaded, goalSlot }: {
                       {c.concepts === 0 ? 'Not started' : `${c.concepts} concept${c.concepts > 1 ? 's' : ''} · ${ago(c.last)}`}
                     </span>
                     <span className="bar"><i style={{ width: `${Math.max(2, Math.round(c.progress * 100))}%` }} /></span>
-                    <span className="go">{c.concepts === 0 ? 'Start' : 'Resume'} <ArrowRight size={15} /></span>
+                    <span className="go">{c.concepts === 0 ? 'Start' : 'Resume'} <ArrowRight aria-hidden="true" size={15} /></span>
                   </button>
                   {c.mistakes > 0 && (
-                    <button className="chip" onClick={() => onResume(c.id, 'mistakes')}><TriangleAlert size={13} /> {c.mistakes}</button>
+                    <button className="chip" onClick={() => onResume(c.id, 'mistakes')}><TriangleAlert aria-hidden="true" size={13} /> {c.mistakes}</button>
                   )}
                 </div>
               ))}
             </div>
           ))}
           <button className={`newch ${drag ? 'drag' : ''}`} onClick={() => input.current?.click()}>
-            <Plus size={18} />
+            <Plus aria-hidden="true" size={18} />
             <span><b>{busy ? 'Adding…' : drag ? 'Drop to add' : 'New chapter'}</b><small>Drop a module, CTS or solutions PDF. I sort it by subject and chapter.</small></span>
           </button>
           <input ref={input} aria-label="Upload PDFs" type="file" accept="application/pdf" multiple hidden onChange={(e) => e.target.files && upload(e.target.files)} />
@@ -117,7 +117,7 @@ export function Sidebar({ docs, docId, chapterName, nb, onHome, onUploaded, onSh
     <aside className={`side ${drag ? 'drag' : ''}`}
       onDragOver={(e) => { e.preventDefault(); setDrag(true) }} onDragLeave={() => setDrag(false)}
       onDrop={(e) => { e.preventDefault(); setDrag(false); upload(e.dataTransfer.files) }}>
-      <button className="brand" onClick={onHome}><BookOpen size={18} /> Study desk</button>
+      <button className="brand" onClick={onHome}><BookOpen aria-hidden="true" size={18} /> Study desk</button>
       {chapterName && (
         <div className="curchap" style={{ '--c': accent } as React.CSSProperties}>
           <span className="spine" /><div><small>{current?.subject}</small><strong>{chapterName}</strong></div>
@@ -158,14 +158,14 @@ export function Sidebar({ docs, docId, chapterName, nb, onHome, onUploaded, onSh
             {(nb?.sheets.length ?? 0) === 0 && <p className="empty">Ask for “a formula sheet for CTS 1” and it lands here.</p>}
             {nb?.sheets.map((s) => (
               <button key={s.id} className={`entry doc ${sheetId === s.id ? 'on' : ''}`} onClick={() => onSheet(s.id)}>
-                <FileText size={15} /><span className="t">{s.title}</span>
-                {nb.updating.includes(s.id) && <RefreshCw size={12} className="spin" />}
+                <FileText aria-hidden="true" size={15} /><span className="t">{s.title}</span>
+                {nb.updating.includes(s.id) && <RefreshCw aria-hidden="true" size={12} className="spin" />}
               </button>
             ))}
 
             <h5>Review</h5>
             <button className={`entry ${view === 'mistakes' ? 'on' : ''}`} onClick={onMistakes}>
-              <TriangleAlert size={15} /><span className="t">Mistake notebook</span><span className="pg">{nb?.mistakes ?? 0}</span>
+              <TriangleAlert aria-hidden="true" size={15} /><span className="t">Mistake notebook</span><span className="pg">{nb?.mistakes ?? 0}</span>
             </button>
           </>
         )}
@@ -175,7 +175,7 @@ export function Sidebar({ docs, docId, chapterName, nb, onHome, onUploaded, onSh
             {sources.map((d) => <div key={d.id} className="src"><span className={`kind ${d.kind}`}>{d.kind}</span>{d.name.replace(/\.pdf$/i, '')}
               {d.ocr.done < d.ocr.total && <em> {Math.round((d.ocr.done / d.ocr.total) * 100)}%</em>}</div>)}
             <button className="btn quiet" onClick={() => input.current?.click()}>
-              <Plus size={14} /> {busy ? `Adding ${busy}…` : drag ? 'Drop PDFs' : 'Add PDFs to this chapter'}
+              <Plus aria-hidden="true" size={14} /> {busy ? `Adding ${busy}…` : drag ? 'Drop PDFs' : 'Add PDFs to this chapter'}
             </button>
           </div>
         )}
@@ -252,19 +252,19 @@ export function SheetPane({ sheet, updating, onClose, onSaved, onDeleted, onRefr
         </div>
         <div className="acts">
           {edit ? (
-            <><button className="btn" onClick={save}>Save</button><button className="icon" aria-label="Cancel" onClick={() => setEdit(false)}><X size={16} /></button></>
+            <><button className="btn" onClick={save}>Save</button><button className="icon" aria-label="Cancel" onClick={() => setEdit(false)}><X aria-hidden="true" size={16} /></button></>
           ) : (
             <>
               <button className="icon" title="Update with what you've learned" aria-label="Update" onClick={async () => { await api.updateSheet(sheet.id); onRefreshed() }}>
-                <RefreshCw size={15} className={updating ? 'spin' : ''} /></button>
-              <button className="icon" title="Edit" aria-label="Edit" onClick={() => setEdit(true)}><Pencil size={15} /></button>
-              <button className="icon" title="Download Markdown" aria-label="Download Markdown" onClick={download}><Download size={15} /></button>
-              <button className="icon" title="Print or save as PDF" aria-label="Print" onClick={() => window.print()}><Printer size={15} /></button>
-              <button className="icon" title={full ? 'Exit full screen' : 'Full screen'} aria-label={full ? 'Exit full screen' : 'Full screen'} aria-pressed={full} onClick={() => setFull((v) => !v)}>{full ? <Minimize2 size={15} /> : <Maximize2 size={15} />}</button>
+                <RefreshCw aria-hidden="true" size={15} className={updating ? 'spin' : ''} /></button>
+              <button className="icon" title="Edit" aria-label="Edit" onClick={() => setEdit(true)}><Pencil aria-hidden="true" size={15} /></button>
+              <button className="icon" title="Download Markdown" aria-label="Download Markdown" onClick={download}><Download aria-hidden="true" size={15} /></button>
+              <button className="icon" title="Print or save as PDF" aria-label="Print" onClick={() => window.print()}><Printer aria-hidden="true" size={15} /></button>
+              <button className="icon" title={full ? 'Exit full screen' : 'Full screen'} aria-label={full ? 'Exit full screen' : 'Full screen'} aria-pressed={full} onClick={() => setFull((v) => !v)}>{full ? <Minimize2 aria-hidden="true" size={15} /> : <Maximize2 aria-hidden="true" size={15} />}</button>
               {confirm
                 ? <button className="btn danger" onClick={async () => { await api.delSheet(sheet.id); onDeleted() }}>Delete?</button>
-                : <button className="icon" title="Delete" aria-label="Delete" onClick={() => { setConfirm(true); setTimeout(() => setConfirm(false), 3000) }}><Trash2 size={15} /></button>}
-              <button className="icon" aria-label="Close" onClick={onClose}><X size={16} /></button>
+                : <button className="icon" title="Delete" aria-label="Delete" onClick={() => { setConfirm(true); setTimeout(() => setConfirm(false), 3000) }}><Trash2 aria-hidden="true" size={15} /></button>}
+              <button className="icon" aria-label="Close" onClick={onClose}><X aria-hidden="true" size={16} /></button>
             </>
           )}
         </div>
@@ -279,9 +279,9 @@ export function SheetPane({ sheet, updating, onClose, onSaved, onDeleted, onRefr
 export function SheetCard({ title, onOpen }: { title: string; onOpen: () => void }) {
   return (
     <motion.button className="sheetcard" onClick={onOpen} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
-      <FileText size={18} />
+      <FileText aria-hidden="true" size={18} />
       <span><b>{title}</b><small>Published. Open to read, edit or print.</small></span>
-      <ArrowRight size={16} />
+      <ArrowRight aria-hidden="true" size={16} />
     </motion.button>
   )
 }

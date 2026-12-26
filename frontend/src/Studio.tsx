@@ -69,14 +69,14 @@ export function StudioPanel({ items, making, onMake, onOpen }: {
                 <b>{busy ? 'Making…' : t.label}</b>
                 <small>{busy ? 'This takes a moment' : t.hint}</small>
               </span>
-              {!busy && <ChevronRight size={14} className="chev" />}
+              {!busy && <ChevronRight aria-hidden="true" size={14} className="chev" />}
               {busy && <i className="shimmer" />}
             </motion.button>
           )
         })}
       </div>
       <form className="makeany" onSubmit={(e) => { e.preventDefault(); if (ask.trim()) { onMake('custom', ask.trim()); setAsk('') } }}>
-        <Wand2 size={15} />
+        <Wand2 aria-hidden="true" size={15} />
         <input value={ask} onChange={(e) => setAsk(e.target.value)} placeholder="Make me anything, e.g. “one-page cheat sheet for CTS 1”" />
       </form>
       {making.includes('custom') && <p className="making"><i className="shimmer" />Making what you asked for…</p>}
@@ -88,7 +88,7 @@ export function StudioPanel({ items, making, onMake, onOpen }: {
             <button key={x.id} className="madeitem" onClick={() => onOpen(x.id)}>
               <span className="mi" style={{ background: ic.hue }}><ic.icon size={14} /></span>
               <span className="t">{x.title}</span>
-              <ChevronRight size={14} className="chev" />
+              <ChevronRight aria-hidden="true" size={14} className="chev" />
             </button>
           )
         })}
@@ -124,10 +124,10 @@ export function Flashcards({ cards, onClose, title }: { cards: { front: string; 
           </motion.button>
         </AnimatePresence>
         <div className="fcnav">
-          <button className="icon" onClick={() => go(-1)} aria-label="Previous"><ChevronLeft size={18} /></button>
+          <button className="icon" onClick={() => go(-1)} aria-label="Previous"><ChevronLeft aria-hidden="true" size={18} /></button>
           <button className="btn again" onClick={() => mark(false)}>Again</button>
           <button className="btn knew" onClick={() => mark(true)}>Knew it</button>
-          <button className="icon" onClick={() => go(1)} aria-label="Next"><ChevronRight size={18} /></button>
+          <button className="icon" onClick={() => go(1)} aria-label="Next"><ChevronRight aria-hidden="true" size={18} /></button>
         </div>
       </div>
     </div>
@@ -152,10 +152,10 @@ export function Quiz({ questions, onClose, title }: { questions: { q: string; op
       <div className="quiz">
         {done ? (
           <motion.div className="qdone" initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}>
-            <Brain size={34} />
+            <Brain aria-hidden="true" size={34} />
             <h2>{score} / {questions.length}</h2>
             <p>{score === questions.length ? 'Perfect run.' : score >= questions.length * 0.7 ? 'Strong. Review the ones you missed.' : 'Good practice. Ask your teacher about the misses.'}</p>
-            <button className="btn" onClick={() => { setI(0); setPick(null); setScore(0) }}><RotateCcw size={14} /> Try again</button>
+            <button className="btn" onClick={() => { setI(0); setPick(null); setScore(0) }}><RotateCcw aria-hidden="true" size={14} /> Try again</button>
           </motion.div>
         ) : (
           <AnimatePresence mode="wait">
@@ -198,7 +198,7 @@ function ArtHead({ title, sub, onClose }: { title: string; sub: string; onClose:
   return (
     <div className="panehead art">
       <div><h3>{title}</h3><small>{sub}</small></div>
-      <button className="icon" onClick={onClose} aria-label="Close"><X size={16} /></button>
+      <button className="icon" onClick={onClose} aria-label="Close"><X aria-hidden="true" size={16} /></button>
     </div>
   )
 }

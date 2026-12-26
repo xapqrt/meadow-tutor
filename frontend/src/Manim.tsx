@@ -34,9 +34,9 @@ export function ManimVideo({ spec }: { spec: Record<string, unknown> }) {
   return (
     <figure className="manim">
       {url ? <video ref={vid} src={url} controls muted playsInline preload="metadata" onLoadedMetadata={(e) => { e.currentTarget.playbackRate = rate }} />
-        : err ? <div className="mstate bad">Couldn't render this animation. <button className="link" onClick={() => setN((x) => x + 1)}><RotateCcw size={12} /> Retry</button></div>
-        : <div className="mstate"><Loader2 size={15} className="spin" /> Animating{typeof spec.title === 'string' ? ` “${spec.title}”` : ''}…</div>}
-      <figcaption><Clapperboard size={12} /> Manim animation{typeof spec.title === 'string' ? ` · ${spec.title}` : ''}
+        : err ? <div className="mstate bad">Couldn't render this animation. <button className="link" onClick={() => setN((x) => x + 1)}><RotateCcw aria-hidden="true" size={12} /> Retry</button></div>
+        : <div className="mstate"><Loader2 aria-hidden="true" size={15} className="spin" /> Animating{typeof spec.title === 'string' ? ` “${spec.title}”` : ''}…</div>}
+      <figcaption><Clapperboard aria-hidden="true" size={12} /> Manim animation{typeof spec.title === 'string' ? ` · ${spec.title}` : ''}
         <span className="speeds">{[0.5, 0.75, 1].map((r) => <button key={r} className={r === rate ? 'on' : ''} onClick={() => setRate(r)}>{r}×</button>)}</span></figcaption>
     </figure>
   )

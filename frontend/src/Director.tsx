@@ -1000,7 +1000,7 @@ export function DirectorBar({
                 onClick={liveVoice.interrupt}
                 title="Interrupt teacher"
               >
-                <Square size={10} /> Interrupt
+                <Square aria-hidden="true" size={10} /> Interrupt
               </button>
             )}
 
@@ -1020,7 +1020,7 @@ export function DirectorBar({
                 onClick={liveVoice.dismissError}
                 aria-label="Dismiss voice error"
               >
-                <X size={13} />
+                <X aria-hidden="true" size={13} />
               </button>
             </div>
           )}
@@ -1096,7 +1096,7 @@ export function DirectorBar({
             aria-expanded={settingsOpen}
             data-testid="voice-settings-btn"
           >
-            <SlidersHorizontal size={14} />
+            <SlidersHorizontal aria-hidden="true" size={14} />
           </button>
           <button
             type="button"
@@ -1180,7 +1180,7 @@ export function DirectorBar({
   return (
     <div className="director-bar">
       <button type="button" className="dir-play" onClick={togglePlay} title="Play / Pause Director (Space)" aria-label={playing ? 'Pause' : 'Play'}>
-        {playing ? <Pause size={14} /> : <Play size={14} />}
+        {playing ? <Pause aria-hidden="true" size={14} /> : <Play aria-hidden="true" size={14} />}
       </button>
       {sentences.length > 1 && (
         <div className="dir-steppers">
@@ -1192,7 +1192,7 @@ export function DirectorBar({
             title="Previous sentence"
             aria-label="Previous sentence"
           >
-            <ChevronLeft size={14} />
+            <ChevronLeft aria-hidden="true" size={14} />
           </button>
           <button
             type="button"
@@ -1202,7 +1202,7 @@ export function DirectorBar({
             title="Next sentence"
             aria-label="Next sentence"
           >
-            <ChevronRight size={14} />
+            <ChevronRight aria-hidden="true" size={14} />
           </button>
         </div>
       )}
@@ -1252,7 +1252,7 @@ export function DirectorBar({
           title={effectiveMuted ? 'Unmute' : 'Mute'}
           aria-label={effectiveMuted ? 'Unmute' : 'Mute'}
         >
-          {effectiveMuted ? <VolumeX size={15} /> : <Volume2 size={15} />}
+          {effectiveMuted ? <VolumeX aria-hidden="true" size={15} /> : <Volume2 aria-hidden="true" size={15} />}
         </button>
         <button
           ref={gearRef}
@@ -1263,7 +1263,7 @@ export function DirectorBar({
           aria-label="Voice settings"
           aria-expanded={settingsOpen}
         >
-          <SlidersHorizontal size={14} />
+          <SlidersHorizontal aria-hidden="true" size={14} />
         </button>
         <button
           type="button"
@@ -1272,7 +1272,7 @@ export function DirectorBar({
           title="Interrupt & ask by voice"
           aria-label="Interrupt and ask by voice"
         >
-          {listening ? <MicOff size={15} /> : <Mic size={15} />}
+          {listening ? <MicOff aria-hidden="true" size={15} /> : <Mic aria-hidden="true" size={15} />}
         </button>
       </div>
 

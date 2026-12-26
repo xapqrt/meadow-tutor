@@ -83,7 +83,7 @@ export function ChatThread({ entries, busy, onSend, onCancel, onOpenSheet, heade
               <SelectExplain />
               {entries.length === 0 && (
                 <div className="chatwelcome">
-                  <GraduationCap size={20} />
+                  <GraduationCap aria-hidden="true" size={20} />
                   <p><b>Ask me anything about this chapter.</b></p>
                   <p>Type below, attach a photo of your working, or switch to Agent mode for bigger jobs.</p>
                 </div>
@@ -92,7 +92,7 @@ export function ChatThread({ entries, busy, onSend, onCancel, onOpenSheet, heade
               <ThreadPrimitive.Messages components={{ UserMessage, AssistantMessage }} />
             </div>
             <ThreadPrimitive.ViewportFooter className="vfooter">
-              <ThreadPrimitive.ScrollToBottom className="tobottom" aria-label="Jump to latest"><ArrowDown size={16} /></ThreadPrimitive.ScrollToBottom>
+              <ThreadPrimitive.ScrollToBottom className="tobottom" aria-label="Jump to latest"><ArrowDown aria-hidden="true" size={16} /></ThreadPrimitive.ScrollToBottom>
               <Composer />
             </ThreadPrimitive.ViewportFooter>
           </ThreadPrimitive.Viewport>
@@ -147,7 +147,7 @@ function AssistantMessage() {
         msgId={entry.msgId} onRepaired={(t) => repaired(entry.key, t)} />}
       {!entry.live && entry.text && (
         <ActionBarPrimitive.Root className="actions" hideWhenRunning autohide="not-last">
-          <ActionBarPrimitive.Copy className="act" aria-label="Copy" title="Copy"><Copy size={14} /></ActionBarPrimitive.Copy>
+          <ActionBarPrimitive.Copy className="act" aria-label="Copy" title="Copy"><Copy aria-hidden="true" size={14} /></ActionBarPrimitive.Copy>
           <MsgActions text={entry.text} disabled={busy} send={send} docId={docId} onSaved={onSaved} />
         </ActionBarPrimitive.Root>
       )}
@@ -161,13 +161,13 @@ function MsgActions({ text, disabled, send, docId, onSaved }: { text: string; di
   const A = T.actions
   return (
     <>
-      <button className="act lab" disabled={disabled} onClick={() => send(A.simplerAsk(q))} title={A.simpler}><Lightbulb size={14} /><span>{A.simpler}</span></button>
-      <button className="act lab" disabled={disabled} onClick={() => send(A.deeperAsk(q))} title={A.deeper}><Microscope size={14} /><span>{A.deeper}</span></button>
-      <button className="act lab" disabled={disabled} onClick={() => send(A.exampleAsk(q))} title={A.example}><Shapes size={14} /><span>{A.example}</span></button>
+      <button className="act lab" disabled={disabled} onClick={() => send(A.simplerAsk(q))} title={A.simpler}><Lightbulb aria-hidden="true" size={14} /><span>{A.simpler}</span></button>
+      <button className="act lab" disabled={disabled} onClick={() => send(A.deeperAsk(q))} title={A.deeper}><Microscope aria-hidden="true" size={14} /><span>{A.deeper}</span></button>
+      <button className="act lab" disabled={disabled} onClick={() => send(A.exampleAsk(q))} title={A.example}><Shapes aria-hidden="true" size={14} /><span>{A.example}</span></button>
       <button className="act" title={A.flashcard} aria-label={A.flashcard}
-        onClick={() => api.flashcard(docId, text).then(() => toast.success('Saved as a review card', { description: 'It comes back as a fresh question before you forget it.' })).catch((e) => toast.error(String(e.message)))}><Layers size={14} /></button>
+        onClick={() => api.flashcard(docId, text).then(() => toast.success('Saved as a review card', { description: 'It comes back as a fresh question before you forget it.' })).catch((e) => toast.error(String(e.message)))}><Layers aria-hidden="true" size={14} /></button>
       <button className="act" title={A.notes} aria-label={A.notes}
-        onClick={() => api.saveNote(docId, text).then(() => { toast.success('Added to My notes'); onSaved() }).catch((e) => toast.error(String(e.message)))}><Bookmark size={14} /></button>
+        onClick={() => api.saveNote(docId, text).then(() => { toast.success('Added to My notes'); onSaved() }).catch((e) => toast.error(String(e.message)))}><Bookmark aria-hidden="true" size={14} /></button>
     </>
   )
 }
@@ -201,13 +201,13 @@ function SelectExplain() {
         <button className="btn primary" disabled={busy} onClick={async () => {
           setBusy(true)
           try { setAns((await api.explain(docId, sel.text, sel.ctx)).text) } catch (e) { setAns(`Couldn't explain that just now. ${(e as Error).message}`) } finally { setBusy(false) }
-        }}>{busy ? <Loader2 size={13} className="spin" /> : <Sparkles size={13} />} {T.explainThis}</button>
+        }}>{busy ? <Loader2 aria-hidden="true" size={13} className="spin" /> : <Sparkles aria-hidden="true" size={13} />} {T.explainThis}</button>
       ) : (
         <div className="selans">
           <Md>{ans}</Md>
           <div className="selacts">
             <button className="link" onClick={() => { send(`About “${sel.text}”: can you go over this with me?`); setSel(null) }}>{T.askInChat}</button>
-            <button className="icon sm" aria-label="Close" onClick={() => setSel(null)}><X size={13} /></button>
+            <button className="icon sm" aria-label="Close" onClick={() => setSel(null)}><X aria-hidden="true" size={13} /></button>
           </div>
         </div>
       )}
@@ -232,7 +232,7 @@ function Composer() {
         <div className="attached">
           {images.map((im, i) => (
             <span key={i}><img src={`data:${im.mimeType};base64,${im.data}`} alt="" />
-              <button aria-label="Remove photo" onClick={() => setImages(images.filter((_, k) => k !== i))}><X size={12} /></button></span>
+              <button aria-label="Remove photo" onClick={() => setImages(images.filter((_, k) => k !== i))}><X aria-hidden="true" size={12} /></button></span>
           ))}
         </div>
       )}
@@ -247,17 +247,17 @@ function Composer() {
       )}
       <ComposerPrimitive.Root className={`box ${agentMode ? 'agent' : ''}`}>
         <div className="modes">
-          <button type="button" className={!agentMode ? 'on' : ''} onClick={() => setAgentMode(false)} title="Chat with your teacher"><GraduationCap size={14} /> Teach</button>
-          <button type="button" className={agentMode ? 'on' : ''} onClick={() => setAgentMode(true)} title="Give a big job to the agent"><Bot size={14} /> Agent</button>
+          <button type="button" className={!agentMode ? 'on' : ''} onClick={() => setAgentMode(false)} title="Chat with your teacher"><GraduationCap aria-hidden="true" size={14} /> Teach</button>
+          <button type="button" className={agentMode ? 'on' : ''} onClick={() => setAgentMode(true)} title="Give a big job to the agent"><Bot aria-hidden="true" size={14} /> Agent</button>
         </div>
         <ComposerPrimitive.Input className="cinput" rows={1} autoFocus submitMode="enter"
           placeholder={agentMode ? T.agentPlaceholder(ctx) : T.composer(busy)} />
-        <button type="button" className="tool" title="Type maths" aria-label="Type maths" aria-pressed={math} onClick={() => setMath((m) => !m)}><Sigma size={16} /></button>
-        <label className="tool" title="Attach a photo of your working" aria-label="Attach a photo"><Camera size={16} />
+        <button type="button" className="tool" title="Type maths" aria-label="Type maths" aria-pressed={math} onClick={() => setMath((m) => !m)}><Sigma aria-hidden="true" size={16} /></button>
+        <label className="tool" title="Attach a photo of your working" aria-label="Attach a photo"><Camera aria-hidden="true" size={16} />
           <input aria-label="Attach a photo" type="file" accept="image/*" hidden onChange={(e) => photo(e.target.files?.[0])} /></label>
         {busy && !agentMode
-          ? <ComposerPrimitive.Cancel className="send stop" aria-label="Stop"><Square size={13} /></ComposerPrimitive.Cancel>
-          : <ComposerPrimitive.Send className="send" aria-label="Send"><ArrowUp size={17} /></ComposerPrimitive.Send>}
+          ? <ComposerPrimitive.Cancel className="send stop" aria-label="Stop"><Square aria-hidden="true" size={13} /></ComposerPrimitive.Cancel>
+          : <ComposerPrimitive.Send className="send" aria-label="Send"><ArrowUp aria-hidden="true" size={17} /></ComposerPrimitive.Send>}
       </ComposerPrimitive.Root>
     </div>
   )
@@ -278,7 +278,7 @@ export function MathInput({ onInsert, onClose }: { onInsert: (latex: string) => 
     <div className="mathpop">
       {createElement('math-field', { ref: field, class: 'mf', 'math-virtual-keyboard-policy': 'auto' })}
       <button type="button" className="btn primary" disabled={!latex} onClick={() => onInsert(latex)}>Insert</button>
-      <button type="button" className="icon" aria-label="Close" onClick={onClose}><X size={15} /></button>
+      <button type="button" className="icon" aria-label="Close" onClick={onClose}><X aria-hidden="true" size={15} /></button>
     </div>
   )
 }
@@ -288,13 +288,13 @@ function JobCard({ job, onOpen }: { job: Extract<Entry, { kind: 'job' }>; onOpen
   const running = job.status === 'running' || job.status === 'queued'
   return (
     <div className={`job ${job.status}`}>
-      <div className="jhead"><Bot size={15} /><b>{running ? 'Agent working' : job.status === 'done' ? 'Agent finished' : 'Agent stopped'}</b><span>{job.task}</span></div>
+      <div className="jhead"><Bot aria-hidden="true" size={15} /><b>{running ? 'Agent working' : job.status === 'done' ? 'Agent finished' : 'Agent stopped'}</b><span>{job.task}</span></div>
       <ul>
         {job.steps.slice(-7).map((x, i) => (
-          <li key={i} className={x.done ? 'done' : ''}>{x.done ? <Check size={13} /> : <Loader2 size={13} className="spin" />}{x.text}</li>
+          <li key={i} className={x.done ? 'done' : ''}>{x.done ? <Check aria-hidden="true" size={13} /> : <Loader2 aria-hidden="true" size={13} className="spin" />}{x.text}</li>
         ))}
       </ul>
-      {job.sheet_id && <button className="btn primary" onClick={() => onOpen(job.sheet_id!)}><FileText size={14} /> Open the document</button>}
+      {job.sheet_id && <button className="btn primary" onClick={() => onOpen(job.sheet_id!)}><FileText aria-hidden="true" size={14} /> Open the document</button>}
       {job.error && <p className="note">{job.error}</p>}
     </div>
   )
@@ -308,7 +308,7 @@ function Activity({ steps, live }: { steps: Step[]; live: boolean }) {
     <div className="activity">
       {!live && (
         <button className="actsum" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
-          {open ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
+          {open ? <ChevronDown aria-hidden="true" size={13} /> : <ChevronRight aria-hidden="true" size={13} />}
           {steps.filter((x) => !x.id.startsWith('after')).slice(0, 2).map((x) => x.text).join(' · ')}
           {steps.length > 2 && ` · +${steps.length - 2}`}
         </button>
@@ -317,7 +317,7 @@ function Activity({ steps, live }: { steps: Step[]; live: boolean }) {
         <ul>
           {steps.map((x) => (
             <li key={x.id} className={x.done ? 'done' : ''}>
-              {x.done ? <Check size={13} /> : <Loader2 size={13} className="spin" />}
+              {x.done ? <Check aria-hidden="true" size={13} /> : <Loader2 aria-hidden="true" size={13} className="spin" />}
               <span>{x.text}{x.detail && <small>{x.detail}</small>}</span>
             </li>
           ))}

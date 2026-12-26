@@ -66,7 +66,7 @@ export function SarvamFocusTimer() {
   return (
     <div className="ftimer">
       <div className="cheat-head">
-        <Timer size={16} />
+        <Timer aria-hidden="true" size={16} />
         <span className="cheat-sec-title">Focus timer</span>
       </div>
       <div className="ftimer-row">

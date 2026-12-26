@@ -64,7 +64,7 @@ export function SarvamPanic() {
   return (
     <div className="panic">
       <div className="cheat-head">
-        <AlarmClock size={16} />
+        <AlarmClock aria-hidden="true" size={16} />
         <select
           aria-label="Panic mode minutes"
           value={minutes}
@@ -76,7 +76,7 @@ export function SarvamPanic() {
           <option value={30}>30 min</option>
         </select>
         <button onClick={run} disabled={busy} className="chip action">
-          {busy ? <Loader2 className="spin" size={14} /> : null} Night before
+          {busy ? <Loader2 aria-hidden="true" className="spin" size={14} /> : null} Night before
         </button>
       </div>
       {err ? <p className="recall-err">{err}</p> : null}

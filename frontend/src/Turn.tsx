@@ -180,11 +180,11 @@ export function CtsInline({ item }: { item: Block; latest?: boolean; onPick?: (t
   return (
     <figure className="cts">
       <figcaption>From your CTS · {item.label} · page {item.image.page}</figcaption>
-      <button className="ctsimg" onClick={() => setZoom(true)} aria-label="Enlarge"><img src={src} alt="" loading="lazy" /><span><Maximize2 size={13} /></span></button>
+      <button className="ctsimg" onClick={() => setZoom(true)} aria-label="Enlarge"><img src={src} alt="" loading="lazy" /><span><Maximize2 aria-hidden="true" size={13} /></span></button>
       {/* options are answered on the question card above the page (shown once, not twice) */}
       {zoom && (
         <div className="lightbox" onClick={() => setZoom(false)}>
-          <img src={src} alt="" /><button className="icon" aria-label="Close"><X size={18} /></button>
+          <img src={src} alt="" /><button className="icon" aria-label="Close"><X aria-hidden="true" size={18} /></button>
         </div>
       )}
     </figure>

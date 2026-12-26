@@ -29,42 +29,42 @@ export function Palette({ chapters, doc, onClose, onOpen, onHome, onAgent, onAsk
             <Command.Group heading="In your chats">
               {hits.map((h) => (
                 <Command.Item key={h.msg_id} value={`hit ${h.msg_id} ${q}`} onSelect={run(() => onJump(h.doc_id, h.msg_id))}>
-                  <MessageSquareText size={15} /><span className="hit"><small>{h.chapter} · {h.role === 'student' ? 'you' : 'teacher'} · {new Date(h.ts * 1000).toLocaleDateString()}</small>{h.snippet}</span>
+                  <MessageSquareText aria-hidden="true" size={15} /><span className="hit"><small>{h.chapter} · {h.role === 'student' ? 'you' : 'teacher'} · {new Date(h.ts * 1000).toLocaleDateString()}</small>{h.snippet}</span>
                 </Command.Item>
               ))}
             </Command.Group>
           )}
           <Command.Group heading="Create">
-            <Command.Item value="new chapter upload pdf module cts" onSelect={run(onNewChapter)}><FilePlus2 size={15} /><span className="hit"><b>New chapter</b><small>{T.newChapterHint}</small></span></Command.Item>
+            <Command.Item value="new chapter upload pdf module cts" onSelect={run(onNewChapter)}><FilePlus2 aria-hidden="true" size={15} /><span className="hit"><b>New chapter</b><small>{T.newChapterHint}</small></span></Command.Item>
           </Command.Group>
           <Command.Group heading="Go to">
-            <Command.Item onSelect={run(onHome)}><Home size={15} /> {T.desk}</Command.Item>
-            {chapters.map((c) => <Command.Item key={c.id} value={`chapter ${c.chapter}`} onSelect={run(() => onOpen(c.id))}><BookOpen size={15} /> {c.chapter}</Command.Item>)}
+            <Command.Item onSelect={run(onHome)}><Home aria-hidden="true" size={15} /> {T.desk}</Command.Item>
+            {chapters.map((c) => <Command.Item key={c.id} value={`chapter ${c.chapter}`} onSelect={run(() => onOpen(c.id))}><BookOpen aria-hidden="true" size={15} /> {c.chapter}</Command.Item>)}
           </Command.Group>
           {doc && (  // only offered inside a chapter (they used to show greyed out on the desk)
             <Command.Group heading="New">
-              <Command.Item onSelect={run(onUpload)}><FileUp size={15} /> Add a PDF to {doc.chapter}</Command.Item>
-              <Command.Item onSelect={run(onStudio)}><Sparkles size={15} /> Open Studio (guide, flashcards, quiz, mind map)</Command.Item>
+              <Command.Item onSelect={run(onUpload)}><FileUp aria-hidden="true" size={15} /> Add a PDF to {doc.chapter}</Command.Item>
+              <Command.Item onSelect={run(onStudio)}><Sparkles aria-hidden="true" size={15} /> Open Studio (guide, flashcards, quiz, mind map)</Command.Item>
             </Command.Group>
           )}
           {doc && (
             <Command.Group heading={`Agent jobs for ${doc.chapter}`}>
               {T.agentQuick({ chapter: doc.chapter }).map((t) => (
-                <Command.Item key={t} onSelect={run(() => onAgent(t))}><Bot size={15} /> {t}</Command.Item>
+                <Command.Item key={t} onSelect={run(() => onAgent(t))}><Bot aria-hidden="true" size={15} /> {t}</Command.Item>
               ))}
             </Command.Group>
           )}
           {doc && (
             <Command.Group heading="Ask your teacher">
-              <Command.Item onSelect={run(() => onAsk('Quiz me on what I learned last time'))}><Timer size={15} /> Quick recall quiz</Command.Item>
-              <Command.Item onSelect={run(() => onAsk('Show me an interactive visual that explains the current concept'))}><Sparkles size={15} /> Show me a visual</Command.Item>
+              <Command.Item onSelect={run(() => onAsk('Quiz me on what I learned last time'))}><Timer aria-hidden="true" size={15} /> Quick recall quiz</Command.Item>
+              <Command.Item onSelect={run(() => onAsk('Show me an interactive visual that explains the current concept'))}><Sparkles aria-hidden="true" size={15} /> Show me a visual</Command.Item>
             </Command.Group>
           )}
           {onTheme && (
             <Command.Group heading={T.themes.heading}>
-              <Command.Item value="theme meadow paper light" onSelect={run(() => onTheme('meadow'))}><Sun size={15} /> {T.themes.meadow}</Command.Item>
-              <Command.Item value="theme midnight botanical dark" onSelect={run(() => onTheme('dark'))}><Moon size={15} /> {T.themes.dark}</Command.Item>
-              <Command.Item value="theme playful bright" onSelect={run(() => onTheme('playful'))}><Sparkles size={15} /> {T.themes.playful}</Command.Item>
+              <Command.Item value="theme meadow paper light" onSelect={run(() => onTheme('meadow'))}><Sun aria-hidden="true" size={15} /> {T.themes.meadow}</Command.Item>
+              <Command.Item value="theme midnight botanical dark" onSelect={run(() => onTheme('dark'))}><Moon aria-hidden="true" size={15} /> {T.themes.dark}</Command.Item>
+              <Command.Item value="theme playful bright" onSelect={run(() => onTheme('playful'))}><Sparkles aria-hidden="true" size={15} /> {T.themes.playful}</Command.Item>
             </Command.Group>
           )}
         </Command.List>

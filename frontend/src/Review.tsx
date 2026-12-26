@@ -84,10 +84,10 @@ export function Review({ onExit, onDiscuss }: { onExit: () => void; onDiscuss: (
 
   if (card?.done) return (
     <div className="review"><div className="rv-done">
-      <Repeat size={28} />
+      <Repeat aria-hidden="true" size={28} />
       <h2>{done ? `All caught up: ${done} reviewed` : 'Nothing due right now'}</h2>
       {log.length > 0 && <ul className="rv-log">{log.map((l, i) => (
-        <li key={i} className={l.correct ? 'ok' : 'bad'}>{l.correct ? <Check size={14} /> : <X size={14} />}<b>{l.name}</b>
+        <li key={i} className={l.correct ? 'ok' : 'bad'}>{l.correct ? <Check aria-hidden="true" size={14} /> : <X aria-hidden="true" size={14} />}<b>{l.name}</b>
           <span className="muted">{l.correct ? `stronger · back in ${days(l.days)}` : 'coming back soon'}</span></li>))}</ul>}
       <p className="muted">Each idea comes back just before you would forget it.</p>
       <button className="btn primary" onClick={onExit}>Back to the desk</button>
@@ -98,7 +98,7 @@ export function Review({ onExit, onDiscuss }: { onExit: () => void; onDiscuss: (
   return (
     <div className="review">
       <header className="rv-head">
-        <h2><Repeat size={18} /> Review</h2>
+        <h2><Repeat aria-hidden="true" size={18} /> Review</h2>
         <span className="rv-prog">
           {total > 0 && <span className="spring" style={{ '--p': `${(done / total) * 360}deg` } as React.CSSProperties} />}
           <span className="muted">{done ? `${done} done · ` : ''}{card && !card.done ? `${card.remaining} due` : ''}</span>
@@ -111,7 +111,7 @@ export function Review({ onExit, onDiscuss }: { onExit: () => void; onDiscuss: (
         <div data-testid="review-card" className={`rv-card ${busy === 'next' ? 'dim' : ''}`}>
           <div className="rv-tags"><span>{card.chapter}</span>{card.idea && <span className="idea">{card.idea}</span>}</div>
           <div className="rv-q"><Md>{card.question}</Md></div>
-          {hint && !res && <div className="rv-hint"><Lightbulb size={14} /><Md inline>{card.hint}</Md></div>}
+          {hint && !res && <div className="rv-hint"><Lightbulb aria-hidden="true" size={14} /><Md inline>{card.hint}</Md></div>}
           {!res ? (
             <>
               {math && <MathInput onInsert={(latex) => { setAnswer((a) => `${a}${a && !a.endsWith(' ') ? ' ' : ''}$${latex}$`); setMath(false); box.current?.focus() }} onClose={() => setMath(false)} />}
@@ -124,19 +124,19 @@ export function Review({ onExit, onDiscuss }: { onExit: () => void; onDiscuss: (
               </div>
               <div className="rv-actions">
                 <button className="btn primary" onClick={() => check()} disabled={!!busy || !answer.trim()}>{busy === 'check' ? 'Checking…' : 'Check'}</button>
-                <button className="btn" title="Type maths" aria-label="Type maths" onClick={() => setMath((m) => !m)} disabled={!!busy}><Sigma size={14} /></button>
-                {!hint && <button className="btn" onClick={() => setHint(true)} disabled={!!busy}><Lightbulb size={14} /> Hint</button>}
+                <button className="btn" title="Type maths" aria-label="Type maths" onClick={() => setMath((m) => !m)} disabled={!!busy}><Sigma aria-hidden="true" size={14} /></button>
+                {!hint && <button className="btn" onClick={() => setHint(true)} disabled={!!busy}><Lightbulb aria-hidden="true" size={14} /> Hint</button>}
                 <button className="btn" onClick={() => check(true)} disabled={!!busy}>I don't remember</button>
-                <button className="btn" title="Skip for now" aria-label="Skip for now" onClick={() => { skip.current.push(card.id); next(card.doc_id) }} disabled={!!busy}><SkipForward size={14} /></button>
+                <button className="btn" title="Skip for now" aria-label="Skip for now" onClick={() => { skip.current.push(card.id); next(card.doc_id) }} disabled={!!busy}><SkipForward aria-hidden="true" size={14} /></button>
               </div>
             </>
           ) : (
             <div className={`rv-res ${res.correct ? 'ok' : 'bad'}`}>
-              <p className="rv-verdict">{res.correct ? <Check size={16} /> : <X size={16} />}<b>{res.correct ? 'Right' : 'Not quite'}</b>
+              <p className="rv-verdict">{res.correct ? <Check aria-hidden="true" size={16} /> : <X aria-hidden="true" size={16} />}<b>{res.correct ? 'Right' : 'Not quite'}</b>
                 <span className="muted">{RATING[res.rating]} · back in {days(res.days)}</span></p>
               {res.feedback && <Md>{res.feedback}</Md>}
               {res.idea && <div className="rv-idea"><small>The idea behind it</small><b>{res.idea.name}</b><Md inline>{res.idea.statement}</Md></div>}
-              <div className="rv-sol"><b>Answer:</b> <Md inline>{res.answer}</Md>{res.verified && <span className="rv-ver" title="This answer key was checked with SymPy"><Check size={12} /> SymPy-checked</span>}<Md>{res.solution}</Md></div>
+              <div className="rv-sol"><b>Answer:</b> <Md inline>{res.answer}</Md>{res.verified && <span className="rv-ver" title="This answer key was checked with SymPy"><Check aria-hidden="true" size={12} /> SymPy-checked</span>}<Md>{res.solution}</Md></div>
               {cbmInfo && (
                 <div className={`ns-diff-bar ${cbmInfo.quarantined ? 'is-bad' : ''}`} style={{ marginBottom: 8 }}>
                   <strong>JEE +4/−2: {cbmInfo.actual_marks > 0 ? `+${cbmInfo.actual_marks}` : cbmInfo.actual_marks}</strong> · Brier {cbmInfo.brier.toFixed(2)}

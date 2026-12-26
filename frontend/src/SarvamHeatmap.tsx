@@ -37,10 +37,10 @@ export function SarvamHeatmap() {
   return (
     <div className="heatmap">
       <div className="cheat-head">
-        <Flame size={16} />
+        <Flame aria-hidden="true" size={16} />
         <span className="cheat-sec-title">Mistake heatmap</span>
         <button onClick={load} disabled={busy} className="chip action" style={{ marginLeft: "auto" }}>
-          {busy ? <Loader2 className="spin" size={14} /> : null} Refresh
+          {busy ? <Loader2 aria-hidden="true" className="spin" size={14} /> : null} Refresh
         </button>
       </div>
       {err ? <p className="recall-err">{err}</p> : null}

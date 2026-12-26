@@ -54,21 +54,21 @@ export function SarvamVideoLesson() {
   return (
     <div className="vlesson">
       <div className="cheat-head">
-        <Film size={16} />
+        <Film aria-hidden="true" size={16} />
         <span className="cheat-sec-title">Video lesson</span>
       </div>
       {!lesson ? (
         <div className="vlesson-form">
           <input value={topic} onChange={(e) => setTopic(e.target.value)} aria-label="Video lesson topic" placeholder="topic e.g. thermodynamics" />
           <button onClick={go} disabled={busy} className="chip action">
-            {busy ? <Loader2 className="spin" size={14} /> : null} Plan lesson
+            {busy ? <Loader2 aria-hidden="true" className="spin" size={14} /> : null} Plan lesson
           </button>
           {err ? <p className="vlesson-err">{err}</p> : null}
         </div>
       ) : (
         <div className="vlesson-body">
           <div className="vlesson-poster">
-            <Film size={20} />
+            <Film aria-hidden="true" size={20} />
             <strong>{lesson.topic}</strong>
             <span>{lesson.minutes} min · {lesson.beats.length} beats · mp4 renderer next</span>
           </div>

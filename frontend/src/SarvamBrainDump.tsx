@@ -55,7 +55,7 @@ export function SarvamBrainDump() {
   return (
     <div className="braindump">
       <div className="braindump-head">
-        <Brain size={16} />
+        <Brain aria-hidden="true" size={16} />
         <input
           value={topic}
           onChange={(e) => setTopic(e.target.value)}
@@ -73,7 +73,7 @@ export function SarvamBrainDump() {
         className="braindump-dump"
       />
       <button onClick={go} disabled={busy || !topic.trim() || !dump.trim()} className="chip action">
-        {busy ? <Loader2 className="spin" size={14} /> : null} Check recall
+        {busy ? <Loader2 aria-hidden="true" className="spin" size={14} /> : null} Check recall
       </button>
       {err ? <p className="recall-err">{err}</p> : null}
       {data ? (

@@ -71,12 +71,12 @@ export function SarvamProductMap() {
   return (
     <div className="pmap">
       <div className="cheat-head">
-        <Boxes size={16} />
+        <Boxes aria-hidden="true" size={16} />
         <span className="cheat-sec-title">Feature map</span>
       </div>
       {!map ? (
         <button onClick={go} disabled={busy} className="chip action">
-          {busy ? <Loader2 className="spin" size={14} /> : null} Show model map
+          {busy ? <Loader2 aria-hidden="true" className="spin" size={14} /> : null} Show model map
         </button>
       ) : (
         <div className="pmap-body">

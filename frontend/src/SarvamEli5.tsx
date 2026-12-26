@@ -43,7 +43,7 @@ export function SarvamEli5() {
   return (
     <div className="eli5">
       <div className="cheat-head">
-        <Lightbulb size={16} />
+        <Lightbulb aria-hidden="true" size={16} />
         <span className="cheat-sec-title">Explain it simple</span>
       </div>
       <div className="eli5-row">
@@ -56,7 +56,7 @@ export function SarvamEli5() {
           className="eli5-input"
         />
         <button onClick={go} disabled={busy || !topic.trim()} className="chip action">
-          {busy ? <Loader2 className="spin" size={14} /> : null} Explain
+          {busy ? <Loader2 aria-hidden="true" className="spin" size={14} /> : null} Explain
         </button>
       </div>
       {ans ? <p className="eli5-text">{ans.text}</p> : null}

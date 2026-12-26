@@ -221,17 +221,17 @@ export function Reader({ id, title, markdown, full }: { id: number; title: strin
     <div ref={root} className={'reader' + (toc ? ' withtoc' : '')} style={fs ? { '--doc-fs': `${fs}px` } as React.CSSProperties : undefined}
       onMouseEnter={() => { inside.current = true }} onMouseLeave={() => { inside.current = false }}>
       <div className="rbar">
-        <button className={'rbtn' + (toc ? ' on' : '')} onClick={() => setToc((v) => !v)} aria-pressed={toc} title="Contents (T)"><ListTree size={15} /><span>Contents</span></button>
-        <button className="rbtn" onClick={openFind} title="Find in document (/ or ⌘F)"><Search size={15} /><span>Find</span></button>
+        <button className={'rbtn' + (toc ? ' on' : '')} onClick={() => setToc((v) => !v)} aria-pressed={toc} title="Contents (T)"><ListTree aria-hidden="true" size={15} /><span>Contents</span></button>
+        <button className="rbtn" onClick={openFind} title="Find in document (/ or ⌘F)"><Search aria-hidden="true" size={15} /><span>Find</span></button>
         <button className={'rbtn' + (practice ? ' on' : '')} onClick={() => setPractice((v) => !v)} aria-pressed={practice}
-          title="Practice mode: hide solutions until you ask (P)"><EyeOff size={15} /><span>Practice</span></button>
-        <button className="rbtn" onClick={shareLink} title="Share this chapter: opens your device share menu, or copies the link" aria-label="Share this chapter"><Share2 size={15} /><span>{copied ? "Copied link" : "Share"}</span></button>
+          title="Practice mode: hide solutions until you ask (P)"><EyeOff aria-hidden="true" size={15} /><span>Practice</span></button>
+        <button className="rbtn" onClick={shareLink} title="Share this chapter: opens your device share menu, or copies the link" aria-label="Share this chapter"><Share2 aria-hidden="true" size={15} /><span>{copied ? "Copied link" : "Share"}</span></button>
         <span className="rgap" />
         {nav.probs.length > 0 && <span className="rcount" title="Problems you've marked solved · J / K moves between problems">
           <b>{solved}</b>/{nav.probs.length} solved</span>}
         <span className="rsize" role="group" aria-label="Text size">
-          <button className="icon" onClick={() => setFs((v) => Math.max(14, (v ?? 17) - 1))} aria-label="Smaller text" title="Smaller text (−)"><Minus size={14} /></button>
-          <button className="icon" onClick={() => setFs((v) => Math.min(24, (v ?? 17) + 1))} aria-label="Larger text" title="Larger text (+)"><Plus size={14} /></button>
+          <button className="icon" onClick={() => setFs((v) => Math.max(14, (v ?? 17) - 1))} aria-label="Smaller text" title="Smaller text (−)"><Minus aria-hidden="true" size={14} /></button>
+          <button className="icon" onClick={() => setFs((v) => Math.min(24, (v ?? 17) + 1))} aria-label="Larger text" title="Larger text (+)"><Plus aria-hidden="true" size={14} /></button>
         </span>
       </div>
       <i className="rprog" style={{ '--p': prog } as React.CSSProperties} aria-hidden="true" />
@@ -257,18 +257,18 @@ export function Reader({ id, title, markdown, full }: { id: number; title: strin
         </div>
       </div>
       {back.length > 0 && (
-        <button className="rback" onClick={goBack} title="Back (B)"><CornerUpLeft size={15} /> Back to <b>{back[back.length - 1].label}</b></button>
+        <button className="rback" onClick={goBack} title="Back (B)"><CornerUpLeft aria-hidden="true" size={15} /> Back to <b>{back[back.length - 1].label}</b></button>
       )}
       {resumed && !back.length && (
         <div className="rresume" role="status">
           <span>Picked up at <b><Md inline>{resumed.replace(/\(?`?\[\[[^\]]*\]\]`?\)?/g, '')}</Md></b></span>
           <button onClick={() => { scroller.current?.scrollTo({ top: 0, behavior: 'smooth' }); setResumed(null) }}>Start from the top</button>
-          <button className="icon" aria-label="Dismiss" onClick={() => setResumed(null)}><X size={13} /></button>
+          <button className="icon" aria-label="Dismiss" onClick={() => setResumed(null)}><X aria-hidden="true" size={13} /></button>
         </div>
       )}
       {find != null && (
         <div className="rfind" role="search">
-          <Search size={14} />
+          <Search aria-hidden="true" size={14} />
           <input ref={findIn} value={find} placeholder="Find in this document" aria-label="Find in this document"
             onChange={(e) => setFind(e.target.value)}
             onKeyDown={(e) => {
@@ -276,9 +276,9 @@ export function Reader({ id, title, markdown, full }: { id: number; title: strin
               if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); e.nativeEvent.stopImmediatePropagation(); setFind(null) }
             }} />
           <span className="rhits">{find.trim().length < 2 ? '' : hit.n ? `${hit.i + 1} of ${hit.n}` : 'No matches'}</span>
-          <button className="icon" onClick={() => nextHit(-1)} aria-label="Previous match" disabled={!hit.n}><ArrowUp size={14} /></button>
-          <button className="icon" onClick={() => nextHit(1)} aria-label="Next match" disabled={!hit.n}><ArrowDown size={14} /></button>
-          <button className="icon" onClick={() => setFind(null)} aria-label="Close find"><X size={14} /></button>
+          <button className="icon" onClick={() => nextHit(-1)} aria-label="Previous match" disabled={!hit.n}><ArrowUp aria-hidden="true" size={14} /></button>
+          <button className="icon" onClick={() => nextHit(1)} aria-label="Next match" disabled={!hit.n}><ArrowDown aria-hidden="true" size={14} /></button>
+          <button className="icon" onClick={() => setFind(null)} aria-label="Close find"><X aria-hidden="true" size={14} /></button>
         </div>
       )}
     </div>

@@ -54,7 +54,7 @@ export function SarvamGrade() {
   return (
     <div className="sgrade">
       <div className="cheat-head">
-        <ClipboardCheck size={16} />
+        <ClipboardCheck aria-hidden="true" size={16} />
         <span className="cheat-sec-title">Board-style grading</span>
       </div>
       <textarea
@@ -82,7 +82,7 @@ export function SarvamGrade() {
           onChange={(e) => setMax(Number(e.target.value) || 0)}
         />
         <button onClick={mark} disabled={busy || !q.trim() || !a.trim()} className="chip action">
-          {busy ? <Loader2 className="spin" size={14} /> : null} Mark it
+          {busy ? <Loader2 aria-hidden="true" className="spin" size={14} /> : null} Mark it
         </button>
       </div>
       {err ? <p className="recall-err">{err}</p> : null}

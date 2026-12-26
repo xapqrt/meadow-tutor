@@ -63,7 +63,7 @@ export function LessonSlidesBar({
             title="Previous slide (←)"
             aria-label="Previous slide"
           >
-            <ChevronLeft size={14} />
+            <ChevronLeft aria-hidden="true" size={14} />
           </button>
           <button
             type="button"
@@ -74,7 +74,7 @@ export function LessonSlidesBar({
             title={activeIndex === total - 2 ? 'Next slide · return to live (→)' : 'Next slide (→)'}
             aria-label={activeIndex === total - 2 ? 'Next slide and return to live' : 'Next slide'}
           >
-            <ChevronRight size={14} />
+            <ChevronRight aria-hidden="true" size={14} />
           </button>
           <span className="ls-counter" data-testid="slide-counter" aria-live="polite">
             Slide {activeIndex + 1} of {total}
@@ -89,7 +89,7 @@ export function LessonSlidesBar({
               title="Browse all slides"
               onClick={onToggleOverview}
             >
-              <LayoutGrid size={13} />
+              <LayoutGrid aria-hidden="true" size={13} />
             </button>
           )}
         </div>

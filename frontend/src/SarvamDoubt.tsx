@@ -41,7 +41,7 @@ export function SarvamDoubt() {
   return (
     <div className="doubt">
       <div className="cheat-head">
-        <MessageCircleQuestion size={16} />
+        <MessageCircleQuestion aria-hidden="true" size={16} />
         <span className="cheat-sec-title">Doubt solver</span>
       </div>
       <textarea
@@ -52,7 +52,7 @@ export function SarvamDoubt() {
         onChange={(e) => setQ(e.target.value)}
       />
       <button onClick={ask} disabled={busy || !q.trim()} className="chip action">
-        {busy ? <Loader2 className="spin" size={14} /> : null} Solve it
+        {busy ? <Loader2 aria-hidden="true" className="spin" size={14} /> : null} Solve it
       </button>
       {err ? <p className="recall-err">{err}</p> : null}
       {doubt ? (

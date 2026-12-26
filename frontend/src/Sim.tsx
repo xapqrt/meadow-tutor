@@ -138,11 +138,11 @@ export function SimFrame({ code, onSay }: { code: string; onSay?: (t: string) =>
   return (
     <div className={`sim ${state}`}>
       <iframe ref={frame} key={nonce} title="Interactive visual" sandbox="allow-scripts" srcDoc={buildDoc(src, id)} style={{ height: h }} />
-      {state === 'loading' && <span className="simstate"><Loader2 size={13} className="spin" /> Building the visual</span>}
-      {state === 'fixing' && <span className="simstate"><Wrench size={13} /> Fixing the visual</span>}
+      {state === 'loading' && <span className="simstate"><Loader2 aria-hidden="true" size={13} className="spin" /> Building the visual</span>}
+      {state === 'fixing' && <span className="simstate"><Wrench aria-hidden="true" size={13} /> Fixing the visual</span>}
       {state === 'failed' && (
         <span className="simstate bad">This visual didn't run ({err.slice(0, 80)}).
-          <button className="link" onClick={() => { tries.current = 0; setErr(''); setState('loading'); setNonce((n) => n + 1) }}><RotateCcw size={12} /> Retry</button></span>
+          <button className="link" onClick={() => { tries.current = 0; setErr(''); setState('loading'); setNonce((n) => n + 1) }}><RotateCcw aria-hidden="true" size={12} /> Retry</button></span>
       )}
     </div>
   )

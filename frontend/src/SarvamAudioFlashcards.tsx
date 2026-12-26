@@ -60,12 +60,12 @@ export function SarvamAudioFlashcards() {
   return (
     <div className="saud">
       <div className="cheat-head">
-        <Volume2 size={16} />
+        <Volume2 aria-hidden="true" size={16} />
         <span className="cheat-sec-title">Audio flashcards</span>
       </div>
       {!cards ? (
         <button onClick={go} disabled={busy} className="chip action">
-          {busy ? <Loader2 className="spin" size={14} /> : null} Load spoken cards
+          {busy ? <Loader2 aria-hidden="true" className="spin" size={14} /> : null} Load spoken cards
         </button>
       ) : (
         <div className="saud-body">
@@ -73,7 +73,7 @@ export function SarvamAudioFlashcards() {
             {cards.flashcards.map((f) => (
               <li key={f.key} className="saud-row">
                 <button onClick={() => play(f.key, f.audio)} className="chip tiny" aria-label={"play " + f.key}>
-                  {playing === f.key ? <Volume2 size={12} /> : <Volume2 size={12} />}
+                  {playing === f.key ? <Volume2 aria-hidden="true" size={12} /> : <Volume2 aria-hidden="true" size={12} />}
                 </button>
                 <span>{f.key}</span>
               </li>

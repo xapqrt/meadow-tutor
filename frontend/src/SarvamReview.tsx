@@ -80,7 +80,7 @@ export function SarvamReview() {
   return (
     <div className="freview">
       <div className="freview-head">
-        <RotateCcw size={16} />
+        <RotateCcw aria-hidden="true" size={16} />
         <span className="freview-label">Review due</span>
         {due ? (
           <span className="freview-count">{due.count > 0 ? `${due.count} cards` : "all caught up"}</span>
@@ -100,7 +100,7 @@ export function SarvamReview() {
             <div className="freview-grades">
               {RATINGS.map((r) => (
                 <button key={r.rating} onClick={() => grade(r.rating)} disabled={busy} className="chip">
-                  {busy ? <Loader2 className="spin" size={12} /> : null} {r.label}
+                  {busy ? <Loader2 aria-hidden="true" className="spin" size={12} /> : null} {r.label}
                 </button>
               ))}
             </div>

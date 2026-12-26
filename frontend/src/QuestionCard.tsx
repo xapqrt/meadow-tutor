@@ -106,9 +106,9 @@ export function QuestionCard({ id, docId, concept, options, onAnswer, onHint }: 
       transition={{ duration: verdict === 'wrong' ? 0.4 : 0.25 }}>
       <div className="qhead">
         <b>Your move</b>
-        {streak > 1 && <span className="qcombo"><Flame size={13} /> {streak} in a row</span>}
+        {streak > 1 && <span className="qcombo"><Flame aria-hidden="true" size={13} /> {streak} in a row</span>}
         <span className="qtime" title={ghost != null ? 'Your best time on this concept' : 'Time on this question'}>
-          <Timer size={13} /> {fmt(sec)}{ghost != null && <em> · ghost {fmt(ghost)}</em>}
+          <Timer aria-hidden="true" size={13} /> {fmt(sec)}{ghost != null && <em> · ghost {fmt(ghost)}</em>}
         </span>
       </div>
       {ghost != null && !verdict && <span className="qrace"><i className="me" style={{ width: `${Math.min(100, (sec / Math.max(ghost, 1)) * 100)}%` }} /></span>}
@@ -130,7 +130,7 @@ export function QuestionCard({ id, docId, concept, options, onAnswer, onHint }: 
           <div className="qin">
             <input value={text} disabled={!!verdict} placeholder="Your answer" autoFocus onChange={(e) => setText(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter') lock() }} />
-            <button className="icon" title="Type maths" aria-label="Type maths" disabled={!!verdict} onClick={() => setMath((m) => !m)}><Sigma size={16} /></button>
+            <button className="icon" title="Type maths" aria-label="Type maths" disabled={!!verdict} onClick={() => setMath((m) => !m)}><Sigma aria-hidden="true" size={16} /></button>
           </div>
           {!verdict && text.includes('$') && <div className="mprev"><small>Preview:</small><Md inline>{text}</Md></div>}
         </>
@@ -151,8 +151,8 @@ export function QuestionCard({ id, docId, concept, options, onAnswer, onHint }: 
             ))}
           </div>
           <div className="qacts">
-            <button className="btn" onClick={onHint} title="Shortcut: H"><Lightbulb size={14} /> Hint <kbd className="qkey">H</kbd></button>
-            <button className="btn primary" disabled={!ready} onClick={lock}><Lock size={14} /> Submit</button>
+            <button className="btn" onClick={onHint} title="Shortcut: H"><Lightbulb aria-hidden="true" size={14} /> Hint <kbd className="qkey">H</kbd></button>
+            <button className="btn primary" disabled={!ready} onClick={lock}><Lock aria-hidden="true" size={14} /> Submit</button>
           </div>
         </div>
       ) : (

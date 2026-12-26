@@ -48,12 +48,12 @@ export function SarvamAudio() {
   return (
     <div className="saud">
       <div className="cheat-head">
-        <AudioLines size={16} />
+        <AudioLines aria-hidden="true" size={16} />
         <span className="cheat-sec-title">Daily audio revision</span>
       </div>
       {!data ? (
         <button onClick={go} disabled={busy} className="chip action">
-          {busy ? <Loader2 className="spin" size={14} /> : null} Load today&apos;s 5-minute recap
+          {busy ? <Loader2 aria-hidden="true" className="spin" size={14} /> : null} Load today&apos;s 5-minute recap
         </button>
       ) : (
         <div className="saud-body">

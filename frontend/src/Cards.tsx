@@ -108,9 +108,9 @@ export function StructuredCard({ id, docId, concept, expect, options, onAnswer, 
       animate={res?.ok === false && !timed ? { x: [0, -8, 8, -5, 5, 0], opacity: 1, y: 0 } : { opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
       <div className="qhead">
         <b>{LABEL[kind]}</b>
-        {streak > 1 && <span className="qcombo"><Flame size={13} /> {streak} in a row</span>}
+        {streak > 1 && <span className="qcombo"><Flame aria-hidden="true" size={13} /> {streak} in a row</span>}
         <span className={`qtime ${timed && limit - sec < 6 && !res ? 'low' : ''}`}>
-          <Timer size={13} /> {timed ? fmt(Math.max(0, limit - sec)) : fmt(sec)}
+          <Timer aria-hidden="true" size={13} /> {timed ? fmt(Math.max(0, limit - sec)) : fmt(sec)}
           {best != null && <em> · {timed ? `best ${best}` : `ghost ${fmt(best)}`}</em>}
         </span>
       </div>
@@ -126,7 +126,7 @@ export function StructuredCard({ id, docId, concept, expect, options, onAnswer, 
               <button key={k} className={conf === k ? 'on' : ''} onClick={() => setConf(conf === k ? null : k)}>{T.sure[k]} <small>+{w}/{l}</small></button>
             ))}
           </div>
-          <button className="btn" onClick={onHint}><Lightbulb size={14} /> Hint</button>
+          <button className="btn" onClick={onHint}><Lightbulb aria-hidden="true" size={14} /> Hint</button>
         </div>
       )}
       <AnimatePresence>
@@ -155,7 +155,7 @@ function Tiles({ opts, picked, onPick, reveal, disabled }: { opts: Opt[]; picked
   )
 }
 const LockBtn = ({ ready, onClick, label = 'Submit' }: { ready: boolean; onClick: () => void; label?: string }) =>
-  <div className="qlock"><button className="btn primary" disabled={!ready} onClick={onClick}><Lock size={14} /> {label}</button></div>
+  <div className="qlock"><button className="btn primary" disabled={!ready} onClick={onClick}><Lock aria-hidden="true" size={14} /> {label}</button></div>
 const letters = (s: string) => new Set((s.toUpperCase().match(/[A-F]/g) ?? []))
 
 /* 1. multi-correct, JEE Advanced marking: +4 all right, +1 per right pick if no wrong pick, -2 if any wrong, 0 if none */
@@ -198,8 +198,8 @@ function Keypad({ docId, answer, res, onDone }: { docId: number; answer: string;
   return <>
     <div className={`kdisplay ${res ? (res.ok ? 'ok' : 'bad') : ''}`}>{v || <span className="muted">0</span>}</div>
     {!res && <div className="keypad">{['7', '8', '9', '4', '5', '6', '1', '2', '3', '−', '0', '.'].map((k) => <button key={k} onClick={() => press(k)}>{k}</button>)}
-      <button className="wide" onClick={() => press('⌫')} aria-label="Delete"><Delete size={16} /></button>
-      <button className="wide go" disabled={!v || v === '-'} onClick={lock}><Lock size={14} /> Submit</button></div>}
+      <button className="wide" onClick={() => press('⌫')} aria-label="Delete"><Delete aria-hidden="true" size={16} /></button>
+      <button className="wide go" disabled={!v || v === '-'} onClick={lock}><Lock aria-hidden="true" size={14} /> Submit</button></div>}
   </>
 }
 
@@ -220,7 +220,7 @@ function Matrix({ e, res, onDone }: { e: CardExpect; res: Result | null; onDone:
       <tbody>{rows.map((r) => <tr key={r.k}><th><b>{r.k}</b> <Md inline>{r.text}</Md></th>{cols.map((c) => {
         const on = g[r.k]?.has(c.k), w = want(r.k).has(c.k)
         const st = res ? (w && on ? 'key' : w ? 'missed' : on ? 'miss' : '') : on ? 'on' : ''
-        return <td key={c.k}><button className={`mxc ${st}`} disabled={!!res} onClick={() => toggle(r.k, c.k)} aria-label={`${r.k} ${c.k}`}>{(on || (res && w)) && <Check size={14} />}</button></td>
+        return <td key={c.k}><button className={`mxc ${st}`} disabled={!!res} onClick={() => toggle(r.k, c.k)} aria-label={`${r.k} ${c.k}`}>{(on || (res && w)) && <Check aria-hidden="true" size={14} />}</button></td>
       })}</tr>)}</tbody></table></div>
     <div className="mxcols">{cols.map((c) => <span key={c.k}><b>{c.k}</b> <Md inline>{c.text}</Md></span>)}</div>
     {!res && <LockBtn ready={Object.values(g).some((s) => s.size)} onClick={lock} />}
@@ -251,8 +251,8 @@ function Order({ id, steps, res, onDone }: { id: string; steps: string[]; res: R
     <ol className="oseq">{seq.map((i, k) => <li key={i} className={res ? (i === k ? 'ok' : 'bad') : ''}><Md inline>{steps[i]}</Md></li>)}
       {!res && seq.length < steps.length && <li className="ghostli">{seq.length ? 'tap the next step' : 'tap the step that comes first'}</li>}</ol>
     {!res && <div className="opool">{shuffled.filter((x) => !seq.includes(x.i)).map((x) => <button key={x.i} className="qopt2" onClick={() => setSeq((q) => [...q, x.i])}><Md inline>{x.s}</Md></button>)}</div>}
-    {!res && <div className="qlock">{seq.length > 0 && <button className="btn" onClick={() => setSeq((q) => q.slice(0, -1))}><RotateCcw size={14} /> Undo</button>}
-      <button className="btn primary" disabled={seq.length !== steps.length} onClick={lock}><Lock size={14} /> Submit</button></div>}
+    {!res && <div className="qlock">{seq.length > 0 && <button className="btn" onClick={() => setSeq((q) => q.slice(0, -1))}><RotateCcw aria-hidden="true" size={14} /> Undo</button>}
+      <button className="btn primary" disabled={seq.length !== steps.length} onClick={lock}><Lock aria-hidden="true" size={14} /> Submit</button></div>}
     {res && !res.ok && <ol className="oseq right">{steps.map((s, k) => <li key={k}><Md inline>{s}</Md></li>)}</ol>}
   </>
 }
@@ -278,7 +278,7 @@ function Blitz({ items, left, res, onDone }: { items: { s?: string; t?: boolean 
   }
   useEffect(() => { if (!res && left <= 0) end(got) })  // time up
   const ans = (v: boolean) => { const g = [...got, v]; setGot(g); if (g.length >= items.length) end(g); else setI(i + 1) }
-  if (res) return <ul className="tfres">{items.map((it, k) => <li key={k} className={got[k] === !!it.t ? 'ok' : 'bad'}>{got[k] === !!it.t ? <Check size={13} /> : <X size={13} />}<Md inline>{it.s ?? ''}</Md><em>{it.t ? 'True' : 'False'}</em></li>)}</ul>
+  if (res) return <ul className="tfres">{items.map((it, k) => <li key={k} className={got[k] === !!it.t ? 'ok' : 'bad'}>{got[k] === !!it.t ? <Check aria-hidden="true" size={13} /> : <X aria-hidden="true" size={13} />}<Md inline>{it.s ?? ''}</Md><em>{it.t ? 'True' : 'False'}</em></li>)}</ul>
   const it = items[i]
   return <AnimatePresence mode="wait"><motion.div key={i} className="tfq" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.15 }}>
     <small>{i + 1} / {items.length}</small><div className="tfs"><Md>{it?.s ?? ''}</Md></div>
@@ -304,9 +304,9 @@ function Speed({ items, left, res, onDone }: { items: { q?: string; a?: string }
     setLog(l); setV(''); setFlash(ok ? 'ok' : 'bad'); setTimeout(() => setFlash(null), 250)
     if (i + 1 >= items.length) end(l); else setI(i + 1)
   }
-  if (res) return <ul className="tfres">{log.map((x) => <li key={x.k} className={x.ok ? 'ok' : 'bad'}>{x.ok ? <Check size={13} /> : <X size={13} />}<Md inline>{items[x.k].q ?? ''}</Md><em>{items[x.k].a}</em></li>)}</ul>
+  if (res) return <ul className="tfres">{log.map((x) => <li key={x.k} className={x.ok ? 'ok' : 'bad'}>{x.ok ? <Check aria-hidden="true" size={13} /> : <X aria-hidden="true" size={13} />}<Md inline>{items[x.k].q ?? ''}</Md><em>{items[x.k].a}</em></li>)}</ul>
   return <div className={`spd ${flash ?? ''}`}>
-    <small><Zap size={12} /> {i + 1} / {items.length} · {log.filter((x) => x.ok).length} right</small>
+    <small><Zap aria-hidden="true" size={12} /> {i + 1} / {items.length} · {log.filter((x) => x.ok).length} right</small>
     <div className="tfs"><Md>{items[i]?.q ?? ''}</Md></div>
     <div className="qin"><input autoFocus value={v} placeholder="Answer, then Enter" onChange={(e) => setV(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && v.trim()) submit() }} />
       <button className="btn" onClick={() => submit(true)}>Skip</button></div>

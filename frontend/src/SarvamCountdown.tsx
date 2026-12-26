@@ -45,7 +45,7 @@ export function SarvamCountdown() {
   return (
     <div className="scd">
       <div className="cheat-head">
-        <CalendarClock size={16} />
+        <CalendarClock aria-hidden="true" size={16} />
         <span className="cheat-sec-title">Exam countdown</span>
       </div>
       <div className="ladder-row">
@@ -55,7 +55,7 @@ export function SarvamCountdown() {
           onChange={(e) => setDate(e.target.value)} />
       </div>
       <button onClick={go} disabled={busy || !date.trim()} className="chip action">
-        {busy ? <Loader2 className="spin" size={14} /> : null} Pin the date
+        {busy ? <Loader2 aria-hidden="true" className="spin" size={14} /> : null} Pin the date
       </button>
       {data ? (
         data.days_left >= 0 ? (

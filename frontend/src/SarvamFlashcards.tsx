@@ -56,7 +56,7 @@ export function SarvamFlashcards() {
   return (
     <div className="fdeck">
       <div className="fdeck-head">
-        <Layers size={16} />
+        <Layers aria-hidden="true" size={16} />
         <input
           value={topic}
           onChange={(e) => setTopic(e.target.value)}
@@ -65,7 +65,7 @@ export function SarvamFlashcards() {
           className="myth-topic"
         />
         <button onClick={build} disabled={busy || !topic.trim()} className="chip action">
-          {busy ? <Loader2 className="spin" size={14} /> : null} {deck ? "Build again" : "Build deck"}
+          {busy ? <Loader2 aria-hidden="true" className="spin" size={14} /> : null} {deck ? "Build again" : "Build deck"}
         </button>
       </div>
       {err ? <p className="recall-err">{err}</p> : null}
