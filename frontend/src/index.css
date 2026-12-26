@@ -2048,3 +2048,10 @@ body.sheetfull .pane.right { backdrop-filter: none !important; -webkit-backdrop-
 .tgrid > * { min-width: 0; }
 .tcol input, .tcol textarea { max-width: 100%; box-sizing: border-box; }
 .tcol textarea { width: 100%; }
+
+/* question bank: reveal-on-tap list */
+.qbank-q { display: block; width: 100%; text-align: left; background: none; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-top: 8px; cursor: pointer; color: var(--ink); }
+.qbank-qtext { display: block; font-size: 13.5px; font-weight: 550; }
+.qbank-hint { display: block; margin-top: 4px; font-size: 11.5px; color: var(--muted); }
+.qbank-opt { display: block; padding: 4px 8px; margin-top: 4px; border-radius: 8px; font-size: 12.5px; background: color-mix(in srgb, var(--ink) 4%, transparent); }
+.qbank-opt.right { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
