@@ -639,6 +639,7 @@ export function StageMode({
             onFocus={() => setComposerFocused(true)}
             onBlur={() => setComposerFocused(false)}
             onChange={(e) => setDraft(e.target.value)}
+            aria-label="Stage composer"
             data-testid="stage-composer"
             placeholder={busy ? 'Updating stage…' : voice.active ? 'Type or just speak…' : 'Direct the stage, ask why, or hold Space to talk…'}
           />
