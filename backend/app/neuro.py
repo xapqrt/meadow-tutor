@@ -533,17 +533,29 @@ def verify_step_equivalence(step_from: str, step_to: str, variable: str = "x") -
                 if not fwd_lost and not bwd_extra:
                     return {"status": "equivalent", "glyph": "≡", "engine": "z3", "witness": None,
                             "message": "Z3 proved exact biconditional equivalence (⇔)."}
+                def _witness_num(m):
+                    """z3 model values render as 0 or 1/3; the API contract (and the
+                    sympy path below) returns numeric witnesses, so coerce, keeping the
+                    raw string only when it is not a plain number or rational."""
+                    raw = str(m)
+                    try:
+                        if "/" in raw:
+                            num, den = raw.split("/", 1)
+                            return round(float(sp.Rational(num.strip(), den.strip())), 4)
+                        return round(float(raw), 4)
+                    except Exception:
+                        return raw
                 if bwd_extra and not fwd_lost:
-                    w = str(s_bwd.model()[zx])
+                    w = _witness_num(s_bwd.model()[zx])
                     return {"status": "extraneous", "glyph": "⇒", "engine": "z3",
                             "witness": {variable: w, "step_from": "FALSE", "step_to": "TRUE"},
                             "message": f"Extraneous root introduced — Witness {variable} = {w}: Line 1 is FALSE, Line 2 is TRUE."}
                 if fwd_lost and not bwd_extra:
-                    w = str(s_fwd.model()[zx])
+                    w = _witness_num(s_fwd.model()[zx])
                     return {"status": "lost_roots", "glyph": "⇐", "engine": "z3",
                             "witness": {variable: w, "step_from": "TRUE", "step_to": "FALSE"},
                             "message": f"Valid solution dropped — Witness {variable} = {w}: Line 1 is TRUE, Line 2 is FALSE."}
-                w = str(s_fwd.model()[zx])
+                w = _witness_num(s_fwd.model()[zx])
                 return {"status": "invalid", "glyph": "≠", "engine": "z3",
                         "witness": {variable: w, "step_from": "TRUE", "step_to": "FALSE"},
                         "message": f"Steps are not equivalent — Witness {variable} = {w} breaks ⇔."}

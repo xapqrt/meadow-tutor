@@ -17,14 +17,9 @@ ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "data"
 _tmp = Path(tempfile.mkdtemp(prefix="jee-test-"))
 _db = _tmp / "tutor.db"
-_real_db = ROOT / "data" / "tutor.db"
-if _real_db.exists():
-    src = sqlite3.connect(_real_db)
-    dst = sqlite3.connect(_db)
-    src.backup(dst)  # consistent copy even while the real server is writing
-    src.close(); dst.close()
-else:
-    pass  # fresh clone: no database yet; the app initializes its own schema in the temp copy
+# Deterministic tests: every run starts from an empty database the app initializes
+# itself (seeded below with the two chapters tests name). Copying the dev database
+# here leaked live dev state (notes, chat messages, sheets) into ~20 suite failures.
 os.environ["JEE_DB"] = str(_db)
 sys.path.insert(0, str(ROOT / "backend"))
 
@@ -101,14 +96,8 @@ def _seed_fresh_clone():
     con.close()
 
 
-_needs_seed = not _real_db.exists()
-if _real_db.exists():  # a real but empty database (fresh first boot) needs the seed too
-    try:
-        _c = sqlite3.connect(_db)
-        _needs_seed = _c.execute("SELECT COUNT(*) FROM documents").fetchone()[0] == 0
-        _c.close()
-    except Exception:
-        _needs_seed = True
+_needs_seed = True  # every run starts from the empty temp database; the seed below
+# provides the two chapters (docs 1 and 3) the tests name, regardless of dev state
 if _needs_seed:  # fresh clone or empty database: initialize every module's schema in the temp database
     from app import exam, insights, profile, review, sources, style  # noqa: E402,F401
     for m in (tutor, teacher, agent, curriculum, sources, ledger, exam, profile, style, review, insights):
