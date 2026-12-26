@@ -28,6 +28,7 @@ const SarvamDoubt = lazy(() => import("./SarvamDoubt").then(m => ({ default: m.S
 const SarvamMistakes = lazy(() => import("./SarvamMistakes").then(m => ({ default: m.SarvamMistakes })))
 const SarvamGrade = lazy(() => import("./SarvamGrade").then(m => ({ default: m.SarvamGrade })))
 const SarvamTopic3D = lazy(() => import("./SarvamTopic3D").then(m => ({ default: m.SarvamTopic3D })))
+import { todayShortcuts } from './todayShortcuts'
 import type { Goal } from './types'
 
 export type TodayData = {
@@ -97,6 +98,15 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
         )}
         </div>
       </header>
+      <div className="tkeys" role="group" aria-label="Today shortcuts, tappable on touch screens">
+        {todayShortcuts(data.due_total, examable.length).map((s) => (
+          <button key={s.key} className="tkey" disabled={!s.enabled || busy}
+            onClick={() => (s.key === 'r' ? onReview() : s.key === 'n' ? input.current?.click() : onExam(examable.map((c) => c.id))))}>
+            <kbd>{s.key}</kbd>
+            {s.label}
+          </button>
+        ))}
+      </div>
       <div className="ed-strip">
         {overnight ? (
           <>

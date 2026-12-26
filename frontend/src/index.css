@@ -1994,3 +1994,17 @@ body.sheetfull .pane.right { backdrop-filter: none !important; -webkit-backdrop-
   .tactions .btn { flex: 1 1 auto; justify-content: center; }
   .nextblock .btn { width: 100%; justify-content: center; }
 }
+
+/* mobile touch polish (Dec 26): 40px+ interactive controls, drawer sidebar + toggle on narrow screens */
+.side-toggle { display: none; position: fixed; z-index: 58; left: 12px; bottom: 12px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--panel); color: var(--ink); align-items: center; justify-content: center; box-shadow: 0 8px 24px rgba(0, 0, 0, .18); }
+.side-scrim { display: none; }
+@media (max-width: 640px) {
+  .side-toggle { display: inline-flex; }
+  .app > .pane.left.left-open { display: flex; position: fixed; z-index: 60; top: 0; bottom: 0; left: 0; width: min(84vw, 320px); border-right: 1px solid var(--line); box-shadow: 0 12px 40px rgba(0, 0, 0, .18); }
+  .side-scrim { display: block; position: fixed; inset: 0; z-index: 59; background: rgba(0, 0, 0, .35); }
+  .icon, .icon.sm { width: 40px; height: 40px; }
+  .btn { height: 40px; }
+  .quick button { height: 40px; padding: 0 12px; }
+  .chip { height: 36px; padding: 0 12px; }
+  .spbtn { height: 40px; }
+}

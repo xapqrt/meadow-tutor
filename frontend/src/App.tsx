@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { BookOpen, Bot, Check, CheckCheck, PencilLine, Sprout, StickyNote, ChevronDown, ChevronLeft, ChevronRight, FileText, House, Focus, Maximize2, Minimize2, PanelLeft, PanelRight, Plus, Settings2, X } from 'lucide-react'
+import { BookOpen, Bot, Check, CheckCheck, ChevronDown, ChevronLeft, ChevronRight, FileText, Focus, House, Maximize2, Menu, Minimize2, PanelLeft, PanelRight, PencilLine, Plus, Settings2, Sprout, StickyNote, X } from 'lucide-react'
 import { api, teachStream, type Ledger, type NowLearning, type OvernightSession, type Source, type TeacherCfg } from './api'
 import { T, subjectColor } from './copy'
 import { confetti, Flashcards, MindMap, Quiz, StudioPanel } from './Studio'
@@ -66,6 +66,7 @@ export default function App() {
   const [srcs, setSrcs] = useState<Source[]>([])
   const [right, setRight] = useState<Right>({ kind: 'notebook' })
   const [showRight, setShowRight] = useState(true)
+  const [sideOpen, setSideOpen] = useState(false)
   const depth = useRef(0)  // in-app history entries, so Back never leaves the app
   const [tab, setTab] = useState<'notebook' | 'studio'>('notebook')  // where closing a sheet or page returns to
   const opened = useRef<Set<number>>(new Set())
@@ -393,8 +394,11 @@ export default function App() {
         onJump={(d, m) => { if (d === docId && view === 'chat') jump(m); else { pendingJump.current = m; openChapter(d) } }} /></Suspense>}  {/* inside the themed app, so it uses the app's colours */}
       <input id="newchapter" type="file" accept="application/pdf" multiple hidden onChange={(e) => { newChapter(e.target.files); e.target.value = '' }} />
       {st.theme === 'meadow' && <Meadow />}
-      {!st.focus && st.left && (
-        <aside className="pane left">
+      {sideOpen && <div className="side-scrim" onClick={() => setSideOpen(false)} />}
+      <button className="side-toggle" aria-label="Toggle chapters sidebar" onClick={() => setSideOpen((o) => !o)}><Menu size={18} /></button>
+
+      {!st.focus && (st.left || sideOpen) && (
+        <aside className={"pane left" + (sideOpen ? " left-open" : "")}>
           <Resizer side="left" width={st.leftW} onWidth={(w) => setSt({ leftW: w })} />
           <ChapterPicker chapters={chapters} current={view === 'home' ? null : doc} onPick={(id) => openChapter(id)}
             onHome={goHome} />

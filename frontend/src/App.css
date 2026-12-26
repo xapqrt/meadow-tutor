@@ -1465,3 +1465,10 @@
 }
 .t3d-chip:hover { border-color: rgba(129, 140, 248, 0.55); }
 .t3d-chip:disabled { opacity: 0.5; cursor: default; }
+
+/* today shortcut pills: the r/n/e keyboard shortcuts, also tappable */
+.tkeys { display: flex; gap: 8px; flex-wrap: wrap; margin: -2px 0 4px; }
+.tkey { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border-radius: 99px; border: 1px solid var(--line); background: var(--panel); color: var(--muted); font: inherit; font-size: 12.5px; cursor: pointer; }
+.tkey kbd { font: 600 11px var(--mono); color: var(--ink); border: 1px solid var(--line-strong); border-radius: 4px; padding: 1px 5px; }
+.tkey:disabled { opacity: .4; cursor: default; }
+@media (hover: hover) { .tkey:hover:not(:disabled) { color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); } }
