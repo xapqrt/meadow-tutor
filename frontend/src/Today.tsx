@@ -354,7 +354,7 @@ export function ExamView({ exam, onExit, onDiscuss }: {
               const L = 'ABCD'[k]
               const on = (ans[q.id] ?? '').includes(L)
               return (
-                <button key={k} className={`qopt ${on ? 'right' : ''}`} onClick={() => setAns((a) => ({ ...a, [q.id]: on ? (a[q.id] ?? '').replace(L, '') : (a[q.id] ?? '') + L }))}>
+                <button key={k} className={`qopt ${on ? 'right' : ''}`} aria-pressed={on} onClick={() => setAns((a) => ({ ...a, [q.id]: on ? (a[q.id] ?? '').replace(L, '') : (a[q.id] ?? '') + L }))}>
                   <span className="k">{L}</span><Md inline>{o.replace(/^\(?[A-D][).:]\s*/, '')}</Md>
                 </button>
               )

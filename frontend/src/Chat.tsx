@@ -245,7 +245,7 @@ function Composer() {
         </div>
         <ComposerPrimitive.Input className="cinput" rows={1} autoFocus submitMode="enter"
           placeholder={agentMode ? T.agentPlaceholder(ctx) : T.composer(busy)} />
-        <button type="button" className="tool" title="Type maths" aria-label="Type maths" onClick={() => setMath((m) => !m)}><Sigma size={16} /></button>
+        <button type="button" className="tool" title="Type maths" aria-label="Type maths" aria-pressed={math} onClick={() => setMath((m) => !m)}><Sigma size={16} /></button>
         <label className="tool" title="Attach a photo of your working" aria-label="Attach a photo"><Camera size={16} />
           <input type="file" accept="image/*" hidden onChange={(e) => photo(e.target.files?.[0])} /></label>
         {busy && !agentMode
@@ -300,7 +300,7 @@ function Activity({ steps, live }: { steps: Step[]; live: boolean }) {
   return (
     <div className="activity">
       {!live && (
-        <button className="actsum" onClick={() => setOpen((v) => !v)}>
+        <button className="actsum" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
           {open ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
           {steps.filter((x) => !x.id.startsWith('after')).slice(0, 2).map((x) => x.text).join(' · ')}
           {steps.length > 2 && ` · +${steps.length - 2}`}
