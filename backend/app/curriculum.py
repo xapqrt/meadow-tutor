@@ -24,6 +24,7 @@ CREATE TABLE IF NOT EXISTS evidence(doc_id INTEGER, concept TEXT, streak INTEGER
   wrong INTEGER DEFAULT 0, cts_right INTEGER DEFAULT 0, PRIMARY KEY(doc_id, concept));
 CREATE TABLE IF NOT EXISTS misconceptions(id INTEGER PRIMARY KEY, doc_id INTEGER, name TEXT, evidence TEXT,
   count INTEGER DEFAULT 1, resolved INTEGER DEFAULT 0, ts REAL, UNIQUE(doc_id, name));
+CREATE TABLE IF NOT EXISTS build_fail(doc_id INTEGER, what TEXT, error TEXT, ts REAL, PRIMARY KEY(doc_id, what));
 """
 PHASES = ["intuition", "formal", "worked example", "guided practice", "independent practice", "exam level"]
 _building: set[tuple[int, str]] = set()
@@ -65,6 +66,8 @@ async def build_map(doc_id: int) -> None:
               "or outside topics), how heavily JEE Main/Advanced tests it (weight), and 1-3 classic traps students "
               "fall into. Concepts should be atomic enough to teach in one sitting.\n\n" + outline)
     data = await llm.ask(prompt, schema=MAP_SCHEMA, model="fast", timeout=420)
+    if not data.get("concepts"):  # keyless mock or a dead model: never mark the map built on nothing
+        raise RuntimeError("map came back empty - no working model?")
     old = {r["name"]: dict(r) for r in con.execute("SELECT * FROM concepts WHERE doc_id=?", (doc_id,))}
     con.execute("DELETE FROM concepts WHERE doc_id=?", (doc_id,))
     for i, c in enumerate(data.get("concepts", [])):
@@ -267,12 +270,40 @@ def ensure_built(doc_id: int) -> list[str]:
                 asyncio.run(c)
             except Exception as e:  # a failed build retries on the next turn
                 print("curriculum build failed", key, e, flush=True)
+                _record_fail(key[0], key[1], str(e))
+            else:
+                _clear_fail(key[0], key[1])
             finally:
                 _building.discard(key)
         _building.add((did, what))
         threading.Thread(target=run, daemon=True).start()
         started.append(what)
     return started + [w for (d, w) in _building if d == doc_id and w not in started]
+
+
+def build_errors(doc_id: int) -> dict[str, str]:
+    """Last recorded failure per build kind, for the UI (empty when every build came back clean)."""
+    con = db()
+    return {r["what"]: r["error"] for r in con.execute("SELECT what, error FROM build_fail WHERE doc_id=?", (doc_id,))}
+
+
+def _record_fail(did: int, what: str, err: str) -> None:
+    try:
+        con = db()
+        con.execute("INSERT OR REPLACE INTO build_fail(doc_id,what,error,ts) VALUES(?,?,?,?)",
+                    (did, what, err[:300], time.time()))
+        con.commit()
+    except Exception:
+        pass
+
+
+def _clear_fail(did: int, what: str) -> None:
+    try:
+        con = db()
+        con.execute("DELETE FROM build_fail WHERE doc_id=? AND what=?", (did, what))
+        con.commit()
+    except Exception:
+        pass
 
 
 # ---------------- misconceptions ----------------

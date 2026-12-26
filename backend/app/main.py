@@ -467,6 +467,17 @@ async def chapter_map(doc_id: int):
             "misconceptions": curriculum.active_misconceptions(doc_id), "agent": builders.live(doc_id)}
 
 
+@app.post("/api/doc/{doc_id}/remap")
+async def remap(doc_id: int):
+    """Force the chapter map to rebuild: Today's retry after a stuck or failed mapping."""
+    _need_doc(doc_id)
+    con = curriculum.db()
+    con.execute("DELETE FROM built WHERE doc_id=? AND what='map'")
+    con.execute("DELETE FROM build_fail WHERE doc_id=? AND what='map'")
+    con.commit()
+    return {"building": curriculum.ensure_built(doc_id)}
+
+
 @app.get("/api/today")
 async def today():
     out = await asyncio.to_thread(dashboard.today)

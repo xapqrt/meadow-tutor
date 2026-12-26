@@ -144,6 +144,7 @@ export const api = {
   makeExam: (doc_ids: number[], n = 10, minutes = 20) => post('/api/exam', { doc_ids, n, minutes }).then((r) => j<{ id: number; minutes: number; questions: never[]; error?: string }>(r)),
   submitExam: (id: number, answers: Record<string, string>, times: Record<string, number>) => post(`/api/exam/${id}/submit`, { answers, times }).then((r) => j<never>(r)),
   map: (id: number) => fetch(`/api/doc/${id}/map`).then((r) => j<{ concepts: { id: number; idx: number; name: string; page_from: number; page_to: number; status: string; phase: string; weight: string; mastery: number | null; questions: number; traps: string[] }[]; building: string[]; bank: number; misconceptions: { name: string; count: number }[]; agent: { task: string; step: string } | null }>(r)),
+  remap: (id: number) => post(`/api/doc/${id}/remap`).then((r) => j<{ building: string[] }>(r)),
   ledger: (id: number) => fetch(`/api/doc/${id}/ledger`).then((r) => j<Ledger>(r)),
   studio: (id: number, kind: string, request = '') => post(`/api/studio/${id}`, { kind, request }).then((r) => j<{ id: number; title: string; kind: string }>(r)),
   stats: () => fetch('/api/stats').then((r) => j<{ streak: number; today: number }>(r)),

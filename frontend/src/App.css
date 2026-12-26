@@ -1563,3 +1563,5 @@
   display: inline-flex; align-items: center; justify-content: center;
   font-size: 11px; background: rgba(26, 22, 14, 0.08); }
 .vlesson-beat p { margin: 2px 0 0; font-size: 12.5px; }
+
+.plan .mapfail { text-decoration: underline; cursor: pointer; opacity: .85; }

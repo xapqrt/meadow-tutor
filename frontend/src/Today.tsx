@@ -38,7 +38,7 @@ import { todayShortcuts } from './todayShortcuts'
 import type { Goal } from './types'
 
 export type TodayData = {
-  chapters: { id: number; subject: string | null; chapter: string; pages: number; map_total: number; map_mastered: number; next: string | null; due: number; bank: number; mistakes: number }[]
+  chapters: { id: number; subject: string | null; chapter: string; pages: number; map_total: number; map_mastered: number; next: string | null; due: number; bank: number; mistakes: number; map_error?: string | null }[]
   week: { day: string; label: string; right: number; messages: number }[]
   weak: { doc_id: number; name: string; evidence: string; count: number; chapter: string }[]
   tags: { tag: string; n: number }[]
@@ -176,7 +176,8 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
               <span className="pt">
                 <small>{c.subject}</small>
                 <b>{c.chapter}</b>
-                <span>{c.next ? <>Next: {c.next}</> : c.map_total ? 'Every concept mastered' : 'Mapping the chapter…'}</span>
+                <span>{c.next ? <>Next: {c.next}</> : c.map_total ? 'Every concept mastered'
+                  : c.map_error ? <span className="mapfail" title={c.map_error} onClick={(e) => { e.stopPropagation(); api.remap(c.id).catch(() => {}); setTimeout(onUploaded, 2500) }}>Mapping paused · tap to retry</span> : 'Mapping the chapter…'}</span>
               </span>
               <span className="pmeta">
                 {c.due > 0 && <em><Repeat size={12} /> {c.due} due</em>}

@@ -10,12 +10,18 @@ def today() -> dict:
     con = teacher.db()
     curriculum.db()
     now = time.time()
+    cdb = curriculum.db()
+    fails = {r["doc_id"]: r["error"] for r in cdb.execute("SELECT doc_id, error FROM build_fail WHERE what='map'")}
+    builtmap = {r["doc_id"] for r in cdb.execute(
+        "SELECT bf.doc_id FROM built bf WHERE bf.what='map' AND NOT EXISTS "
+        "(SELECT 1 FROM concepts c WHERE c.doc_id=bf.doc_id)")}
     chapters = []
     for c in tutor.chapters():
         cmap = curriculum.concept_map(c["id"])
         nxt = next((x for x in cmap if x["status"] != "mastered"), None)
         chapters.append({**c,
                          "map_total": len(cmap), "map_mastered": sum(x["status"] == "mastered" for x in cmap),
+                         "map_error": fails.get(c["id"]) or ("map came back empty - no working model?" if c["id"] in builtmap else None),
                          "next": nxt["name"] if nxt else None,
                          "due": con.execute("SELECT COUNT(*) FROM reviews WHERE doc_id=? AND due<=?", (c["id"], now)).fetchone()[0],
                          "bank": con.execute("SELECT COUNT(*) FROM questions WHERE chapter_doc=?", (c["id"],)).fetchone()[0]})
