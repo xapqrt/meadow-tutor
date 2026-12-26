@@ -1546,6 +1546,10 @@
   .sheetbody pre, .sheetbody blockquote, .sheetbody img, .sheetbody figure { break-inside: avoid; }
   .sheetbody h1, .sheetbody h2, .sheetbody h3, .sheetbody h4 { break-after: avoid; }
   .sheetbody table { break-inside: auto; }
+  /* dark-theme tokens would print dark chips on the white page (and with printer
+     background-dropping their light ink vanishes); print is black ink on white paper */
+  .sheetbody blockquote, .sheetbody pre { background: #fff !important; border-color: #ccc !important; }
+  .sheetbody pre code, .sheetbody code { color: #111 !important; background: none !important; }
 }
 @page { margin: 14mm; }
 
