@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { BookOpen, Bot, Check, CheckCheck, ChevronDown, ChevronLeft, ChevronRight, FileText, Focus, House, Maximize2, Menu, Minimize2, PanelLeft, PanelRight, PencilLine, Plus, Settings2, Sprout, StickyNote, X } from 'lucide-react'
 import { api, teachStream, type Ledger, type NowLearning, type OvernightSession, type Source, type TeacherCfg } from './api'
@@ -10,6 +10,7 @@ import { MistakesView, SheetPane, masteryColor } from './Panels'
 import { SessionPill } from './Widgets'
 import { ExamView, Today, type TodayData } from './Today'
 import { initialDeskView, writeDeskView, type DeskView } from './deskView'
+import { analyse, outlineOf } from './docnav'
 const Review = lazy(() => import('./Review').then((m) => ({ default: m.Review })))
 import { ChatThread, type Entry, type Img } from './Chat'
 const StageMode = lazy(() => import('./StageMode').then((m) => ({ default: m.StageMode })))
@@ -163,6 +164,10 @@ export default function App() {
   const back = () => { if (depth.current > 0) history.back(); else if (view === 'mistakes') setView('chat'); else goHome() }
   const goHome = () => { setView('home'); refresh(); refreshGoal(); refreshToday() }
   const closeArtifact = () => { setSheet(null); setRight({ kind: tab }) }
+  const sideOutline = useMemo(() => {
+    if (right.kind !== 'sheet' || !sheet) return []
+    try { return outlineOf(analyse(sheet.markdown ?? '')) } catch { return [] }
+  }, [right.kind, sheet])
 
   /* one teacher turn, streamed into the conversation */
   const say = useCallback(async (id: number, message: string, imgs?: Img[], conf?: string | null, opts?: { stageMode?: boolean; stageState?: Record<string, unknown> }) => {
@@ -449,6 +454,17 @@ export default function App() {
                 })}
               </div>
               <p className="srcfoot">{T.sourcesFoot(reading.length)}</p>
+              {right.kind === 'sheet' && sideOutline.length > 0 && (
+                <nav className="sideoutline" aria-label="Sections in this sheet">
+                  <h5>Sections</h5>
+                  {sideOutline.map((en) => (
+                    <button key={en.id} className={'entry d' + Math.min(en.depth, 3)}
+                      onClick={() => window.dispatchEvent(new CustomEvent('fo:jump', { detail: { id: en.id } }))}>
+                      <span className="t"><small>{en.text.replace(/\(?`?\[\[[^\]]*\]\]`?\)?/g, '').replace(/`[^`]*`/g, '').trim()}</small></span>
+                    </button>
+                  ))}
+                </nav>
+              )}
             </>
           ) : (
             <div className="sidechap">

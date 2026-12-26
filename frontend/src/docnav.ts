@@ -150,3 +150,29 @@ export function analyse(md: string): DocNav {
     .filter((h): h is Head => !!h).map((h) => `[${plain(h.text).replace(/[[\]]/g, '')}](#learn-${h.id})`).join(' '))
   return { heads, probs, text }
 }
+
+/** The contents outline: headings with problems under their sections, shared by the Reader sidebar and
+ *  the app's chapters pane. Headings inside a problem are left out: the problem stands for them. */
+export function outlineOf(nav: DocNav): { id: string; depth: number; text: string; prob?: string }[] {
+  const top = Math.min(...nav.heads.map((h) => h.level), 6)
+  const e: { id: string; depth: number; text: string; prob?: string }[] = []
+  let inProb = 99
+  const hs = nav.heads.filter((h) => {
+    if (h.level <= inProb) inProb = nav.probs.some((p) => p.line === h.line) ? h.level : 99
+    else return false
+    return h.level <= top + 2
+  })
+  let pi = 0
+  for (let k = 0; k <= hs.length; k++) {
+    const line = k < hs.length ? hs[k].line : Infinity
+    while (pi < nav.probs.length && nav.probs[pi].line < line) {
+      const p = nav.probs[pi++]
+      if (!hs.some((h) => h.line === p.line)) e.push({ id: p.id, depth: 3, text: p.label, prob: p.id })
+    }
+    if (k < hs.length) {
+      const pr = nav.probs.find((p) => p.line === hs[k].line)
+      e.push({ id: hs[k].id, depth: hs[k].level - top, text: hs[k].text, prob: pr?.id })
+    }
+  }
+  return e
+}

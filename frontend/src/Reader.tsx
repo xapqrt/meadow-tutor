@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ArrowDown, ArrowUp, CornerUpLeft, EyeOff, ListTree, Minus, Plus, Search, Share2, X } from 'lucide-react'
-import { analyse } from './docnav'
+import { analyse, outlineOf } from './docnav'
 import { Md, NavContext, type NavApi } from './Md'
 import { RichDoc } from './Turn'
 import { shareOrCopy } from './share'
@@ -87,26 +87,35 @@ export function Reader({ id, title, markdown, full }: { id: number; title: strin
     return b.slice(0, -1)
   }), [])
 
+  /* ---- the app's chapters sidebar lists this sheet's sections and jumps here ---- */
+  useEffect(() => {
+    const jump = (e: Event) => { const id = (e as CustomEvent<{ id?: string }>).detail?.id; if (id) go(id, true) }
+    window.addEventListener('fo:jump', jump)
+    return () => window.removeEventListener('fo:jump', jump)
+  }, [go])
+
   /* ---- where am I: scroll-spy, progress, and the saved place ---- */
   const anchors = useRef<HTMLElement[]>([])
   useLayoutEffect(() => { anchors.current = [...(scroller.current?.querySelectorAll<HTMLElement>('[data-at]') ?? [])] })
   const posKey = `reader.pos.${id}`
   const userScrolled = useRef(false)
   const spy = useRef(0)
+  const spyOnce = () => {
+    const sc = scroller.current
+    if (!sc) return
+    const top = sc.getBoundingClientRect().top + 90
+    let cur: string | null = null
+    for (const a of anchors.current) { if (a.getBoundingClientRect().top <= top) cur = a.dataset.at ?? cur; else break }
+    setAt(cur)
+    setProg(sc.scrollHeight > sc.clientHeight ? sc.scrollTop / (sc.scrollHeight - sc.clientHeight) : 0)
+    if (userScrolled.current) save(posKey, cur)
+  }
   const onScroll = () => {
     userScrolled.current = true
     cancelAnimationFrame(spy.current)
-    spy.current = requestAnimationFrame(() => {
-      const sc = scroller.current
-      if (!sc) return
-      const top = sc.getBoundingClientRect().top + 90
-      let cur: string | null = null
-      for (const a of anchors.current) { if (a.getBoundingClientRect().top <= top) cur = a.dataset.at ?? cur; else break }
-      setAt(cur)
-      setProg(sc.scrollHeight > sc.clientHeight ? sc.scrollTop / (sc.scrollHeight - sc.clientHeight) : 0)
-      save(posKey, cur)
-    })
+    spy.current = requestAnimationFrame(spyOnce)
   }
+  useEffect(() => { spyOnce() }, [id, nav])  // the contents knows your section as soon as the sheet opens, not only after a scroll
   useEffect(() => {
     const was = load<string | null>(posKey, null)
     if (!was || was === 'h0') return
@@ -121,31 +130,8 @@ export function Reader({ id, title, markdown, full }: { id: number; title: strin
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id])
 
-  /* ---- contents: the outline, problems under their sections ---- */
-  const top = Math.min(...nav.heads.map((h) => h.level), 6)
-  const entries = useMemo(() => {
-    const e: { id: string; depth: number; text: string; prob?: string }[] = []
-    // headings inside a problem ("Problem Statement", "Final Answer") are left out: the problem stands for them
-    let inProb = 99
-    const hs = nav.heads.filter((h) => {
-      if (h.level <= inProb) inProb = nav.probs.some((p) => p.line === h.line) ? h.level : 99
-      else return false
-      return h.level <= top + 2
-    })
-    let pi = 0
-    for (let k = 0; k <= hs.length; k++) {
-      const line = k < hs.length ? hs[k].line : Infinity
-      while (pi < nav.probs.length && nav.probs[pi].line < line) {
-        const p = nav.probs[pi++]
-        if (!hs.some((h) => h.line === p.line)) e.push({ id: p.id, depth: 3, text: p.label, prob: p.id })
-      }
-      if (k < hs.length) {
-        const pr = nav.probs.find((p) => p.line === hs[k].line)
-        e.push({ id: hs[k].id, depth: hs[k].level - top, text: hs[k].text, prob: pr?.id })
-      }
-    }
-    return e
-  }, [nav, top])
+  /* ---- contents: the outline, problems under their sections (shared with the app's sidebar) ---- */
+  const entries = outlineOf(nav)
   // the section you're in, for the contents highlight: the last entry at or before the spy position
   const order = useMemo(() => [...nav.heads.map((h) => ({ id: h.id, line: h.line })), ...nav.probs.map((p) => ({ id: p.id, line: p.line }))]
     .sort((a, b) => a.line - b.line), [nav])

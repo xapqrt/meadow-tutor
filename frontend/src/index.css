@@ -812,6 +812,11 @@ body.resizing .app { transition: none; }
 .sidechap .entry { display: flex; align-items: center; gap: 10px; text-align: left; }
 .sidechap .t { display: grid; min-width: 0; }
 .sidechap .t small { color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sideoutline { padding: 4px 6px 10px; display: grid; gap: 2px; }
+.sideoutline h5 { padding: 10px 6px 4px; }
+.sideoutline .entry { display: flex; align-items: center; gap: 10px; text-align: left; }
+.sideoutline .t { display: grid; min-width: 0; max-width: 100%; }
+.sideoutline .t small { color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .minring { flex: none; width: 18px; height: 18px; border-radius: 50%; background: conic-gradient(var(--c) calc(var(--p) * 1%), var(--line-strong) 0); -webkit-mask: radial-gradient(circle, transparent 5px, #000 5.5px); mask: radial-gradient(circle, transparent 5px, #000 5.5px); }
 .pg.due { background: var(--accent-soft); color: var(--accent); border-radius: 99px; padding: 0 7px; font-size: 11px; font-weight: 600; }
 
