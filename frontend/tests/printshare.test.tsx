@@ -52,6 +52,7 @@ describe("reader print + share pass", () => {
     const css = readFileSync(new URL("../src/App.css", import.meta.url), "utf8")
     expect(css).toContain("@media print")
     expect(css).toContain(".rbar, .rtoc, .rprog, .rfind, .rback, .rresume { display: none !important; }")
+    expect(css).toContain(".topbar, .side-toggle, .side-scrim, .pane.left { display: none !important; }")
     expect(css).toContain("@page { margin: 14mm; }")
   })
 })
