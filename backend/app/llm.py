@@ -6,6 +6,7 @@ work directory so it has nothing to read or edit, and ask for structured JSON wh
 from __future__ import annotations
 
 import asyncio
+import hashlib
 from collections import deque
 import json
 import shutil
@@ -259,6 +260,9 @@ _cli_stream = stream
 
 
 async def stream(prompt: str, *, model: str = "balanced", timeout: int = 300, images: list[dict] | None = None):  # noqa: F811
+    if not _HAS_AGY:
+        async for _d in _mock_stream(prompt, model=model, timeout=timeout):
+            yield _d
     """images: [{"type":"image","mimeType":"image/png","data":<base64>}] (photos of working, figure pages)."""
     from . import profile
     prompt = profile.adapt_current(prompt)  # a non-JEE chapter: JEE wording becomes subject-neutral
@@ -276,11 +280,87 @@ async def stream(prompt: str, *, model: str = "balanced", timeout: int = 300, im
         yield d
 
 
+
+# ---------------- keyless mock (runs when the agy CLI is absent, e.g. on the Linux VM) ----------------
+
+def _has_agy() -> bool:
+    return bool(shutil.which("agy")) or (Path.home() / ".local/bin/agy").exists()
+
+_HAS_AGY = _has_agy()
+
+def _mock_seed(prompt: str, model: str) -> int:
+    return int(hashlib.sha256((model + "|" + prompt).encode()).hexdigest()[:8], 16)
+
+def _mock_context(prompt: str) -> tuple[str, str]:
+    """Pull the concept line and the student's message out of a tutor prompt, best effort."""
+    concept = student = ""
+    for line in prompt.splitlines():
+        if line.startswith("Current concept:") and not concept:
+            concept = line.split(":", 1)[1].strip().rstrip(".").strip()
+    if "\nStudent:" in prompt:
+        student = prompt.split("\nStudent:", 1)[1].strip().splitlines()[0].strip()
+    return concept, student
+
+def _mock_text(prompt: str, model: str) -> str:
+    concept, student = _mock_context(prompt)
+    step = _mock_seed(prompt, model) % 5 + 1
+    topic = concept or "this idea"
+    asked = ' "%s"' % student if student else ""
+    return ("Mock tutor (keyless mode): let's take %s one step at a time. You asked:%s "
+            "hold the definition first, then check what changes in exactly this situation (step %d). "
+            "The keyless mock keeps the conversation going; add a model key and the full teacher takes over."
+            % (topic, asked, step))
+
+def _mock_blocks(prompt: str, concept: str) -> list[dict]:
+    excerpt = ""
+    if "Excerpt:" in prompt:
+        excerpt = " ".join(prompt.split("Excerpt:", 1)[1].split())[:280]
+    explain = ("Mock lesson (keyless mode): we start with %s. %s"
+               % (concept or "the core idea", excerpt or "Read the module page once, then we build the idea step by step."))
+    recap = ("Mock recap: keep the definition of %s and where it applies." % (concept or "the idea"))
+    return [{"type": "explain", "text": explain}, {"type": "recap", "text": recap}]
+
+def _mock_ask(prompt: str, schema: dict | None, model: str):
+    """Deterministic stand-in filling the schema's required keys; same idea as MockSarvam."""
+    concept = _mock_context(prompt)[0]
+    if not schema:
+        return _mock_text(prompt, model)
+    required = set(schema.get("required") or [])
+    out: dict = {}
+    for name, prop in (schema.get("properties") or {}).items():
+        if name == "text":
+            out[name] = _mock_text(prompt, model)
+        elif name == "concept":
+            out[name] = concept or "Mock concept"
+        elif name == "blocks":
+            out[name] = _mock_blocks(prompt, concept)
+        elif name in required:
+            t = prop.get("type")
+            if "enum" in prop:
+                out[name] = prop["enum"][0]
+            elif t == "boolean":
+                out[name] = False
+            elif t in ("integer", "number"):
+                out[name] = _mock_seed(prompt, model) % 10
+            elif t == "array":
+                out[name] = []
+            else:
+                out[name] = ""
+    return out
+
+async def _mock_stream(prompt: str, *, model: str = "balanced", timeout: int = 300, images=None):
+    text = _mock_text(prompt, model)
+    for i in range(0, len(text), 48):
+        yield text[i:i + 48]
+
+
 _cli_ask = ask
 
 
 async def ask(prompt: str, *, schema: dict | None = None, model: str = "balanced", timeout: int = 300):  # noqa: F811
     """Warm session for everything; JSON is requested in the prompt and parsed, with the CLI's strict schema mode as fallback."""
+    if not _HAS_AGY:
+        return _mock_ask(prompt, schema, model)
     from . import profile
     prompt = profile.adapt_current(prompt)
     try:
