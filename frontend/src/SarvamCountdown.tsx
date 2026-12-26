@@ -49,9 +49,9 @@ export function SarvamCountdown() {
         <span className="cheat-sec-title">Exam countdown</span>
       </div>
       <div className="ladder-row">
-        <input className="ladder-input" placeholder="Exam name" value={exam}
+        <input className="ladder-input" aria-label="Exam name" placeholder="Exam name" value={exam}
           onChange={(e) => setExam(e.target.value)} />
-        <input className="ladder-input" type="date" value={date}
+        <input className="ladder-input" aria-label="Exam date" type="date" value={date}
           onChange={(e) => setDate(e.target.value)} />
       </div>
       <button onClick={go} disabled={busy || !date.trim()} className="chip action">

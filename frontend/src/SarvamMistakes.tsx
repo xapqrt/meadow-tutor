@@ -95,11 +95,11 @@ export function SarvamMistakes() {
         </div>
       ) : null}
       <div className="mistan-log">
-        <input className="cheat-input" placeholder="Topic" value={form.topic} onChange={(e) => setForm({ ...form, topic: e.target.value })} />
-        <input className="cheat-input" placeholder="Question you got wrong" value={form.question} onChange={(e) => setForm({ ...form, question: e.target.value })} />
+        <input className="cheat-input" aria-label="Mistake topic" placeholder="Topic" value={form.topic} onChange={(e) => setForm({ ...form, topic: e.target.value })} />
+        <input className="cheat-input" aria-label="Question you got wrong" placeholder="Question you got wrong" value={form.question} onChange={(e) => setForm({ ...form, question: e.target.value })} />
         <div className="mistan-two">
-          <input className="cheat-input" placeholder="Your answer" value={form.my} onChange={(e) => setForm({ ...form, my: e.target.value })} />
-          <input className="cheat-input" placeholder="Correct answer" value={form.correct} onChange={(e) => setForm({ ...form, correct: e.target.value })} />
+          <input className="cheat-input" aria-label="Your answer" placeholder="Your answer" value={form.my} onChange={(e) => setForm({ ...form, my: e.target.value })} />
+          <input className="cheat-input" aria-label="Correct answer" placeholder="Correct answer" value={form.correct} onChange={(e) => setForm({ ...form, correct: e.target.value })} />
         </div>
         <button onClick={log} disabled={busy || !form.topic.trim() || !form.question.trim()} className="chip action">
           {busy ? <Loader2 className="spin" size={14} /> : null} Log mistake

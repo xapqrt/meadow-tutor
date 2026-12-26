@@ -59,18 +59,21 @@ export function SarvamGrade() {
       </div>
       <textarea
         className="cheat-notes"
+        aria-label="Question to grade"
         placeholder="Question, jaisa examiner poochhega"
         value={q}
         onChange={(e) => setQ(e.target.value)}
       />
       <textarea
         className="cheat-notes"
+        aria-label="Your written answer"
         placeholder="Tumhara answer, jaisa exam me likha"
         value={a}
         onChange={(e) => setA(e.target.value)}
       />
       <div className="sgrade-row">
         <input
+          aria-label="Maximum marks"
           className="cheat-input sgrade-max"
           type="number"
           min={1}

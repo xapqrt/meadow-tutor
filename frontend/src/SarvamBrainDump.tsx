@@ -59,6 +59,7 @@ export function SarvamBrainDump() {
         <input
           value={topic}
           onChange={(e) => setTopic(e.target.value)}
+          aria-label="Brain dump topic"
           placeholder="Topic, then dump everything you remember"
           className="braindump-topic"
         />
@@ -66,6 +67,7 @@ export function SarvamBrainDump() {
       <textarea
         value={dump}
         onChange={(e) => setDump(e.target.value)}
+        aria-label="Brain dump notes"
         placeholder="Brain dump: keywords, formulas, steps - anything you remember"
         rows={3}
         className="braindump-dump"

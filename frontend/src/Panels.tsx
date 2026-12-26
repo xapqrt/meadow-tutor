@@ -78,7 +78,7 @@ export function Home({ chapters, onResume, onUploaded, goalSlot }: {
             <Plus size={18} />
             <span><b>{busy ? 'Adding…' : drag ? 'Drop to add' : 'New chapter'}</b><small>Drop a module, CTS or solutions PDF. I sort it by subject and chapter.</small></span>
           </button>
-          <input ref={input} type="file" accept="application/pdf" multiple hidden onChange={(e) => e.target.files && upload(e.target.files)} />
+          <input ref={input} aria-label="Upload PDFs" type="file" accept="application/pdf" multiple hidden onChange={(e) => e.target.files && upload(e.target.files)} />
         </div>
         <aside className="homeside">{goalSlot}</aside>
       </div>
@@ -179,7 +179,7 @@ export function Sidebar({ docs, docId, chapterName, nb, onHome, onUploaded, onSh
             </button>
           </div>
         )}
-        <input ref={input} type="file" accept="application/pdf" multiple hidden onChange={(e) => e.target.files && upload(e.target.files)} />
+        <input ref={input} aria-label="Upload PDFs" type="file" accept="application/pdf" multiple hidden onChange={(e) => e.target.files && upload(e.target.files)} />
       </nav>
     </aside>
   )

@@ -78,6 +78,7 @@ export function SarvamFormulaDrill() {
         <input
           value={topic}
           onChange={(e) => setTopic(e.target.value)}
+          aria-label="Formula drill chapter"
           placeholder="Chapter, then recall the formulas"
           className="fdrill-topic"
         />
@@ -92,6 +93,7 @@ export function SarvamFormulaDrill() {
             <div key={i} className="fdrill-item">
               <span className="fdrill-formula">{it.blanked}</span>
               <input
+                aria-label={"Answer for blanked formula " + (i + 1)}
                 value={answers[i] ?? ""}
                 onChange={(e) => {
                   const next = answers.slice()

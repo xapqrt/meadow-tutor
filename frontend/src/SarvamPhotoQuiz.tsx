@@ -78,7 +78,7 @@ export function SarvamPhotoQuiz() {
           ))}
         </div>
       )}
-      <input ref={input} type="file" accept="image/*" hidden onChange={(e) => {
+      <input ref={input} aria-label="Upload photo for quiz" type="file" accept="image/*" hidden onChange={(e) => {
         const f = e.target.files?.[0]
         if (f) void go(f)
         e.target.value = ""

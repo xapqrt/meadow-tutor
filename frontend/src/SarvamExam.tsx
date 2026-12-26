@@ -120,7 +120,7 @@ export function SarvamExam() {
       {!paper ? (
         <>
           <div className="ladder-row">
-            <input className="ladder-input" placeholder="Exam on which topic?" value={topic}
+            <input className="ladder-input" aria-label="Exam topic" placeholder="Exam on which topic?" value={topic}
               onChange={(e) => setTopic(e.target.value)} />
           </div>
           <button onClick={start} disabled={busy || !topic.trim()} className="chip action">

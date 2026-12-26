@@ -76,12 +76,14 @@ export function SarvamMythCheck() {
         <input
           value={topic}
           onChange={(e) => setTopic(e.target.value)}
+          aria-label="Myth check chapter"
           placeholder="Chapter"
           className="myth-topic"
         />
         <input
           value={claim}
           onChange={(e) => setClaim(e.target.value)}
+          aria-label="Your claim"
           placeholder="Write what you believe is true"
           className="myth-claim"
         />

@@ -400,7 +400,7 @@ export default function App() {
         onUpload={() => document.getElementById('srcupload')?.click()}
         onNewChapter={() => document.getElementById('newchapter')?.click()} onTheme={(theme) => setSt({ theme })}
         onJump={(d, m) => { if (d === docId && view === 'chat') jump(m); else { pendingJump.current = m; openChapter(d) } }} /></Suspense>}  {/* inside the themed app, so it uses the app's colours */}
-      <input id="newchapter" type="file" accept="application/pdf" multiple hidden onChange={(e) => { newChapter(e.target.files); e.target.value = '' }} />
+      <input id="newchapter" aria-label="Add chapter PDFs" type="file" accept="application/pdf" multiple hidden onChange={(e) => { newChapter(e.target.files); e.target.value = '' }} />
       {st.theme === 'meadow' && <Meadow />}
       {sideOpen && <div className="side-scrim" onClick={() => setSideOpen(false)} />}
       <button className="side-toggle" aria-label="Toggle chapters sidebar" aria-expanded={sideOpen} aria-controls="chapterpicker-pane" onClick={() => setSideOpen((o) => !o)}><Menu size={18} /></button>
@@ -414,7 +414,7 @@ export default function App() {
             <>
               <div className="panehead"><h3>Sources</h3>
                 <label className="icon" title="Add a PDF to this chapter"><Plus size={16} />
-                  <input id="srcupload" type="file" accept="application/pdf" multiple hidden onChange={(e) => upload(e.target.files)} /></label>
+                  <input id="srcupload" aria-label="Upload source PDFs" type="file" accept="application/pdf" multiple hidden onChange={(e) => upload(e.target.files)} /></label>
               </div>
               <div className="srclist">
                 {srcs.map((x) => {

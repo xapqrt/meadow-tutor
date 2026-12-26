@@ -46,6 +46,7 @@ export function SarvamDoubt() {
       </div>
       <textarea
         className="cheat-notes"
+        aria-label="Your doubt"
         placeholder="Jis doubt pe atke ho, likh do"
         value={q}
         onChange={(e) => setQ(e.target.value)}

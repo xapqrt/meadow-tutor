@@ -134,6 +134,7 @@ export function SarvamSpeedRound() {
           <input
             value={topic}
             onChange={(e) => setTopic(e.target.value)}
+            aria-label="Speed round chapter"
             placeholder="Chapter"
             className="myth-topic"
           />

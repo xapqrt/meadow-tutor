@@ -72,6 +72,7 @@ export function SarvamCheatSheet() {
         <input
           value={topic}
           onChange={(e) => setTopic(e.target.value)}
+          aria-label="Cheat sheet chapter"
           placeholder="Chapter"
           className="myth-topic"
         />
@@ -82,6 +83,7 @@ export function SarvamCheatSheet() {
       <textarea
         value={notes}
         onChange={(e) => setNotes(e.target.value)}
+        aria-label="Optional notes"
         placeholder="Optional: paste your notes and the sheet builds from them"
         className="cheat-notes"
       />

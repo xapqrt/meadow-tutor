@@ -193,7 +193,7 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
             <span className="ring add"><Plus size={16} /></span>
             <span className="pt"><b>{busy ? 'Adding…' : T.newChapter}</b><span>{T.newChapterHint}</span></span>
           </button>
-          <input ref={input} type="file" accept="application/pdf" multiple hidden onChange={(e) => upload(e.target.files)} />
+          <input ref={input} aria-label="Upload PDFs" type="file" accept="application/pdf" multiple hidden onChange={(e) => upload(e.target.files)} />
           {sarvamCards.map((Card, i) => (
             <CardSlot key={i}>
               <Suspense fallback={<CardSkeleton />}>

@@ -254,7 +254,7 @@ function Composer() {
           placeholder={agentMode ? T.agentPlaceholder(ctx) : T.composer(busy)} />
         <button type="button" className="tool" title="Type maths" aria-label="Type maths" aria-pressed={math} onClick={() => setMath((m) => !m)}><Sigma size={16} /></button>
         <label className="tool" title="Attach a photo of your working" aria-label="Attach a photo"><Camera size={16} />
-          <input type="file" accept="image/*" hidden onChange={(e) => photo(e.target.files?.[0])} /></label>
+          <input aria-label="Attach a photo" type="file" accept="image/*" hidden onChange={(e) => photo(e.target.files?.[0])} /></label>
         {busy && !agentMode
           ? <ComposerPrimitive.Cancel className="send stop" aria-label="Stop"><Square size={13} /></ComposerPrimitive.Cancel>
           : <ComposerPrimitive.Send className="send" aria-label="Send"><ArrowUp size={17} /></ComposerPrimitive.Send>}

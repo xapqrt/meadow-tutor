@@ -56,6 +56,7 @@ export function SarvamLadder() {
         <input
           className="ladder-input"
           value={topic}
+          aria-label="Concept to climb"
           placeholder="Any concept — climb it three ways"
           onChange={(e) => setTopic(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter") void go() }}

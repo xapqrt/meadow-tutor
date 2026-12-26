@@ -66,6 +66,7 @@ export function SarvamPanic() {
       <div className="cheat-head">
         <AlarmClock size={16} />
         <select
+          aria-label="Panic mode minutes"
           value={minutes}
           onChange={(e) => setMinutes(Number(e.target.value))}
           className="cheat-notes panic-mins"

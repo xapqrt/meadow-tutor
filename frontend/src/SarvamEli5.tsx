@@ -51,6 +51,7 @@ export function SarvamEli5() {
           value={topic}
           onChange={(e) => setTopic(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter") go() }}
+          aria-label="Concept to explain"
           placeholder="Any concept, explained like you are 5"
           className="eli5-input"
         />

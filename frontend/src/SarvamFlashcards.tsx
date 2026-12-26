@@ -60,6 +60,7 @@ export function SarvamFlashcards() {
         <input
           value={topic}
           onChange={(e) => setTopic(e.target.value)}
+          aria-label="Flashcard deck chapter"
           placeholder="Chapter"
           className="myth-topic"
         />

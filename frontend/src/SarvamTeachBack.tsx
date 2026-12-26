@@ -63,6 +63,7 @@ export function SarvamTeachBack() {
         <input
           value={topic}
           onChange={(e) => setTopic(e.target.value)}
+          aria-label="Teach-back topic"
           placeholder="Topic"
           className="cheat-notes"
           style={{ maxWidth: 160 }}
@@ -71,6 +72,7 @@ export function SarvamTeachBack() {
       <textarea
         value={text}
         onChange={(e) => setText(e.target.value)}
+        aria-label="Your explanation"
         placeholder="Explain it in your own words, jaise dost ko samjha rahe ho"
         className="cheat-notes"
         rows={3}
