@@ -2,7 +2,8 @@
 
 Every feature runs on the mock provider with zero keys; the day SARVAM_API_KEY is set
 each route goes live with no code change. Stores live under backend/data by default and
-move with the SARVAM_STORE_DIR env var (tests use a tmp dir). SRS cards, mistake diary
+move with the SARVAM_STORE_DIR env var (tests use a tmp dir); with JEE_DB set they
+ride next to the DB copy, so a fresh copy starts with fresh keyless stores. SRS cards, mistake diary
 and exam logs get separate JSON files because the feature-layer writers replace the
 whole store on save, so a shared file would clobber the other feature keys.
 """
@@ -21,7 +22,15 @@ router = APIRouter(prefix="/api/sarvam", tags=["sarvam"])
 
 
 def _store(name: str) -> sf.Store:
-    d = os.environ.get("SARVAM_STORE_DIR") or str(Path(__file__).resolve().parents[1] / "data")
+    d = os.environ.get("SARVAM_STORE_DIR")
+    if not d:
+        db = os.environ.get("JEE_DB")
+        if db:
+            # a JEE_DB copy is a full data copy: its keyless stores ride along, so a
+            # fresh copy starts with a fresh diary instead of stale demo rows
+            d = str(Path(db).resolve().parent / "sarvam_stores")
+        else:
+            d = str(Path(__file__).resolve().parents[1] / "data")
     p = Path(d)
     p.mkdir(parents=True, exist_ok=True)
     return sf.Store(p / name)

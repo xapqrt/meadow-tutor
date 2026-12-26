@@ -236,7 +236,7 @@ cd frontend && npm run build                         # the server serves fronten
 
 - On a fresh clone, the backend tests seed a synthetic database. They never touch `data/tutor.db`.
 - For live editing, run `npx vite` in `frontend/` and open port 5173.
-- To test against a copy of your data, start a second server: `JEE_DB=/tmp/copy.db .venv/bin/python -m uvicorn app.main:app --port 8795`.
+- To test against a copy of your data, start a second server: `JEE_DB=/tmp/copy.db .venv/bin/python -m uvicorn app.main:app --port 8795`. The keyless Sarvam stores (mistake diary, SRS cards, exam logs) follow the copy too, so a fresh copy starts clean.
 - Voice accuracy: `voice/.venv/bin/python voice/eval/run_eval.py` (speech) and `voice/eval/hallucination_eval.py` (silence and noise). Record your own voice with `run_eval.py --record`.
 
 <details>

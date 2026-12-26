@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # backend/
 
 from app import main  # noqa: E402
 from app import sarvam  # noqa: E402
+from app import sarvam_routes  # noqa: E402
 
 
 @pytest.fixture
@@ -150,3 +151,18 @@ def test_video_lesson(client):
     assert d["topic"] == "thermodynamics"
     assert len(d["beats"]) == 5
     assert all(b["chapter"] and b["script"] for b in d["beats"])
+
+def test_store_follows_jee_db(tmp_path, monkeypatch):
+    monkeypatch.delenv("SARVAM_STORE_DIR", raising=False)
+    db = tmp_path / "copy.db"
+    monkeypatch.setenv("JEE_DB", str(db))
+    store = sarvam_routes._store("sarvam_mistakes.json")
+    assert store.path == db.resolve().parent / "sarvam_stores" / "sarvam_mistakes.json"
+
+
+def test_store_default_repo_data(tmp_path, monkeypatch):
+    monkeypatch.delenv("SARVAM_STORE_DIR", raising=False)
+    monkeypatch.delenv("JEE_DB", raising=False)
+    store = sarvam_routes._store("x.json")
+    assert store.path.name == "x.json"
+    assert store.path.parent.name == "data"
