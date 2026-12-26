@@ -10,7 +10,8 @@ import remarkGfm from 'remark-gfm'
 import remarkRehype from 'remark-rehype'
 import rehypeKatex from 'rehype-katex'
 import { visit } from 'unist-util-visit'
-import { autoMath, bareTex, norm } from '../src/Md'
+import { autoMath, norm } from '../src/Md'
+import { bareTex } from '../src/Tex'
 
 const file = new URL('../../data/format-corpus.json', import.meta.url)
 const corpus: { id: string; text: string }[] = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : []

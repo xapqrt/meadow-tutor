@@ -1,0 +1,1 @@
+- [READY] [cpu] MT mobile cosmetic: chapters-drawer floating toggle overlaps the "Your chapters" heading at bottom scroll on <=640px (give the list extra bottom padding or lift the FAB)

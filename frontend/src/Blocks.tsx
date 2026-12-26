@@ -2,7 +2,8 @@ import { Suspense, lazy, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { BadgeCheck, CircleHelp, Eye, ImageOff, Maximize2, X } from 'lucide-react'
 import type { Block } from './types'
-import { Md, Tex } from './Md'
+import { Md } from './Md'
+import { Tex } from './Tex'
 const Diagram = lazy(() => import('./Diagram').then((m) => ({ default: m.Diagram })))
 
 // options often arrive as bare LaTeX (\pm(3+2i)); wrap them so KaTeX renders them

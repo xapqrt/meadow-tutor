@@ -9,7 +9,7 @@
  */
 import React, { Component, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { transform } from 'sucrase'
-import { Tex } from './Md'
+import { Tex } from './Tex'
 
 export type StageCue = { kind: string; arg: string }
 

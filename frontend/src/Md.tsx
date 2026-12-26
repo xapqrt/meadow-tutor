@@ -1,10 +1,8 @@
-import { createContext, useContext, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { createContext, lazy, Suspense, useContext, useState, useSyncExternalStore, type ReactNode } from 'react'
 import ReactMarkdown from 'react-markdown'
+import type { Components } from 'react-markdown'
 import { Check, CornerDownRight, X } from 'lucide-react'
-import remarkMath from 'remark-math'
 import remarkGfm from 'remark-gfm'
-import rehypeKatex from 'rehype-katex'
-import katex from 'katex'
 
 /** Clicking a [[doc:page]] citation opens that page of the source. */
 export const CiteContext = createContext<((doc: number, page: number) => void) | null>(null)
@@ -203,15 +201,11 @@ function Reveal({ children }: { children: ReactNode }) {
 const textOf = (n: ReactNode): string =>
   typeof n === 'string' ? n : Array.isArray(n) ? n.map(textOf).join('') : n && typeof n === 'object' && 'props' in n ? textOf((n as { props: { children?: ReactNode } }).props.children) : ''
 
-export function Md({ children, inline }: { children: string; inline?: boolean }) {
-  const onCite = useContext(CiteContext)
-  const nav = useContext(NavContext)
-  const [zoom, setZoom] = useState<string | null>(null)
-  return (
-    <div className={inline ? 'md inline' : 'md'}>
-      <ReactMarkdown remarkPlugins={[remarkMath, remarkGfm]} rehypePlugins={[rehypeKatex]}
-        components={{
+export const mdComponents = (setZoom: (src: string | null) => void): Components => ({
+
           a: ({ href, children: c }) => {
+            const onCite = useContext(CiteContext)
+            const nav = useContext(NavContext)
             const m = href?.match(/^#cite-(\d+)-(\d+)$/)
             if (m) return (
               <span className="citewrap">
@@ -242,29 +236,38 @@ export function Md({ children, inline }: { children: string; inline?: boolean })
             const kind = /^(trap|careful|warning|watch out)/.test(t) ? 'trap' : /^(key idea|remember|rule|idea|note|tip)/.test(t) ? 'key' : 'plain'
             return <blockquote className={'callout ' + kind}>{c}</blockquote>
           },
-        }}>
-        {norm(inline ? autoMath(children ?? '') : (children ?? ''))}
-      </ReactMarkdown>
+})
+
+export function MdBody({ src, setZoom }: { src: string; setZoom: (s: string | null) => void }) {
+  return <ReactMarkdown remarkPlugins={[remarkGfm]} components={mdComponents(setZoom)}>{src}</ReactMarkdown>
+}
+
+/** Any maths in the text routes through the lazy MdMath path, so the katex chunk (about 231 KB gzipped) only
+ *  loads when a formula actually renders. Plain text never pays for it. */
+const hasMath = (s: string) => /\$\$|\$[^$\n]+?\$|\\\(|\\\[/.test(s)
+
+export function Md({ children, inline }: { children: string; inline?: boolean }) {
+  const [zoom, setZoom] = useState<string | null>(null)
+  const src = norm(inline ? autoMath(children ?? '') : (children ?? ''))
+  return (
+    <div className={inline ? 'md inline' : 'md'}>
+      {hasMath(src) ? (
+        <Suspense fallback={<MdBody src={src} setZoom={setZoom} />}>
+          <MdMath src={src} setZoom={setZoom} />
+        </Suspense>
+      ) : (
+        <MdBody src={src} setZoom={setZoom} />
+      )}
       {zoom && (
         <div className="lightbox" onClick={() => setZoom(null)} role="dialog" aria-modal="true">
           <img src={zoom} alt="" />
-          <button className="icon" aria-label="Close" onClick={(e) => { e.stopPropagation(); setZoom(null) }}><X size={18} /></button>
+          <button className="icon" aria-label="Close" onClick={(e) => { e.stopPropagation(); setZoom(null) }}>
+            <X size={18} />
+          </button>
         </div>
       )}
     </div>
   )
 }
 
-/** Pure LaTeX (formula fields in teaching tools). Delimiters the model sometimes adds ("$x^{n-1}$") are stripped:
- *  inside KaTeX a "$" is an error. */
-export const bareTex = (s: string) => s.trim().replace(/^\\\(([\s\S]*)\\\)$/, '$1').replace(/^\\\[([\s\S]*)\\\]$/, '$1').replace(/^\${1,2}([\s\S]*?)\${1,2}$/, '$1').trim()
-
-export function Tex({ children, display }: { children: string; display?: boolean }) {
-  let html = ''
-  try {
-    html = katex.renderToString(bareTex(children ?? ''), { displayMode: !!display, throwOnError: false })
-  } catch {
-    html = children
-  }
-  return <span className={display ? 'tex display' : 'tex'} dangerouslySetInnerHTML={{ __html: html }} />
-}
+const MdMath = lazy(() => import('./MdMath').then((m) => ({ default: m.MdMath })))

@@ -136,7 +136,7 @@ describe('bare LaTeX in tool labels', () => {
   })
 })
 
-import { bareTex } from '../src/Md'
+import { bareTex } from '../src/Tex'
 describe('audit findings (real strings from the Binomial chat)', () => {
   it('two highlights with maths between them both render (msg 451 showed raw ==)', () => {
     const out = norm('Here, $n$ is the ==total power== on the binomial, and $r$ is the ==larger lower index== ($1 \\le r \\le n$).')

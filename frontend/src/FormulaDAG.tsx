@@ -6,7 +6,7 @@
 import { useEffect, useState } from 'react'
 import { RefreshCw } from 'lucide-react'
 import { api, type FormulaDAGData, type TrapTwin } from './api'
-import { Tex } from './Md'
+import { Tex } from './Tex'
 
 export function FormulaDAGPanel({ docId, onClose }: { docId: number; onClose: () => void }) {
   const [dag, setDag] = useState<FormulaDAGData | null>(null)

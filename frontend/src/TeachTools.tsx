@@ -10,7 +10,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { BookOpen, ChevronLeft, ChevronRight, Compass, Columns2, GitBranch, Layers, Magnet, Pause, Play, RotateCcw, Scale, SlidersHorizontal, Sparkles } from 'lucide-react'
-import { Md, Tex } from './Md'
+import { Md } from './Md'
+import { Tex } from './Tex'
 import { T } from './copy'
 
 const PALETTE = ['#2B5B84', '#2D6A4F', '#B85D3B', '#4A4E91', '#9A6B26', '#2E7D6F']

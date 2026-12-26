@@ -8,7 +8,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api, type GhostDeriv, type InorganicException, type OrganicPathway, type PreflightData, type SanityDrillItem, type TriageResult, type TriageSprintData } from './api'
-import { Tex } from './Md'
+import { Tex } from './Tex'
 
 /* ---------------- 1. 3-Second Sanity-Check Reflex ---------------- */
 export function SanityDrill({ docId, initialDrills, onClose }: { docId?: number; initialDrills?: SanityDrillItem[]; onClose: () => void }) {
