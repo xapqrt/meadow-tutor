@@ -2031,3 +2031,8 @@ body.sheetfull .pane.right { backdrop-filter: none !important; -webkit-backdrop-
   .md img, .md svg, .md video { max-width: 100%; height: auto; }
   .tblock, .note { overflow-wrap: anywhere; }
 }
+
+/* Lazy card slot: friendly failure state (see CardSlot.tsx). */
+.slot-error { border: 1px dashed var(--line, #d6d3cc); border-radius: 10px; padding: 14px 16px; text-align: center; display: grid; gap: 8px; justify-items: center; }
+.slot-error p { margin: 0; color: var(--muted, #7a7668); font-size: 13px; }
+.cardslot { display: block; }
