@@ -1540,6 +1540,10 @@
   .reader { color: #111 !important; background: #fff !important; overflow: visible !important; }
   .sheetbody { overflow: visible !important; max-height: none !important; box-shadow: none !important; border: 0 !important; }
   .reader a { color: inherit !important; text-decoration: underline; }
+  .sheetbody tr { break-inside: avoid; }
+  .sheetbody pre, .sheetbody blockquote, .sheetbody img, .sheetbody figure { break-inside: avoid; }
+  .sheetbody h1, .sheetbody h2, .sheetbody h3, .sheetbody h4 { break-after: avoid; }
+  .sheetbody table { break-inside: auto; }
 }
 @page { margin: 14mm; }
 
