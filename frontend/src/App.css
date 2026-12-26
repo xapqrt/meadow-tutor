@@ -1530,6 +1530,7 @@
   .rbar, .rtoc, .rprog, .rfind, .rback, .rresume { display: none !important; }
   .topbar, .side-toggle, .side-scrim, .pane.left { display: none !important; }
   body { background: #fff !important; }
+  .sheethead .acts { display: none !important; }
   .rmain { display: block !important; }
   .reader { color: #111 !important; background: #fff !important; overflow: visible !important; }
   .sheetbody { overflow: visible !important; max-height: none !important; box-shadow: none !important; border: 0 !important; }
