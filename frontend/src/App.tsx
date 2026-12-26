@@ -403,10 +403,10 @@ export default function App() {
       <input id="newchapter" type="file" accept="application/pdf" multiple hidden onChange={(e) => { newChapter(e.target.files); e.target.value = '' }} />
       {st.theme === 'meadow' && <Meadow />}
       {sideOpen && <div className="side-scrim" onClick={() => setSideOpen(false)} />}
-      <button className="side-toggle" aria-label="Toggle chapters sidebar" onClick={() => setSideOpen((o) => !o)}><Menu size={18} /></button>
+      <button className="side-toggle" aria-label="Toggle chapters sidebar" aria-expanded={sideOpen} aria-controls="chapterpicker-pane" onClick={() => setSideOpen((o) => !o)}><Menu size={18} /></button>
 
       {!st.focus && (st.left || sideOpen) && (
-        <aside className={"pane left" + (sideOpen ? " left-open" : "")}>
+        <aside id="chapterpicker-pane" className={"pane left" + (sideOpen ? " left-open" : "")}>
           <Resizer side="left" width={st.leftW} onWidth={(w) => setSt({ leftW: w })} />
           <ChapterPicker chapters={chapters} current={view === 'home' ? null : doc} onPick={(id) => openChapter(id)}
             onHome={goHome} />
