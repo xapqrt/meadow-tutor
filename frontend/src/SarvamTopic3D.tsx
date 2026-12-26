@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { Box, Loader2, RotateCcw } from "lucide-react"
 
 /** 3D study visual (Dec 25 22:07 directive): a spinnable constellation of the
@@ -7,6 +7,8 @@ import { Box, Loader2, RotateCcw } from "lucide-react"
  * rendering is CSS 3D, so there is no new dependency. */
 
 export type FormulaItem = { formula: string; blanked: string; answer: string; hint: string }
+
+import { readRecentTopics, rememberTopic } from "./recentTopics"
 
 export type DrillData = { topic: string; items: FormulaItem[] }
 
@@ -86,9 +88,10 @@ export function SarvamTopic3D() {
   const [sel, setSel] = useState<number | null>(null)
   const drag = useRef<{ x: number; y: number } | null>(null)
   const moved = useRef(0)
+  const [recent, setRecent] = useState<string[]>([])
+  useEffect(() => { setRecent(readRecentTopics()) }, [])
 
-  async function go() {
-    const t = topic.trim()
+  async function buildTopic(t: string) {
     if (!t || busy) return
     setBusy(true); setErr(""); setDrill(null)
     try {
@@ -101,12 +104,15 @@ export function SarvamTopic3D() {
       const n = normalizeFormulaDrill(await res.json())
       if (!n) throw new Error("No formulas came back")
       setDrill(n); setYaw(0.6); setPitch(-0.35); setSel(null)
+      setRecent(rememberTopic(t))
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Could not build the 3D view")
     } finally {
       setBusy(false)
     }
   }
+  const go = () => { void buildTopic(topic) }
+  const pick = (t: string) => { setTopic(t); void buildTopic(t) }
 
   const onDown = useCallback((e: React.PointerEvent) => {
     drag.current = { x: e.clientX, y: e.clientY }
@@ -155,6 +161,15 @@ export function SarvamTopic3D() {
           {busy ? <Loader2 size={14} className="spin" /> : "Build"}
         </button>
       </div>
+      {recent.length > 0 && (
+        <div className="t3d-chips" aria-label="recent topics, one tap rebuilds">
+          {recent.map((rt) => (
+            <button key={rt} className="t3d-chip" onClick={() => pick(rt)} disabled={busy}>
+              {rt}
+            </button>
+          ))}
+        </div>
+      )}
       {err && <p className="muted small">{err}</p>}
       {drill && (
         <>

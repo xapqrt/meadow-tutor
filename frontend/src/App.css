@@ -1446,3 +1446,22 @@
 
 /* keyboard + focus/a11y pass (Dec 26 speed/polish) */
 .btn:focus-visible, .plan:focus-visible, .entry:focus-visible, .icon:focus-visible, .plan.add:focus-visible { outline: 2px solid #2D6A4F; outline-offset: 2px; border-radius: 8px; }
+
+.t3d-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.t3d-chip {
+  padding: 8px 12px;
+  min-height: 40px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(30, 32, 42, 0.8);
+  color: var(--ink, #e8e9f0);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.t3d-chip:hover { border-color: rgba(129, 140, 248, 0.55); }
+.t3d-chip:disabled { opacity: 0.5; cursor: default; }
