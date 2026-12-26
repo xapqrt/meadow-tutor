@@ -78,6 +78,13 @@ export function rotateProject(nodes: Node3[], yaw: number, pitch: number): Proje
   return out.sort((a, b) => a.depth - b.depth)  // far first so near paints on top
 }
 
+/** Motion pass (Dec 26): while the card is offscreen every animation inside
+ * it pauses (IntersectionObserver toggles the class); prefers-reduced-motion
+ * is honored in CSS. Pure helper for tests. */
+export function cardClass(visible: boolean): string {
+  return visible ? "t3d" : "t3d t3d-off"
+}
+
 export function SarvamTopic3D() {
   const [topic, setTopic] = useState("")
   const [busy, setBusy] = useState(false)
@@ -93,6 +100,17 @@ export function SarvamTopic3D() {
   const moved = useRef(0)
   const [recent, setRecent] = useState<string[]>([])
   useEffect(() => { setRecent(readRecentTopics()) }, [])
+  const rootRef = useRef<HTMLDivElement | null>(null)
+  const [onscreen, setOnscreen] = useState(true)
+  useEffect(() => {
+    const el = rootRef.current
+    if (!el || typeof IntersectionObserver === "undefined") return
+    const io = new IntersectionObserver((entries) => {
+      for (const en of entries) setOnscreen(en.isIntersecting)
+    })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
 
   async function buildTopic(t: string) {
     if (!t || busy) return
@@ -161,7 +179,7 @@ export function SarvamTopic3D() {
   const proj = nodes.length ? rotateProject(nodes, yaw, pitch) : []
 
   return (
-    <div className="t3d">
+    <div className={cardClass(onscreen)} ref={rootRef}>
       <div className="cheat-head">
         <Box size={16} />
         <span className="cheat-sec-title">3D formula sky</span>

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
-import { layoutNodes, normalizeFormulaDrill, rotateProject } from "../src/SarvamTopic3D"
+import { readFileSync } from "node:fs"
+import { cardClass, layoutNodes, normalizeFormulaDrill, rotateProject } from "../src/SarvamTopic3D"
 
 const good = {
   topic: "thermodynamics",
@@ -68,5 +69,22 @@ describe("rotateProject", () => {
     for (const p of rotateProject(nodes, 3.3, 9)) {
       expect(Number.isFinite(p.sx) && Number.isFinite(p.sy)).toBe(true)
     }
+  })
+})
+
+describe("cardClass (t3d motion pass)", () => {
+  it("runs onscreen and pauses every animation offscreen", () => {
+    expect(cardClass(true)).toBe("t3d")
+    expect(cardClass(false)).toBe("t3d t3d-off")
+  })
+})
+
+describe("t3d motion CSS", () => {
+  const css = readFileSync(new URL("../src/App.css", import.meta.url), "utf8")
+  it("pauses the card while it is offscreen", () => {
+    expect(css).toMatch(/\.t3d\.t3d-off[^{]*\{[^}]*animation-play-state:\s*paused/)
+  })
+  it("honors prefers-reduced-motion inside the stage", () => {
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*\{[^@]*\.t3d-stage[^@]*animation:\s*none/)
   })
 })

@@ -1485,3 +1485,17 @@
 .tkey kbd { font: 600 11px var(--mono); color: var(--ink); border: 1px solid var(--line-strong); border-radius: 4px; padding: 1px 5px; }
 .tkey:disabled { opacity: .4; cursor: default; }
 @media (hover: hover) { .tkey:hover:not(:disabled) { color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); } }
+
+/* t3d motion pass (Dec 26): while the card is offscreen every animation
+   inside it pauses; reduced motion turns the stage's animations off. */
+.t3d.t3d-off,
+.t3d.t3d-off * {
+  animation-play-state: paused !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .t3d-stage,
+  .t3d-stage * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
