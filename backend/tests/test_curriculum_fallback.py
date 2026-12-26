@@ -46,3 +46,16 @@ def test_today_flags_bogus_built_map():
     assert ch["map_error"]
     con.execute("DELETE FROM built WHERE doc_id=1 AND what='map'")
     con.commit()
+
+
+def test_remap_endpoint_clears_stuck_map():
+    from fastapi.testclient import TestClient
+    import main as appmod
+    client = TestClient(appmod.app)
+    con = curriculum.db()
+    con.execute("INSERT OR REPLACE INTO built(doc_id,what,pages,ts) VALUES(1,'map',3,1.0)")
+    con.commit()
+    r = client.post("/api/doc/1/remap")
+    assert r.status_code == 200, r.text
+    assert con.execute("SELECT COUNT(*) FROM built WHERE doc_id=1 AND what='map'").fetchone()[0] == 0
+    assert "map" in r.json()["building"] or r.json()["building"] == []

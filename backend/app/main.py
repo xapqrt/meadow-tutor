@@ -472,8 +472,8 @@ async def remap(doc_id: int):
     """Force the chapter map to rebuild: Today's retry after a stuck or failed mapping."""
     _need_doc(doc_id)
     con = curriculum.db()
-    con.execute("DELETE FROM built WHERE doc_id=? AND what='map'")
-    con.execute("DELETE FROM build_fail WHERE doc_id=? AND what='map'")
+    con.execute("DELETE FROM built WHERE doc_id=? AND what='map'", (doc_id,))
+    con.execute("DELETE FROM build_fail WHERE doc_id=? AND what='map'", (doc_id,))
     con.commit()
     return {"building": curriculum.ensure_built(doc_id)}
 
