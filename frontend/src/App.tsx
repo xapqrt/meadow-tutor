@@ -696,7 +696,7 @@ function SourceViewer({ src, page, onPage, onClose, onAsk }: {
     document.addEventListener('keydown', esc)
     return () => document.removeEventListener('keydown', esc)
   }, [full])
-  if (!src) return <aside className="pane right"><div className="panehead"><button className="icon" onClick={onClose}><X aria-hidden="true" size={16} /></button></div></aside>
+  if (!src) return <aside className="pane right"><div className="panehead"><button className="icon" aria-label="Close source viewer" onClick={onClose}><X aria-hidden="true" size={16} /></button></div></aside>
   const p = Math.min(Math.max(1, page), src.pages)
   return (
     <aside className={"pane right viewer" + (full ? " full" : "")}>
