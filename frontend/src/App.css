@@ -1513,3 +1513,8 @@
 .cardskel-line.w75 { width: 75%; }
 @keyframes cardskel { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 @media (prefers-reduced-motion: reduce) { .cardskel-line { animation: none; } }
+
+/* Dark mode (Dec 26 sweep): the shimmer gradient is light-only, so it glares on the dark panel. */
+@media (prefers-color-scheme: dark) {
+  .cardskel-line { background: linear-gradient(90deg, #262b36 25%, #323949 50%, #262b36 75%); }
+}
