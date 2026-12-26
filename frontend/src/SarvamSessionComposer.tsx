@@ -3,21 +3,32 @@ import { ClipboardList, Loader2 } from "lucide-react"
 import { normalizeHeatmap, type HeatRow } from "./SarvamHeatmap"
 
 /** Session composer: turns tonight's mistake heatmap into an ordered, time-budgeted
- *  plan. Weakest topic first, each topic rotates recall -> practice -> teach-back,
- *  and leftover minutes go to the top topic. Pure frontend, keyless. */
+ *  plan. Due reviews come first (from /api/plan, the same source the desk planner
+ *  uses), then weakest topic first with each topic rotating recall -> practice ->
+ *  teach-back, and leftover minutes go to the top topic. Pure frontend, keyless. */
 
-export type ComposerStep = { topic: string; kind: "recall" | "practice" | "teach"; minutes: number }
+export type ComposerStep = { topic: string; kind: "recall" | "practice" | "teach" | "review"; minutes: number }
 export type ComposerPlan = { minutes: number; steps: ComposerStep[]; spare: number }
+export type PlanStep = { kind: string; minutes: number; text?: string; ask?: string; doc_id?: number }
 
-export function composeSession(rows: HeatRow[], minutes: number): ComposerPlan {
+/** Folds /api/plan's due-review step in front of the heatmap rotation, so a session
+ *  never starts on new material while FSRS cards are slipping. */
+export function composeSession(rows: HeatRow[], minutes: number, reviewMinutes = 0): ComposerPlan {
   const total = Math.max(10, Math.min(180, Math.round(minutes)))
   const sorted = [...rows].sort((a, b) => b.risk - a.risk)
-  if (!sorted.length) return { minutes: total, steps: [], spare: total }
   const steps: ComposerStep[] = []
-  let used = 0
+  const review = Math.max(0, Math.round(reviewMinutes))
+  if (review && total >= 4) {
+    const rv = Math.min(review, Math.floor(total * 0.3))
+    steps.push({ topic: "due reviews", kind: "review", minutes: rv })
+    if (!sorted.length) return { minutes: total, steps, spare: total - rv }
+  } else if (!sorted.length) {
+    return { minutes: total, steps: [], spare: total }
+  }
+  let used = steps.reduce((a, s) => a + s.minutes, 0)
   for (const row of sorted) {
     if (total - used < 4) break
-    const b = Math.min(Math.max(4, Math.floor(total / sorted.length)), total - used)
+    const b = Math.min(Math.max(4, Math.floor((total - used) / sorted.length)), total - used)
     const recall = Math.max(2, Math.round(b * 0.4))
     let practice = Math.max(2, Math.round(b * 0.35))
     let teach = b - recall - practice
@@ -31,8 +42,17 @@ export function composeSession(rows: HeatRow[], minutes: number): ComposerPlan {
     used += recall + practice + teach
   }
   const spare = total - used
-  if (spare > 0 && steps.length) steps[0].minutes += spare
-  return { minutes: total, steps, spare: Math.max(0, spare - (steps.length ? spare : 0)) || 0 }
+  if (spare > 0 && steps.length) {
+    const top = steps.find((s) => s.kind !== "review") ?? steps[0]
+    top.minutes += spare
+  }
+  return { minutes: total, steps, spare: 0 }
+}
+
+/** Returns the minutes /api/plan budgeted for due reviews, or 0 when none are due. */
+export function planReviewMinutes(planSteps: PlanStep[]): number {
+  const s = planSteps.find((p) => p.kind === "review")
+  return s ? Math.max(0, Math.round(s.minutes)) : 0
 }
 
 export function SarvamSessionComposer() {
@@ -46,12 +66,20 @@ export function SarvamSessionComposer() {
     setMins(m)
     setErr("")
     setBusy(true)
-    fetch("/api/sarvam/heatmap")
-      .then(async (r) => {
+    Promise.all([
+      fetch("/api/sarvam/heatmap").then(async (r) => {
         if (!r.ok) throw new Error(r.statusText)
-        const heat = normalizeHeatmap(await r.json())
+        return normalizeHeatmap(await r.json())
+      }),
+      fetch(`/api/plan?minutes=${m}`).then(async (r) => {
+        if (!r.ok) throw new Error(r.statusText)
+        const p = await r.json()
+        return planReviewMinutes(p.steps ?? [])
+      }),
+    ])
+      .then(([heat, reviewMins]) => {
         setRows(heat)
-        setPlan(composeSession(heat, m))
+        setPlan(composeSession(heat, m, reviewMins))
       })
       .catch((e) => setErr(e instanceof Error ? e.message : "composer failed"))
       .finally(() => setBusy(false))
@@ -66,7 +94,8 @@ export function SarvamSessionComposer() {
         <span className="cheat-sec-title">Session composer</span>
         <span style={{ marginLeft: "auto", display: "flex", gap: 6 }}>
           {[20, 40, 60].map((m) => (
-            <button key={m} disabled={busy} className={`chip action ${mins === m ? "primary" : ""}`} onClick={() => compose(m)}>{m} min</button>
+            <button key={m} disabled={busy} className={`chip action ${mins === m ? "primary" : ""}`} onClick={() => compose(m)}
+              >{m} min</button>
           ))}
         </span>
       </div>
@@ -86,7 +115,7 @@ export function SarvamSessionComposer() {
               </div>
             ))}
           </div>
-          {plan.spare > 0 ? <p className="muted small">{plan.spare} min spare: ask your teacher anything, or take a break.</p> : null}
+          <p className="muted small">Review minutes come from the desk planner: they land first so due cards never wait behind new material.</p>
         </>
       ) : null}
     </div>

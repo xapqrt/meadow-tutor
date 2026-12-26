@@ -2092,3 +2092,4 @@ body.sheetfull .pane.right { backdrop-filter: none !important; -webkit-backdrop-
 .composer-badge.c-teach { background: rgba(160,116,42,0.18); color: #d9a55b; }
 .composer-topic { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .composer-mins { margin-left: auto; flex: 0 0 auto; color: var(--muted, #8b93a7); font-variant-numeric: tabular-nums; }
+.composer-badge.c-review { background: rgba(126,66,154,0.18); color: #b98fd9; }
