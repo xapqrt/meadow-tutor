@@ -1524,3 +1524,13 @@
 @media (prefers-color-scheme: dark) {
   .cardskel-line { background: linear-gradient(90deg, #262b36 25%, #323949 50%, #262b36 75%); }
 }
+
+/* ---- printing a chapter: chrome out, ink on paper, everything shows ---- */
+@media print {
+  .rbar, .rtoc, .rprog, .rfind, .rback, .rresume { display: none !important; }
+  .rmain { display: block !important; }
+  .reader { color: #111 !important; background: #fff !important; overflow: visible !important; }
+  .sheetbody { overflow: visible !important; max-height: none !important; box-shadow: none !important; border: 0 !important; }
+  .reader a { color: inherit !important; text-decoration: underline; }
+}
+@page { margin: 14mm; }

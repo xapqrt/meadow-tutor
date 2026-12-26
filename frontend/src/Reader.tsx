@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { ArrowDown, ArrowUp, CornerUpLeft, EyeOff, ListTree, Minus, Plus, Search, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, CornerUpLeft, EyeOff, ListTree, Minus, Plus, Search, Share2, X } from 'lucide-react'
 import { analyse } from './docnav'
 import { Md, NavContext, type NavApi } from './Md'
 import { RichDoc } from './Turn'
+import { shareOrCopy } from './share'
 
 const load = <T,>(k: string, d: T): T => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v) as T } catch { return d } }
 const save = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch { /* private mode */ } }
@@ -162,6 +163,12 @@ export function Reader({ id, title, markdown, full }: { id: number; title: strin
     if (y < box.scrollTop + 30 || y > box.scrollTop + box.clientHeight - 50) box.scrollTop = y - box.clientHeight / 3
   }, [activeEntry])
 
+  /* ---- share: the device share sheet where it exists, a copied link everywhere else ---- */
+  const [copied, setCopied] = useState(false)
+  const shareLink = useCallback(async () => {
+    const url = globalThis.location ? globalThis.location.href : ""
+    if ((await shareOrCopy(title, url)) === "copied") { setCopied(true); setTimeout(() => setCopied(false), 1600) }
+  }, [title])
   const step = useCallback((dir: 1 | -1) => {
     const ps = nav.probs.map((p) => p.id)
     if (!ps.length) return
@@ -232,6 +239,7 @@ export function Reader({ id, title, markdown, full }: { id: number; title: strin
         <button className="rbtn" onClick={openFind} title="Find in document (/ or ⌘F)"><Search size={15} /><span>Find</span></button>
         <button className={'rbtn' + (practice ? ' on' : '')} onClick={() => setPractice((v) => !v)} aria-pressed={practice}
           title="Practice mode: hide solutions until you ask (P)"><EyeOff size={15} /><span>Practice</span></button>
+        <button className="rbtn" onClick={shareLink} title="Share this chapter: opens your device share menu, or copies the link" aria-label="Share this chapter"><Share2 size={15} /><span>{copied ? "Copied link" : "Share"}</span></button>
         <span className="rgap" />
         {nav.probs.length > 0 && <span className="rcount" title="Problems you've marked solved · J / K moves between problems">
           <b>{solved}</b>/{nav.probs.length} solved</span>}
