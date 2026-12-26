@@ -2081,3 +2081,14 @@ body.sheetfull .pane.right { backdrop-filter: none !important; -webkit-backdrop-
 .ftimer-side { min-width: 0; }
 .ftimer-note { font-size: 13px; color: #4a5568; margin: 0 0 8px; }
 .ftimer-btns { display: flex; gap: 8px; }
+
+/* session composer (Dec 26): heatmap-driven tonight plan, weakest topic first */
+.composer { padding: 14px 16px; }
+.composer-steps { display: grid; gap: 6px; margin-top: 10px; }
+.composer-step { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.composer-badge { flex: 0 0 auto; font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em; padding: 2px 7px; border-radius: 999px; font-weight: 600; }
+.composer-badge.c-recall { background: rgba(63,111,154,0.18); color: #6ea8dc; }
+.composer-badge.c-practice { background: rgba(47,125,79,0.18); color: #6fbf8f; }
+.composer-badge.c-teach { background: rgba(160,116,42,0.18); color: #d9a55b; }
+.composer-topic { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.composer-mins { margin-left: auto; flex: 0 0 auto; color: var(--muted, #8b93a7); font-variant-numeric: tabular-nums; }
