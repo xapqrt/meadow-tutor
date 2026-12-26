@@ -13,3 +13,19 @@ All three are NEW: none of the 21 existing Sarvam components or 25 routes covers
 3. Curveback note diff - after a mistake, the minimal note rewrite tied to the
    diary row. reach 3, novelty 3, hook 3, verifiability 5, history fit 3 = 17.
    Parked.
+
+# MT next-feature candidates, round 2 (overnight fire 01:05 IST Sun Dec 27, MT-5 standing rule)
+
+Same rubric. None of these overlap the 28 existing features, the 3 scored Fri Dec 25,
+or the focus-timer card (5cf296b).
+
+1. Revision load balancer - splits a day's minutes across topics weighted by
+   weakness x exam proximity (heatmap weakness per topic + days to that topic's
+   exam), remainder absorbed by the top topic, total always equals the budget.
+   reach 4, novelty 3, hook 4, verifiability 5, history fit 5 = 21. BUILD.
+2. Exam run-rate projector - from cards seen, target cards and days to the exam,
+   computes required daily card rate vs the last week's actual pace and the
+   shortfall. reach 4, novelty 3, hook 4, verifiability 5, history fit 4 = 20. BUILD.
+3. Streak-breaker re-entry plan - after a broken focus-streak, a 3-day ramp plan
+   sized to the last good session lengths. reach 3, novelty 3, hook 4,
+   verifiability 4, history fit 3 = 17. PARKED.

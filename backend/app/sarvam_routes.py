@@ -311,3 +311,13 @@ async def voice_revision(request: Request):
     if len(audio) > 8 * 1024 * 1024:
         raise HTTPException(413, "audio larger than 8 MB")
     return sf.voice_revision(_srs(), audio)
+
+
+class LoadBalanceBody(BaseModel):
+    topics: list = []
+    minutes: int = 45
+
+
+@router.post('/load-balance')
+def build_load_balance(body: LoadBalanceBody):
+    return sf.load_balance(body.topics, body.minutes)

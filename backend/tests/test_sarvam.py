@@ -330,3 +330,24 @@ class DoubtChain(unittest.TestCase):
 
     def test_deterministic(self):
         self.assertEqual(sf.doubt_chain('snells law?'), sf.doubt_chain('snells law?'))
+
+
+class LoadBalance(unittest.TestCase):
+    def test_total_always_equals_budget(self):
+        out = sf.load_balance([{'topic': 'thermo', 'exam_days': 5, 'weakness': 80},
+                               {'topic': 'optics', 'exam_days': 20, 'weakness': 40}], 50)
+        self.assertEqual(out['total'], 50)
+        self.assertEqual(sum(a['minutes'] for a in out['allocations']), 50)
+
+    def test_weaker_sooner_gets_more(self):
+        out = sf.load_balance([{'topic': 'a', 'exam_days': 2, 'weakness': 90},
+                               {'topic': 'b', 'exam_days': 30, 'weakness': 10}], 60)
+        self.assertGreater(out['allocations'][0]['minutes'], out['allocations'][1]['minutes'])
+
+    def test_empty_inputs(self):
+        self.assertEqual(sf.load_balance([], 30)['allocations'], [])
+        self.assertEqual(sf.load_balance([{'topic': 'x'}], 0)['total'], 0)
+
+    def test_deterministic(self):
+        a = sf.load_balance([{'topic': 'k', 'exam_days': 3, 'weakness': 50}], 40)
+        self.assertEqual(a, sf.load_balance([{'topic': 'k', 'exam_days': 3, 'weakness': 50}], 40))

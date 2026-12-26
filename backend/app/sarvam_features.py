@@ -552,3 +552,25 @@ def doubt_chain(doubt):
         {'level': 2, 'question': 'What breaks if %s were false?' % core,
          'expected': 'a counterexample or limiting case'},
     ]}
+
+def load_balance(topics, minutes=45):
+    "Split minutes across topics weighted by weakness x exam proximity; total always equals the budget, remainder to the top topic. Keyless and deterministic."
+    rows = []
+    for t in topics or []:
+        rows.append({'topic': t.get('topic', ''),
+                     'exam_days': max(int(t.get('exam_days', 0)), 1),
+                     'weakness': max(float(t.get('weakness', 0)), 0.0)})
+    for r in rows:
+        r['priority'] = r['weakness'] / r['exam_days']
+    total_p = sum(r['priority'] for r in rows)
+    if total_p <= 0 or not rows or minutes <= 0:
+        return {'allocations': [], 'total': max(int(minutes), 0)}
+    order = sorted(rows, key=lambda r: r['priority'], reverse=True)
+    alloc, used = [], 0
+    for r in order:
+        m = int(minutes * r['priority'] / total_p)
+        alloc.append({'topic': r['topic'], 'minutes': m,
+                      'exam_days': r['exam_days'], 'weakness': r['weakness']})
+        used += m
+    alloc[0]['minutes'] += int(minutes) - used
+    return {'allocations': alloc, 'total': int(minutes)}
