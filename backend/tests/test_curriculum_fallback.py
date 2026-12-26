@@ -50,7 +50,7 @@ def test_today_flags_bogus_built_map():
 
 def test_remap_endpoint_clears_stuck_map():
     from fastapi.testclient import TestClient
-    import main as appmod
+    from app import main as appmod
     client = TestClient(appmod.app)
     con = curriculum.db()
     con.execute("INSERT OR REPLACE INTO built(doc_id,what,pages,ts) VALUES(1,'map',3,1.0)")
