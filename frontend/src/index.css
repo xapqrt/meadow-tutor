@@ -1865,9 +1865,9 @@ body.sheetfull .pane.right { backdrop-filter: none !important; -webkit-backdrop-
 .fdrill-answer { width: 130px; padding: 6px 8px; border: 1px solid #e5e1d8; border-radius: 10px; background: #fff; font: inherit; }
 .fdrill-ok { color: #166534; font-size: 13px; font-weight: 600; }
 .myth { display: flex; flex-direction: column; gap: 6px; }
-.myth-head { display: flex; align-items: center; gap: 8px; }
-.myth-topic { width: 160px; padding: 8px 10px; border: 1px solid #e5e1d8; border-radius: 10px; background: #fff; }
-.myth-claim { flex: 1; padding: 8px 10px; border: 1px solid #e5e1d8; border-radius: 10px; background: #fff; font: inherit; }
+.myth-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.myth-topic { width: 160px; max-width: 100%; padding: 8px 10px; border: 1px solid #e5e1d8; border-radius: 10px; background: #fff; }
+.myth-claim { flex: 1 1 140px; min-width: 0; max-width: 100%; padding: 8px 10px; border: 1px solid #e5e1d8; border-radius: 10px; background: #fff; font: inherit; }
 .myth-result { display: flex; flex-direction: column; gap: 4px; }
 .myth-verdict { font-weight: 700; }
 .myth-true { color: #166534; }
