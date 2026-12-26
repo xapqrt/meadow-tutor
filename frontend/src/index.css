@@ -2019,7 +2019,7 @@ body.sheetfull .pane.right { backdrop-filter: none !important; -webkit-backdrop-
   .you { max-width: 88%; }
   .vfooter { padding: 10px 12px 12px; }
   .composer2 .box { padding: 6px 6px 6px 12px; }
-  .cinput { font-size: 16px; }
+  .composer2 .cinput, .box textarea { font-size: 16px; }
   .qacts { flex-wrap: wrap; margin-left: 0; }
   .rtoc { display: none; }
   .sheetbody { padding: 18px 16px 44px; }
