@@ -2068,3 +2068,14 @@ body.sheetfull .pane.right { backdrop-filter: none !important; -webkit-backdrop-
   .spbtn > span:not(.spstreak) { display: none; }
 }
 .t3d { position: relative; }
+
+/* focus timer (mobile polish era) */
+.ftimer { margin-top: 14px; }
+.ftimer-row { display: flex; align-items: center; gap: 14px; margin-top: 8px; }
+.ftimer-ring { width: 92px; height: 92px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; }
+.ftimer-face { width: 74px; height: 74px; border-radius: 50%; background: #fff; display: grid; place-items: center; gap: 1px; }
+.ftimer-mode { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #7a8a80; }
+.ftimer-time { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ftimer-side { min-width: 0; }
+.ftimer-note { font-size: 13px; color: #4a5568; margin: 0 0 8px; }
+.ftimer-btns { display: flex; gap: 8px; }
