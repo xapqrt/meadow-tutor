@@ -1,8 +1,8 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { motion } from 'motion/react'
-import { compile, evaluate } from 'mathjs'
 import type { Diagram as D } from './types'
 import { Md } from './Md'
+import { mathjsEval } from './mathjsEval'
 
 const W = 560
 const H = 360
@@ -40,6 +40,9 @@ export function Diagram({ d }: { d: D }) {
   const Y = (y: number) => H - oy - (y - y0) * sc
   const step = niceStep(Math.max(x1 - x0, y1 - y0))
 
+  const [mj, setMj] = useState<Awaited<ReturnType<typeof mathjsEval>> | null>(null)
+  useEffect(() => { let on = true; mathjsEval().then((m) => { if (on) setMj(m) }); return () => { on = false } }, [])
+
   const grid = useMemo(() => {
     const xs: number[] = []
     const ys: number[] = []
@@ -51,8 +54,9 @@ export function Diagram({ d }: { d: D }) {
   const curves = useMemo(
     () =>
       (d.curves ?? []).map((c) => {
+        if (!mj) return { path: '', label: c.label }
         try {
-          const f = compile(c.expr)
+          const f = mj.compile(c.expr)
           const out: string[] = []
           for (let i = 0; i <= 260; i++) {
             const x = x0 + ((x1 - x0) * i) / 260
@@ -66,15 +70,16 @@ export function Diagram({ d }: { d: D }) {
         }
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [d.curves, vals, x0, x1, y0, y1],
+    [mj, d.curves, vals, x0, x1, y0, y1],
   )
 
   const firstDrag = (d.points ?? []).findIndex((p) => p.draggable)
   const live = firstDrag >= 0 ? pts[firstDrag] : null
   const readouts = (d.readouts ?? []).map((r) => {
+    if (!mj) return { label: plain(r.label), value: '–' }
     try {
       const scope = { px: live?.x ?? 0, py: live?.y ?? 0, atan2: Math.atan2, ...vals }
-      return { label: plain(r.label), value: fmt(Number(evaluate(r.expr, scope))) }
+      return { label: plain(r.label), value: fmt(Number(mj.evaluate(r.expr, scope))) }
     } catch {
       return { label: plain(r.label), value: '–' }
     }
