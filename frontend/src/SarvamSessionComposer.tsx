@@ -100,7 +100,7 @@ export function SarvamSessionComposer() {
         </span>
       </div>
       {err ? <p className="recall-err">{err}</p> : null}
-      {busy && !plan ? <p className="muted small"><Loader2 aria-hidden="true" className="spin" size={14} /> Composing…</p> : null}
+      {busy && !plan ? <p className="muted small" aria-live="polite"><Loader2 aria-hidden="true" className="spin" size={14} /> Composing…</p> : null}
       {plan && !plan.steps.length ? (
         <p className="muted small">No mistakes logged yet. Log a few wrong answers and the composer builds a plan around them.</p>
       ) : null}

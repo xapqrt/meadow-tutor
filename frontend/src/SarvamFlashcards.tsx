@@ -73,7 +73,7 @@ export function SarvamFlashcards() {
         <div className="fdeck-cards">
           <div className="myth-verdict">Deck ready: {deck.cards.length} cards on {deck.topic}{due !== null ? ` · ${due} due for review` : ""}</div>
           {deck.cards.slice(0, 3).map((c, i) => (
-            <button key={i} className="fdeck-card" onClick={() => setOpen(open === i ? null : i)}>
+            <button key={i} className="fdeck-card" aria-expanded={open === i} onClick={() => setOpen(open === i ? null : i)}>
               <div>{c.question}</div>
               {open === i ? <div className="fdeck-ans">{c.answer}</div> : null}
             </button>

@@ -104,7 +104,7 @@ export function SarvamMistakes() {
         <button onClick={log} disabled={busy || !form.topic.trim() || !form.question.trim()} className="chip action">
           {busy ? <Loader2 aria-hidden="true" className="spin" size={14} /> : null} Log mistake
         </button>
-        {logMsg ? <span className="muted small"> {logMsg}</span> : null}
+        {logMsg ? <span className="muted small" aria-live="polite"> {logMsg}</span> : null}
       </div>
     </div>
   )

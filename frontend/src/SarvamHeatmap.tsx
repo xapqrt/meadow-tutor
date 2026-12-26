@@ -43,7 +43,7 @@ export function SarvamHeatmap() {
           {busy ? <Loader2 aria-hidden="true" className="spin" size={14} /> : null} Refresh
         </button>
       </div>
-      {err ? <p className="recall-err">{err}</p> : null}
+      {err ? <p className="recall-err" aria-live="polite">{err}</p> : null}
       {rows !== null && rows.length === 0 ? (
         <p className="muted small">No mistakes logged yet. Wrong answers and overdue cards light this up.</p>
       ) : null}
