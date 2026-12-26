@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { GitBranch, Loader2, RotateCcw } from "lucide-react"
 import { api } from "./api"
-import { cardClass, rotateProject, type Node3 } from "./SarvamTopic3D"
+import { cardClass, rotateProject, type Node3, type Projected } from "./SarvamTopic3D"
 
 /** 3D topic tree (work queue Dec 26): the whole library as one spinnable map.
  * Subjects sit on the outer ring, each subject's chapters form its inner ring,
@@ -25,6 +25,18 @@ export const SPAN = SUBJECT_RING + CHAPTER_RING + DOC_RING
  * stage; scaling the projection keeps the outermost plates inside it instead
  * of clipping them at the edges. */
 export const TREE_SCALE = 0.75
+
+/** Pure embed projection: ring geometry scaled to the embed and recentered, so
+ * a short one-subject chain (a small library) sits mid-stage instead of hugging
+ * one edge. Same math the component renders, exported for tests. */
+export function embedProject(nodes: Node3[], yaw: number, pitch: number): Projected[] {
+  const scaled = nodes.length
+    ? rotateProject(nodes, yaw, pitch).map((p) => ({ ...p, sx: p.sx * TREE_SCALE, sy: p.sy * TREE_SCALE }))
+    : []
+  const sxMid = scaled.length ? (Math.min(...scaled.map((q) => q.sx)) + Math.max(...scaled.map((q) => q.sx))) / 2 : 0
+  const syMid = scaled.length ? (Math.min(...scaled.map((q) => q.sy)) + Math.max(...scaled.map((q) => q.sy))) / 2 : 0
+  return scaled.map((p) => ({ ...p, sx: p.sx - sxMid, sy: p.sy - syMid }))
+}
 
 /** Adapter between GET /api/library and the tree. Grouping is deterministic:
  * null subjects land under "Unsorted", null chapters under "General", both
@@ -180,9 +192,7 @@ export function TopicTree3D() {
   }, [])
 
   const nodes = trees && trees.length > 0 ? treeLayout(trees) : []
-  const proj = nodes.length
-    ? rotateProject(nodes, yaw, pitch).map((p) => ({ ...p, sx: p.sx * TREE_SCALE, sy: p.sy * TREE_SCALE }))
-    : []
+  const proj = embedProject(nodes, yaw, pitch)
 
   return (
     <div className={cardClass(onscreen)} ref={rootRef} tabIndex={0} onKeyDown={onKey}>

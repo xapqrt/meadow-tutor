@@ -63,10 +63,13 @@ describe('topic tree card', () => {
 
 vt("tree embed projection stays inside the clipped 240px stage", async () => {
   const { treeLayout } = await import("../src/TopicTree3D")
-  const { rotateProject } = await import("../src/SarvamTopic3D")
   const mod = await import("../src/TopicTree3D")
   const nodes = treeLayout([{ subject: "Physics", chapters: [{ chapter: "Oscillations", docs: [{ id: 1, name: "main.pdf", kind: "doc" }] }], total: 1 }])
-  const proj = rotateProject(nodes, 0.6, -0.3)
-  const maxAbs = Math.max(...proj.map((p) => Math.abs(p.sy) * mod.TREE_SCALE))
+  const proj = mod.embedProject(nodes, 0.6, -0.3)
+  const maxAbs = Math.max(...proj.map((p) => Math.abs(p.sy)))
   ve(maxAbs).toBeLessThanOrEqual(118)
+  const syMid = (Math.min(...proj.map((p) => p.sy)) + Math.max(...proj.map((p) => p.sy))) / 2
+  const sxMid = (Math.min(...proj.map((p) => p.sx)) + Math.max(...proj.map((p) => p.sx))) / 2
+  ve(Math.abs(syMid)).toBeLessThan(1)
+  ve(Math.abs(sxMid)).toBeLessThan(1)
 })
