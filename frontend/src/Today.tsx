@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { CardSkeleton } from './CardSkeleton'
 import { motion } from 'motion/react'
 import { ArrowRight, Clock, Flame, Gauge, Mail, Plus, Repeat, Route, Target, Timer, TriangleAlert, Trophy, X } from 'lucide-react'
 import { api, type Insights, type OvernightSession, type SessionPlan } from './api'
@@ -187,7 +188,7 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
           </button>
           <input ref={input} type="file" accept="application/pdf" multiple hidden onChange={(e) => upload(e.target.files)} />
           {sarvamCards.map((Card, i) => (
-            <Suspense key={i} fallback={null}>
+            <Suspense key={i} fallback={<CardSkeleton />}>
               <Card />
             </Suspense>
           ))}
