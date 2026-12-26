@@ -35,7 +35,46 @@ export function embedProject(nodes: Node3[], yaw: number, pitch: number): Projec
     : []
   const sxMid = scaled.length ? (Math.min(...scaled.map((q) => q.sx)) + Math.max(...scaled.map((q) => q.sx))) / 2 : 0
   const syMid = scaled.length ? (Math.min(...scaled.map((q) => q.sy)) + Math.max(...scaled.map((q) => q.sy))) / 2 : 0
-  return scaled.map((p) => ({ ...p, sx: p.sx - sxMid, sy: p.sy - syMid }))
+  return declutterEmbed(scaled.map((p) => ({ ...p, sx: p.sx - sxMid, sy: p.sy - syMid })))
+}
+
+/** Approximate screen-space plate box for the embed declutter pass: label width
+ * from the 11.5px mono face plus padding, capped at the CSS max-width, and a
+ * half-height covering the one-line hint. Pure, so tests can pin it. */
+export function plateBox(p: Projected): { x0: number; x1: number; halfH: number } {
+  const w = Math.min(180, p.node.label.length * 4.7 + 20)
+  return { x0: p.sx - w / 2, x1: p.sx + w / 2, halfH: p.node.sub ? 21 : 14 }
+}
+
+/** Largest single-plate nudge the embed declutter may apply, so a crowded
+ * library still stays inside the clipped 240px stage. */
+export const EMBED_PUSH_CAP = 48
+
+/** Screen-space declutter for the embed: plates whose boxes overlap
+ * horizontally get nudged apart vertically (swept bottom-up), so a chain's
+ * subject/chapter/doc plates stop stacking on one spot when the tree projects
+ * flat. Each plate moves at most EMBED_PUSH_CAP off its projected spot, so a
+ * very crowded library can keep small overlaps instead of spilling out of the
+ * clipped 240px stage. Recentred afterwards, so the cloud sits mid-stage. */
+export function declutterEmbed(proj: Projected[]): Projected[] {
+  if (proj.length < 2) return proj
+  const out = proj.map((p) => ({ ...p }))
+  const base = out.map((p) => p.sy)
+  const box = out.map(plateBox)
+  const order = out.map((_, i) => i).sort((a, b) => out[a].sy - out[b].sy)
+  const GAP = 6
+  for (let oi = 1; oi < order.length; oi++) {
+    const i = order[oi]
+    for (let oj = 0; oj < oi; oj++) {
+      const j = order[oj]
+      if (box[i].x1 <= box[j].x0 || box[j].x1 <= box[i].x0) continue
+      const need = out[j].sy + box[j].halfH + box[i].halfH + GAP
+      if (out[i].sy < need) out[i].sy = Math.min(need, base[i] + EMBED_PUSH_CAP)
+    }
+  }
+  const syMid = (Math.min(...out.map((q) => q.sy)) + Math.max(...out.map((q) => q.sy))) / 2
+  for (const p of out) p.sy -= syMid
+  return out
 }
 
 /** Adapter between GET /api/library and the tree. Grouping is deterministic:

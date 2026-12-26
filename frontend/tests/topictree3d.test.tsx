@@ -73,3 +73,25 @@ vt("tree embed projection stays inside the clipped 240px stage", async () => {
   ve(Math.abs(syMid)).toBeLessThan(1)
   ve(Math.abs(sxMid)).toBeLessThan(1)
 })
+
+vt("tree embed declutter separates overlapping chain plates", async () => {
+  const mod = await import("../src/TopicTree3D")
+  const mk = (label: string, sub: string, sx: number, sy: number, kind: "topic" | "formula" = "formula") => ({
+    sx, sy, depth: 0, node: { x: 0, y: 0, z: 0, label, sub, kind },
+  })
+  // two stacked plates, well under the push cap: full separation enforced
+  const pair = mod.declutterEmbed([mk("Thermodynamics", "2 docs", 0, 0), mk("Entropy", "pdf", 2, -2)])
+  const bp = pair.map((q) => mod.plateBox(q))
+  if (bp[0].x1 > bp[1].x0 && bp[1].x1 > bp[0].x0)
+    ve(Math.abs(pair[0].sy - pair[1].sy)).toBeGreaterThanOrEqual(bp[0].halfH + bp[1].halfH + 5.9)
+  const mid = (Math.min(...pair.map((q) => q.sy)) + Math.max(...pair.map((q) => q.sy))) / 2
+  ve(Math.abs(mid)).toBeLessThan(0.001)
+  // horizontally separated plates stay untouched apart from the recenter
+  const far = mod.declutterEmbed([mk("A", "", -130, 3), mk("B", "", 130, 3)])
+  ve(far[0].sx).toBeCloseTo(-130)
+  ve(far[1].sx).toBeCloseTo(130)
+  // crowded stack: the cap bounds every plate's total nudge
+  const crowd = [mk("Aa", "1 doc", 0, 0), mk("Bb", "2 docs", 0, 1), mk("Cc", "3 docs", 0, 2)]
+  const out = mod.declutterEmbed(crowd)
+  out.forEach((q, i) => ve(q.sy).toBeLessThanOrEqual(crowd[i].sy + mod.EMBED_PUSH_CAP + 0.001))
+})
