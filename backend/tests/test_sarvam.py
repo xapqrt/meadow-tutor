@@ -351,3 +351,28 @@ class LoadBalance(unittest.TestCase):
     def test_deterministic(self):
         a = sf.load_balance([{'topic': 'k', 'exam_days': 3, 'weakness': 50}], 40)
         self.assertEqual(a, sf.load_balance([{'topic': 'k', 'exam_days': 3, 'weakness': 50}], 40))
+
+
+class RunRate(unittest.TestCase):
+    def test_on_track_when_pace_meets_target(self):
+        out = sf.run_rate(10, 100, 700, 140)
+        self.assertEqual(out['verdict'], 'on track')
+        self.assertEqual(out['required_daily'], 4)
+
+    def test_behind_reports_shortfall(self):
+        out = sf.run_rate(10, 100, 70, 500)
+        self.assertEqual(out['verdict'], 'behind')
+        self.assertEqual(out['shortfall'], 300)
+
+    def test_target_met(self):
+        out = sf.run_rate(5, 500, 700, 500)
+        self.assertEqual(out['verdict'], 'on track')
+        self.assertEqual(out['required_daily'], 0)
+
+    def test_exam_day_reached_with_cards_unseen(self):
+        out = sf.run_rate(0, 100, 70, 500)
+        self.assertEqual(out['verdict'], 'behind')
+        self.assertEqual(out['shortfall'], 400)
+
+    def test_deterministic(self):
+        self.assertEqual(sf.run_rate(3, 10, 21, 40), sf.run_rate(3, 10, 21, 40))

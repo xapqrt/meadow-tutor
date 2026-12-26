@@ -574,3 +574,25 @@ def load_balance(topics, minutes=45):
         used += m
     alloc[0]['minutes'] += int(minutes) - used
     return {'allocations': alloc, 'total': int(minutes)}
+
+def run_rate(exam_days, cards_seen, cards_last_week, target_cards):
+    'Project whether the SRS pace reaches the target before the exam: required daily rate vs last week actuals, with the shortfall. Keyless and deterministic.'
+    exam_days = max(int(exam_days), 0)
+    cards_seen, cards_last_week, target_cards = int(cards_seen), int(cards_last_week), int(target_cards)
+    remaining = max(target_cards - cards_seen, 0)
+    required_daily = -(-remaining // exam_days) if exam_days > 0 else None
+    current_daily = cards_last_week / 7.0
+    if exam_days <= 0 and remaining > 0:
+        return {'required_daily': None, 'current_daily': round(current_daily, 1),
+                'verdict': 'behind', 'shortfall': remaining,
+                'note': 'exam day reached with cards still unseen'}
+    if remaining == 0:
+        return {'required_daily': 0, 'current_daily': round(current_daily, 1),
+                'verdict': 'on track', 'shortfall': 0, 'note': 'target already met'}
+    if required_daily <= current_daily:
+        verdict, shortfall = 'on track', 0
+    else:
+        verdict, shortfall = 'behind', int(round((required_daily - current_daily) * exam_days))
+    return {'required_daily': required_daily, 'current_daily': round(current_daily, 1),
+            'verdict': verdict, 'shortfall': shortfall,
+            'note': 'cards still unseen by exam day' if verdict == 'behind' else 'pace meets the target'}

@@ -321,3 +321,15 @@ class LoadBalanceBody(BaseModel):
 @router.post('/load-balance')
 def build_load_balance(body: LoadBalanceBody):
     return sf.load_balance(body.topics, body.minutes)
+
+
+class RunRateBody(BaseModel):
+    exam_days: int
+    cards_seen: int = 0
+    cards_last_week: int = 0
+    target_cards: int = 0
+
+
+@router.post('/run-rate')
+def build_run_rate(body: RunRateBody):
+    return sf.run_rate(body.exam_days, body.cards_seen, body.cards_last_week, body.target_cards)
