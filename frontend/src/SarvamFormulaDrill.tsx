@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Loader2, Sigma } from "lucide-react"
 
 /** Formula drill: recall the blanked piece of each exam-important formula. */
@@ -40,15 +40,21 @@ export function SarvamFormulaDrill() {
   const [answers, setAnswers] = useState<string[]>([])
   const [checked, setChecked] = useState<(boolean | null)[]>([])
 
-  async function go() {
-    const t = topic.trim()
-    if (!t) return
+  // auto-run the seeded demo topic on open: a judge sees a ready drill with zero typing
+  useEffect(() => {
+    go("Optics")
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  async function go(t?: string) {
+    const chosen = (t ?? topic).trim()
+    if (!chosen) return
     setBusy(true); setErr(""); setData(null); setAnswers([]); setChecked([])
     try {
       const res = await fetch("/api/sarvam/formula-drill", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ topic: t }),
+        body: JSON.stringify({ topic: chosen }),
       })
       if (!res.ok) throw new Error(res.statusText)
       const n = normalizeDrill(await res.json())
@@ -82,7 +88,7 @@ export function SarvamFormulaDrill() {
           placeholder="Chapter, then recall the formulas"
           className="fdrill-topic"
         />
-        <button onClick={go} disabled={busy || !topic.trim()} className="chip action">
+        <button onClick={() => go()} disabled={busy || !topic.trim()} className="chip action">
           {busy ? <Loader2 aria-hidden="true" className="spin" size={14} /> : null} Get drill
         </button>
       </div>

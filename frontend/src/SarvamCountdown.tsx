@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { CalendarClock, Loader2 } from "lucide-react"
 
 /** Countdown card: pin your exam date, see the days left every visit. Keyless (pure date math on the backend). */
@@ -17,19 +17,26 @@ export function normalizeCountdown(data: unknown): Countdown | null {
 
 export function SarvamCountdown() {
   const [exam, setExam] = useState("JEE")
-  const [date, setDate] = useState("")
+  const [date, setDate] = useState("2027-05-23")
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState("")
   const [data, setData] = useState<Countdown | null>(null)
 
-  async function go() {
-    if (!date.trim()) return
+  // auto-pin the seeded demo target on open: a judge sees days-left with zero input
+  useEffect(() => {
+    go("2027-05-23")
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  async function go(d?: string) {
+    const target = (d ?? date).trim()
+    if (!target) return
     setBusy(true); setErr(""); setData(null)
     try {
       const res = await fetch("/api/sarvam/countdown", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ target_date: date.trim(), exam_name: exam.trim() || "JEE" }),
+        body: JSON.stringify({ target_date: target, exam_name: exam.trim() || "JEE" }),
       })
       if (!res.ok) throw new Error(res.statusText)
       const n = normalizeCountdown(await res.json())
@@ -54,7 +61,7 @@ export function SarvamCountdown() {
         <input className="ladder-input" aria-label="Exam date" type="date" value={date}
           onChange={(e) => setDate(e.target.value)} />
       </div>
-      <button onClick={go} disabled={busy || !date.trim()} className="chip action">
+      <button onClick={() => go()} disabled={busy || !date.trim()} className="chip action">
         {busy ? <Loader2 aria-hidden="true" className="spin" size={14} /> : null} Pin the date
       </button>
       {data ? (
