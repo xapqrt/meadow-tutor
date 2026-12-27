@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
-import { Gauge, Loader2, RefreshCw } from "lucide-react"
+import { CalendarClock, Gauge, Loader2, RefreshCw } from "lucide-react"
+import { normalizeCountdown, type Countdown } from "./SarvamCountdown"
 
 /** Deck readiness card: how strong the deck is, straight from SRS interval
  *  state. Fledgling = interval 0 (new or just lapsed), settling = 1-6 days,
@@ -37,10 +38,19 @@ export function normalizeDeckReadiness(data: unknown): DeckReadiness | null {
   return { total, fledgling: fl, settling: se, solid: so, locked_in: li, readiness_pct: pct, level: d.level, avg_interval: avg }
 }
 
+/** The one-line exam chip the readiness card shows in its head: read-only
+ *  GET /api/sarvam/countdown readback, folded in from the standalone countdown
+ *  card. Nothing pinned, junk data, or a past date -> no chip. */
+export function examChipLabel(cd: Countdown | null): string | null {
+  if (!cd || !Number.isFinite(cd.days_left) || cd.days_left < 0) return null
+  return `${cd.exam} in ${cd.days_left} day${cd.days_left === 1 ? "" : "s"}`
+}
+
 export function SarvamReadiness() {
   const [s, setS] = useState<DeckReadiness | null>(null)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState("")
+  const [cd, setCd] = useState<Countdown | null>(null)
 
   async function refresh() {
     setBusy(true)
@@ -51,6 +61,12 @@ export function SarvamReadiness() {
       const n = normalizeDeckReadiness(await res.json())
       if (!n) throw new Error("readiness card unreadable")
       setS(n)
+      try {
+        const c = await fetch("/api/sarvam/countdown")
+        setCd(c.ok ? normalizeCountdown(await c.json()) : null)
+      } catch {
+        setCd(null)
+      }
     } catch (e) {
       setErr(e instanceof Error ? e.message : "readiness card failed")
     } finally {
@@ -69,11 +85,13 @@ export function SarvamReadiness() {
       ].filter(x => x.w > 0)
     : []
 
+  const chip = examChipLabel(cd)
   return (
     <div className="ready">
       <div className="cheat-head">
         <Gauge aria-hidden="true" size={16} />
         <span className="cheat-sec-title">Deck readiness</span>
+        {chip ? <span className="chip" aria-label="Exam countdown"><CalendarClock aria-hidden="true" size={12} /> {chip}</span> : null}
         <button onClick={refresh} disabled={busy} className="chip" aria-label="Refresh readiness card" style={{ marginLeft: "auto" }}>
           {busy ? <Loader2 aria-hidden="true" className="spin" size={12} /> : <RefreshCw aria-hidden="true" size={12} />} Refresh
         </button>

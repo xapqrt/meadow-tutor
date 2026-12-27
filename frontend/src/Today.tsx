@@ -49,7 +49,6 @@ const SarvamPanic = lazy(() => import("./SarvamPanic").then(m => ({ default: m.S
 const SarvamTeachBack = lazy(() => import("./SarvamTeachBack").then(m => ({ default: m.SarvamTeachBack })))
 const SarvamHeatmap = lazy(() => import("./SarvamHeatmap").then(m => ({ default: m.SarvamHeatmap })))
 const SarvamExam = lazy(() => import("./SarvamExam").then(m => ({ default: m.SarvamExam })))
-const SarvamCountdown = lazy(() => import("./SarvamCountdown").then(m => ({ default: m.SarvamCountdown })))
 const SarvamFocusTimer = lazy(() => import("./SarvamFocusTimer").then(m => ({ default: m.SarvamFocusTimer })))
 const SarvamSessionComposer = lazy(() => import("./SarvamSessionComposer").then(m => ({ default: m.SarvamSessionComposer })))
 const SarvamAudio = lazy(() => import("./SarvamAudio").then(m => ({ default: m.SarvamAudio })))
@@ -68,7 +67,7 @@ const TopicTree3D = lazy(() => import("./TopicTree3D").then(m => ({ default: m.T
 const SarvamDemoTour = lazy(() => import("./SarvamDemoTour").then(m => ({ default: m.SarvamDemoTour })))
 const SarvamLevelUp = lazy(() => import("./SarvamLevelUp").then(m => ({ default: m.SarvamLevelUp })))
 
-const sarvamCards = [SarvamDemoTour, SarvamPhotoQuiz, SarvamLadder, SarvamBrainDump, SarvamFormulaDrill, SarvamMythCheck, SarvamSpeedRound, SarvamFlashcards, SarvamFocusTimer, SarvamSessionComposer, SarvamReview, SarvamStartHere, SarvamDeckStats, SarvamReadiness, SarvamDeckExport, SarvamGradeMix, SarvamDeckImport, SarvamDeckBrowser, SarvamCardHistory, SarvamTopicMastery, SarvamReviewClock, SarvamWhatIf, SarvamStreak, SarvamLevelUp, SarvamDueForecast, SarvamTopicAccuracy, SarvamTrouble, SarvamRetention, SarvamDrill, SarvamVoiceAnswer, SarvamBossBattle, SarvamMastery, SarvamQuizMix, SarvamMistakeReplay, SarvamMistakeTypes, SarvamRunRate, SarvamPlan, SarvamLoadBalance, SarvamWeeklyDigest, SarvamSessionLog, SarvamPaceForecast, SarvamNextUp, SarvamCheatSheet, SarvamPanic, SarvamTeachBack, SarvamHeatmap, SarvamExam, SarvamCountdown, SarvamAudio, SarvamAudioFlashcards, SarvamEli5, SarvamProductMap, SarvamDoubt, SarvamMistakes, SarvamQuestionBank, SarvamGrade, SarvamTopic3D, SarvamVideoLesson, TopicTree3D]
+const sarvamCards = [SarvamDemoTour, SarvamPhotoQuiz, SarvamLadder, SarvamBrainDump, SarvamFormulaDrill, SarvamMythCheck, SarvamSpeedRound, SarvamFlashcards, SarvamFocusTimer, SarvamSessionComposer, SarvamReview, SarvamStartHere, SarvamDeckStats, SarvamReadiness, SarvamDeckExport, SarvamGradeMix, SarvamDeckImport, SarvamDeckBrowser, SarvamCardHistory, SarvamTopicMastery, SarvamReviewClock, SarvamWhatIf, SarvamStreak, SarvamLevelUp, SarvamDueForecast, SarvamTopicAccuracy, SarvamTrouble, SarvamRetention, SarvamDrill, SarvamVoiceAnswer, SarvamBossBattle, SarvamMastery, SarvamQuizMix, SarvamMistakeReplay, SarvamMistakeTypes, SarvamRunRate, SarvamPlan, SarvamLoadBalance, SarvamWeeklyDigest, SarvamSessionLog, SarvamPaceForecast, SarvamNextUp, SarvamCheatSheet, SarvamPanic, SarvamTeachBack, SarvamHeatmap, SarvamExam, SarvamAudio, SarvamAudioFlashcards, SarvamEli5, SarvamProductMap, SarvamDoubt, SarvamMistakes, SarvamQuestionBank, SarvamGrade, SarvamTopic3D, SarvamVideoLesson, TopicTree3D]
 import { todayShortcuts } from './todayShortcuts'
 import type { Goal } from './types'
 
