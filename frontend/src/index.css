@@ -2355,3 +2355,13 @@ body.sheetfull .pane.right { backdrop-filter: none !important; -webkit-backdrop-
 .pfc-target { display: flex; align-items: center; gap: 6px; font-size: 13px; }
 .pfc-input { width: 64px; height: 28px; border-radius: 6px; border: 1px solid var(--line-strong); background: var(--panel); color: var(--ink); padding: 0 8px; font-size: 13px; }
 .pfc-set { height: 28px; border-radius: 6px; border: 1px solid var(--line-strong); background: var(--panel); color: var(--ink); font-size: 13px; padding: 0 10px; cursor: pointer; }
+.vac-card .vac-q { margin: 6px 0 2px; font-size: 14px; }
+.vac-topic { margin: 0 0 8px; }
+.vac-mic { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--panel); color: var(--ink); font-size: 13px; cursor: pointer; }
+.vac-typed { display: flex; gap: 6px; margin-top: 8px; }
+.vac-input { flex: 1; height: 30px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--panel); color: var(--ink); padding: 0 10px; font-size: 13px; }
+.vac-result { margin-top: 8px; }
+.vac-badge { display: inline-block; color: #fff; border-radius: 6px; padding: 2px 8px; font-size: 12px; font-weight: 600; }
+.vac-bar { height: 6px; border-radius: 3px; background: rgba(127,127,127,0.15); margin: 6px 0; }
+.vac-bar span { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+.vac-next { margin-top: 4px; }

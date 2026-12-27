@@ -1,0 +1,152 @@
+import { useEffect, useRef, useState } from "react"
+import { ChevronRight, Loader2, Mic, RefreshCw } from "lucide-react"
+import { normalizeDrill, type DrillCard } from "./SarvamDrill"
+
+/** Voice answer: say the answer to a drill card, free in-browser speech
+ *  recognition grades it against the expected answer (deterministic scorer). */
+export type VoiceGrade = {
+  expected: string
+  said: string
+  score: number
+  verdict: "good" | "close" | "off"
+  similarity: number
+  missing: string[]
+  extra: string[]
+}
+
+export function normalizeVoiceGrade(data: unknown): VoiceGrade | null {
+  if (!data || typeof data !== "object") return null
+  const d = data as Record<string, unknown>
+  if (typeof d.expected !== "string" || typeof d.said !== "string") return null
+  if (typeof d.score !== "number" || !Number.isFinite(d.score) || d.score < 0 || d.score > 100) return null
+  if (d.verdict !== "good" && d.verdict !== "close" && d.verdict !== "off") return null
+  if (typeof d.similarity !== "number" || !Number.isFinite(d.similarity) || d.similarity < 0 || d.similarity > 1) return null
+  if (!Array.isArray(d.missing) || !d.missing.every((x) => typeof x === "string")) return null
+  if (!Array.isArray(d.extra) || !d.extra.every((x) => typeof x === "string")) return null
+  return {
+    expected: d.expected, said: d.said, score: Math.round(d.score), verdict: d.verdict,
+    similarity: d.similarity,
+    missing: d.missing as string[], extra: d.extra as string[],
+  }
+}
+
+type SRType = { start: () => void; stop: () => void; lang: string; interimResults: boolean; maxAlternatives: number
+  onresult: ((e: { results: { 0: { transcript: string } }[] }) => void) | null
+  onerror: (() => void) | null; onend: (() => void) | null }
+
+function getSR(): (new () => SRType) | null {
+  const w = window as unknown as Record<string, unknown>
+  return (w.webkitSpeechRecognition || w.SpeechRecognition) as (new () => SRType) | null
+}
+
+export function SarvamVoiceAnswer() {
+  const [cards, setCards] = useState<DrillCard[] | null>(null)
+  const [idx, setIdx] = useState(0)
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState("")
+  const [listening, setListening] = useState(false)
+  const [typed, setTyped] = useState("")
+  const [grade, setGrade] = useState<VoiceGrade | null>(null)
+  const recRef = useRef<SRType | null>(null)
+  const sr = getSR()
+
+  async function load() {
+    setBusy(true); setErr(""); setGrade(null); setIdx(0)
+    try {
+      const res = await fetch("/api/sarvam/drill")
+      if (!res.ok) throw new Error(res.statusText)
+      const d = normalizeDrill(await res.json())
+      if (!d || d.cards.length === 0) throw new Error("no drill cards")
+      setCards(d.cards)
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "voice drill failed")
+    } finally {
+      setBusy(false)
+    }
+  }
+  useEffect(() => { load() }, [])
+
+  const card = cards && cards.length > 0 ? cards[Math.min(idx, cards.length - 1)] : null
+
+  async function gradeSaid(said: string) {
+    if (!card || !said.trim()) return
+    setBusy(true); setErr(""); setGrade(null)
+    try {
+      const res = await fetch("/api/sarvam/voicegrade", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ expected: card.answer, said }),
+      })
+      if (!res.ok) throw new Error(res.statusText)
+      const g = normalizeVoiceGrade(await res.json())
+      if (!g) throw new Error("grade unreadable")
+      setGrade(g)
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "grading failed")
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  function listen() {
+    if (!sr || !card) return
+    setErr(""); setGrade(null); setListening(true)
+    const rec = new sr()
+    recRef.current = rec
+    rec.lang = "en-IN"
+    rec.interimResults = false
+    rec.maxAlternatives = 1
+    rec.onresult = (e) => {
+      const t = e.results[0][0].transcript
+      gradeSaid(t)
+    }
+    rec.onerror = () => setErr("microphone unavailable, type the answer instead")
+    rec.onend = () => setListening(false)
+    try { rec.start() } catch { setErr("could not start listening"); setListening(false) }
+  }
+
+  const verdictColor = grade ? (grade.verdict === "good" ? "#166534" : grade.verdict === "close" ? "#C2410C" : "#8b2f27") : ""
+
+  return (
+    <div className="sarl-card vac-card">
+      <div className="cheat-head">
+        <Mic aria-hidden="true" size={16} />
+        <span className="cheat-sec-title">Voice answer</span>
+        <button onClick={load} disabled={busy} className="chip" aria-label="Reload voice cards" style={{ marginLeft: "auto" }}>
+          {busy ? <Loader2 aria-hidden="true" className="spin" size={12} /> : <RefreshCw aria-hidden="true" size={12} />} Reload
+        </button>
+      </div>
+      {err ? <p className="recall-err" aria-live="polite">{err}</p> : null}
+      {!card ? (
+        <p className="muted small">{busy ? "Loading cards…" : "No drill cards yet."}</p>
+      ) : (
+        <>
+          <p className="vac-q"><b>{card.question}</b></p>
+          <p className="muted small vac-topic">{card.topic}</p>
+          {sr ? (
+            <button onClick={listening ? () => recRef.current?.stop() : listen} disabled={busy} className="vac-mic" aria-label={listening ? "Stop listening" : "Say your answer"}>
+              <Mic aria-hidden="true" size={14} /> {listening ? "Listening… stop" : "Say your answer"}
+            </button>
+          ) : null}
+          <div className="vac-typed">
+            <input className="vac-input" value={typed} onChange={(e) => setTyped(e.target.value)}
+              placeholder={sr ? "or type what you said" : "type your answer"} aria-label="Your answer" />
+            <button onClick={() => { gradeSaid(typed); setTyped("") }} disabled={busy || !typed.trim()} className="chip vac-go">Grade</button>
+          </div>
+          {grade ? (
+            <div className="vac-result">
+              <span className="vac-badge" style={{ background: verdictColor }}>{grade.verdict} · {grade.score}</span>
+              <div className="vac-bar" aria-hidden="true"><span style={{ width: `${grade.score}%` }} /></div>
+              {grade.missing.length > 0 && <p className="muted small">missing: {grade.missing.join(", ")}</p>}
+              {grade.extra.length > 0 && <p className="muted small">extra: {grade.extra.join(", ")}</p>}
+              <button onClick={() => { setGrade(null); setIdx((i) => i + 1) }} className="chip vac-next">
+                Next <ChevronRight aria-hidden="true" size={12} />
+              </button>
+            </div>
+          ) : null}
+          {card && cards && idx + 1 >= cards.length && grade ? <p className="muted small vac-done">that was the last card</p> : null}
+        </>
+      )}
+    </div>
+  )
+}

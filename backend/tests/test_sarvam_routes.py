@@ -720,3 +720,16 @@ def test_pace_forecast(client):
     assert body2["backlog_start"] >= 1
     assert body2["projections"][0]["done"] == 1
     assert len(body2["projections"]) == 3
+
+def test_voice_grade_route(client):
+    r = client.post("/api/sarvam/voicegrade",
+                    json={"expected": "force equals mass times acceleration",
+                          "said": "the force is equal to mass times acceleration"})
+    assert r.status_code == 200
+    d = r.json()
+    assert isinstance(d["score"], int) and 0 <= d["score"] <= 100
+    assert d["verdict"] in ("good", "close", "off")
+
+def test_voice_grade_route_rejects_empty(client):
+    r = client.post("/api/sarvam/voicegrade", json={"expected": "", "said": "x"})
+    assert r.status_code == 400

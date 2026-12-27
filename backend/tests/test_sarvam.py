@@ -490,3 +490,30 @@ class PaceForecast(unittest.TestCase):
         self.assertIsNone(out["catch_up_date"])
         self.assertEqual([p["backlog"] for p in out["projections"]], [0] * 5)
         self.assertEqual(sf.pace_forecast(srs, days=5, capacity=10), out)
+
+def test_voice_grade_perfect():
+    r = sf.voice_grade("force equals mass times acceleration", "force equals mass times acceleration")
+    assert r["score"] == 100 and r["verdict"] == "good" and r["missing"] == []
+
+def test_voice_grade_good():
+    r = sf.voice_grade("force equals mass times acceleration", "the force is equal to mass times acceleration")
+    assert r["score"] >= 75 and r["verdict"] == "good"
+
+def test_voice_grade_close():
+    r = sf.voice_grade("velocity is displacement over time", "velocity is displacement")
+    assert 45 <= r["score"] < 75 and r["verdict"] == "close"
+
+def test_voice_grade_off():
+    r = sf.voice_grade("mitochondria is the powerhouse of the cell", "chloroplast does photosynthesis")
+    assert r["score"] < 45 and r["verdict"] == "off"
+
+def test_voice_grade_missing_and_extra():
+    r = sf.voice_grade("force equals mass times acceleration", "force equals mass times energy")
+    assert "acceleration" in r["missing"] and "energy" in r["extra"]
+
+def test_voice_grade_rejects_empty():
+    import pytest
+    with pytest.raises(ValueError):
+        sf.voice_grade("", "hello")
+    with pytest.raises(ValueError):
+        sf.voice_grade("hello", "   ")

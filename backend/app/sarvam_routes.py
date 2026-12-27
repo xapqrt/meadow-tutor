@@ -525,3 +525,15 @@ def session_log_route(target: int = 50, days: int = 7, gap: int = 30):
 @router.get("/paceforecast")
 def pace_forecast_route(days: int = 30, capacity: int = 0):
     return sf.pace_forecast(_srs(), days=days, capacity=capacity)
+
+class VoiceGradeBody(BaseModel):
+    expected: str
+    said: str
+
+
+@router.post("/voicegrade")
+def voice_grade_route(body: VoiceGradeBody):
+    try:
+        return sf.voice_grade(body.expected, body.said)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))

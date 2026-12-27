@@ -1581,3 +1581,48 @@ def pace_forecast(srs, days=30, capacity=0, now=None):
             "backlog_start": backlog_start, "projections": projections,
             "end_backlog": projections[-1]["backlog"] if projections else 0,
             "catch_up_date": catch_up}
+
+# --- voice answer grading (Dec 27 2026) ---
+_VOICE_STOP = {"the", "a", "an", "is", "are", "of", "to", "in", "on", "for", "and",
+               "or", "with", "by", "as", "at", "it", "its", "that", "this", "s", "over",
+               "into", "be", "was", "were", "from", "which", "what", "how", "why"}
+
+
+def voice_grade(expected: str, said: str) -> dict:
+    """Grade a spoken answer against the expected answer, free and deterministic.
+
+    Score = 0.7 * content-token recall + 0.3 * difflib string similarity,
+    both after lowercasing and stripping punctuation. Verdict: good >= 75,
+    close >= 45, off below."""
+    import re as _re
+    from difflib import SequenceMatcher as _SM
+
+    if not isinstance(expected, str) or not isinstance(said, str):
+        raise ValueError("expected and said must be strings")
+    if not expected.strip() or not said.strip():
+        raise ValueError("expected and said must be non-empty")
+    expected = expected[:2000]
+    said = said[:2000]
+
+    def toks(s: str) -> list:
+        return _re.sub(r"[^a-z0-9\s]", " ", s.lower()).split()
+
+    e_all = toks(expected)
+    s_all = toks(said)
+    e_content = [t for t in e_all if t not in _VOICE_STOP]
+    s_content = [t for t in s_all if t not in _VOICE_STOP]
+    e_set = set(e_content)
+    s_set = set(s_content)
+    recall = len(e_set & s_set) / max(1, len(e_set))
+    seq = _SM(None, " ".join(e_all), " ".join(s_all)).ratio()
+    score = int(round(100 * (0.7 * recall + 0.3 * seq)))
+    if score >= 75:
+        verdict = "good"
+    elif score >= 45:
+        verdict = "close"
+    else:
+        verdict = "off"
+    missing = [t for t in e_content if t not in s_set][:8]
+    extra = [t for t in s_content if t not in e_set][:8]
+    return {"expected": expected, "said": said, "score": score, "verdict": verdict,
+            "similarity": round(seq, 3), "missing": missing, "extra": extra}
