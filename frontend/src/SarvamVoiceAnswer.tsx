@@ -48,6 +48,7 @@ export function SarvamVoiceAnswer() {
   const [typed, setTyped] = useState("")
   const [grade, setGrade] = useState<VoiceGrade | null>(null)
   const [cram, setCram] = useState(false)
+  const [forced, setForced] = useState(false)
   const recRef = useRef<SRType | null>(null)
   const sr = getSR()
 
@@ -114,13 +115,14 @@ export function SarvamVoiceAnswer() {
       <div className="cheat-head">
         <Mic aria-hidden="true" size={16} />
         <span className="cheat-sec-title">Voice answer</span>
+        <button onClick={() => setForced(!forced)} className="chip" aria-pressed={forced} aria-label="Toggle cram mode preview">{forced ? "Cram preview: on" : "Try cram mode"}</button>
         <button onClick={load} disabled={busy} className="chip" aria-label="Reload voice cards" style={{ marginLeft: "auto" }}>
           {busy ? <Loader2 aria-hidden="true" className="spin" size={12} /> : <RefreshCw aria-hidden="true" size={12} />} Reload
         </button>
       </div>
       {err ? <p className="recall-err" aria-live="polite">{err}</p> : null}
-      {cram && card ? (
-        <div className="cramstrip">Cram mode: overdue cards first (exam inside 7 days)</div>
+      {(cram || forced) && card ? (
+        <div className="cramstrip">{cram ? "Cram mode: overdue cards first (exam inside 7 days)" : "Cram mode preview: overdue cards first (exam inside 7 days)"}</div>
       ) : null}
       {!card ? (
         <p className="muted small">{busy ? "Loading cards…" : "No drill cards yet."}</p>
