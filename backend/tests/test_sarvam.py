@@ -517,3 +517,26 @@ def test_voice_grade_rejects_empty():
         sf.voice_grade("", "hello")
     with pytest.raises(ValueError):
         sf.voice_grade("hello", "   ")
+
+def test_provider_flips_live_when_key_set(monkeypatch):
+    import pytest
+    monkeypatch.setenv("SARVAM_API_KEY", "test-key-not-real")
+    assert sarvam.get_provider().name == "live"
+    assert sarvam.get_provider(require_live=True).name == "live"
+
+def test_provider_require_live_without_key(monkeypatch):
+    import pytest
+    monkeypatch.delenv("SARVAM_API_KEY", raising=False)
+    # the live provider refuses to construct without the key: the failure is
+    # loud and immediate, not a half-wired call that would hit the network
+    with pytest.raises(sarvam.MissingKeyError):
+        sarvam.get_provider(require_live=True)
+
+def test_all_five_products_have_both_provider_paths():
+    # Saaras STT, sarvam-105b chat, Bulbul TTS, Document AI/Vision, Mayura translate:
+    # every product must exist on BOTH the keyless mock and the live provider.
+    methods = ["chat", "transcribe", "speak", "parse_document", "translate"]
+    for m in methods:
+        assert hasattr(sarvam.MockSarvam, m), "mock missing %s" % m
+        assert hasattr(sarvam.LiveSarvam, m), "live missing %s" % m
+
