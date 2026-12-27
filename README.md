@@ -9,7 +9,7 @@ Every Sarvam AI feature runs keyless today on a built-in mock provider, and flip
 
 ## Sarvam edition (Dec 25, 2026)
 
-A second brain for the tutor: the five Sarvam AI products, behind the same features. Shipped state (Dec 26): 29 routes under `/api/sarvam` and 25 feature cards mounted on the study desk, all keyless on the mock provider.
+A second brain for the tutor: the five Sarvam AI products, behind the same features. Shipped state (Dec 27): 44 routes under `/api/sarvam` and 41 feature cards mounted on the study desk, all keyless on the mock provider.
 `backend/app/sarvam.py` is the provider layer (Saaras STT hears you, sarvam-105b thinks,
 Bulbul TTS speaks, Document AI/Vision reads photos of notes, Mayura translate bridges
 Hinglish). `backend/app/sarvam_features.py` builds every feature on those five verbs:
