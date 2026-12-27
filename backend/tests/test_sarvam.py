@@ -591,3 +591,30 @@ class Interleave(unittest.TestCase):
     def test_deterministic(self):
         self.assertEqual(sf.interleave([{'topic': 'x', 'weight': 2}], 5),
                          sf.interleave([{'topic': 'x', 'weight': 2}], 5))
+def test_readiness_forecast_flags_backlog_topic():
+    srs = sf.SRS(_store())
+    k = srs.add("Thermodynamics", "What is entropy?", "a measure of disorder")
+    srs.schedule(k, "good")  # due tomorrow: reviewed recently, nothing overdue
+    srs.add("Optics", "focal length of a concave mirror?", "negative")
+    out = sf.readiness_forecast(srs, exam_days=30)
+    assert out["topics"]["Thermodynamics"]["risk"] == "low"
+    assert out["topics"]["Optics"]["risk"] == "high"
+    assert out["topics"]["Optics"]["readiness_pct"] == 0
+    assert out["at_risk"] == ["Optics"] and out["ready_topics"] == ["Thermodynamics"]
+    assert out["overall_readiness_pct"] == 50
+
+def test_readiness_forecast_flags_reviews_landing_after_exam():
+    srs = sf.SRS(_store())
+    k = srs.add("Kinematics", "v = ?", "u + at")
+    for _ in range(4):
+        srs.schedule(k, "good")  # interval grows 1 -> 6 -> 15 -> 39 days
+    out = sf.readiness_forecast(srs, exam_days=30)
+    t = out["topics"]["Kinematics"]
+    assert t["reviews_after_exam"] == 1 and t["readiness_pct"] == 100
+    # the scheduler thinks this card is safe; the calendar disagrees
+    assert t["risk"] == "high" and out["at_risk"] == ["Kinematics"]
+
+def test_readiness_forecast_empty_deck():
+    out = sf.readiness_forecast(sf.SRS(_store()), exam_days=30)
+    assert out["overall_readiness_pct"] is None
+    assert out["topics"] == {} and out["at_risk"] == [] and out["ready_topics"] == []

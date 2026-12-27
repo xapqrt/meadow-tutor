@@ -562,3 +562,8 @@ class InterleaveBody(BaseModel):
 @router.post('/interleave')
 def build_interleave(body: InterleaveBody):
     return sf.interleave(body.items, body.count)
+@router.get("/readiness-forecast")
+def readiness_forecast_route(exam_days: int = 30):
+    if exam_days < 1:
+        raise HTTPException(status_code=400, detail="exam_days must be >= 1")
+    return sf.readiness_forecast(_srs(), exam_days=exam_days)

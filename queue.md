@@ -1,1 +1,10 @@
 - [READY] [cpu] MT mobile cosmetic: chapters-drawer floating toggle overlaps the "Your chapters" heading at bottom scroll on <=640px (give the list extra bottom padding or lift the FAB)
+- [READY] [cpu] MT exam readiness forecast: per-topic will-you-be-ready-by-exam-day from SRS intervals vs exam date, at-risk flags, route + tests
+- [READY] [cpu] MT cram mode: when exam < 7 days, session_compose front-loads weakest topics + overdue, route + tests
+- [READY] [cpu] MT streak mercy: one missed day does not zero the streak (freeze earned per 7-day streak), tests
+- [READY] [cpu] MT demo: judge-first-visit copy on the desk screen (what to click first) - only in a clean-tree window
+- [READY] [cpu] MT docs: docs/FEATURES.md judge one-pager mapping every demo card to what it proves
+- [READY] [cpu] MT backend: confusion-pairs detector from mistake-diary note clusters, route + tests
+- [READY] [cpu] MT frontend: exam-countdown card gains a readiness chip when the forecast route lands
+- [READY] [cpu] MT demo: refresh demo.gif + docs/demo.mp4 after the next UI ship - needs a dist-rebuild window
+- [READY] [cpu] MT README: per-feature screenshot section once the demo refresh lands
