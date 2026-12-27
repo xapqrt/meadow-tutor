@@ -411,3 +411,8 @@ def next_up_route(limit: int = 5):
 @router.get("/revision-plan")
 def revision_plan_route(minutes: int = 45):
     return sf.revision_plan(_srs(), _diary(), _exam_store(), minutes)
+
+
+@router.get("/quiz-mix")
+def quiz_mix_route(n: int = 10):
+    return sf.quiz_mix(_srs(), _diary(), n)

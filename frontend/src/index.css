@@ -2187,3 +2187,12 @@ body.sheetfull .pane.right { backdrop-filter: none !important; -webkit-backdrop-
 .lbc-sum { color: var(--ink-soft, #57534E); font-size: 12px; margin: 8px 0 0; }
 .lbc-empty { color: var(--ink-soft, #57534E); font-size: 13px; margin: 8px 0 0; }
 .lbc-err { color: #B91C1C; font-size: 13px; margin: 8px 0 0; }
+
+/* quiz mix card (Dec 27) */
+.qmix-list { list-style: decimal; margin: 8px 0 0 18px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.qmix-row { display: flex; align-items: baseline; gap: 8px; font-size: 13px; }
+.qmix-q { font-weight: 600; flex: 1; }
+.qmix-topic { color: var(--ink-soft, #57534E); font-size: 12px; flex-shrink: 0; }
+.qmix-sum { color: var(--ink-soft, #57534E); font-size: 12px; margin: 8px 0 0; }
+.qmix-empty { color: var(--ink-soft, #57534E); font-size: 13px; margin: 8px 0 0; }
+.qmix-err { color: #B91C1C; font-size: 13px; margin: 8px 0 0; }

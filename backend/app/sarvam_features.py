@@ -635,6 +635,40 @@ def revision_plan(srs, diary, exam_store=None, minutes=None):
     plan = load_balance(topics, minutes)
     return {"allocations": plan["allocations"], "total": plan["total"], "exam_days": exam_days}
 
+# --- daily quiz mix (Dec 27): one tap, questions weighted by weakness ------------
+
+def quiz_mix(srs, diary, n=10, provider=None):
+    """One tap: n questions from the existing question bank, topics weighted
+    by weakness (heatmap risk + lapse rate from review history), remainder to
+    the weakest topic. Keyless mock provider, deterministic."""
+    n = max(1, min(int(n), 25))
+    heatmap = build_heatmap(diary, srs)
+    acc = {r["topic"]: 1.0 - r["accuracy"] / 100.0 for r in topic_accuracy(srs)["topics"]}
+    weakness = {}
+    for t in set(heatmap) | set(acc):
+        weakness[t] = round(heatmap.get(t, 0.0) + 3.0 * acc.get(t, 0.0), 2)
+    rows = sorted(({"topic": t, "weakness": w} for t, w in weakness.items() if w > 0),
+                  key=lambda r: -r["weakness"])
+    total_w = sum(r["weakness"] for r in rows)
+    if total_w <= 0 or not rows:
+        return {"questions": [], "by_topic": {}, "total": 0}
+    counts, used = {}, 0
+    for r in rows:
+        k = int(n * r["weakness"] / total_w)
+        counts[r["topic"]] = k
+        used += k
+    counts[rows[0]["topic"]] += n - used
+    questions = []
+    for topic, k in counts.items():
+        if k <= 0:
+            continue
+        for q in generate_question_bank(topic, k, provider=provider):
+            if isinstance(q, dict) and q.get("question"):
+                q["topic"] = topic
+                questions.append(q)
+    questions = questions[:n]
+    return {"questions": questions, "by_topic": counts, "total": len(questions)}
+
 # --- deck stats (Dec 27): SRS health at a glance, fully keyless ----------------------
 
 def srs_stats(srs, now=None):

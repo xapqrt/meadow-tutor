@@ -349,3 +349,17 @@ def test_revision_plan(client):
     j2 = client.get("/api/sarvam/revision-plan", params={"minutes": 20}).json()
     assert j2["total"] == 20 and sum(x["minutes"] for x in j2["allocations"]) == 20
     assert all(x["exam_days"] >= 1 for x in j2["allocations"])
+
+
+def test_quiz_mix(client):
+    srs = sarvam_routes._srs()
+    srs.add("QM Zone A", "mix q1?", "a1")
+    srs.add("QM Zone A", "mix q2?", "a2")
+    srs.add("QM Zone B", "mix q3?", "a3")
+    j = client.get("/api/sarvam/quiz-mix").json()
+    assert j["total"] == len(j["questions"]) and len(j["questions"]) > 0
+    assert sum(j["by_topic"].values()) >= j["total"]          # allocation covers the mix
+    assert all(q.get("topic") for q in j["questions"])
+    j2 = client.get("/api/sarvam/quiz-mix", params={"n": 5}).json()
+    assert len(j2["questions"]) <= 5
+    assert client.get("/api/sarvam/quiz-mix", params={"n": 0}).json()["total"] >= 1  # clamped to 1
