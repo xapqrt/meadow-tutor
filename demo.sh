@@ -1,7 +1,8 @@
 #!/bin/sh
 # Meadow Tutor, one command, zero setup: mock data, no signup, no API key.
 #   git clone https://github.com/xapqrt/meadow-tutor.git && cd meadow-tutor && ./demo.sh
-# then open http://127.0.0.1:8000 (override the port with TUTOR_PORT)
+# then open http://127.0.0.1:8000 (override the port with TUTOR_PORT; if the
+# default port is already taken by another app, it picks the next free one)
 set -e
 cd "$(dirname "$0")"
 
@@ -23,6 +24,29 @@ for f in backend/demo/seed/*.json; do
 done
 
 PORT="${TUTOR_PORT:-8000}"
+# fall back to the next free port when the default is taken, so the demo
+# still boots on a machine that already runs something on :8000
+FREE_PORT=$(python3 - "$PORT" << "PYEOF"
+import socket, sys
+port = int(sys.argv[1])
+for _ in range(20):
+    s = socket.socket()
+    try:
+        s.bind(("127.0.0.1", port))
+        s.close()
+        print(port)
+        break
+    except OSError:
+        s.close()
+        port += 1
+PYEOF
+)
+if [ -n "$FREE_PORT" ]; then
+  if [ "$FREE_PORT" != "$PORT" ]; then
+    echo "note: port $PORT is busy, using $FREE_PORT instead"
+  fi
+  PORT="$FREE_PORT"
+fi
 echo "starting Meadow Tutor demo (mock data included): http://127.0.0.1:$PORT"
 cd backend
 exec .venv-demo/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port "$PORT"
