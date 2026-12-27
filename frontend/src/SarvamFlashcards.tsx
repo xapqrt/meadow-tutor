@@ -68,7 +68,7 @@ export function SarvamFlashcards() {
           {busy ? <Loader2 aria-hidden="true" className="spin" size={14} /> : null} {deck ? "Build again" : "Build deck"}
         </button>
       </div>
-      {err ? <p className="recall-err">{err}</p> : null}
+      {err ? <p className="recall-err" aria-live="polite">{err}</p> : null}
       {deck ? (
         <div className="fdeck-cards">
           <div className="myth-verdict">Deck ready: {deck.cards.length} cards on {deck.topic}{due !== null ? ` · ${due} due for review` : ""}</div>

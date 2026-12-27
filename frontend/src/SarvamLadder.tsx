@@ -65,7 +65,7 @@ export function SarvamLadder() {
           {busy ? <Loader2 aria-hidden="true" size={13} className="spin" /> : <ChevronsUp aria-hidden="true" size={13} />} {busy ? "Climbing…" : "Ladder"}
         </button>
       </div>
-      {err && <p className="photoquiz-err">{err}</p>}
+      {err && <p className="photoquiz-err" aria-live="polite">{err}</p>}
       {data && (
         <div className="ladder-steps">
           {levels.map(([label, text]) =>

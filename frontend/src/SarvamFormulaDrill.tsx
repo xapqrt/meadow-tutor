@@ -86,7 +86,7 @@ export function SarvamFormulaDrill() {
           {busy ? <Loader2 aria-hidden="true" className="spin" size={14} /> : null} Get drill
         </button>
       </div>
-      {err ? <p className="recall-err">{err}</p> : null}
+      {err ? <p className="recall-err" aria-live="polite">{err}</p> : null}
       {data ? (
         <div className="fdrill-result">
           {data.items.map((it, i) => (

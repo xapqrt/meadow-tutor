@@ -143,7 +143,7 @@ export function SarvamSpeedRound() {
           </button>
         </div>
       ) : null}
-      {err ? <p className="recall-err">{err}</p> : null}
+      {err ? <p className="recall-err" aria-live="polite">{err}</p> : null}
       {phase.kind === "running" && q ? (
         <div className="sround-live">
           <div className="sround-bar">

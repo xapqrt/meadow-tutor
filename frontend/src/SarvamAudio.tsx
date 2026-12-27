@@ -70,7 +70,7 @@ export function SarvamAudio() {
           <button onClick={go} disabled={busy} className="chip action">Refresh</button>
         </div>
       )}
-      {err ? <p className="recall-err">{err}</p> : null}
+      {err ? <p className="recall-err" aria-live="polite">{err}</p> : null}
     </div>
   )
 }

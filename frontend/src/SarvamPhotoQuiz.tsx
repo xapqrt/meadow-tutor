@@ -66,7 +66,7 @@ export function SarvamPhotoQuiz() {
       <button className="chip action" onClick={() => input.current?.click()} disabled={busy}>
         {busy ? <Loader2 aria-hidden="true" size={13} className="spin" /> : <Camera aria-hidden="true" size={13} />} {busy ? "Reading…" : "Photo quiz"}
       </button>
-      {err && <p className="photoquiz-err">{err}</p>}
+      {err && <p className="photoquiz-err" aria-live="polite">{err}</p>}
       {data && (
         <div>
           {data.mcqs.length > 0 && <Quiz title="Photo quiz" questions={data.mcqs} onClose={() => setData(null)} />}

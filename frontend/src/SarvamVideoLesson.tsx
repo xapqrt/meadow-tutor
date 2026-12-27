@@ -63,7 +63,7 @@ export function SarvamVideoLesson() {
           <button onClick={go} disabled={busy} className="chip action">
             {busy ? <Loader2 aria-hidden="true" className="spin" size={14} /> : null} Plan lesson
           </button>
-          {err ? <p className="vlesson-err">{err}</p> : null}
+          {err ? <p className="vlesson-err" aria-live="polite">{err}</p> : null}
         </div>
       ) : (
         <div className="vlesson-body">

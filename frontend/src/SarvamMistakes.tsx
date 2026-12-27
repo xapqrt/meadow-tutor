@@ -72,7 +72,7 @@ export function SarvamMistakes() {
           {busy ? <Loader2 aria-hidden="true" className="spin" size={14} /> : null} Refresh
         </button>
       </div>
-      {err ? <p className="recall-err">{err}</p> : null}
+      {err ? <p className="recall-err" aria-live="polite">{err}</p> : null}
       {analysis && analysis.total === 0 ? (
         <p className="muted small">No mistakes logged yet. Log one below and it counts here.</p>
       ) : null}

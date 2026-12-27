@@ -60,7 +60,7 @@ export function SarvamEli5() {
         </button>
       </div>
       {ans ? <p className="eli5-text">{ans.text}</p> : null}
-      {err ? <p className="recall-err">{err}</p> : null}
+      {err ? <p className="recall-err" aria-live="polite">{err}</p> : null}
     </div>
   )
 }

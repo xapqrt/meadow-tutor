@@ -91,7 +91,7 @@ export function SarvamReview() {
           </button>
         ) : null}
       </div>
-      {err ? <p className="recall-err">{err}</p> : null}
+      {err ? <p className="recall-err" aria-live="polite">{err}</p> : null}
       {started && due && cards[i] ? (
         flipped ? (
           <div className="freview-card">

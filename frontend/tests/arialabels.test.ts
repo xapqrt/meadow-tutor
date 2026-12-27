@@ -39,3 +39,20 @@ describe('accessible names on Sarvam form controls', () => {
     expect(missing, `unlabeled controls: ${missing.join('; ')}`).toEqual([])
   })
 })
+
+
+// Source guard (1047bc6 pattern): every Sarvam card that drives an async
+// busy state must carry an aria-live status line, so a late-appearing busy
+// or error state is announced instead of appearing silently.
+describe("aria-live status on async busy cards", () => {
+  it("every Sarvam card with setBusy + an async call carries aria-live", () => {
+    const missing: string[] = []
+    for (const f of files) {
+      const src = readFileSync(join("src", f), "utf8")
+      if (!/setBusy\(/.test(src)) continue
+      if (!/(await\s|fetch\()/.test(src)) continue
+      if (!/aria-live/.test(src)) missing.push(f)
+    }
+    expect(missing, `no aria-live status line: ${missing.join("; ")}`).toEqual([])
+  })
+})

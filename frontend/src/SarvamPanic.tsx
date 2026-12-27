@@ -79,7 +79,7 @@ export function SarvamPanic() {
           {busy ? <Loader2 aria-hidden="true" className="spin" size={14} /> : null} Night before
         </button>
       </div>
-      {err ? <p className="recall-err">{err}</p> : null}
+      {err ? <p className="recall-err" aria-live="polite">{err}</p> : null}
       {plan ? (
         <div className="cheat-body">
           <div className="myth-verdict">{plan.minutes}-minute panic plan</div>

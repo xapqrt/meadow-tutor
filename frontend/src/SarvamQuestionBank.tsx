@@ -86,7 +86,7 @@ export function SarvamQuestionBank() {
           {busy ? <Loader2 aria-hidden="true" className="spin" size={14} /> : null} {bank ? "Reload" : "Load questions"}
         </button>
       </div>
-      {err ? <p className="recall-err">{err}</p> : null}
+      {err ? <p className="recall-err" aria-live="polite">{err}</p> : null}
       {bank
         ? bank.questions.map((q) => (
             <button key={q.id} className="qbank-q" onClick={() => toggle(q.id)}>

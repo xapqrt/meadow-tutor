@@ -85,7 +85,7 @@ export function SarvamGrade() {
           {busy ? <Loader2 aria-hidden="true" className="spin" size={14} /> : null} Mark it
         </button>
       </div>
-      {err ? <p className="recall-err">{err}</p> : null}
+      {err ? <p className="recall-err" aria-live="polite">{err}</p> : null}
       {grade ? (
         <div className="sgrade-out">
           <p className="sgrade-score">

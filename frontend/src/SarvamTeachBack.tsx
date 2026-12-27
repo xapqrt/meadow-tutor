@@ -82,7 +82,7 @@ export function SarvamTeachBack() {
           {busy ? <Loader2 aria-hidden="true" className="spin" size={14} /> : null} Check teach-back
         </button>
       </div>
-      {err ? <p className="recall-err">{err}</p> : null}
+      {err ? <p className="recall-err" aria-live="polite">{err}</p> : null}
       {res ? (
         <div className="cheat-body">
           <div className="myth-verdict">

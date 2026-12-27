@@ -155,7 +155,7 @@ export function SarvamExam() {
           <button onClick={submit} className="chip action">Submit</button>
         </div>
       )}
-      {err ? <p className="recall-err">{err}</p> : null}
+      {err ? <p className="recall-err" aria-live="polite">{err}</p> : null}
     </div>
   )
 }

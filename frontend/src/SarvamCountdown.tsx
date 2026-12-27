@@ -64,7 +64,7 @@ export function SarvamCountdown() {
           <p className="scd-days">Done! {data.exam} was {Math.abs(data.days_left)} day{Math.abs(data.days_left) === 1 ? "" : "s"} ago</p>
         )
       ) : null}
-      {err ? <p className="recall-err">{err}</p> : null}
+      {err ? <p className="recall-err" aria-live="polite">{err}</p> : null}
     </div>
   )
 }

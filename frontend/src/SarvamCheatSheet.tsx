@@ -87,7 +87,7 @@ export function SarvamCheatSheet() {
         placeholder="Optional: paste your notes and the sheet builds from them"
         className="cheat-notes"
       />
-      {err ? <p className="recall-err">{err}</p> : null}
+      {err ? <p className="recall-err" aria-live="polite">{err}</p> : null}
       {sheet ? (
         <div className="cheat-body">
           <div className="myth-verdict">Cheat sheet: {sheet.topic}</div>

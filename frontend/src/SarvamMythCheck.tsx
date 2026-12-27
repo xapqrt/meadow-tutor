@@ -91,7 +91,7 @@ export function SarvamMythCheck() {
           {busy ? <Loader2 aria-hidden="true" className="spin" size={14} /> : null} Check it
         </button>
       </div>
-      {err ? <p className="recall-err">{err}</p> : null}
+      {err ? <p className="recall-err" aria-live="polite">{err}</p> : null}
       {data ? (
         <div className="myth-result">
           <div className={`myth-verdict myth-${data.verdict}`}>{LABEL[data.verdict]}</div>

@@ -54,7 +54,7 @@ export function SarvamDoubt() {
       <button onClick={ask} disabled={busy || !q.trim()} className="chip action">
         {busy ? <Loader2 aria-hidden="true" className="spin" size={14} /> : null} Solve it
       </button>
-      {err ? <p className="recall-err">{err}</p> : null}
+      {err ? <p className="recall-err" aria-live="polite">{err}</p> : null}
       {doubt ? (
         <div className="doubt-out">
           <ol className="doubt-steps">

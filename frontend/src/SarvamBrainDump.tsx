@@ -75,7 +75,7 @@ export function SarvamBrainDump() {
       <button onClick={go} disabled={busy || !topic.trim() || !dump.trim()} className="chip action">
         {busy ? <Loader2 aria-hidden="true" className="spin" size={14} /> : null} Check recall
       </button>
-      {err ? <p className="recall-err">{err}</p> : null}
+      {err ? <p className="recall-err" aria-live="polite">{err}</p> : null}
       {data ? (
         <div className="braindump-result">
           <div className="recall-score">

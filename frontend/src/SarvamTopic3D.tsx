@@ -205,7 +205,7 @@ export function SarvamTopic3D() {
           ))}
         </div>
       )}
-      {err && <p className="muted small">{err}</p>}
+      {err && <p className="muted small" aria-live="polite">{err}</p>}
       {drill && (
         <>
         <div
