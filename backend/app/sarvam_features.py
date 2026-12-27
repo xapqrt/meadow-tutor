@@ -1502,3 +1502,82 @@ def session_log(srs, now=None, target=50, days=7, gap_minutes=30):
         "days": [{"date": d.isoformat(), "reviews": buckets[d]} for d in sorted(buckets)],
         "reviews_window": sum(buckets.values()),
     }
+
+# --- backlog pace simulator (Dec 27 18:20 fire): day-by-day SRS backlog
+# projection at a fixed daily capacity, fully keyless ---------------------
+
+def pace_forecast(srs, days=30, capacity=0, now=None):
+    """Projects the review backlog for the next N IST days: each day the
+    oldest-due cards come first, up to the daily capacity, and completed
+    cards resurface later exactly as schedule(key, "good") would. Pure
+    store math, deterministic, no LLM, no keys."""
+    from datetime import timedelta
+    days = max(1, min(int(days), 90))
+    cap = max(1, min(int(capacity), 500)) if int(capacity) > 0 else None
+    now = now or _now()
+    ist = timezone(timedelta(hours=5, minutes=30))
+    try:
+        utc_now = datetime.fromisoformat(now)
+    except ValueError:
+        utc_now = datetime.now(timezone.utc)
+    if utc_now.tzinfo is None:
+        utc_now = utc_now.replace(tzinfo=timezone.utc)
+    today = utc_now.astimezone(ist).date()
+
+    if cap is None:
+        hist = 0
+        cutoff = utc_now - timedelta(days=14)
+        for c in srs.all_cards().values():
+            for h in c.get("history", []):
+                if isinstance(h, dict) and h.get("at"):
+                    try:
+                        if datetime.fromisoformat(h["at"]) >= cutoff:
+                            hist += 1
+                    except ValueError:
+                        pass
+        cap = max(10, min(300, round(hist / 14.0)))
+        cap_default = True
+    else:
+        cap_default = False
+
+    cards = []
+    for c in srs.all_cards().values():
+        try:
+            due = datetime.fromisoformat(str(c.get("due", "")))
+        except ValueError:
+            continue
+        if due.tzinfo is None:
+            due = due.replace(tzinfo=timezone.utc)
+        cards.append({"due": due, "interval": max(0, int(c.get("interval_days", 0))),
+                      "reps": int(c.get("reps", 0)),
+                      "ease": max(1.3, float(c.get("ease", 2.5)))})
+    backlog_start = sum(1 for c in cards if c["due"] <= utc_now)
+
+    projections = []
+    catch_up = None
+    for i in range(days):
+        day = today + timedelta(days=i)
+        day_end_utc = datetime(day.year, day.month, day.day, 23, 59, 59,
+                               tzinfo=ist).astimezone(timezone.utc)
+        due_today = sorted((c for c in cards if c["due"] <= day_end_utc),
+                           key=lambda c: c["due"])
+        done = min(len(due_today), cap)
+        for c in due_today[:done]:
+            c["reps"] += 1
+            if c["reps"] == 1:
+                c["interval"] = 1
+            elif c["reps"] == 2:
+                c["interval"] = 6
+            else:
+                c["interval"] = max(1, round(c["interval"] * c["ease"]))
+            c["due"] = day_end_utc + timedelta(days=c["interval"])
+        end_backlog = sum(1 for c in cards if c["due"] <= day_end_utc)
+        projections.append({"date": day.isoformat(), "due": len(due_today),
+                            "done": done, "backlog": end_backlog})
+        if backlog_start > 0 and catch_up is None and end_backlog == 0:
+            catch_up = day.isoformat()
+
+    return {"days": days, "capacity": cap, "capacity_default": cap_default,
+            "backlog_start": backlog_start, "projections": projections,
+            "end_backlog": projections[-1]["backlog"] if projections else 0,
+            "catch_up_date": catch_up}

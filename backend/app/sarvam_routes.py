@@ -521,3 +521,7 @@ def what_if_route(key: str = ""):
 @router.get("/sessionlog")
 def session_log_route(target: int = 50, days: int = 7, gap: int = 30):
     return sf.session_log(_srs(), target=target, days=days, gap_minutes=gap)
+
+@router.get("/paceforecast")
+def pace_forecast_route(days: int = 30, capacity: int = 0):
+    return sf.pace_forecast(_srs(), days=days, capacity=capacity)

@@ -2344,3 +2344,14 @@ body.sheetfull .pane.right { backdrop-filter: none !important; -webkit-backdrop-
 .slog-day span { display: block; width: 100%; background: var(--accent); border-radius: 3px; }
 .slog-target { display: flex; align-items: center; gap: 6px; font-size: 13px; }
 .slog-input { width: 64px; height: 28px; border-radius: 6px; border: 1px solid var(--line-strong); background: var(--panel); color: var(--ink); padding: 0 8px; font-size: 13px; }
+
+.pfc-body { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.pfc-line { margin: 0; font-size: 13px; }
+.pfc-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.pfc-cap { font-size: 12px; opacity: 0.8; }
+.pfc-bars { display: flex; gap: 3px; align-items: flex-end; height: 48px; }
+.pfc-day { flex: 1; display: flex; align-items: flex-end; height: 100%; background: rgba(127, 127, 127, 0.12); border-radius: 3px; }
+.pfc-day span { display: block; width: 100%; background: var(--accent); border-radius: 3px; }
+.pfc-target { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.pfc-input { width: 64px; height: 28px; border-radius: 6px; border: 1px solid var(--line-strong); background: var(--panel); color: var(--ink); padding: 0 8px; font-size: 13px; }
+.pfc-set { height: 28px; border-radius: 6px; border: 1px solid var(--line-strong); background: var(--panel); color: var(--ink); font-size: 13px; padding: 0 10px; cursor: pointer; }

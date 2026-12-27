@@ -440,3 +440,53 @@ class SessionLog(unittest.TestCase):
         d = self._today()
         srs = self._srs_with_history([{"at": f"{d}T05:00:00+00:00", "rating": "easy"}])
         self.assertEqual(sf.session_log(srs), sf.session_log(srs))
+
+class PaceForecast(unittest.TestCase):
+    """pace_forecast: projected SRS backlog at a daily capacity."""
+
+    def _srs_with_cards(self, rows):
+        store = _store()
+        data = {}
+        for i, (due, interval, reps) in enumerate(rows):
+            data["Optics::q%d" % i] = {"topic": "Optics", "question": "q%d" % i,
+                                       "answer": "a", "ease": 2.5,
+                                       "interval_days": interval, "reps": reps,
+                                       "due": due, "history": []}
+        store.write({"cards": data})
+        return sf.SRS(store)
+
+    def test_backlog_clears_today_with_big_capacity(self):
+        srs = self._srs_with_cards([(sf._now(), 0, 0)] * 3)
+        out = sf.pace_forecast(srs, days=3, capacity=10)
+        self.assertEqual(out["backlog_start"], 3)
+        self.assertEqual(out["projections"][0]["due"], 3)
+        self.assertEqual(out["projections"][0]["done"], 3)
+        self.assertEqual(out["projections"][0]["backlog"], 0)
+        self.assertEqual(out["catch_up_date"], out["projections"][0]["date"])
+        self.assertEqual(out["end_backlog"], 0)
+
+    def test_capacity_limits_daily_and_carries_backlog(self):
+        srs = self._srs_with_cards([(sf._now(), 0, 0)] * 5)
+        out = sf.pace_forecast(srs, days=2, capacity=2)
+        self.assertEqual(out["projections"][0]["due"], 5)
+        self.assertEqual(out["projections"][0]["done"], 2)
+        self.assertEqual(out["projections"][0]["backlog"], 3)
+        self.assertIsNone(out["catch_up_date"])
+        self.assertEqual(out["end_backlog"], out["projections"][1]["backlog"])
+
+    def test_resurfaced_card_stays_away_for_its_interval(self):
+        # one learned card, interval 6: done today, next due in 6 days
+        srs = self._srs_with_cards([(sf._now(), 6, 2)])
+        out = sf.pace_forecast(srs, days=8, capacity=10)
+        self.assertEqual(out["projections"][0]["done"], 1)
+        self.assertEqual(out["projections"][0]["backlog"], 0)
+        for row in out["projections"][1:6]:
+            self.assertEqual(row["due"], 0)
+
+    def test_empty_store_is_clear_and_deterministic(self):
+        srs = sf.SRS(_store())
+        out = sf.pace_forecast(srs, days=5, capacity=10)
+        self.assertEqual(out["backlog_start"], 0)
+        self.assertIsNone(out["catch_up_date"])
+        self.assertEqual([p["backlog"] for p in out["projections"]], [0] * 5)
+        self.assertEqual(sf.pace_forecast(srs, days=5, capacity=10), out)

@@ -707,3 +707,16 @@ def test_session_log(client):
     body3 = client.get("/api/sarvam/sessionlog").json()
     assert body3["reviews_today"] >= 1
     assert body3["sessions"] and body3["sessions"][-1]["gradings"] >= 1
+
+def test_pace_forecast(client):
+    r = client.get("/api/sarvam/paceforecast")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["days"] == 30 and len(body["projections"]) == 30
+    assert body["capacity_default"] is True and body["capacity"] >= 10
+    client.post("/api/sarvam/cards", json={"topic": "Phys", "question": "pf?", "answer": "a"})
+    body2 = client.get("/api/sarvam/paceforecast", params={"capacity": 1, "days": 3}).json()
+    assert body2["capacity_default"] is False and body2["capacity"] == 1
+    assert body2["backlog_start"] >= 1
+    assert body2["projections"][0]["done"] == 1
+    assert len(body2["projections"]) == 3
