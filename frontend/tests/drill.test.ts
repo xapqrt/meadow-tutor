@@ -13,11 +13,12 @@ describe("normalizeDrill", () => {
   })
 
   it("drops malformed rows and rejects bad shapes", () => {
-    expect(normalizeDrill({ topic: "T", total: 2, cards: [{ id: "" }] })).toEqual({ topic: "T", cards: [], total: 2 })
-    expect(normalizeDrill({ topic: "T", total: 1, cards: [{}, {}, {}] })).toEqual({ topic: "T", cards: [], total: 1 })
+    expect(normalizeDrill({ topic: "T", total: 2, cards: [{ id: "" }] })).toEqual({ topic: "T", cards: [], total: 2, cram: false })
+    expect(normalizeDrill({ topic: "T", total: 1, cards: [{}, {}, {}] })).toEqual({ topic: "T", cards: [], total: 1, cram: false })
     expect(normalizeDrill({ topic: 5, total: 1, cards: [] })).toBeNull()
     expect(normalizeDrill({ topic: "T", total: -1, cards: [] })).toBeNull()
-    expect(normalizeDrill({ topic: "T", total: 3, cards: [] })).toEqual({ topic: "T", cards: [], total: 3 })
+    expect(normalizeDrill({ topic: "T", total: 3, cards: [] })).toEqual({ topic: "T", cards: [], total: 3, cram: false })
+    expect(normalizeDrill({ topic: "T", total: 1, cram: true, cards: [{ id: "a", topic: "T", question: "q", answer: "x" }] })).toEqual({ topic: "T", cards: [{ id: "a", topic: "T", question: "q", answer: "x" }], total: 1, cram: true })
     expect(normalizeDrill(null)).toBeNull()
   })
 })
