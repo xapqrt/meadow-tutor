@@ -2132,3 +2132,10 @@ body.sheetfull .pane.right { backdrop-filter: none !important; -webkit-backdrop-
 .tacc-bar-wrap { flex: 1; height: 10px; background: #EFEAE3; border-radius: 6px; overflow: hidden; }
 .tacc-bar { height: 100%; background: #D97742; border-radius: 6px; }
 .tacc-pct { width: 44px; text-align: right; font-variant-numeric: tabular-nums; }
+
+.tcard { display: flex; flex-direction: column; gap: 8px; }
+.tcard-body { display: flex; flex-direction: column; gap: 6px; }
+.tcard-row { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.tcard-topic { width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #1A160E; }
+.tcard-q { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tcard-n { width: 96px; text-align: right; font-variant-numeric: tabular-nums; color: #B4462B; }

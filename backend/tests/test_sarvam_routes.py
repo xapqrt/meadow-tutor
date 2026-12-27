@@ -245,3 +245,23 @@ def test_topic_accuracy(client):
     assert j["reviews"] == sum(t["reviews"] for t in j["topics"])
     order = [t["accuracy"] for t in j["topics"]]
     assert order == sorted(order)  # weakest first
+
+
+def test_trouble_cards(client):
+    r = client.get("/api/sarvam/trouble")
+    assert r.status_code == 200
+    base = r.json()
+    srs = sarvam_routes._srs()
+    k1 = srs.add("Kinematics", "trouble probe one?", "a")
+    k2 = srs.add("Optics", "trouble probe two?", "b")
+    srs.schedule(k1, "again"); srs.schedule(k1, "again"); srs.schedule(k1, "good")
+    srs.schedule(k2, "again"); srs.schedule(k2, "good")
+    j = client.get("/api/sarvam/trouble").json()
+    by_key = {c["key"]: c for c in j["cards"]}
+    assert by_key[k1]["lapses"] == 2 and by_key[k1]["reviews"] >= 3
+    assert by_key[k2]["lapses"] == 1
+    order = [c["lapses"] for c in j["cards"]]
+    assert order == sorted(order, reverse=True)  # worst first
+    assert j["lapses"] >= sum(c["lapses"] for c in j["cards"])
+    for c in j["cards"]:
+        assert c["lapses"] >= 1 and c["reviews"] >= c["lapses"]

@@ -726,3 +726,31 @@ def topic_accuracy(srs):
         out.append(row)
     out.sort(key=lambda r: (r["accuracy"], -r["reviews"]))
     return {"topics": out, "reviews": sum(r["reviews"] for r in out)}
+
+
+# --- trouble cards (Dec 27): leech detection from review history, keyless ----
+
+def trouble_cards(srs, limit=5):
+    """Cards with the most again lapses, worst first. Cards never graded and
+    zero-lapse cards are skipped. Pure store math, no LLM, no keys."""
+    rows = []
+    for key, c in srs.all_cards().items():
+        if not isinstance(c, dict):
+            continue
+        lapses = 0
+        reviews = 0
+        for h in c.get("history", []):
+            if not isinstance(h, dict):
+                continue
+            if h.get("rating") not in SRS_RATINGS:
+                continue
+            reviews += 1
+            if h.get("rating") == "again":
+                lapses += 1
+        if reviews == 0 or lapses == 0:
+            continue
+        rows.append({"key": key, "topic": str(c.get("topic") or "Untagged"),
+                     "question": str(c.get("question", "")), "lapses": lapses,
+                     "reviews": reviews})
+    rows.sort(key=lambda r: (-r["lapses"], -r["reviews"]))
+    return {"cards": rows[:limit], "lapses": sum(r["lapses"] for r in rows)}

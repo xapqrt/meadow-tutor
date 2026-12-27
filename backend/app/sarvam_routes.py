@@ -283,6 +283,10 @@ def review_stats():
 def topic_accuracy_route():
     return sf.topic_accuracy(_srs())
 
+@router.get("/trouble")
+def trouble_route():
+    return sf.trouble_cards(_srs())
+
 @router.get("/daily-audio")
 def daily_audio():
     return sf.daily_audio_revision(_srs())
