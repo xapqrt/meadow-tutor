@@ -603,6 +603,38 @@ def run_rate(exam_days, cards_seen, cards_last_week, target_cards):
             'note': 'cards still unseen by exam day' if verdict == 'behind' else 'pace meets the target'}
 
 
+# --- revision plan card (Dec 27): the day's minutes, split by weakness x exam ---
+
+def revision_plan(srs, diary, exam_store=None, minutes=None):
+    """The day's revision plan: heatmap weakness weighted by exam proximity,
+    minus time already spent revising today (~1.5 min per completed review).
+    Total always equals the budget, remainder to the top topic. Keyless and
+    deterministic."""
+    minutes = int(minutes) if minutes else 45
+    heatmap = build_heatmap(diary, srs)
+    exam_days = 30
+    if exam_store is not None:
+        try:
+            dates = [t.get("date") for t in (exam_store.read().get("targets") or {}).values()
+                     if t.get("date")]
+            if dates:
+                target = min(datetime.fromisoformat(d).replace(tzinfo=timezone.utc) for d in dates)
+                exam_days = max((target - datetime.now(timezone.utc)).days, 1)
+        except (ValueError, TypeError, AttributeError):
+            pass
+    today = _now()[:10]
+    done = {}
+    for c in srs.all_cards().values():
+        for h in c.get("history", []):
+            if isinstance(h, dict) and str(h.get("at", ""))[:10] == today:
+                t = c.get("topic", "Untagged")
+                done[t] = done.get(t, 0) + 1
+    topics = [{"topic": t, "exam_days": exam_days,
+               "weakness": round(max(float(risk) - 1.5 * done.get(t, 0), 0.0), 1)}
+              for t, risk in heatmap.items()]
+    plan = load_balance(topics, minutes)
+    return {"allocations": plan["allocations"], "total": plan["total"], "exam_days": exam_days}
+
 # --- deck stats (Dec 27): SRS health at a glance, fully keyless ----------------------
 
 def srs_stats(srs, now=None):

@@ -2173,3 +2173,17 @@ body.sheetfull .pane.right { backdrop-filter: none !important; -webkit-backdrop-
 .nup-empty { color: var(--ink-soft, #57534E); font-size: 13px; margin: 8px 0 0; }
 .nup-err { color: #B91C1C; font-size: 13px; margin: 8px 0 0; }
 .nup-more { color: var(--ink-soft, #57534E); font-size: 12px; margin: 8px 0 0; }
+
+/* revision plan card (Dec 27) */
+.lbc-budget { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.lbc-input { width: 64px; font-size: 12px; padding: 2px 6px; border-radius: 6px; border: 1px solid rgba(120,120,120,.35); background: transparent; color: inherit; }
+.lbc-list { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.lbc-row { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.lbc-topic { font-weight: 600; width: 38%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lbc-bar { flex: 1; height: 8px; border-radius: 4px; background: rgba(120,120,120,.18); overflow: hidden; }
+.lbc-fill { display: block; height: 100%; background: #2F6FED; }
+.lbc-min { width: 58px; text-align: right; font-variant-numeric: tabular-nums; flex-shrink: 0; }
+.lbc-first { font-size: 11px; color: var(--ink-soft, #57534E); flex-shrink: 0; }
+.lbc-sum { color: var(--ink-soft, #57534E); font-size: 12px; margin: 8px 0 0; }
+.lbc-empty { color: var(--ink-soft, #57534E); font-size: 13px; margin: 8px 0 0; }
+.lbc-err { color: #B91C1C; font-size: 13px; margin: 8px 0 0; }

@@ -406,3 +406,8 @@ def build_run_rate(body: RunRateBody):
 @router.get("/nextup")
 def next_up_route(limit: int = 5):
     return sf.next_up(_srs(), limit=limit)
+
+
+@router.get("/revision-plan")
+def revision_plan_route(minutes: int = 45):
+    return sf.revision_plan(_srs(), _diary(), _exam_store(), minutes)

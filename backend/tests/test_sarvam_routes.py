@@ -333,3 +333,19 @@ def test_next_up(client):
     j2 = client.get("/api/sarvam/nextup", params={"limit": 1}).json()
     assert len(j2["cards"]) == 1 and j2["total"] == j["total"]
     assert client.get("/api/sarvam/nextup", params={"limit": 0}).json()["cards"]  # clamped to 1
+
+
+def test_revision_plan(client):
+    srs = sarvam_routes._srs()
+    a = srs.add("LB Zone A", "plan q1?", "a1")
+    b = srs.add("LB Zone A", "plan q2?", "a2")
+    srs.add("LB Zone B", "plan q3?", "a3")
+    j = client.get("/api/sarvam/revision-plan").json()
+    assert j["total"] == 45
+    assert sum(x["minutes"] for x in j["allocations"]) == j["total"]
+    by_topic = {x["topic"]: x["minutes"] for x in j["allocations"]}
+    if "LB Zone B" in by_topic:
+        assert by_topic["LB Zone A"] >= by_topic["LB Zone B"]  # weaker topic gets >= share
+    j2 = client.get("/api/sarvam/revision-plan", params={"minutes": 20}).json()
+    assert j2["total"] == 20 and sum(x["minutes"] for x in j2["allocations"]) == 20
+    assert all(x["exam_days"] >= 1 for x in j2["allocations"])
