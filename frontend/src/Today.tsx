@@ -95,6 +95,9 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
   const [letterOpen, setLetterOpen] = useState(true)
   const [overnight, setOvernight] = useState<OvernightSession | null>(null)
   const [prepping, setPrepping] = useState(false)
+  const [firstVisit, setFirstVisit] = useState(() => {
+    try { return !localStorage.getItem('mt-first-visit') } catch { return false }
+  })
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return
@@ -148,6 +151,15 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
           </button>
         ))}
       </div>
+      {firstVisit && (
+        <div className="firstvisit">
+          <div>
+            <strong>New here?</strong>
+            <p className="muted small">The desk ships with mock study data, no signup and no API key. Scroll to the <b>Demo tour</b> card and tap Start tour: one click walks you through everything.</p>
+          </div>
+          <button className="btn" onClick={() => { try { localStorage.setItem('mt-first-visit', '1') } catch { /* private mode */ } setFirstVisit(false) }}>Got it</button>
+        </div>
+      )}
       <div className="ed-strip">
         {overnight ? (
           <>
