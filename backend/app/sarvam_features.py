@@ -1342,3 +1342,26 @@ def deck_cards(srs, topic=None, q=None, limit=50):
                      if isinstance(c, dict) and c.get("topic")})
     return {"cards": rows[:limit], "total": len(rows),
             "showing": min(len(rows), limit), "topics": topics}
+
+
+def card_history(srs, key):
+    """Per-card timeline: every grading of one card, oldest first, with the
+    time and the rating it got. The answer text is never returned. Interval
+    deltas are not recorded by the scheduler, so rows carry at+rating only.
+    Unknown keys raise KeyError; entries capped at the newest 50."""
+    if not isinstance(key, str) or not key:
+        raise ValueError("key required")
+    cards = srs.all_cards()
+    if key not in cards:
+        raise KeyError(key)
+    c = cards[key]
+    entries = []
+    for h in c.get("history", []):
+        if isinstance(h, dict):
+            entries.append({"at": str(h.get("at") or ""), "rating": str(h.get("rating") or "")})
+    entries.sort(key=lambda e: e["at"])
+    lapses = sum(1 for e in entries if e["rating"] == "again")
+    return {"key": key, "topic": c.get("topic"), "question": c.get("question"),
+            "due": c.get("due"), "interval_days": c.get("interval_days"),
+            "reps": c.get("reps"), "lapses": lapses,
+            "entries": entries[-50:], "total": len(entries)}

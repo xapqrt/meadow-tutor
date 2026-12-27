@@ -2301,3 +2301,14 @@ body.sheetfull .pane.right { backdrop-filter: none !important; -webkit-backdrop-
 .dbrow-q { font-size: 13px; }
 .dbrow-meta { font-size: 11px; color: #94a3b8; }
 .dbrow-note { margin: 0; font-size: 12px; color: #94a3b8; }
+
+
+.chist-picker { margin-top: 8px; }
+.chist-picker select { width: 100%; background: rgba(127, 127, 127, 0.12); border: 0; border-radius: 6px; padding: 6px 8px; color: inherit; font-size: 13px; }
+.chist-body { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.chist-q { margin: 0; font-size: 13px; }
+.chist-meta { margin: 0; font-size: 11px; color: #94a3b8; }
+.chist-rows { display: flex; flex-direction: column; gap: 3px; max-height: 200px; overflow-y: auto; }
+.chist-line { display: flex; justify-content: space-between; padding: 3px 6px; border-radius: 6px; background: rgba(127, 127, 127, 0.08); font-size: 12px; }
+.chist-rating { color: #a5b4fc; }
+.chist-note { margin: 0; font-size: 11px; color: #94a3b8; }

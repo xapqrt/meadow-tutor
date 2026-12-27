@@ -492,3 +492,11 @@ def import_deck_route(payload: dict):
 @router.get("/deckcards")
 def deck_cards_route(topic: str = "", q: str = "", limit: int = 50):
     return sf.deck_cards(_srs(), topic=topic, q=q, limit=limit)
+
+
+@router.get("/card-history")
+def card_history_route(key: str = ""):
+    try:
+        return sf.card_history(_srs(), key)
+    except KeyError:
+        raise HTTPException(status_code=404, detail="card not found")

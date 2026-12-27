@@ -630,3 +630,20 @@ def test_deck_browse(client):
     row = client.get("/api/sarvam/deckcards", params={"q": "lens"}).json()["cards"][0]
     # again = a lapse; schedule() keeps a lapsed card in relearn, so reps stays 0
     assert row["lapses"] == 1 and row["reps"] == 0
+
+
+def test_card_history(client):
+    client.post("/api/sarvam/cards", json={"topic": "Optics", "question": "prism?", "answer": "dispersion"})
+    key = "Optics::prism?"
+    miss = client.get("/api/sarvam/card-history", params={"key": "Optics::nope"})
+    assert miss.status_code == 404
+    body = client.get("/api/sarvam/card-history", params={"key": key}).json()
+    assert body["question"] == "prism?" and "answer" not in body
+    assert body["entries"] == [] and body["total"] == 0
+    client.post("/api/sarvam/review", json={"key": key, "rating": "good"})
+    client.post("/api/sarvam/review", json={"key": key, "rating": "again"})
+    body = client.get("/api/sarvam/card-history", params={"key": key}).json()
+    assert body["total"] == 2
+    assert [e["rating"] for e in body["entries"]] == ["good", "again"]
+    assert body["entries"][0]["at"] <= body["entries"][1]["at"]
+    assert body["lapses"] == 1
