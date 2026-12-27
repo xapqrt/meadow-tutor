@@ -401,3 +401,8 @@ class RunRateBody(BaseModel):
 @router.post('/run-rate')
 def build_run_rate(body: RunRateBody):
     return sf.run_rate(body.exam_days, body.cards_seen, body.cards_last_week, body.target_cards)
+
+
+@router.get("/nextup")
+def next_up_route(limit: int = 5):
+    return sf.next_up(_srs(), limit=limit)

@@ -842,3 +842,35 @@ def mastery_mix(srs):
         else:
             stages["mature"] += 1
     return {"stages": stages, "total": len(srs.all_cards())}
+
+
+# --- next up (Dec 27): the next cards to review, due first, keyless -------------------
+
+def next_up(srs, limit=5):
+    """The next cards to review: soonest due first, overdue flagged. Cards
+    without a due date are skipped. Pure store math, no LLM, no keys."""
+    limit = max(1, min(int(limit), 20))
+    from datetime import datetime, timedelta
+    now = _now()
+    try:
+        now_dt = datetime.fromisoformat(now) + timedelta(hours=5, minutes=30)
+    except (ValueError, TypeError):
+        now_dt = None
+    rows = []
+    for k, c in srs.all_cards().items():
+        due = c.get("due", "")
+        if not due:
+            continue
+        sort_key = due
+        overdue = False
+        try:
+            dd = datetime.fromisoformat(due) + timedelta(hours=5, minutes=30)
+            sort_key = dd.isoformat()
+            overdue = bool(now_dt and dd < now_dt)
+        except (ValueError, TypeError):
+            pass
+        rows.append((sort_key, k, c, due, overdue))
+    rows.sort(key=lambda r: (r[0], r[1]))
+    cards = [{"id": k, "topic": c.get("topic", ""), "question": c.get("question", ""),
+              "due": due, "overdue": overdue} for _, k, c, due, overdue in rows[:limit]]
+    return {"cards": cards, "total": len(rows)}

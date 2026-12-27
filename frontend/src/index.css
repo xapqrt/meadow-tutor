@@ -2161,3 +2161,15 @@ body.sheetfull .pane.right { backdrop-filter: none !important; -webkit-backdrop-
 .mastery-row { display: flex; align-items: center; gap: 6px; font-size: 13px; }
 .mastery-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
 .mastery-count { margin-left: auto; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* next up card (Dec 27) */
+.nup-list { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.nup-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.nup-q { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nup-meta { display: flex; align-items: baseline; gap: 8px; flex-shrink: 0; }
+.nup-topic { color: var(--ink-soft, #57534E); font-size: 12px; }
+.nup-due { font-size: 12px; color: var(--ink-soft, #57534E); }
+.nup-over { color: #B91C1C; font-weight: 700; }
+.nup-empty { color: var(--ink-soft, #57534E); font-size: 13px; margin: 8px 0 0; }
+.nup-err { color: #B91C1C; font-size: 13px; margin: 8px 0 0; }
+.nup-more { color: var(--ink-soft, #57534E); font-size: 12px; margin: 8px 0 0; }

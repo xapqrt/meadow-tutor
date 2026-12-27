@@ -317,3 +317,19 @@ def test_mastery_mix(client):
     j2 = client.get("/api/sarvam/mastery").json()
     assert j2["stages"]["new"] == before_new - 1   # graded card left the new bucket
     assert sum(j2["stages"].values()) == j2["total"]
+
+
+def test_next_up(client):
+    srs = sarvam_routes._srs()
+    a = srs.add("Optics", "nextup q1?", "a1")
+    b = srs.add("Optics", "nextup q2?", "a2")
+    srs.schedule(a, "good")
+    j = client.get("/api/sarvam/nextup").json()
+    ids = [x["id"] for x in j["cards"]]
+    assert a in ids and b in ids           # both cards have a due slot
+    assert all(x["due"] for x in j["cards"])
+    assert all(isinstance(x["overdue"], bool) for x in j["cards"])
+    assert j["total"] == len(srs.all_cards())
+    j2 = client.get("/api/sarvam/nextup", params={"limit": 1}).json()
+    assert len(j2["cards"]) == 1 and j2["total"] == j["total"]
+    assert client.get("/api/sarvam/nextup", params={"limit": 0}).json()["cards"]  # clamped to 1
