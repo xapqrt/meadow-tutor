@@ -1215,3 +1215,25 @@ def readiness(srs):
     out = {"total": total, "readiness_pct": pct, "level": level, "avg_interval": avg}
     out.update(buckets)
     return out
+
+
+def export_info(srs):
+    """Deck backup info for the export card: exactly what a download would
+    contain, computed fresh per request from the raw store. Pure store math,
+    no LLM, no keys."""
+    data = srs.store.read()
+    cards = data.get("cards", {}) if isinstance(data, dict) else {}
+    total = 0
+    reviews = 0
+    topics = set()
+    for c in cards.values():
+        if not isinstance(c, dict):
+            continue
+        total += 1
+        topics.add(str(c.get("topic", "")))
+        hist = c.get("history")
+        if isinstance(hist, list):
+            reviews += len(hist)
+    blob = json.dumps(data, ensure_ascii=False, indent=1)
+    return {"version": 1, "total": total, "reviews": reviews,
+            "topics": len(topics), "bytes": len(blob.encode("utf-8"))}

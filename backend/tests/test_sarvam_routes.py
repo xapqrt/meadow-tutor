@@ -535,3 +535,28 @@ def test_readiness(client):
     assert body["settling"] == 1
     assert body["fledgling"] == 1
     assert body["avg_interval"] > 0
+
+
+def test_deck_export(client):
+    r = client.get("/api/sarvam/exportinfo")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["version"] == 1
+    assert body["total"] == 0
+    assert body["bytes"] > 0
+    r = client.get("/api/sarvam/export")
+    assert r.status_code == 200
+    assert r.headers["content-type"].startswith("application/json")
+    assert "attachment" in r.headers.get("content-disposition", "")
+    import json as _json
+    parsed = _json.loads(r.content.decode("utf-8"))
+    assert isinstance(parsed, dict)
+    before = client.get("/api/sarvam/exportinfo").json()["total"]
+    client.post("/api/sarvam/cards", json={"topic": "Optics", "question": "lens?", "answer": "1/f"})
+    body = client.get("/api/sarvam/exportinfo").json()
+    assert body["total"] == before + 1
+    assert body["topics"] == 1
+    blob = client.get("/api/sarvam/export").content.decode("utf-8")
+    assert "lens?" in blob
+    # export must not mutate the store
+    assert client.get("/api/sarvam/exportinfo").json()["total"] == before + 1

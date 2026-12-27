@@ -453,3 +453,21 @@ def session_start_route():
 @router.get("/readiness")
 def readiness_route():
     return sf.readiness(_srs())
+
+
+@router.get("/exportinfo")
+def export_info_route():
+    return sf.export_info(_srs())
+
+
+@router.get("/export")
+def export_route():
+    """Raw-store backup download: the whole JSON store as an attachment."""
+    import json as _json
+    from datetime import datetime as _dt, timezone as _tz
+    from fastapi.responses import Response as _Resp
+    data = _srs().store.read()
+    stamp = _dt.now(_tz.utc).strftime("%Y%m%d")
+    blob = _json.dumps(data, ensure_ascii=False, indent=1)
+    return _Resp(content=blob, media_type="application/json",
+                 headers={"Content-Disposition": 'attachment; filename="meadow-tutor-backup-%s.json"' % stamp})
