@@ -1397,6 +1397,46 @@ def topic_mastery(srs):
             "total_seen": sum(r["seen"] for r in rows)}
 
 
+
+def review_clock(srs, min_bucket=3):
+    """When your memory is sharpest: accuracy per 4-hour window of the day
+    (IST) across every grading in history. Windows with fewer than
+    min_bucket gradings stay unrated so tiny samples cannot win. The answer
+    text is never returned; unreadable timestamps are skipped."""
+    from datetime import timedelta as _td
+
+    wins = ["%02d-%02d" % (h * 4, h * 4 + 3) for h in range(6)]
+    agg = [{"total": 0, "correct": 0} for _ in range(6)]
+    for c in srs.all_cards().values():
+        if not isinstance(c, dict):
+            continue
+        hist = c.get("history") if isinstance(c.get("history"), list) else []
+        for h in hist:
+            if not isinstance(h, dict):
+                continue
+            try:
+                local = datetime.fromisoformat(str(h.get("at") or "")) + _td(hours=5, minutes=30)
+            except ValueError:
+                continue
+            b = (local.hour // 4) % 6
+            agg[b]["total"] += 1
+            if h.get("rating") != "again":
+                agg[b]["correct"] += 1
+    rows = []
+    for i, a in enumerate(agg):
+        acc = round(100.0 * a["correct"] / a["total"], 1) if a["total"] >= min_bucket else None
+        rows.append({"window": wins[i], "total": a["total"], "correct": a["correct"], "accuracy": acc})
+    rated = [r for r in rows if r["accuracy"] is not None]
+    if rated:
+        best = min(rated, key=lambda r: (-r["accuracy"], r["window"]))
+        verdict = "sharpest window %s (%s%% correct)" % (best["window"], best["accuracy"])
+    else:
+        best = None
+        verdict = "not enough graded history yet"
+    return {"buckets": rows, "total": sum(a["total"] for a in agg),
+            "best": best["window"] if best else None, "verdict": verdict}
+
+
 def what_if(srs, key):
     """Preview the next interval for each rating WITHOUT grading anything:
     the card is not touched and the answer text is never returned. The math

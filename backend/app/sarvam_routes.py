@@ -509,6 +509,12 @@ def topic_mastery_route():
     return sf.topic_mastery(_srs())
 
 
+
+@router.get("/review-clock")
+def review_clock_route():
+    return sf.review_clock(_srs())
+
+
 @router.get("/what-if")
 def what_if_route(key: str = ""):
     try:
