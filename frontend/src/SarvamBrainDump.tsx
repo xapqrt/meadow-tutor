@@ -26,7 +26,7 @@ export function normalizeBrainDump(data: unknown): BrainDumpData | null {
 
 export function SarvamBrainDump() {
   const [topic, setTopic] = useState("Optics")
-  const [dump, setDump] = useState("light bends entering glass: refraction, snells law n1 sin i = n2 sin r, total internal reflection beyond critical angle denser to rarer, mirror formula 1/v + 1/u = 1/f, lens power P = 1/f dioptres")
+  const [dump, setDump] = useState("topic core definition first: light bends entering glass. give the key formula, snells law n1 sin i = n2 sin r. show one worked example step with real numbers. mock point: skip the common mistake, revisit signs later")
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState("")
   const [data, setData] = useState<BrainDumpData | null>(null)
