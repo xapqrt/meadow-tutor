@@ -2227,3 +2227,18 @@ body.sheetfull .pane.right { backdrop-filter: none !important; -webkit-backdrop-
 .wdig-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
 .wdig-weak { color: #b4232a; }
 .wdig-best { color: #1c7c46; }
+
+
+/* Mistake types (Dec 27) */
+.mtype-body { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.mtype-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.mtype-rows li { display: flex; align-items: center; gap: 8px; }
+.mtype-kind { font-size: 12px; white-space: nowrap; }
+.mtype-blank { color: #8a6d1a; }
+.mtype-sign { color: #b45a1a; }
+.mtype-slip { color: #b4232a; }
+.mtype-concept { color: #6d3fb4; }
+.mtype-count { min-width: 18px; text-align: right; }
+.mtype-bar { flex: 1; height: 6px; background: rgba(127, 127, 127, 0.15); border-radius: 3px; overflow: hidden; display: block; }
+.mtype-bar span { display: block; height: 100%; background: currentColor; }
+.mtype-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 12px; }

@@ -466,3 +466,22 @@ def test_weekly_digest(client):
     assert body2["delta_accuracy"] is None  # prev week empty, no fake delta
     assert body2["streak"]["current"] >= 1
     assert body2["weakest"]["topic"] == "Optics"
+
+
+
+def test_mistake_types(client):
+    r = client.get("/api/sarvam/mistake-types")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["total"] == 0 and body["biggest"] is None
+    client.post("/api/sarvam/mistakes", json={"topic": "Algebra", "question": "q1?", "my_answer": "", "correct_answer": "4"})
+    client.post("/api/sarvam/mistakes", json={"topic": "Algebra", "question": "q2?", "my_answer": "-12", "correct_answer": "12"})
+    client.post("/api/sarvam/mistakes", json={"topic": "Optics", "question": "q3?", "my_answer": "1234", "correct_answer": "1243"})
+    client.post("/api/sarvam/mistakes", json={"topic": "Optics", "question": "q4?", "my_answer": "48", "correct_answer": "24"})
+    body2 = client.get("/api/sarvam/mistake-types").json()
+    assert body2["total"] == 4
+    assert body2["buckets"] == {"blank": 1, "sign": 1, "slip": 1, "concept": 1}
+    assert body2["biggest"] in ("blank", "sign", "slip", "concept")
+    assert sum(body2["buckets"].values()) == body2["total"]
+    kinds = {row["kind"] for row in body2["rows"]}
+    assert kinds == {"blank", "sign", "slip", "concept"}

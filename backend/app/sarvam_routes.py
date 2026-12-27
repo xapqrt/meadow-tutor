@@ -432,3 +432,9 @@ def run_rate_route(target: int = 300):
 @router.get("/weeklydigest")
 def weekly_digest_route():
     return sf.weekly_digest(_srs())
+
+
+
+@router.get("/mistake-types")
+def mistake_types_route():
+    return sf.classify_mistakes(_diary())

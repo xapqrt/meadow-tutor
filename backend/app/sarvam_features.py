@@ -1051,3 +1051,55 @@ def weekly_digest(srs, now=None):
     return {"week_start": this_w[0]["date"], "week_end": this_w[-1]["date"],
             "this_week": tw, "prev_week": pw, "delta_accuracy": delta,
             "streak": streak, "weakest": weakest, "best": best}
+
+
+
+# --- mistake types (Dec 27): deterministic error lens on the diary, keyless ----
+
+def classify_mistakes(diary):
+    """Sort each mistake-diary entry into an error type using ONLY string math
+    on the stored my/correct answers: blank (no answer given), sign (numeric
+    magnitude equal, sign differs), slip (same digits reordered or same text
+    modulo spacing/case), else concept gap. Residual only - nothing guessed.
+    Pure store math, no LLM, no keys."""
+    def digits(s):
+        return sorted(ch for ch in (s or "") if ch.isdigit())
+
+    def norm(s):
+        return "".join(ch for ch in (s or "").strip().lower() if ch.isalnum())
+
+    def signflip(w, c):
+        def num(x):
+            t = (x or "").strip().replace(",", "")
+            neg = t.startswith("-")
+            if neg:
+                t = t[1:]
+            try:
+                return (abs(float(t)), neg)
+            except ValueError:
+                return None
+        a, b = num(w), num(c)
+        return a is not None and b is not None and abs(a[0] - b[0]) < 1e-9 and a[1] != b[1]
+
+    buckets = {"blank": 0, "sign": 0, "slip": 0, "concept": 0}
+    rows = []
+    for r in diary.entries():
+        w = (r.get("my") or "").strip()
+        c = (r.get("correct") or "").strip()
+        if not w:
+            kind = "blank"
+        elif signflip(w, c):
+            kind = "sign"
+        elif digits(w) == digits(c) and digits(w):
+            kind = "slip"
+        elif norm(w) == norm(c):
+            kind = "slip"
+        else:
+            kind = "concept"
+        buckets[kind] += 1
+        rows.append({"ts": r.get("ts"), "topic": r.get("topic", ""),
+                     "question": r.get("question", ""), "kind": kind})
+    total = len(rows)
+    biggest = max(buckets, key=lambda k: buckets[k]) if total else None
+    return {"total": total, "buckets": buckets, "biggest": biggest,
+            "rows": rows[-10:][::-1]}
