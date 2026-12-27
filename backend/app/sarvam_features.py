@@ -1862,3 +1862,26 @@ def mock_test_postmortem(sections, answers=None, minutes=45, store=None, name="J
         data.setdefault("exams", []).append(result)
         store.write(data)
     return result
+
+
+def mock_test_history(store, name_contains="Mock"):
+    """The mock-test lane over time: every logged mock test in log order with the
+    score trend (delta vs the previous attempt) and which subject keeps hurting."""
+    exams = (store.read().get("exams") or []) if store else []
+    rows = [e for e in exams if isinstance(e, dict) and e.get("per_subject")]
+    out = []
+    prev = None
+    for e in rows:
+        row = {"name": e.get("name"), "score": e.get("score"), "max": e.get("max"),
+               "minutes": e.get("minutes"), "weakest_subject": e.get("weakest_subject"),
+               "delta_vs_prev": (round(e["score"] - prev, 1) if prev is not None and isinstance(e.get("score"), (int, float)) else None)}
+        prev = e.get("score") if isinstance(e.get("score"), (int, float)) else prev
+        out.append(row)
+    weakest_counts = {}
+    for row in out:
+        if row["weakest_subject"]:
+            weakest_counts[row["weakest_subject"]] = weakest_counts.get(row["weakest_subject"], 0) + 1
+    chronic_weakest = max(weakest_counts, key=weakest_counts.get) if weakest_counts else None
+    return {"tests": out, "count": len(out), "chronic_weakest": chronic_weakest,
+            "trend": ("up" if len(out) > 1 and out[-1]["score"] > out[0]["score"]
+                       else "down" if len(out) > 1 and out[-1]["score"] < out[0]["score"] else "flat")}

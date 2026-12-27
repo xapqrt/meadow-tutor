@@ -182,3 +182,15 @@ def test_mock_test_paper_and_submit(client):
     assert res["max"] == paper["max_marks"]
     assert res["weakest_subject"] in {"physics", "chemistry", "maths"}
     assert res["score"] > 0
+
+
+def test_mock_test_history(client):
+    paper = client.post("/api/sarvam/mock-test", json={}).json()
+    answers = {q["id"]: q["answer_index"] for s in paper["sections"] for q in s["questions"] if "answer_index" in q}
+    client.post("/api/sarvam/mock-test/submit", json={"sections": paper["sections"], "answers": answers})
+    h = client.get("/api/sarvam/mock-test/history")
+    assert h.status_code == 200
+    hist = h.json()
+    assert hist["count"] >= 1
+    assert hist["chronic_weakest"] in {"physics", "chemistry", "maths"}
+    assert hist["trend"] in {"up", "down", "flat"}

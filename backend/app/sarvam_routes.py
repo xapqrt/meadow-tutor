@@ -647,3 +647,8 @@ def mock_test_submit(body: MockSubmitBody):
         raise HTTPException(400, "sections must not be empty")
     return sf.mock_test_postmortem(body.sections, body.answers, body.minutes,
                                    store=_exam_store(), name=body.name)
+
+
+@router.get("/mock-test/history")
+def mock_test_history():
+    return sf.mock_test_history(_exam_store())
