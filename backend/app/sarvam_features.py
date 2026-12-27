@@ -699,3 +699,30 @@ def convert_mistake(srs, topic, question, correct_answer):
         return {"added": False, "key": key}
     srs.add(topic, question, correct_answer)
     return {"added": True, "key": key}
+
+
+# --- topic accuracy (Dec 27): per-topic recall rate from review history, keyless ----
+
+def topic_accuracy(srs):
+    """Per-topic recall rate from SRS review history. hard/good/easy count as
+    recalled, again counts as a lapse. Topics with zero reviews are skipped;
+    weakest topic first. Pure store math, no LLM, no keys."""
+    rows = {}
+    for c in srs.all_cards().values():
+        topic = c.get("topic") or "Untagged"
+        for h in c.get("history", []):
+            if not isinstance(h, dict):
+                continue
+            r = h.get("rating")
+            if r not in SRS_RATINGS:
+                continue
+            row = rows.setdefault(topic, {"topic": topic, "reviews": 0, "recalled": 0})
+            row["reviews"] += 1
+            if r != "again":
+                row["recalled"] += 1
+    out = []
+    for row in rows.values():
+        row["accuracy"] = round(100.0 * row["recalled"] / row["reviews"])
+        out.append(row)
+    out.sort(key=lambda r: (r["accuracy"], -r["reviews"]))
+    return {"topics": out, "reviews": sum(r["reviews"] for r in out)}

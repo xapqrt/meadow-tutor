@@ -2123,3 +2123,12 @@ body.sheetfull .pane.right { backdrop-filter: none !important; -webkit-backdrop-
 .mistan-recent { display: flex; flex-direction: column; gap: 4px; }
 .mistan-rrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; }
 .mistan-rq { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #1A160E; }
+
+/* topic accuracy (Dec 27): per-topic recall rows, weakest first */
+.tacc { display: flex; flex-direction: column; gap: 8px; }
+.tacc-body { display: flex; flex-direction: column; gap: 6px; }
+.tacc-row { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.tacc-topic { width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #1A160E; }
+.tacc-bar-wrap { flex: 1; height: 10px; background: #EFEAE3; border-radius: 6px; overflow: hidden; }
+.tacc-bar { height: 100%; background: #D97742; border-radius: 6px; }
+.tacc-pct { width: 44px; text-align: right; font-variant-numeric: tabular-nums; }

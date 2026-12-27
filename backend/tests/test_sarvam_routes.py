@@ -227,3 +227,21 @@ def test_mistakes_to_deck(client):
     r = client.post("/api/sarvam/mistakes/convert", json={"topic": "Thermo", "question": "carnot efficiency?", "correct_answer": "1 - Tc/Th"})
     assert r.json()["added"] is False  # duplicate-safe on the card key
     assert client.get("/api/sarvam/review/stats").json()["total"] == before + 1
+
+
+def test_topic_accuracy(client):
+    r = client.get("/api/sarvam/topicaccuracy")
+    assert r.status_code == 200
+    base = r.json()
+    srs = sarvam_routes._srs()
+    key = srs.add("Optics", "acc probe?", "42")
+    srs.schedule(key, "again")
+    srs.schedule(key, "good")
+    r = client.get("/api/sarvam/topicaccuracy")
+    j = r.json()
+    row = next(t for t in j["topics"] if t["topic"] == "Optics")
+    assert row["reviews"] >= 2 and row["recalled"] >= 1
+    assert row["accuracy"] == round(100 * row["recalled"] / row["reviews"])
+    assert j["reviews"] == sum(t["reviews"] for t in j["topics"])
+    order = [t["accuracy"] for t in j["topics"]]
+    assert order == sorted(order)  # weakest first

@@ -279,6 +279,10 @@ def study_streak_route():
 def review_stats():
     return sf.srs_stats(_srs())
 
+@router.get("/topicaccuracy")
+def topic_accuracy_route():
+    return sf.topic_accuracy(_srs())
+
 @router.get("/daily-audio")
 def daily_audio():
     return sf.daily_audio_revision(_srs())
