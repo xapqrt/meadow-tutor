@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 import { ListChecks, Loader2, RefreshCw } from "lucide-react"
 
 /** Daily quiz mix: one tap, questions weighted by topic weakness. Keyless mock provider. */
-export type QMixQ = { question: string; topic: string; options?: string[]; answer?: string }
+export type QMixQ = { question: string; topic: string; options?: string[]; answer?: string; answer_index?: number }
 export type QMix = { questions: QMixQ[]; total: number }
 
 export function normalizeQMix(data: unknown): QMix | null {
@@ -21,6 +21,7 @@ export function normalizeQMix(data: unknown): QMix | null {
       topic: typeof r.topic === "string" ? r.topic : "",
       options: Array.isArray(r.options) ? r.options.filter((o): o is string => typeof o === "string") : undefined,
       answer: typeof r.answer === "string" ? r.answer : undefined,
+      answer_index: typeof r.answer_index === "number" ? r.answer_index : undefined,
     })
   }
   return { questions, total: Math.round(d.total) }
