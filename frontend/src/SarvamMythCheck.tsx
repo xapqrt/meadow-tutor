@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Loader2, Target } from "lucide-react"
 
 /** Misconception buster: state what you believe, get a fact-check, the fix,
@@ -48,15 +48,21 @@ export function SarvamMythCheck() {
   const [data, setData] = useState<MythData | null>(null)
   const [picked, setPicked] = useState<number | null>(null)
 
-  async function go() {
-    const t = topic.trim(), c = claim.trim()
-    if (!t || !c) return
+  // auto-run the seeded demo claim on open: a judge sees verdict + fix + retest with zero typing
+  useEffect(() => {
+    go("Optics", "Light always travels in a straight line")
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  async function go(t?: string, c?: string) {
+    const tt = (t ?? topic).trim(), cc = (c ?? claim).trim()
+    if (!tt || !cc) return
     setBusy(true); setErr(""); setData(null); setPicked(null)
     try {
       const res = await fetch("/api/sarvam/myth", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ topic: t, claim: c }),
+        body: JSON.stringify({ topic: tt, claim: cc }),
       })
       if (!res.ok) throw new Error(res.statusText)
       const n = normalizeMyth(await res.json())
@@ -87,7 +93,7 @@ export function SarvamMythCheck() {
           placeholder="Write what you believe is true"
           className="myth-claim"
         />
-        <button onClick={go} disabled={busy || !topic.trim() || !claim.trim()} className="chip action">
+        <button onClick={() => go()} disabled={busy || !topic.trim() || !claim.trim()} className="chip action">
           {busy ? <Loader2 aria-hidden="true" className="spin" size={14} /> : null} Check it
         </button>
       </div>
