@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Boxes, Loader2 } from "lucide-react"
 
 /** Product map card: which Sarvam model powers each feature, straight from the API.
@@ -52,6 +52,7 @@ export function SarvamProductMap() {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState("")
   const [map, setMap] = useState<ProductMap | null>(null)
+  useEffect(() => { go() }, [])
 
   async function go() {
     setBusy(true); setErr(""); setMap(null)
