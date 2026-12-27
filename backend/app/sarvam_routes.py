@@ -243,6 +243,12 @@ def review_card(body: ReviewBody):
 
 
 
+
+
+@router.get("/streak")
+def study_streak_route():
+    return sf.study_streak(_srs())
+
 @router.get("/review/stats")
 def review_stats():
     return sf.srs_stats(_srs())

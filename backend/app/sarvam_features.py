@@ -613,3 +613,42 @@ def srs_stats(srs, now=None):
     next_due = min((c.get("due", "") for c in cards.values() if c.get("due", "") > now), default=None)
     return {"total": len(cards), "due": due, "learned": learned, "fresh": fresh,
             "reviews": reviews, "again_rate": again_rate, "next_due": next_due}
+
+
+# --- study streak (Dec 27): consecutive graded days from review history, keyless ----
+
+def study_streak(srs, now=None):
+    """A day counts as active when at least one SRS card was graded that day
+    (IST calendar days). Pure store math, no LLM, no keys."""
+    from datetime import timedelta
+    now = now or _now()
+    try:
+        base = datetime.fromisoformat(now) + timedelta(hours=5, minutes=30)
+    except ValueError:
+        base = datetime.now(timezone.utc)
+    today = base.date()
+    days = set()
+    for c in srs.all_cards().values():
+        for h in c.get("history", []):
+            if isinstance(h, dict) and h.get("at"):
+                try:
+                    days.add((datetime.fromisoformat(h["at"]) + timedelta(hours=5, minutes=30)).date())
+                except ValueError:
+                    pass
+    start = today if today in days else today - timedelta(days=1)
+    current = 0
+    if start in days:
+        d = start
+        while d in days:
+            current += 1
+            d -= timedelta(days=1)
+    best = 0
+    run = 0
+    prev = None
+    for day in sorted(days):
+        run = run + 1 if (prev is not None and (day - prev).days == 1) else 1
+        best = max(best, run)
+        prev = day
+    last = max(days).isoformat() if days else None
+    return {"current": current, "best": max(best, current), "active_days": len(days),
+            "last_active": last, "today_active": today in days}

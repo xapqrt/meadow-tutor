@@ -2102,3 +2102,9 @@ body.sheetfull .pane.right { backdrop-filter: none !important; -webkit-backdrop-
 .dstats-rows { display: grid; gap: 4px; }
 .dstats-row { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: #1A160E; }
 .dstats-note { font-size: 13px; color: #6B6455; margin: 0; }
+
+/* study streak (Dec 27): consecutive graded days from review history */
+.streakcard { display: flex; flex-direction: column; gap: 8px; }
+.streakcard-rows { display: grid; gap: 4px; }
+.streakcard-row { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: #1A160E; }
+.streakcard-note { font-size: 13px; color: #6B6455; margin: 0; }

@@ -180,3 +180,19 @@ def test_review_stats(client):
     assert body2["total"] == body["total"] + 1
     assert body2["due"] == body2["total"]
     assert body2["reviews"] == 0
+
+
+def test_study_streak(client):
+    r = client.get("/api/sarvam/streak")
+    assert r.status_code == 200
+    body = r.json()
+    for field in ("current", "best", "active_days", "last_active", "today_active"):
+        assert field in body
+    assert body["active_days"] == 0 and body["last_active"] is None
+    client.post("/api/sarvam/cards", json={"topic": "Optics", "question": "refraction?", "answer": "bends at the boundary"})
+    client.post("/api/sarvam/review", json={"key": "Optics::refraction?", "rating": "good"})
+    body2 = client.get("/api/sarvam/streak").json()
+    assert body2["today_active"] is True
+    assert body2["current"] >= 1
+    assert body2["active_days"] >= 1
+    assert body2["best"] >= body2["current"]
