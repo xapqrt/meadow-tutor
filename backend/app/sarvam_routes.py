@@ -621,3 +621,29 @@ def readiness_forecast_route(exam_days: int = 30):
     if exam_days < 1:
         raise HTTPException(status_code=400, detail="exam_days must be >= 1")
     return sf.readiness_forecast(_srs(), exam_days=exam_days)
+
+
+class MockPaperBody(BaseModel):
+    subjects: list = []
+    per_subject: int = 3
+    minutes: int = 45
+
+
+@router.post("/mock-test")
+def mock_test(body: MockPaperBody):
+    return sf.mock_test_paper(body.subjects or None, body.per_subject, body.minutes)
+
+
+class MockSubmitBody(BaseModel):
+    sections: list
+    answers: dict = {}
+    minutes: int = 45
+    name: str = "JEE Mock Test"
+
+
+@router.post("/mock-test/submit")
+def mock_test_submit(body: MockSubmitBody):
+    if not body.sections:
+        raise HTTPException(400, "sections must not be empty")
+    return sf.mock_test_postmortem(body.sections, body.answers, body.minutes,
+                                   store=_exam_store(), name=body.name)

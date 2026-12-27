@@ -1813,3 +1813,52 @@ def readiness_forecast(srs, exam_days=30, threshold=0.4, now=None):
             "topics": {k: topics[k] for k in ranked},
             "at_risk": [k for k in ranked if topics[k]["risk"] != "low"],
             "ready_topics": [k for k in ranked if topics[k]["risk"] == "low"]}
+
+
+def mock_test_paper(subjects=None, per_subject=3, minutes=45, provider=None):
+    """Mock-test lane: one call builds a full mixed paper (per-subject sections),
+    the way a real JEE mock sits on the desk. Keyless mock keeps it deterministic."""
+    subjects = list(subjects) if subjects else ["physics", "chemistry", "maths"]
+    p = provider or get_provider()
+    sections = [{"subject": s, "questions": generate_question_bank(s, per_subject, provider=p)}
+                for s in subjects]
+    total = sum(len(sec["questions"]) for sec in sections)
+    return {"name": "JEE Mock Test", "minutes": minutes, "sections": sections,
+            "total_questions": total, "max_marks": total * 4}
+
+
+def mock_test_postmortem(sections, answers=None, minutes=45, store=None, name="JEE Mock Test"):
+    """Grade a submitted mock paper: objective questions mark straight, written
+    ones go through the marking scheme; then the post-mortem (per-subject split,
+    weakest subject, and where the next drill should go). Logs like run_exam."""
+    answers = answers or {}
+    detail, per_subject = [], {}
+    for sec in sections:
+        subj = sec.get("subject", "general")
+        scored = possible = 0
+        for q in sec.get("questions", []):
+            qid = q.get("id")
+            given = answers.get(qid)
+            if "answer_index" in q:
+                right = given is not None and given == q["answer_index"]
+                marks = 4 if right else 0
+            else:
+                grade = grade_with_marking_scheme(q.get("question", ""), given or "", max_marks=4)
+                marks = min(float(grade.get("marks", 0) or 0), 4)
+                right = marks >= 4
+            scored += marks
+            possible += 4
+            detail.append({"id": qid, "subject": subj, "given": given, "marks": marks,
+                           "right": right})
+        per_subject[subj] = {"score": scored, "max": possible}
+    result = {"name": name, "score": round(sum(v["score"] for v in per_subject.values()), 1),
+              "max": sum(v["max"] for v in per_subject.values()), "minutes": minutes,
+              "per_subject": per_subject,
+              "weakest_subject": min(per_subject, key=lambda s: per_subject[s]["score"] / max(per_subject[s]["max"], 1)),
+              "drill_next": "weakest subject first: %s" % min(per_subject, key=lambda s: per_subject[s]["score"] / max(per_subject[s]["max"], 1)),
+              "detail": detail}
+    if store is not None:
+        data = store.read()
+        data.setdefault("exams", []).append(result)
+        store.write(data)
+    return result

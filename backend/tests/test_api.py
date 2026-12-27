@@ -162,3 +162,23 @@ def test_new_chapter_files_go_together_and_names_are_suggested(db):
         assert c.post(f"/api/doc/{i}/move", json={"chapter": "Test Ionic", "subject": "Chemistry"}).status_code == 200
     assert any(x["chapter"] == "Test Ionic" for x in tutor.chapters())  # the big unnamed PDF became its module
     assert c.post(f"/api/doc/{ids[0]}/move", json={"chapter": "  "}).status_code == 400
+
+
+def test_mock_test_paper_and_submit(client):
+    r = client.post("/api/sarvam/mock-test", json={})
+    assert r.status_code == 200
+    paper = r.json()
+    assert paper["total_questions"] >= 3
+    assert {s["subject"] for s in paper["sections"]} == {"physics", "chemistry", "maths"}
+    answers = {}
+    for s in paper["sections"]:
+        for q in s["questions"]:
+            if "answer_index" in q:
+                answers[q["id"]] = q["answer_index"]
+    r2 = client.post("/api/sarvam/mock-test/submit",
+                     json={"sections": paper["sections"], "answers": answers, "minutes": 45})
+    assert r2.status_code == 200
+    res = r2.json()
+    assert res["max"] == paper["max_marks"]
+    assert res["weakest_subject"] in {"physics", "chemistry", "maths"}
+    assert res["score"] > 0
