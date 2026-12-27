@@ -16,7 +16,7 @@ Every Sarvam AI feature runs keyless today on a built-in mock provider, and flip
 
 ## Sarvam edition (Dec 25, 2026)
 
-A second brain for the tutor: the five Sarvam AI products, behind the same features. Shipped state (Dec 27): 58 routes under `/api/sarvam` and 51 feature cards mounted on the study desk, all keyless on the mock provider.
+A second brain for the tutor: the five Sarvam AI products, behind the same features. Shipped state (Dec 28): 68 routes under `/api/sarvam` and 58 feature cards mounted on the study desk, all keyless on the mock provider.
 `backend/app/sarvam.py` is the provider layer (Saaras STT hears you, sarvam-105b thinks,
 Bulbul TTS speaks, Document AI/Vision reads photos of notes, Mayura translate bridges
 Hinglish). `backend/app/sarvam_features.py` builds every feature on those five verbs:
@@ -34,9 +34,11 @@ Hinglish). `backend/app/sarvam_features.py` builds every feature on those five v
 | Mistake diary | pure logic | fully working, no key |
 | Daily 5-min revision audio | Bulbul TTS over the SRS due queue | runs on the mock now |
 
-Creative additions shipped in the same layer: mistake heat map, exam countdown,
-cheat-sheet generator, panic mode, marking-scheme simulator, audio flashcards and the
-explanation ladder (ELI5 -> ELI15 -> JEE). Scores and deferred ideas: `docs/sarvam-plan.md`.
+Creative additions shipped in the same layer: mistake heat map, exam countdown with the
+exam-readiness chip on the readiness card, a cram drill that flips overdue cards first
+when the exam is inside 7 days, cheat-sheet generator, panic mode, marking-scheme
+simulator, audio flashcards and the explanation ladder (ELI5 -> ELI15 -> JEE). Scores
+and deferred ideas: `docs/sarvam-plan.md`.
 
 The mock answers deterministic fake Sarvam replies, so the whole product runs with zero
 keys and zero spend. On teacher turns the mock echoes the student question, so chat reads naturally without a key. The day `SARVAM_API_KEY` appears in the environment (Vivaan's owner
