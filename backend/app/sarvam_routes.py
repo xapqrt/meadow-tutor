@@ -291,6 +291,10 @@ def trouble_route():
 def retention_route():
     return sf.retention_trend(_srs())
 
+@router.get("/drill")
+def drill_route(topic: str | None = None):
+    return sf.drill_queue(_srs(), topic=topic)
+
 @router.get("/daily-audio")
 def daily_audio():
     return sf.daily_audio_revision(_srs())

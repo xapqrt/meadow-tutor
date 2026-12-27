@@ -792,3 +792,34 @@ def retention_trend(srs, now=None, days=7):
                     "recalled": b["recalled"],
                     "accuracy": round(100.0 * b["recalled"] / b["reviews"]) if b["reviews"] else None})
     return {"days": out, "reviews": sum(b["reviews"] for b in buckets.values())}
+
+
+# --- drill queue (Dec 27): weakest-topic practice set, keyless ----
+
+def drill_queue(srs, topic=None, limit=5):
+    """A small practice set for the weakest topic (or the one named). Weakest =
+    the lowest-recall topic from card history; with no gradings anywhere it
+    falls back to the topic with the most cards. Cards ordered most again-lapses
+    first, then earliest due. Pure store math, no LLM, no keys."""
+    def lapses(c):
+        return sum(1 for h in c.get("history", [])
+                   if isinstance(h, dict) and h.get("rating") == "again")
+    if topic is None:
+        acc = topic_accuracy(srs)
+        cands = [t for t in acc["topics"] if t["reviews"] > 0]
+        if cands:
+            topic = cands[0]["topic"]
+        else:
+            counts = {}
+            for c in srs.all_cards().values():
+                t = c.get("topic") or "Untagged"
+                counts[t] = counts.get(t, 0) + 1
+            if not counts:
+                return {"topic": "", "cards": [], "total": 0}
+            topic = max(counts, key=counts.get)
+    pool = [(k, c) for k, c in srs.all_cards().items()
+            if (c.get("topic") or "Untagged") == topic]
+    pool.sort(key=lambda kc: (-lapses(kc[1]), kc[1].get("due", "")))
+    cards = [{"id": k, "topic": c.get("topic", ""), "question": c.get("question", ""),
+              "answer": c.get("answer", "")} for k, c in pool[:limit]]
+    return {"topic": topic, "cards": cards, "total": len(pool)}

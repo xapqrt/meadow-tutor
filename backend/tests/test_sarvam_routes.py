@@ -283,3 +283,21 @@ def test_retention_trend(client):
     assert j["days"][0]["reviews"] >= 0
     assert j["reviews"] >= sum(d["reviews"] for d in j["days"]) - 2  # earlier fires may add
     assert [d["date"] for d in j["days"]] == sorted(d["date"] for d in j["days"])
+
+
+def test_drill_queue(client):
+    srs = sarvam_routes._srs()
+    a = srs.add("Optics", "drill q1?", "a1")
+    b = srs.add("Optics", "drill q2?", "a2")
+    c = srs.add("Thermo", "drill q3?", "a3")
+    srs.schedule(a, "good"); srs.schedule(a, "again")
+    srs.schedule(c, "good")
+    j = client.get("/api/sarvam/drill").json()
+    assert j["topic"] == "Optics"          # 1 of 2 recalled beats Thermo 1 of 1
+    ids = [x["id"] for x in j["cards"]]
+    assert ids[0] == a                     # the lapsed card first
+    assert j["cards"][0]["answer"] == "a1"
+    assert j["total"] >= 2
+    j2 = client.get("/api/sarvam/drill", params={"topic": "Thermo"}).json()
+    assert j2["topic"] == "Thermo" and [x["id"] for x in j2["cards"]] == [c]
+    assert client.get("/api/sarvam/drill", params={"topic": "Nope"}).json()["cards"] == []

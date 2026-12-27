@@ -2146,3 +2146,9 @@ body.sheetfull .pane.right { backdrop-filter: none !important; -webkit-backdrop-
 .retc-col { display: flex; flex-direction: column; align-items: center; gap: 3px; flex: 1; }
 .retc-bar { width: 100%; max-width: 26px; background: #2D6A4F; border-radius: 4px; }
 .retc-wd { font-size: 10px; color: #6B6357; }
+
+.drc { display: flex; flex-direction: column; gap: 8px; }
+.drc-body { display: flex; flex-direction: column; gap: 8px; }
+.drc-q { font-weight: 600; }
+.drc-a { color: #2D6A4F; }
+.drc-actions { display: flex; gap: 8px; }

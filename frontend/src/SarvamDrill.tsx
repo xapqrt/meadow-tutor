@@ -1,0 +1,85 @@
+import { useEffect, useState } from "react"
+import { Crosshair, Eye, Loader2, RefreshCw } from "lucide-react"
+
+/** Drill: a small practice set for the weakest topic (most lapses first).
+ *  Keyless store math. */
+export type DrillCard = { id: string; topic: string; question: string; answer: string }
+export type Drill = { topic: string; cards: DrillCard[]; total: number }
+
+export function normalizeDrill(data: unknown): Drill | null {
+  if (!data || typeof data !== "object") return null
+  const d = data as Record<string, unknown>
+  if (typeof d.topic !== "string" || typeof d.total !== "number" || !Number.isFinite(d.total) || d.total < 0) return null
+  if (!Array.isArray(d.cards)) return null
+  const cards = d.cards.flatMap((x) => {
+    if (!x || typeof x !== "object") return []
+    const c = x as Record<string, unknown>
+    if (typeof c.id !== "string" || !c.id) return []
+    if (typeof c.question !== "string" || typeof c.answer !== "string" || typeof c.topic !== "string") return []
+    return [{ id: c.id, topic: c.topic, question: c.question, answer: c.answer }]
+  })
+  if (cards.length > d.total) return null
+  return { topic: d.topic, cards, total: Math.round(d.total) }
+}
+
+export function SarvamDrill() {
+  const [d, setD] = useState<Drill | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState("")
+  const [idx, setIdx] = useState(0)
+  const [open, setOpen] = useState(false)
+
+  async function load() {
+    setBusy(true); setErr("")
+    try {
+      const res = await fetch("/api/sarvam/drill")
+      if (!res.ok) throw new Error(res.statusText)
+      const n = normalizeDrill(await res.json())
+      if (!n) throw new Error("drill unreadable")
+      setD(n); setIdx(0); setOpen(false)
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "drill failed")
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  useEffect(() => { load() }, [])
+
+  const cur = d && d.cards.length > 0 ? d.cards[Math.min(idx, d.cards.length - 1)] : null
+
+  return (
+    <div className="drc">
+      <div className="cheat-head">
+        <Crosshair aria-hidden="true" size={16} />
+        <span className="cheat-sec-title">Drill</span>
+        <button onClick={load} disabled={busy} className="chip" aria-label="Reload drill" style={{ marginLeft: "auto" }}>
+          {busy ? <Loader2 aria-hidden="true" className="spin" size={12} /> : <RefreshCw aria-hidden="true" size={12} />} Reload
+        </button>
+      </div>
+      {err ? <p className="recall-err" aria-live="polite">{err}</p> : null}
+      {d ? (
+        d.cards.length === 0 ? (
+          <p className="muted small">{d.topic ? `No cards in ${d.topic} yet.` : "Add cards and the weakest topic drills itself."}</p>
+        ) : (
+          <div className="drc-body">
+            <p className="muted small">Weakest topic: {cur?.topic} ({idx + 1} of {d.cards.length})</p>
+            <p className="drc-q">{cur?.question}</p>
+            {open ? <p className="drc-a">{cur?.answer}</p> : null}
+            <div className="drc-actions">
+              {!open ? (
+                <button onClick={() => setOpen(true)} className="chip" aria-label="Reveal answer">
+                  <Eye aria-hidden="true" size={12} /> Reveal
+                </button>
+              ) : (
+                <button onClick={() => { setIdx((idx + 1) % d.cards.length); setOpen(false) }} className="chip" aria-label="Next card">
+                  Next
+                </button>
+              )}
+            </div>
+          </div>
+        )
+      ) : null}
+    </div>
+  )
+}
