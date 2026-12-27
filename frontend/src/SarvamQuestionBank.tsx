@@ -82,7 +82,7 @@ export function SarvamQuestionBank() {
       <div className="sround-head">
         <Library aria-hidden="true" size={16} />
         <input value={topic} onChange={(e) => setTopic(e.target.value)} aria-label="Question bank chapter" placeholder="Chapter" className="myth-topic" />
-        <button onClick={load} disabled={busy || !topic.trim()} className="chip action">
+        <button onClick={() => load()} disabled={busy || !topic.trim()} className="chip action">
           {busy ? <Loader2 aria-hidden="true" className="spin" size={14} /> : null} {bank ? "Reload" : "Load questions"}
         </button>
       </div>

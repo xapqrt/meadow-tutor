@@ -62,7 +62,7 @@ export function SarvamVideoLesson() {
       {!lesson ? (
         <div className="vlesson-form">
           <input value={topic} onChange={(e) => setTopic(e.target.value)} aria-label="Video lesson topic" placeholder="topic e.g. thermodynamics" />
-          <button onClick={go} disabled={busy} className="chip action">
+          <button onClick={() => go()} disabled={busy} className="chip action">
             {busy ? <Loader2 aria-hidden="true" className="spin" size={14} /> : null} Plan lesson
           </button>
           {err ? <p className="vlesson-err" aria-live="polite">{err}</p> : null}
