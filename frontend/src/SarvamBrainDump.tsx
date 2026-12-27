@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Loader2, Brain } from "lucide-react"
 
 /** Brain dump: write everything you remember, see what your recall missed. */
@@ -25,11 +25,12 @@ export function normalizeBrainDump(data: unknown): BrainDumpData | null {
 }
 
 export function SarvamBrainDump() {
-  const [topic, setTopic] = useState("")
-  const [dump, setDump] = useState("")
+  const [topic, setTopic] = useState("Optics")
+  const [dump, setDump] = useState("light bends entering glass: refraction, snells law n1 sin i = n2 sin r, total internal reflection beyond critical angle denser to rarer, mirror formula 1/v + 1/u = 1/f, lens power P = 1/f dioptres")
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState("")
   const [data, setData] = useState<BrainDumpData | null>(null)
+  useEffect(() => { go() }, [])
 
   async function go() {
     const t = topic.trim(), b = dump.trim()
