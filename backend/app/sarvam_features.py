@@ -1666,3 +1666,33 @@ def calibration(records, topic=None):
     n_all = sum(s['n'] for s in summary)
     overall = round(sum(s['gap'] * s['n'] for s in summary) / n_all, 1) if n_all else 0.0
     return {'topics': summary, 'overall_gap': overall}
+
+def interleave(items, count):
+    """One practice round mixing topics: slot counts proportional to weakness weights, placed round-robin so same-topic items spread apart. Pure function, keyless and deterministic."""
+    rows = [{'topic': r.get('topic', ''), 'weight': max(float(r.get('weight', 1)), 0.0)} for r in items or []]
+    count = int(count)
+    if count <= 0 or not rows:
+        return {'slots': [], 'count': 0}
+    total_w = sum(r['weight'] for r in rows)
+    quotas = {}
+    if total_w > 0:
+        for r in rows:
+            quotas[r['topic']] = quotas.get(r['topic'], 0) + int(count * r['weight'] / total_w)
+    else:
+        for r in rows:
+            quotas[r['topic']] = 0
+    rem = count - sum(quotas.values())
+    order = sorted(rows, key=lambda r: r['weight'], reverse=True)
+    i = 0
+    while rem > 0:
+        quotas[order[i % len(order)]['topic']] += 1
+        rem -= 1
+        i += 1
+    seq = []
+    queue = [[t, quotas[t]] for t in quotas]
+    while len(seq) < count and any(q[1] > 0 for q in queue):
+        for entry in queue:
+            if entry[1] > 0 and len(seq) < count:
+                seq.append(entry[0])
+                entry[1] -= 1
+    return {'slots': [{'topic': t, 'slot': i} for i, t in enumerate(seq)], 'count': count}

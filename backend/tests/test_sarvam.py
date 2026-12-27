@@ -564,3 +564,30 @@ class Calibration(unittest.TestCase):
     def test_deterministic(self):
         recs = [{'topic': 'x', 'predicted': 70, 'actual': 65}]
         self.assertEqual(sf.calibration(recs), sf.calibration(recs))
+
+
+class Interleave(unittest.TestCase):
+    def test_count_exact(self):
+        out = sf.interleave([{'topic': 'a', 'weight': 1}, {'topic': 'b', 'weight': 1}], 7)
+        self.assertEqual(out['count'], 7)
+        self.assertEqual(len(out['slots']), 7)
+
+    def test_proportional_quota(self):
+        out = sf.interleave([{'topic': 'a', 'weight': 3}, {'topic': 'b', 'weight': 1}], 8)
+        got = {}
+        for s in out['slots']:
+            got[s['topic']] = got.get(s['topic'], 0) + 1
+        self.assertEqual(got, {'a': 6, 'b': 2})
+
+    def test_equal_weights_alternate(self):
+        out = sf.interleave([{'topic': 'a', 'weight': 1}, {'topic': 'b', 'weight': 1}], 4)
+        seq = [s['topic'] for s in out['slots']]
+        self.assertEqual(seq, ['a', 'b', 'a', 'b'])
+
+    def test_empty(self):
+        self.assertEqual(sf.interleave([], 5)['slots'], [])
+        self.assertEqual(sf.interleave([{'topic': 'a'}], 0)['slots'], [])
+
+    def test_deterministic(self):
+        self.assertEqual(sf.interleave([{'topic': 'x', 'weight': 2}], 5),
+                         sf.interleave([{'topic': 'x', 'weight': 2}], 5))

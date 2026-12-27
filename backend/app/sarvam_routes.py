@@ -552,3 +552,13 @@ class CalibrationBody(BaseModel):
 @router.post('/calibration')
 def build_calibration(body: CalibrationBody):
     return sf.calibration(body.records, body.topic)
+
+
+class InterleaveBody(BaseModel):
+    items: list = []
+    count: int
+
+
+@router.post('/interleave')
+def build_interleave(body: InterleaveBody):
+    return sf.interleave(body.items, body.count)
