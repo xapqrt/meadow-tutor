@@ -44,14 +44,14 @@ export function SarvamWhatIf() {
   const [data, setData] = useState<WhatIf | null>(null)
   const [err, setErr] = useState("")
   const [busy, setBusy] = useState(false)
-  const [cards, setCards] = useState<{ key: string; topic: string; question: string }[]>([])
+  const [cards, setCards] = useState<{ key: string; label: string }[]>([])
 
   const loadCards = useCallback(async () => {
     try {
-      const res = await fetch("/api/sarvam/deckcards?limit=50")
+      const res = await fetch("/api/sarvam/deckcards")
       if (!res.ok) return
       const n = normalizeDeckPick(await res.json())
-      if (n) setCards(n.cards)
+      setCards(Array.isArray(n) ? n : [])
     } catch { /* picker stays empty */ }
   }, [])
 
@@ -85,7 +85,7 @@ export function SarvamWhatIf() {
       </div>
       <select className="wif-select" value={key} onChange={e => { setKey(e.target.value); preview(e.target.value) }} aria-label="Pick a card to preview">
         <option value="">Pick a card…</option>
-        {cards.map(c => <option key={c.key} value={c.key}>{c.topic} :: {c.question}</option>)}
+        {cards.map(c => <option key={c.key} value={c.key}>{c.label}</option>)}
       </select>
       {err ? <p className="recall-err" aria-live="polite">{err}</p> : null}
       {data ? (
