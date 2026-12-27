@@ -1626,3 +1626,23 @@ def voice_grade(expected: str, said: str) -> dict:
     extra = [t for t in s_content if t not in e_set][:8]
     return {"expected": expected, "said": said, "score": score, "verdict": verdict,
             "similarity": round(seq, 3), "missing": missing, "extra": extra}
+
+# --- level & xp (Dec 27): gamified progress from review history, keyless ----
+def level_xp(srs):
+    """Level and XP earned from the SRS review history. 10 XP per grading
+    plus a 5 XP bonus for every grading that was not again. Deterministic
+    and keyless: it reads the same history the streak and accuracy cards use."""
+    total = 0
+    correct = 0
+    for c in srs.all_cards().values():
+        for h in c.get("history", []):
+            if isinstance(h, dict) and h.get("rating"):
+                total += 1
+                if h.get("rating") != "again":
+                    correct += 1
+    xp = total * 10 + correct * 5
+    level = xp // 100 + 1
+    into = xp % 100
+    return {"total_reviews": total, "correct": correct, "xp": xp, "level": level,
+            "xp_into_level": into, "xp_for_next": 100 - into}
+

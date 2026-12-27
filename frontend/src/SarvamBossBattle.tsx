@@ -126,7 +126,7 @@ export function SarvamBossBattle() {
           {q.options && q.options.length > 0 ? (
             <div className="boss-opts">
               {q.options.map((o) => (
-                <button key={o} onClick={() => { setPicked(o); settle(o === q.options[q.answer_index ?? -1]) }}
+                <button key={o} onClick={() => { setPicked(o); settle(o === q.options![q.answer_index ?? -1]) }}
                   disabled={picked !== null} className="chip boss-opt">{o}</button>
               ))}
             </div>

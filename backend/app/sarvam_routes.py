@@ -537,3 +537,8 @@ def voice_grade_route(body: VoiceGradeBody):
         return sf.voice_grade(body.expected, body.said)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.get("/level-xp")
+def level_xp_route():
+    return sf.level_xp(_srs())

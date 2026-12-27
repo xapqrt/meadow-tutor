@@ -733,3 +733,17 @@ def test_voice_grade_route(client):
 def test_voice_grade_route_rejects_empty(client):
     r = client.post("/api/sarvam/voicegrade", json={"expected": "", "said": "x"})
     assert r.status_code == 400
+def test_level_xp(client):
+    empty = client.get("/api/sarvam/level-xp").json()
+    assert empty["xp"] == 0 and empty["level"] == 1 and empty["xp_into_level"] == 0
+    client.post("/api/sarvam/cards", json={"topic": "Optics", "question": "prism?", "answer": "dispersion"})
+    key = "Optics::prism?"
+    client.post("/api/sarvam/review", json={"key": key, "rating": "good"})
+    body = client.get("/api/sarvam/level-xp").json()
+    assert body["total_reviews"] == 1 and body["correct"] == 1
+    assert body["xp"] == 15 and body["level"] == 1 and body["xp_into_level"] == 15
+    client.post("/api/sarvam/review", json={"key": key, "rating": "again"})
+    body = client.get("/api/sarvam/level-xp").json()
+    assert body["total_reviews"] == 2 and body["correct"] == 1 and body["xp"] == 25 and body["level"] == 1 and body["xp_into_level"] == 25
+
+
