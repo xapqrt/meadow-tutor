@@ -596,3 +596,20 @@ def run_rate(exam_days, cards_seen, cards_last_week, target_cards):
     return {'required_daily': required_daily, 'current_daily': round(current_daily, 1),
             'verdict': verdict, 'shortfall': shortfall,
             'note': 'cards still unseen by exam day' if verdict == 'behind' else 'pace meets the target'}
+
+
+# --- deck stats (Dec 27): SRS health at a glance, fully keyless ----------------------
+
+def srs_stats(srs, now=None):
+    """Deck health for the desk card. Pure store math, no LLM, no keys."""
+    now = now or _now()
+    cards = srs.all_cards()
+    due = sum(1 for c in cards.values() if c.get("due", "") <= now)
+    learned = sum(1 for c in cards.values() if c.get("interval_days", 0) >= 1)
+    fresh = sum(1 for c in cards.values() if c.get("reps", 0) == 0)
+    grades = [h.get("rating") for c in cards.values() for h in c.get("history", []) if isinstance(h, dict)]
+    reviews = len(grades)
+    again_rate = round(100.0 * grades.count("again") / reviews) if reviews else 0
+    next_due = min((c.get("due", "") for c in cards.values() if c.get("due", "") > now), default=None)
+    return {"total": len(cards), "due": due, "learned": learned, "fresh": fresh,
+            "reviews": reviews, "again_rate": again_rate, "next_due": next_due}

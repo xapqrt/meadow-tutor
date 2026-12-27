@@ -16,6 +16,7 @@ const SarvamMythCheck = lazy(() => import("./SarvamMythCheck").then(m => ({ defa
 const SarvamSpeedRound = lazy(() => import("./SarvamSpeedRound").then(m => ({ default: m.SarvamSpeedRound })))
 const SarvamFlashcards = lazy(() => import("./SarvamFlashcards").then(m => ({ default: m.SarvamFlashcards })))
 const SarvamReview = lazy(() => import("./SarvamReview").then(m => ({ default: m.SarvamReview })))
+const SarvamDeckStats = lazy(() => import("./SarvamDeckStats").then(m => ({ default: m.SarvamDeckStats })))
 const SarvamCheatSheet = lazy(() => import("./SarvamCheatSheet").then(m => ({ default: m.SarvamCheatSheet })))
 const SarvamPanic = lazy(() => import("./SarvamPanic").then(m => ({ default: m.SarvamPanic })))
 const SarvamTeachBack = lazy(() => import("./SarvamTeachBack").then(m => ({ default: m.SarvamTeachBack })))
@@ -36,7 +37,7 @@ const SarvamGrade = lazy(() => import("./SarvamGrade").then(m => ({ default: m.S
 const SarvamTopic3D = lazy(() => import("./SarvamTopic3D").then(m => ({ default: m.SarvamTopic3D })))
 const TopicTree3D = lazy(() => import("./TopicTree3D").then(m => ({ default: m.TopicTree3D })))
 
-const sarvamCards = [SarvamPhotoQuiz, SarvamLadder, SarvamBrainDump, SarvamFormulaDrill, SarvamMythCheck, SarvamSpeedRound, SarvamFlashcards, SarvamFocusTimer, SarvamSessionComposer, SarvamReview, SarvamCheatSheet, SarvamPanic, SarvamTeachBack, SarvamHeatmap, SarvamExam, SarvamCountdown, SarvamAudio, SarvamAudioFlashcards, SarvamEli5, SarvamProductMap, SarvamDoubt, SarvamMistakes, SarvamQuestionBank, SarvamGrade, SarvamTopic3D, SarvamVideoLesson, TopicTree3D]
+const sarvamCards = [SarvamPhotoQuiz, SarvamLadder, SarvamBrainDump, SarvamFormulaDrill, SarvamMythCheck, SarvamSpeedRound, SarvamFlashcards, SarvamFocusTimer, SarvamSessionComposer, SarvamReview, SarvamDeckStats, SarvamCheatSheet, SarvamPanic, SarvamTeachBack, SarvamHeatmap, SarvamExam, SarvamCountdown, SarvamAudio, SarvamAudioFlashcards, SarvamEli5, SarvamProductMap, SarvamDoubt, SarvamMistakes, SarvamQuestionBank, SarvamGrade, SarvamTopic3D, SarvamVideoLesson, TopicTree3D]
 import { todayShortcuts } from './todayShortcuts'
 import type { Goal } from './types'
 

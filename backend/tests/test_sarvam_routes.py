@@ -166,3 +166,17 @@ def test_store_default_repo_data(tmp_path, monkeypatch):
     store = sarvam_routes._store("x.json")
     assert store.path.name == "x.json"
     assert store.path.parent.name == "data"
+
+
+def test_review_stats(client):
+    r = client.get("/api/sarvam/review/stats")
+    assert r.status_code == 200
+    body = r.json()
+    for field in ("total", "due", "learned", "fresh", "reviews", "again_rate"):
+        assert field in body
+    assert body["learned"] <= body["total"]
+    client.post("/api/sarvam/cards", json={"topic": "Optics", "question": "law of reflection?", "answer": "angle in = angle out"})
+    body2 = client.get("/api/sarvam/review/stats").json()
+    assert body2["total"] == body["total"] + 1
+    assert body2["due"] == body2["total"]
+    assert body2["reviews"] == 0

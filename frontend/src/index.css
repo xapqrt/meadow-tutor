@@ -2096,3 +2096,9 @@ body.sheetfull .pane.right { backdrop-filter: none !important; -webkit-backdrop-
 
 /* session composer card (desk): unique class, must NOT inherit the StageMode .composer overlay (position:absolute) */
 .scomposer { display: flex; flex-direction: column; gap: 8px; }
+
+/* deck stats (Dec 27): SRS health at a glance */
+.dstats { display: flex; flex-direction: column; gap: 8px; }
+.dstats-rows { display: grid; gap: 4px; }
+.dstats-row { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: #1A160E; }
+.dstats-note { font-size: 13px; color: #6B6455; margin: 0; }

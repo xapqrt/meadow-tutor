@@ -241,6 +241,12 @@ def review_card(body: ReviewBody):
         raise HTTPException(400, str(ex))
 
 
+
+
+@router.get("/review/stats")
+def review_stats():
+    return sf.srs_stats(_srs())
+
 @router.get("/daily-audio")
 def daily_audio():
     return sf.daily_audio_revision(_srs())
