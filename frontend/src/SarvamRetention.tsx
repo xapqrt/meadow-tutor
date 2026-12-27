@@ -10,7 +10,7 @@ export function normalizeRetention(data: unknown): Retention | null {
   if (!data || typeof data !== "object") return null
   const d = data as Record<string, unknown>
   if (!Array.isArray(d.days) || typeof d.reviews !== "number" || !Number.isFinite(d.reviews) || d.reviews < 0) return null
-  const days = d.days.flatMap((x) => {
+  const days = d.days.flatMap((x): RetentionDay[] => {
     if (!x || typeof x !== "object") return []
     const r = x as Record<string, unknown>
     if (typeof r.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(r.date)) return []
