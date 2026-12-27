@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { ScrollText, Loader2 } from "lucide-react"
 
 /** Cheat sheet card: turns a chapter (plus optional notes) into a one-page
@@ -40,11 +40,12 @@ export function normalizeCheatSheet(data: unknown, topicFallback = ""): CheatDat
 }
 
 export function SarvamCheatSheet() {
-  const [topic, setTopic] = useState("")
+  const [topic, setTopic] = useState("Optics")
   const [notes, setNotes] = useState("")
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState("")
   const [sheet, setSheet] = useState<CheatData | null>(null)
+  useEffect(() => { generate() }, [])
 
   function generate() {
     const t = topic.trim()

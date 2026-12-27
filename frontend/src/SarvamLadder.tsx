@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Loader2, ChevronsUp } from "lucide-react"
 
 /** One topic climbed in three depths: like I'm 5, like I'm 15, full JEE rigour. */
@@ -20,10 +20,11 @@ export function normalizeLadder(data: unknown): LadderData | null {
 }
 
 export function SarvamLadder() {
-  const [topic, setTopic] = useState("")
+  const [topic, setTopic] = useState("Optics")
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState("")
   const [data, setData] = useState<LadderData | null>(null)
+  useEffect(() => { void go() }, [])
 
   async function go() {
     const t = topic.trim()
