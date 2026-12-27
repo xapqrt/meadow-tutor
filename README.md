@@ -5,8 +5,14 @@
 
 ## Try it in one command
 
-one-time: installing backend dependencies...
-starting Meadow Tutor demo (mock data included): http://127.0.0.1:8000
+```bash
+git clone https://github.com/xapqrt/meadow-tutor
+cd meadow-tutor/backend
+pip install -r requirements.txt
+python3 -m uvicorn app.main:app --port 8000
+```
+
+On a Mac, `./setup.sh --yes && ./start.sh` does the same plus the launchd app.
 
 Then open http://127.0.0.1:8000. Mock study data is included, there is no signup and no API key; every Sarvam feature runs keyless on the built-in mock provider until a real key is set.
 
