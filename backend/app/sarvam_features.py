@@ -1429,3 +1429,76 @@ def what_if(srs, key):
     return {"key": key,
             "current": {"interval_days": iv, "ease": ease, "reps": reps},
             "previews": previews}
+
+
+# --- study-session log (Dec 27): today's sessions vs a daily target, keyless ----------
+
+def session_log(srs, now=None, target=50, days=7, gap_minutes=30):
+    """Today's grading sessions, split on quiet gaps, checked against a daily
+    target, plus a per-day review count for the last `days` IST days. A new
+    session starts when two gradings sit more than `gap_minutes` apart or on
+    different days. Pure store math, no LLM, no keys."""
+    from datetime import timedelta
+    target = max(1, min(int(target), 1000))
+    gap_minutes = max(5, min(int(gap_minutes), 240))
+    days = max(1, min(int(days), 31))
+    now = now or _now()
+    try:
+        base = datetime.fromisoformat(now) + timedelta(hours=5, minutes=30)
+    except ValueError:
+        base = datetime.now(timezone.utc)
+    today = base.date()
+    events = []
+    for c in srs.all_cards().values():
+        if not isinstance(c, dict):
+            continue
+        for h in c.get("history", []):
+            if not isinstance(h, dict) or h.get("rating") not in SRS_RATINGS:
+                continue
+            at = str(h.get("at") or "")
+            try:
+                dt = datetime.fromisoformat(at) + timedelta(hours=5, minutes=30)
+            except (ValueError, TypeError):
+                continue
+            events.append((dt, h.get("rating") != "again"))
+    events.sort(key=lambda e: e[0])
+    buckets = {}
+    for i in range(days):
+        buckets[today - timedelta(days=days - 1 - i)] = 0
+    for dt, _ok in events:
+        if dt.date() in buckets:
+            buckets[dt.date()] += 1
+    sessions = []
+    cur = None
+    for dt, ok in events:
+        if dt.date() != today:
+            continue
+        if cur is not None and (dt - cur["_end"]).total_seconds() <= gap_minutes * 60:
+            cur["_end"] = dt
+            cur["gradings"] += 1
+            if ok:
+                cur["recalled"] += 1
+        else:
+            cur = {"_end": dt, "start": dt, "gradings": 1, "recalled": 1 if ok else 0}
+            sessions.append(cur)
+    out_sessions = []
+    for s in sessions:
+        start, end = s["start"], s["_end"]
+        out_sessions.append({
+            "start": start.isoformat(timespec="seconds"),
+            "end": end.isoformat(timespec="seconds"),
+            "gradings": s["gradings"], "recalled": s["recalled"],
+            "minutes": int(round((end - start).total_seconds() / 60.0)),
+        })
+    reviews_today = sum(s["gradings"] for s in out_sessions)
+    pct = min(100, int(round(100.0 * reviews_today / target))) if reviews_today else 0
+    return {
+        "date": today.isoformat(),
+        "target": target,
+        "reviews_today": reviews_today,
+        "remaining": max(0, target - reviews_today),
+        "pct": pct,
+        "sessions": out_sessions,
+        "days": [{"date": d.isoformat(), "reviews": buckets[d]} for d in sorted(buckets)],
+        "reviews_window": sum(buckets.values()),
+    }

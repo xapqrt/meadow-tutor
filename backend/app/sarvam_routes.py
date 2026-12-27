@@ -517,3 +517,7 @@ def what_if_route(key: str = ""):
         raise HTTPException(status_code=404, detail="card not found")
     except ValueError:
         raise HTTPException(status_code=400, detail="key required")
+
+@router.get("/sessionlog")
+def session_log_route(target: int = 50, days: int = 7, gap: int = 30):
+    return sf.session_log(_srs(), target=target, days=days, gap_minutes=gap)

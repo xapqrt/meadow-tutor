@@ -376,3 +376,67 @@ class RunRate(unittest.TestCase):
 
     def test_deterministic(self):
         self.assertEqual(sf.run_rate(3, 10, 21, 40), sf.run_rate(3, 10, 21, 40))
+
+
+class SessionLog(unittest.TestCase):
+    """session_log: today's grading sessions vs a daily target."""
+
+    def _srs_with_history(self, entries):
+        store = _store()
+        store.write({"cards": {"Optics::q1": {"topic": "Optics", "question": "q1", "answer": "a",
+                                              "ease": 2.5, "interval_days": 0, "reps": 1,
+                                              "due": sf._now(), "history": entries}}})
+        return sf.SRS(store)
+
+    def _today(self):
+        from datetime import datetime, timedelta, timezone
+        return (datetime.now(timezone.utc) + timedelta(hours=5, minutes=30)).date().isoformat()
+
+    def test_gap_splits_sessions_and_counts_days(self):
+        d = self._today()
+        from datetime import datetime, timedelta as _td, timezone
+        dm1 = (datetime.now(timezone.utc) + _td(hours=5, minutes=30)).date() - _td(days=1)
+        srs = self._srs_with_history([
+            {"at": f"{d}T05:00:00+00:00", "rating": "good"},   # IST 10:30, day d
+            {"at": f"{d}T05:10:00+00:00", "rating": "again"},  # IST 10:40, same session
+            {"at": f"{d}T07:00:00+00:00", "rating": "good"},   # IST 12:30, new session
+            {"at": f"{dm1}T10:00:00+00:00", "rating": "good"},  # IST 15:30 yesterday (UTC dm1)
+        ])
+        out = sf.session_log(srs, target=4)
+        self.assertEqual(len(out["sessions"]), 2)
+        self.assertEqual(out["sessions"][0]["gradings"], 2)
+        self.assertEqual(out["sessions"][0]["recalled"], 1)
+        self.assertEqual(out["sessions"][0]["minutes"], 10)
+        self.assertEqual(out["sessions"][1]["gradings"], 1)
+        self.assertEqual(out["reviews_today"], 3)
+        self.assertEqual(out["remaining"], 1)
+        self.assertEqual(out["pct"], 75)
+        self.assertEqual(out["date"], d)
+        self.assertEqual(len(out["days"]), 7)
+        self.assertEqual(out["days"][-1]["date"], d)
+        self.assertEqual(out["days"][-2]["reviews"], 1)  # yesterday's grading
+        self.assertEqual(out["days"][-1]["reviews"], 3)
+        self.assertEqual(out["reviews_window"], 4)
+
+    def test_empty_deck(self):
+        out = sf.session_log(sf.SRS(_store()), target=50)
+        self.assertEqual(out["reviews_today"], 0)
+        self.assertEqual(out["sessions"], [])
+        self.assertEqual(out["remaining"], 50)
+        self.assertEqual(out["pct"], 0)
+        self.assertEqual([d["reviews"] for d in out["days"]], [0] * 7)
+
+    def test_over_target_caps_pct(self):
+        d = self._today()
+        srs = self._srs_with_history([
+            {"at": f"{d}T05:00:00+00:00", "rating": "good"},
+            {"at": f"{d}T05:01:00+00:00", "rating": "good"},
+        ])
+        out = sf.session_log(srs, target=1)
+        self.assertEqual(out["remaining"], 0)
+        self.assertEqual(out["pct"], 100)
+
+    def test_deterministic(self):
+        d = self._today()
+        srs = self._srs_with_history([{"at": f"{d}T05:00:00+00:00", "rating": "easy"}])
+        self.assertEqual(sf.session_log(srs), sf.session_log(srs))

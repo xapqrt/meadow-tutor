@@ -691,3 +691,19 @@ def test_what_if(client):
     body2 = client.get("/api/sarvam/what-if", params={"key": key}).json()
     assert body2["current"]["interval_days"] == body["previews"]["easy"]["interval_days"] == 1
     assert abs(body2["current"]["ease"] - body["previews"]["easy"]["ease"]) < 1e-9
+
+
+def test_session_log(client):
+    r = client.get("/api/sarvam/sessionlog")
+    assert r.status_code == 200
+    body = r.json()
+    assert len(body["date"]) == 10 and body["target"] == 50
+    assert body["remaining"] == max(0, body["target"] - body["reviews_today"])
+    assert len(body["days"]) == 7 and body["pct"] == 0
+    body2 = client.get("/api/sarvam/sessionlog", params={"target": 10}).json()
+    assert body2["target"] == 10 and body2["reviews_today"] == body["reviews_today"]
+    client.post("/api/sarvam/cards", json={"topic": "Phys", "question": "sl?", "answer": "a"})
+    client.post("/api/sarvam/review", json={"key": "Phys::sl?", "rating": "good"})
+    body3 = client.get("/api/sarvam/sessionlog").json()
+    assert body3["reviews_today"] >= 1
+    assert body3["sessions"] and body3["sessions"][-1]["gradings"] >= 1

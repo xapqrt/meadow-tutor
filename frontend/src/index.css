@@ -2333,3 +2333,14 @@ body.sheetfull .pane.right { backdrop-filter: none !important; -webkit-backdrop-
 .wif-iv { font-size: 13px; color: #a5b4fc; }
 .wif-meta { font-size: 11px; color: #94a3b8; }
 .wif-note { margin: 0; font-size: 11px; color: #94a3b8; }
+
+.slog-body { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.slog-line { margin: 0; font-size: 13px; }
+.slog-bar { height: 8px; border-radius: 4px; background: rgba(127, 127, 127, 0.15); overflow: hidden; }
+.slog-bar span { display: block; height: 100%; background: var(--accent); border-radius: 4px; }
+.slog-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; font-size: 13px; }
+.slog-days { display: flex; gap: 4px; align-items: flex-end; height: 44px; }
+.slog-day { flex: 1; display: flex; align-items: flex-end; height: 100%; background: rgba(127, 127, 127, 0.12); border-radius: 3px; }
+.slog-day span { display: block; width: 100%; background: var(--accent); border-radius: 3px; }
+.slog-target { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.slog-input { width: 64px; height: 28px; border-radius: 6px; border: 1px solid var(--line-strong); background: var(--panel); color: var(--ink); padding: 0 8px; font-size: 13px; }
