@@ -17,7 +17,7 @@ if [ ! -d backend/.venv-demo ]; then
 fi
 
 # bundle the mock deck so the desk is never empty (no signup, no key)
-mkdir -p backend/data
+mkdir -p backend/data data
 for f in backend/demo/seed/*.json; do
   [ -e "backend/data/$(basename "$f")" ] || cp "$f" backend/data/
 done
