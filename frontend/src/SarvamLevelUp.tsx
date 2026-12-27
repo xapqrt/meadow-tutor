@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, type CSSProperties } from "react"
 import { Loader2, RefreshCw, Trophy } from "lucide-react"
 
 /** Level up card: XP and level earned from the SRS review history,
@@ -26,11 +26,29 @@ export function normalizeXp(data: unknown): LevelXp | null {
   return { totalReviews, correct, xp, level, xpIntoLevel, xpForNext }
 }
 
+export type ConfettiPiece = { left: number; delay: number; hue: number; rot: number; size: number }
+
+/** Deterministic confetti layout: the same level always paints the same burst. */
+export function confettiPieces(level: number, count = 14): ConfettiPiece[] {
+  const pieces: ConfettiPiece[] = []
+  for (let i = 0; i < count; i++) {
+    pieces.push({
+      left: Math.round((i * 7.3 + level * 13.7) % 100),
+      delay: (i % 5) * 70,
+      hue: (i * 37 + level * 23) % 360,
+      rot: ((i * 53) % 140) - 70,
+      size: 6 + (i % 3) * 2,
+    })
+  }
+  return pieces
+}
+
 export function SarvamLevelUp() {
   const [s, setS] = useState<LevelXp | null>(null)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState("")
   const [pop, setPop] = useState(false)
+  const [burst, setBurst] = useState(false)
   const prevLevel = useRef<number | null>(null)
 
   async function refresh() {
@@ -40,7 +58,10 @@ export function SarvamLevelUp() {
       if (!res.ok) throw new Error(res.statusText)
       const n = normalizeXp(await res.json())
       if (!n) throw new Error("level unreadable")
-      if (prevLevel.current !== null && n.level > prevLevel.current) setPop(true)
+      if (prevLevel.current !== null && n.level > prevLevel.current) {
+        setPop(true)
+        setBurst(true)
+      }
       prevLevel.current = n.level
       setS(n)
     } catch (e) {
@@ -51,6 +72,12 @@ export function SarvamLevelUp() {
   }
 
   useEffect(() => { refresh() }, [])
+
+  useEffect(() => {
+    if (!burst) return
+    const t = setTimeout(() => setBurst(false), 1600)
+    return () => clearTimeout(t)
+  }, [burst])
 
   return (
     <section className={"card lvup" + (pop ? " lvup-pop" : "")}>
@@ -76,6 +103,21 @@ export function SarvamLevelUp() {
           </div>
           <p className="lvup-line">{s.xp} XP · {s.xpIntoLevel}/100 into level {s.level} · {s.xpForNext} XP to next</p>
           {pop && <p className="lvup-cheer">Level up! New level {s.level} reached.</p>}
+        </div>
+      )}
+      {burst && s && (
+        <div className="lvup-confetti" aria-hidden="true">
+          {confettiPieces(s.level).map((p, i) => {
+            const style = {
+              left: `${p.left}%`,
+              background: `hsl(${p.hue} 85% 60%)`,
+              width: p.size,
+              height: p.size * 1.6,
+              animationDelay: `${p.delay}ms`,
+              "--rot": `${p.rot}deg`,
+            } as CSSProperties
+            return <span key={i} style={style} />
+          })}
         </div>
       )}
     </section>

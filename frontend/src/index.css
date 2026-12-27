@@ -2388,3 +2388,7 @@ body.sheetfull .pane.right { backdrop-filter: none !important; -webkit-backdrop-
 .lvup-cheer { margin: 8px 0 0; font-weight: 700; color: #16a34a; }
 .lvup-pop { animation: lvup-glow 900ms ease 1; }
 @keyframes lvup-glow { 0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.55); } 100% { box-shadow: 0 0 0 14px rgba(245, 158, 11, 0); } }
+.lvup { position: relative; }
+.lvup-confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; border-radius: inherit; }
+.lvup-confetti span { position: absolute; top: -8px; border-radius: 2px; animation: lvup-fall 1100ms ease-out forwards; }
+@keyframes lvup-fall { to { transform: translateY(190px) rotate(var(--rot, 45deg)); opacity: 0; } }
