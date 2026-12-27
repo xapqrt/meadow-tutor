@@ -448,3 +448,8 @@ def study_plan_route(target: int = 300):
 @router.get("/starthere")
 def session_start_route():
     return sf.session_start(_srs())
+
+
+@router.get("/readiness")
+def readiness_route():
+    return sf.readiness(_srs())

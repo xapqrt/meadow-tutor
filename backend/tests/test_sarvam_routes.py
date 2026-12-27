@@ -516,3 +516,22 @@ def test_session_start(client):
     body2 = client.get("/api/sarvam/starthere").json()
     assert body2["due_now"] >= 1
     assert body2["first_action"].startswith("Clear")
+
+
+def test_readiness(client):
+    r = client.get("/api/sarvam/readiness")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["total"] == 0
+    assert body["readiness_pct"] == 0
+    assert body["level"] == "Just started"
+    client.post("/api/sarvam/cards", json={"topic": "Optics", "question": "mirror?", "answer": "focal"})
+    client.post("/api/sarvam/cards", json={"topic": "Thermo", "question": "carnot?", "answer": "eta"})
+    body = client.get("/api/sarvam/readiness").json()
+    assert body["total"] == 2
+    assert body["fledgling"] == 2
+    client.post("/api/sarvam/review", json={"key": "Optics::mirror?", "rating": "good"})
+    body = client.get("/api/sarvam/readiness").json()
+    assert body["settling"] == 1
+    assert body["fledgling"] == 1
+    assert body["avg_interval"] > 0

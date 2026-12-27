@@ -1168,3 +1168,50 @@ def session_start(srs, exam_store=None, target_cards=None):
             "last_active": st.get("last_active"), "retention_recent": retention_recent,
             "reviews_recent": reviews_recent, "weakest": weakest,
             "weakest_accuracy": weakest_accuracy, "first_action": first_action, "note": note}
+
+
+# --- deck readiness card (Dec 27): deck strength from SRS intervals, keyless ------
+
+def readiness(srs):
+    """How strong the deck is, straight from SM-2 interval state: fledgling
+    (interval 0, new or just lapsed), settling (1-6 days), solid (7-29),
+    locked-in (30+), a weighted readiness percent and a level label. Pure
+    store math, no LLM, no keys."""
+    buckets = {"fledgling": 0, "settling": 0, "solid": 0, "locked_in": 0}
+    total = 0
+    intervals = []
+    for c in srs.all_cards().values():
+        if not isinstance(c, dict):
+            continue
+        iv = c.get("interval_days", 0)
+        try:
+            iv = int(iv)
+        except (ValueError, TypeError):
+            iv = 0
+        total += 1
+        intervals.append(iv)
+        if iv <= 0:
+            buckets["fledgling"] += 1
+        elif iv < 7:
+            buckets["settling"] += 1
+        elif iv < 30:
+            buckets["solid"] += 1
+        else:
+            buckets["locked_in"] += 1
+    if total:
+        pct = round(100.0 * (buckets["settling"] * 0.25 + buckets["solid"] * 0.60
+                             + buckets["locked_in"]) / total)
+    else:
+        pct = 0
+    if pct < 25:
+        level = "Just started"
+    elif pct < 60:
+        level = "Taking shape"
+    elif pct < 90:
+        level = "Getting solid"
+    else:
+        level = "Exam ready"
+    avg = round(sum(intervals) / total, 1) if total else 0.0
+    out = {"total": total, "readiness_pct": pct, "level": level, "avg_interval": avg}
+    out.update(buckets)
+    return out

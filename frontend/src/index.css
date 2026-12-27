@@ -2258,3 +2258,14 @@ body.sheetfull .pane.right { backdrop-filter: none !important; -webkit-backdrop-
 .shere-action { margin: 0; font-size: 14px; font-weight: 600; }
 .shere-stats { margin: 0; font-size: 13px; color: #94a3b8; }
 .shere-note { margin: 0; font-size: 12px; color: #94a3b8; }
+
+
+.ready-body { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.ready-level { margin: 0; font-size: 14px; font-weight: 600; }
+.ready-bar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; }
+.ready-bar .ready-f { background: #475569; }
+.ready-bar .ready-s { background: #d97706; }
+.ready-bar .ready-m { background: #0ea5e9; }
+.ready-bar .ready-l { background: #16a34a; }
+.ready-rows { margin: 0; font-size: 13px; color: #94a3b8; }
+.ready-avg { margin: 0; font-size: 12px; color: #94a3b8; }
