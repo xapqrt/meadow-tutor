@@ -669,6 +669,39 @@ def quiz_mix(srs, diary, n=10, provider=None):
     questions = questions[:n]
     return {"questions": questions, "by_topic": counts, "total": len(questions)}
 
+# --- mistake replay (Dec 27): replay the cards you actually flunked, keyless -----
+
+def mistake_replay(srs, limit=5):
+    """Cards whose review history contains an again lapse, newest lapse first.
+    Serves a quick replay: question up front, answer behind a reveal. Cards
+    never graded and zero-lapse cards are skipped. Pure store math, no LLM,
+    no keys."""
+    limit = max(1, min(int(limit), 25))
+    rows = []
+    for key, c in srs.all_cards().items():
+        if not isinstance(c, dict):
+            continue
+        lapsed_at, lapses, reviews = None, 0, 0
+        for h in c.get("history", []):
+            if not isinstance(h, dict) or h.get("rating") not in SRS_RATINGS:
+                continue
+            reviews += 1
+            if h.get("rating") == "again":
+                lapses += 1
+                at = str(h.get("at") or "")
+                if at and (lapsed_at is None or at > lapsed_at):
+                    lapsed_at = at
+        if reviews == 0 or lapses == 0:
+            continue
+        rows.append({"key": key, "topic": str(c.get("topic") or "Untagged"),
+                     "question": str(c.get("question", "")),
+                     "answer": str(c.get("answer", "")), "lapsed_at": lapsed_at,
+                     "lapses": lapses, "reviews": reviews})
+    rows.sort(key=lambda r: (r["lapsed_at"] or "", r["lapses"]), reverse=True)
+    return {"cards": rows[:limit], "total": len(rows),
+            "last_lapse": rows[0]["lapsed_at"] if rows else None}
+
+
 # --- deck stats (Dec 27): SRS health at a glance, fully keyless ----------------------
 
 def srs_stats(srs, now=None):

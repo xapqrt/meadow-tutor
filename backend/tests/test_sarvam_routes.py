@@ -363,3 +363,49 @@ def test_quiz_mix(client):
     j2 = client.get("/api/sarvam/quiz-mix", params={"n": 5}).json()
     assert len(j2["questions"]) <= 5
     assert client.get("/api/sarvam/quiz-mix", params={"n": 0}).json()["total"] >= 1  # clamped to 1
+
+# --- mistake replay (Dec 27): newest lapse first, keyless ---------------------------
+
+def test_mistake_replay_newest_lapse_first():
+    import time
+    from app import sarvam_features as sf
+    st = sf.Store("/tmp/mr_a_%d.json" % int(time.time() * 1000000))
+    srs = sf.SRS(st)
+    k1 = srs.add("Optics", "Snell law?", "n1 sin i = n2 sin r")
+    k2 = srs.add("Thermodynamics", "First law?", "dU = Q - W")
+    k3 = srs.add("Kinematics", "v = u + at?", "v final = v0 + a t")
+    srs.schedule(k2, "good")
+    srs.schedule(k1, "again")
+    srs.schedule(k2, "again")
+    out = sf.mistake_replay(srs)
+    assert out["total"] == 2
+    keys = [r["key"] for r in out["cards"]]
+    assert set(keys) == {k1, k2} and k3 not in keys
+    lapsed = [r["lapsed_at"] for r in out["cards"]]
+    assert lapsed == sorted(lapsed, reverse=True)
+    assert out["last_lapse"] == lapsed[0]
+    for r in out["cards"]:
+        assert r["answer"] and r["lapses"] >= 1 and r["reviews"] >= 1
+
+
+def test_mistake_replay_empty_and_limit():
+    import time
+    from app import sarvam_features as sf
+    st = sf.Store("/tmp/mr_b_%d.json" % int(time.time() * 1000000))
+    srs = sf.SRS(st)
+    k = srs.add("Optics", "Mirror formula?", "1/v + 1/u = 1/f")
+    srs.schedule(k, "good")
+    assert sf.mistake_replay(srs) == {"cards": [], "total": 0, "last_lapse": None}
+    k2 = srs.add("Waves", "Wave equation?", "y = A sin(kx - wt)")
+    k3 = srs.add("Kinematics", "Third equation?", "v2 = u2 + 2as")
+    srs.schedule(k2, "again")
+    srs.schedule(k3, "again")
+    out = sf.mistake_replay(srs, limit=1)
+    assert out["total"] == 2 and len(out["cards"]) == 1
+
+
+def test_mistake_replay_route_shape():
+    from app.sarvam_routes import mistake_replay_route
+    body = mistake_replay_route()
+    assert isinstance(body, dict) and isinstance(body.get("cards"), list)
+    assert body["total"] >= len(body["cards"])

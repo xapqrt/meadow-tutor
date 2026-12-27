@@ -2196,3 +2196,14 @@ body.sheetfull .pane.right { backdrop-filter: none !important; -webkit-backdrop-
 .qmix-sum { color: var(--ink-soft, #57534E); font-size: 12px; margin: 8px 0 0; }
 .qmix-empty { color: var(--ink-soft, #57534E); font-size: 13px; margin: 8px 0 0; }
 .qmix-err { color: #B91C1C; font-size: 13px; margin: 8px 0 0; }
+
+/* mistake replay card (Dec 27) */
+.mr-list { list-style: none; margin: 8px 0 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.mr-row { display: flex; align-items: baseline; gap: 8px; font-size: 13px; flex-wrap: wrap; }
+.mr-q { font-weight: 600; flex: 1 1 100%; }
+.mr-topic { color: var(--ink-soft, #57534E); font-size: 12px; flex-shrink: 0; }
+.mr-meta { color: var(--ink-soft, #57534E); font-size: 12px; flex-shrink: 0; }
+.mr-a { flex: 1 1 100%; font-size: 13px; }
+.mr-sum { color: var(--ink-soft, #57534E); font-size: 12px; margin: 8px 0 0; }
+.mr-empty { color: var(--ink-soft, #57534E); font-size: 13px; margin: 8px 0 0; }
+.mr-err { color: #B91C1C; font-size: 13px; margin: 8px 0 0; }

@@ -416,3 +416,8 @@ def revision_plan_route(minutes: int = 45):
 @router.get("/quiz-mix")
 def quiz_mix_route(n: int = 10):
     return sf.quiz_mix(_srs(), _diary(), n)
+
+
+@router.get("/mistake-replay")
+def mistake_replay_route(limit: int = 5):
+    return sf.mistake_replay(_srs(), limit)
