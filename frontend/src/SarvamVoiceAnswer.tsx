@@ -47,6 +47,7 @@ export function SarvamVoiceAnswer() {
   const [listening, setListening] = useState(false)
   const [typed, setTyped] = useState("")
   const [grade, setGrade] = useState<VoiceGrade | null>(null)
+  const [cram, setCram] = useState(false)
   const recRef = useRef<SRType | null>(null)
   const sr = getSR()
 
@@ -58,6 +59,7 @@ export function SarvamVoiceAnswer() {
       const d = normalizeDrill(await res.json())
       if (!d || d.cards.length === 0) throw new Error("no drill cards")
       setCards(d.cards)
+      setCram(d.cram === true)
     } catch (e) {
       setErr(e instanceof Error ? e.message : "voice drill failed")
     } finally {
@@ -117,6 +119,9 @@ export function SarvamVoiceAnswer() {
         </button>
       </div>
       {err ? <p className="recall-err" aria-live="polite">{err}</p> : null}
+      {cram && card ? (
+        <div className="cramstrip">Cram mode: overdue cards first (exam inside 7 days)</div>
+      ) : null}
       {!card ? (
         <p className="muted small">{busy ? "Loading cards…" : "No drill cards yet."}</p>
       ) : (
