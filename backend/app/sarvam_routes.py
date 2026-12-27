@@ -219,7 +219,11 @@ def countdown_get():
     dated = [(name, t.get("date")) for name, t in targets.items()
              if isinstance(t, dict) and t.get("date")]
     if not dated:
-        return {"exam": None, "days_left": None}
+        # Fresh-clone stranger path (README quickstart, no demo seed) still
+        # gets a live exam chip: fall back to the demo-default JEE target.
+        default_target = datetime.fromisoformat("2027-05-23")
+        return {"exam": "JEE",
+                "days_left": (default_target - datetime.now(timezone.utc)).days}
     name, date_str = min(dated, key=lambda kv: str(kv[1]))
     try:
         target = datetime.fromisoformat(str(date_str))
