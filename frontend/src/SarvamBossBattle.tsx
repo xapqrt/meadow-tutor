@@ -41,6 +41,9 @@ export function SarvamBossBattle() {
   const [left, setLeft] = useState(SECONDS)
   const [typed, setTyped] = useState("")
   const [picked, setPicked] = useState<string | null>(null)
+  const [fb, setFb] = useState<{ correct: boolean; gained: number } | null>(null)
+  const stRef = useRef(st)
+  stRef.current = st
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
   async function load() {
@@ -51,7 +54,7 @@ export function SarvamBossBattle() {
       const n = normalizeQMix(await res.json())
       if (!n || n.questions.length === 0) throw new Error("no questions")
       setQs(n.questions); setIdx(0); setSt({ score: 0, combo: 0, lives: 3 })
-      setOver(false); setLeft(SECONDS); setTyped(""); setPicked(null)
+      setOver(false); setLeft(SECONDS); setTyped(""); setPicked(null); setFb(null)
     } catch (e) {
       setErr(e instanceof Error ? e.message : "boss load failed")
     } finally {
@@ -76,6 +79,8 @@ export function SarvamBossBattle() {
 
   function settle(correct: boolean) {
     if (timerRef.current) clearInterval(timerRef.current)
+    const cur = stRef.current
+    setFb({ correct, gained: correct ? Math.round(100 * bossMult(cur.combo)) : 0 })
     setSt((s) => {
       const ns = correct ? onCorrect(s) : onWrong(s)
       if (ns.lives <= 0 || !qs || idx + 1 >= qs.length) setOver(true)
@@ -134,9 +139,7 @@ export function SarvamBossBattle() {
                 disabled={picked !== null || !typed.trim()} className="chip boss-go">Answer</button>
             </div>
           )}
-          {picked !== null && q.answer_index !== undefined && q.options ? (
-            <p className="muted small">{picked === q.options[q.answer_index] ? `+${Math.round(100 * bossMult(st.combo))}` : "miss"}</p>
-          ) : null}
+          {fb ? <p className="muted small">{fb.correct ? `+${fb.gained}` : "miss"}</p> : null}
         </>
       )}
     </div>
