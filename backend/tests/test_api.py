@@ -194,3 +194,17 @@ def test_mock_test_history(client):
     assert hist["count"] >= 1
     assert hist["chronic_weakest"] in {"physics", "chemistry", "maths"}
     assert hist["trend"] in {"up", "down", "flat"}
+
+
+def test_mock_test_drill(client):
+    paper = client.post("/api/sarvam/mock-test", json={}).json()
+    answers = {q["id"]: q["answer_index"] for s in paper["sections"] for q in s["questions"] if "answer_index" in q}
+    client.post("/api/sarvam/mock-test/submit", json={"sections": paper["sections"], "answers": answers})
+    d = client.get("/api/sarvam/mock-test/drill")
+    assert d.status_code == 200
+    drill = d.json()
+    assert drill["subject"] in {"physics", "chemistry", "maths"}
+    assert len(drill["questions"]) >= 1
+    assert "chronic weakest" in drill["reason"] or "no mock history" in drill["reason"]
+    d2 = client.get("/api/sarvam/mock-test/drill", params={"subject": "maths"})
+    assert d2.json()["subject"] == "maths"

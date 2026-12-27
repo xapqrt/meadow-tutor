@@ -652,3 +652,8 @@ def mock_test_submit(body: MockSubmitBody):
 @router.get("/mock-test/history")
 def mock_test_history():
     return sf.mock_test_history(_exam_store())
+
+
+@router.get("/mock-test/drill")
+def mock_test_drill(subject: str = None):
+    return sf.mock_test_drill(_exam_store(), subject)

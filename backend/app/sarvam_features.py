@@ -1885,3 +1885,18 @@ def mock_test_history(store, name_contains="Mock"):
     return {"tests": out, "count": len(out), "chronic_weakest": chronic_weakest,
             "trend": ("up" if len(out) > 1 and out[-1]["score"] > out[0]["score"]
                        else "down" if len(out) > 1 and out[-1]["score"] < out[0]["score"] else "flat")}
+
+
+def mock_test_drill(store, subject=None, n=3, provider=None):
+    """Closes the loop: build -> submit -> history -> targeted drill. The drill
+    fires at the chronic weakest subject from the mock history unless one is named."""
+    hist = mock_test_history(store)
+    target = subject or hist.get("chronic_weakest") or "physics"
+    p = provider or get_provider()
+    questions = generate_question_bank(target, n, provider=p)
+    if hist.get("count"):
+        reason = "chronic weakest across %d logged mock tests" % hist["count"]
+    else:
+        reason = "no mock history yet, drilling the named subject"
+    return {"subject": target, "reason": reason, "questions": questions,
+            "trend": hist.get("trend", "flat")}
