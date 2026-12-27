@@ -211,6 +211,25 @@ def countdown(body: CountdownBody):
         raise HTTPException(400, str(ex))
 
 
+@router.get("/countdown")
+def countdown_get():
+    """Read-only readback of the stored exam target: days_left without writing."""
+    from datetime import datetime, timezone
+    targets = (_exam_store().read().get("targets") or {})
+    dated = [(name, t.get("date")) for name, t in targets.items()
+             if isinstance(t, dict) and t.get("date")]
+    if not dated:
+        return {"exam": None, "days_left": None}
+    name, date_str = min(dated, key=lambda kv: str(kv[1]))
+    try:
+        target = datetime.fromisoformat(str(date_str))
+    except ValueError:
+        return {"exam": None, "days_left": None}
+    if target.tzinfo is None:
+        target = target.replace(tzinfo=timezone.utc)
+    return {"exam": name, "days_left": (target - datetime.now(timezone.utc)).days}
+
+
 @router.post("/mistakes")
 def add_mistake(body: MistakeBody):
     count = _diary().add(body.topic, body.question, body.my_answer,

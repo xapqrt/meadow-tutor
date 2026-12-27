@@ -61,6 +61,7 @@ export function SarvamSessionComposer() {
   const [mins, setMins] = useState(40)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState("")
+  const [cram, setCram] = useState<{ exam: string | null; days_left: number | null } | null>(null)
 
   function compose(m: number) {
     setMins(m)
@@ -76,9 +77,15 @@ export function SarvamSessionComposer() {
         const p = await r.json()
         return planReviewMinutes(p.steps ?? [])
       }),
+      fetch("/api/sarvam/countdown").then(async (r) => {
+        if (!r.ok) return null
+        const j = await r.json()
+        return { exam: j.exam ?? null, days_left: j.days_left ?? null }
+      }).catch(() => null),
     ])
-      .then(([heat, reviewMins]) => {
+      .then(([heat, reviewMins, cramInfo]) => {
         setRows(heat)
+        setCram(cramInfo)
         setPlan(composeSession(heat, m, reviewMins))
       })
       .catch((e) => setErr(e instanceof Error ? e.message : "composer failed"))
@@ -99,6 +106,12 @@ export function SarvamSessionComposer() {
           ))}
         </span>
       </div>
+      {cram && typeof cram.days_left === "number" && cram.days_left >= 0 && cram.days_left < 7 ? (
+        <div className="cramstrip">
+          <strong>Cram mode</strong>
+          <p className="muted small">{cram.exam ?? "Your exam"} is in {cram.days_left} day{cram.days_left === 1 ? "" : "s"}: due reviews lead, then recall on your weakest topics first.</p>
+        </div>
+      ) : null}
       {err ? <p className="recall-err" aria-live="polite">{err}</p> : null}
       {busy && !plan ? <p className="muted small" aria-live="polite"><Loader2 aria-hidden="true" className="spin" size={14} /> Composing…</p> : null}
       {plan && !plan.steps.length ? (

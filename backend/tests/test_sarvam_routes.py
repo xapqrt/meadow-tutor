@@ -70,6 +70,14 @@ def test_exam_empty_400(client):
     assert r.status_code == 400
 
 
+def test_countdown_get_readonly(client):
+    r = client.get("/api/sarvam/countdown")
+    assert r.status_code == 200 and r.json() == {"exam": None, "days_left": None}
+    assert client.post("/api/sarvam/countdown", json={"target_date": "2027-05-23"}).status_code == 200
+    j = client.get("/api/sarvam/countdown").json()
+    assert j["exam"] == "JEE" and j["days_left"] >= 140
+
+
 def test_countdown_and_bad_date(client):
     r = client.post("/api/sarvam/countdown", json={"target_date": "2027-05-23"})
     assert r.status_code == 200 and r.json()["days_left"] > 0
