@@ -1313,3 +1313,32 @@ def import_cards(srs, payload):
         data["cards"] = cards
         srs.store.write(data)
     return {"added": added, "skipped": skipped, "total": len(srs.all_cards())}
+
+
+def deck_cards(srs, topic=None, q=None, limit=50):
+    """Read-only browse of the deck: topic, question, due, interval, reps and
+    lapse count per card. The answer text is never returned. Optional topic
+    filter and question search, deterministic due-then-topic sort, row cap."""
+    limit = max(1, min(int(limit), 50))
+    topic = (topic or "").strip()
+    needle = (q or "").strip().lower()
+    cards = srs.all_cards()
+    rows = []
+    for key, c in cards.items():
+        if not isinstance(c, dict):
+            continue
+        if topic and c.get("topic") != topic:
+            continue
+        question = c.get("question") or ""
+        if needle and needle not in question.lower():
+            continue
+        lapses = sum(1 for h in c.get("history", [])
+                     if isinstance(h, dict) and h.get("rating") == "again")
+        rows.append({"key": key, "topic": c.get("topic"), "question": question,
+                     "due": c.get("due"), "interval_days": c.get("interval_days"),
+                     "reps": c.get("reps"), "lapses": lapses})
+    rows.sort(key=lambda r: (str(r["due"]), str(r["topic"]), str(r["question"])))
+    topics = sorted({c.get("topic") for c in cards.values()
+                     if isinstance(c, dict) and c.get("topic")})
+    return {"cards": rows[:limit], "total": len(rows),
+            "showing": min(len(rows), limit), "topics": topics}

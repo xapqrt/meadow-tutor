@@ -613,3 +613,20 @@ def test_deck_import(client):
         assert client.post("/api/sarvam/import", json=bad).status_code == 400, bad
     # a non-object JSON body is rejected by FastAPI validation before the route
     assert client.post("/api/sarvam/import", json="nope").status_code in (400, 422)
+
+
+def test_deck_browse(client):
+    for topic, question in (("Optics", "lens?"), ("Optics", "snell?"), ("Thermo", "carnot?")):
+        client.post("/api/sarvam/cards", json={"topic": topic, "question": question, "answer": "a"})
+    body = client.get("/api/sarvam/deckcards").json()
+    assert body["total"] >= 3
+    assert all("answer" not in r for r in body["cards"])
+    assert set(body["topics"]) >= {"Optics", "Thermo"}
+    optics = client.get("/api/sarvam/deckcards", params={"topic": "Optics"}).json()
+    assert optics["total"] == 2 and all(r["topic"] == "Optics" for r in optics["cards"])
+    hit = client.get("/api/sarvam/deckcards", params={"q": "lens"}).json()
+    assert hit["total"] == 1 and hit["cards"][0]["question"] == "lens?"
+    client.post("/api/sarvam/review", json={"key": "Optics::lens?", "rating": "again"})
+    row = client.get("/api/sarvam/deckcards", params={"q": "lens"}).json()["cards"][0]
+    # again = a lapse; schedule() keeps a lapsed card in relearn, so reps stays 0
+    assert row["lapses"] == 1 and row["reps"] == 0

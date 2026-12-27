@@ -487,3 +487,8 @@ def import_deck_route(payload: dict):
         return sf.import_cards(_srs(), payload)
     except ValueError as e:
         raise HTTPException(400, str(e))
+
+
+@router.get("/deckcards")
+def deck_cards_route(topic: str = "", q: str = "", limit: int = 50):
+    return sf.deck_cards(_srs(), topic=topic, q=q, limit=limit)
