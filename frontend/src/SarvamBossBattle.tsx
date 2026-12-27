@@ -1,0 +1,144 @@
+import { useEffect, useRef, useState } from "react"
+import { Heart, Loader2, RefreshCw, Swords, Trophy } from "lucide-react"
+import { normalizeQMix, type QMixQ } from "./SarvamQuizMix"
+
+/** Boss battle: the daily quiz mix as a timed run. Three lives, combo
+ *  multiplier, 20s per question. Read-only, no SRS writes. */
+export type BossState = { score: number; combo: number; lives: number }
+
+export function bossMult(combo: number): number {
+  return Math.min(3, 1 + 0.25 * combo)
+}
+
+export function onCorrect(s: BossState): BossState {
+  return { score: s.score + Math.round(100 * bossMult(s.combo)), combo: s.combo + 1, lives: s.lives }
+}
+
+export function onWrong(s: BossState): BossState {
+  return { score: s.score, combo: 0, lives: Math.max(0, s.lives - 1) }
+}
+
+const BOSS_STOP = new Set(["the", "a", "an", "is", "are", "of", "to", "in", "on", "for", "and", "or", "with", "by", "as", "at", "it", "its", "that", "this", "s", "over", "into", "be", "was", "were", "from", "which", "what", "how", "why"])
+
+export function shortHit(expected: string, said: string): boolean {
+  const toks = (t: string) => t.toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(" ").filter((x) => x && !BOSS_STOP.has(x))
+  const e = toks(expected)
+  const s = new Set(toks(said))
+  if (e.length === 0) return said.trim().length > 0
+  const hit = e.filter((t) => s.has(t)).length / e.length
+  return hit >= 0.6
+}
+
+const SECONDS = 20
+
+export function SarvamBossBattle() {
+  const [qs, setQs] = useState<QMixQ[] | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState("")
+  const [idx, setIdx] = useState(0)
+  const [st, setSt] = useState<BossState>({ score: 0, combo: 0, lives: 3 })
+  const [over, setOver] = useState(false)
+  const [left, setLeft] = useState(SECONDS)
+  const [typed, setTyped] = useState("")
+  const [picked, setPicked] = useState<string | null>(null)
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
+
+  async function load() {
+    setBusy(true); setErr("")
+    try {
+      const res = await fetch("/api/sarvam/quiz-mix?n=10")
+      if (!res.ok) throw new Error(res.statusText)
+      const n = normalizeQMix(await res.json())
+      if (!n || n.questions.length === 0) throw new Error("no questions")
+      setQs(n.questions); setIdx(0); setSt({ score: 0, combo: 0, lives: 3 })
+      setOver(false); setLeft(SECONDS); setTyped(""); setPicked(null)
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "boss load failed")
+    } finally {
+      setBusy(false)
+    }
+  }
+  useEffect(() => { load() }, [])
+
+  const q = qs && !over ? qs[Math.min(idx, qs.length - 1)] : null
+
+  useEffect(() => {
+    if (!q || over) return
+    setLeft(SECONDS)
+    timerRef.current = setInterval(() => {
+      setLeft((l) => {
+        if (l <= 1) { clearInterval(timerRef.current!); settle(false); return 0 }
+        return l - 1
+      })
+    }, 1000)
+    return () => { if (timerRef.current) clearInterval(timerRef.current) }
+  }, [idx, q?.question])
+
+  function settle(correct: boolean) {
+    if (timerRef.current) clearInterval(timerRef.current)
+    setSt((s) => {
+      const ns = correct ? onCorrect(s) : onWrong(s)
+      if (ns.lives <= 0 || !qs || idx + 1 >= qs.length) setOver(true)
+      else setIdx(idx + 1)
+      return ns
+    })
+    setPicked(null); setTyped("")
+  }
+
+  if (over && qs) {
+    const asked = Math.min(idx + 1, qs.length)
+    return (
+      <div className="sarl-card boss-card">
+        <div className="cheat-head"><Trophy aria-hidden="true" size={16} /><span className="cheat-sec-title">Boss battle</span></div>
+        <p className="boss-big">{st.score}</p>
+        <p className="muted small">{asked} questions · {st.combo > 0 ? `combo ${st.combo}` : "no combo"} · {st.lives} lives left</p>
+        <button onClick={load} disabled={busy} className="chip boss-retry">{busy ? <Loader2 aria-hidden="true" className="spin" size={12} /> : <RefreshCw aria-hidden="true" size={12} />} Run it again</button>
+      </div>
+    )
+  }
+
+  return (
+    <div className="sarl-card boss-card">
+      <div className="cheat-head">
+        <Swords aria-hidden="true" size={16} />
+        <span className="cheat-sec-title">Boss battle</span>
+        <span className="boss-stats" style={{ marginLeft: "auto" }}>
+          {Array.from({ length: 3 }, (_, i) => (
+            <Heart key={i} aria-hidden="true" size={13} color={i < st.lives ? "#8b2f27" : "rgba(127,127,127,0.35)"} fill={i < st.lives ? "#8b2f27" : "none"} />
+          ))}
+          <span className="boss-score">{st.score}</span>
+        </span>
+      </div>
+      {err ? <p className="recall-err" aria-live="polite">{err}</p> : null}
+      {!q ? (
+        <p className="muted small">{busy ? "Loading boss…" : "No questions yet."}</p>
+      ) : (
+        <>
+          <div className="boss-bar" aria-hidden="true"><span style={{ width: `${(left / SECONDS) * 100}%` }} /></div>
+          <p className="muted small">Q {idx + 1}/{qs?.length} · combo x{bossMult(st.combo).toFixed(2)} · {left}s</p>
+          <p className="boss-q"><b>{q.question}</b></p>
+          {q.topic ? <p className="muted small boss-topic">{q.topic}</p> : null}
+          {q.options && q.options.length > 0 ? (
+            <div className="boss-opts">
+              {q.options.map((o) => (
+                <button key={o} onClick={() => { setPicked(o); settle(o === q.options[q.answer_index ?? -1]) }}
+                  disabled={picked !== null} className="chip boss-opt">{o}</button>
+              ))}
+            </div>
+          ) : (
+            <div className="boss-typed">
+              <input className="boss-input" value={typed} onChange={(e) => setTyped(e.target.value)}
+                placeholder="type the answer" aria-label="Your answer" disabled={picked !== null}
+                onKeyDown={(e) => { if (e.key === "Enter" && typed.trim()) { setPicked(typed); settle(shortHit(q.answer ?? "", typed)) } }} />
+              <button onClick={() => { setPicked(typed); settle(shortHit(q.answer ?? "", typed)) }}
+                disabled={picked !== null || !typed.trim()} className="chip boss-go">Answer</button>
+            </div>
+          )}
+          {picked !== null && q.answer_index !== undefined && q.options ? (
+            <p className="muted small">{picked === q.options[q.answer_index] ? `+${Math.round(100 * bossMult(st.combo))}` : "miss"}</p>
+          ) : null}
+        </>
+      )}
+    </div>
+  )
+}

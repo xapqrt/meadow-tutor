@@ -2365,3 +2365,14 @@ body.sheetfull .pane.right { backdrop-filter: none !important; -webkit-backdrop-
 .vac-bar { height: 6px; border-radius: 3px; background: rgba(127,127,127,0.15); margin: 6px 0; }
 .vac-bar span { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
 .vac-next { margin-top: 4px; }
+.boss-stats { display: flex; align-items: center; gap: 3px; }
+.boss-score { font-weight: 700; font-size: 13px; margin-left: 6px; }
+.boss-bar { height: 5px; border-radius: 3px; background: rgba(127,127,127,0.15); margin-bottom: 4px; }
+.boss-bar span { display: block; height: 100%; background: var(--accent); border-radius: 3px; transition: width 1s linear; }
+.boss-q { margin: 4px 0 2px; font-size: 14px; }
+.boss-opts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.boss-opt { min-width: 40px; }
+.boss-typed { display: flex; gap: 6px; margin-top: 6px; }
+.boss-input { flex: 1; height: 30px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--panel); color: var(--ink); padding: 0 10px; font-size: 13px; }
+.boss-big { font-size: 30px; font-weight: 800; margin: 6px 0 0; }
+.boss-retry { margin-top: 8px; }
