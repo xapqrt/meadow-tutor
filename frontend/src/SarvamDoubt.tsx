@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { MessageCircleQuestion, Loader2 } from "lucide-react"
 
 /** Doubt card: type what confused you, get a step-by-step solve. Keyless (mock provider). */
@@ -14,10 +14,11 @@ export function normalizeDoubt(data: unknown): Doubt | null {
 }
 
 export function SarvamDoubt() {
-  const [q, setQ] = useState("")
+  const [q, setQ] = useState("Why does a convex lens focus light but a glass slab only shifts it?")
   const [doubt, setDoubt] = useState<Doubt | null>(null)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState("")
+  useEffect(() => { ask() }, [])
 
   function ask() {
     const question = q.trim()
