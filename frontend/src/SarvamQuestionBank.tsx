@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Library, Loader2 } from "lucide-react"
 
 /** Question bank: pull a chapter's stored questions (MCQ + short answer) and
@@ -48,10 +48,10 @@ export function SarvamQuestionBank() {
   const [err, setErr] = useState("")
   const [bank, setBank] = useState<BankData | null>(null)
   const [open, setOpen] = useState<Set<string>>(new Set())
+  useEffect(() => { load("Optics") }, [])
 
-  function load() {
-    const t = topic.trim()
-    if (!t) return
+  function load(sel?: string) {
+    const t = (typeof sel === "string" && sel.trim()) || topic.trim() || "Optics"
     setBusy(true); setErr(""); setBank(null); setOpen(new Set())
     fetch("/api/sarvam/question-bank", {
       method: "POST",

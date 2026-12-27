@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Film, Loader2 } from "lucide-react"
 
 /** Video-lesson card: the plan the mp4 lesson renderer films (MT-7b). Keyless (mock
@@ -35,11 +35,13 @@ export function SarvamVideoLesson() {
   const [err, setErr] = useState("")
   const [topic, setTopic] = useState("")
   const [lesson, setLesson] = useState<VideoLesson | null>(null)
+  useEffect(() => { go() }, [])
 
-  async function go() {
+  async function go(sel?: string) {
     setBusy(true); setErr(""); setLesson(null)
     try {
-      const res = await fetch("/api/sarvam/video-lesson?topic=" + encodeURIComponent(topic || "your topic"))
+      const t = (typeof sel === "string" && sel.trim()) || topic.trim() || "Optics"
+      const res = await fetch("/api/sarvam/video-lesson?topic=" + encodeURIComponent(t))
       if (!res.ok) throw new Error(res.statusText)
       const n = normalizeVideoLesson(await res.json())
       if (!n) throw new Error("No lesson plan came back")
