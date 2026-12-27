@@ -2324,3 +2324,12 @@ body.sheetfull .pane.right { backdrop-filter: none !important; -webkit-backdrop-
 .tmas-fill { height: 100%; background: linear-gradient(90deg, #818cf8, #a5b4fc); border-radius: 4px; }
 .tmas-meta { font-size: 11px; color: #94a3b8; }
 .tmas-note { margin: 0; font-size: 11px; color: #94a3b8; }
+
+
+.wif-select { margin-top: 8px; width: 100%; font-size: 12px; padding: 6px 8px; border-radius: 6px; border: 1px solid rgba(127, 127, 127, 0.35); background: transparent; color: inherit; }
+.wif-body { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+.wif-line { display: flex; align-items: baseline; gap: 10px; padding: 4px 6px; border-radius: 6px; background: rgba(127, 127, 127, 0.08); }
+.wif-rating { font-size: 12px; min-width: 42px; }
+.wif-iv { font-size: 13px; color: #a5b4fc; }
+.wif-meta { font-size: 11px; color: #94a3b8; }
+.wif-note { margin: 0; font-size: 11px; color: #94a3b8; }

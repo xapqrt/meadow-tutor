@@ -676,3 +676,18 @@ def test_topic_mastery(client):
     assert body["total_cards"] == sum(r["cards"] for r in body["topics"])
     assert body["total_seen"] == sum(r["seen"] for r in body["topics"])
     assert body["topics"][0]["topic"] == "Waves"
+
+
+def test_what_if(client):
+    client.post("/api/sarvam/cards", json={"topic": "Waves", "question": "beat q?", "answer": "diff"})
+    key = "Waves::beat q?"
+    body = client.get("/api/sarvam/what-if", params={"key": key}).json()
+    assert body["previews"]["good"]["interval_days"] == 1
+    assert body["previews"]["again"]["relearn"] is True
+    assert body["current"]["reps"] == 0
+    assert client.get("/api/sarvam/what-if").status_code == 400
+    assert client.get("/api/sarvam/what-if", params={"key": "nope"}).status_code == 404
+    client.post("/api/sarvam/review", json={"key": key, "rating": "easy"})
+    body2 = client.get("/api/sarvam/what-if", params={"key": key}).json()
+    assert body2["current"]["interval_days"] == body["previews"]["easy"]["interval_days"] == 1
+    assert abs(body2["current"]["ease"] - body["previews"]["easy"]["ease"]) < 1e-9

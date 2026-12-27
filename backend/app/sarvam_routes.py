@@ -507,3 +507,13 @@ def card_history_route(key: str = ""):
 @router.get("/topic-mastery")
 def topic_mastery_route():
     return sf.topic_mastery(_srs())
+
+
+@router.get("/what-if")
+def what_if_route(key: str = ""):
+    try:
+        return sf.what_if(_srs(), key)
+    except KeyError:
+        raise HTTPException(status_code=404, detail="card not found")
+    except ValueError:
+        raise HTTPException(status_code=400, detail="key required")

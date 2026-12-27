@@ -1395,3 +1395,37 @@ def topic_mastery(srs):
     rows.sort(key=lambda r: (-r["mastery_pct"], r["topic"]))
     return {"topics": rows, "total_cards": sum(r["cards"] for r in rows),
             "total_seen": sum(r["seen"] for r in rows)}
+
+
+def what_if(srs, key):
+    """Preview the next interval for each rating WITHOUT grading anything:
+    the card is not touched and the answer text is never returned. The math
+    mirrors SRS.schedule exactly (same q mapping, same reps/ease handling)
+    so a preview always matches what grading would really do."""
+    cards = srs.all_cards()
+    if not key:
+        raise ValueError("key required")
+    card = cards.get(key)
+    if not isinstance(card, dict):
+        raise KeyError("card not found")
+    iv = card.get("interval_days", 0)
+    reps = card.get("reps", 0)
+    ease = card.get("ease", 2.5)
+    previews = {}
+    for rating, q in SRS_RATINGS.items():
+        if q < 2:
+            n_iv = 0 if q == 0 else max(1, int(iv * 0.6))
+            n_ease = max(1.3, ease - 0.2)
+        else:
+            n_reps = reps + 1
+            if n_reps == 1:
+                n_iv = 1
+            elif n_reps == 2:
+                n_iv = 6
+            else:
+                n_iv = round(iv * ease)
+            n_ease = round(ease + 0.1, 2) if q == 3 else ease
+        previews[rating] = {"interval_days": n_iv, "ease": n_ease, "relearn": q < 2}
+    return {"key": key,
+            "current": {"interval_days": iv, "ease": ease, "reps": reps},
+            "previews": previews}
