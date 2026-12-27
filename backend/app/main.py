@@ -15,6 +15,8 @@ from pydantic import BaseModel
 
 from . import accuracy, neuro, agent, anki, animate, builders, chem, counterfactual, curriculum, dashboard, events, exam, insights, ledger, library, llm, overnight, radar, review, sources, studio, synthesis, teacher, tutor, voice, voicelive, xray
 
+library.DATA.mkdir(parents=True, exist_ok=True)  # fresh clone: data/ does not exist yet
+
 import logging  # noqa: E402
 
 logging.basicConfig(filename=str(library.DATA / "tutor.log"), level=logging.WARNING,
