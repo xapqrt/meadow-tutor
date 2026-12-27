@@ -485,3 +485,19 @@ def test_mistake_types(client):
     assert sum(body2["buckets"].values()) == body2["total"]
     kinds = {row["kind"] for row in body2["rows"]}
     assert kinds == {"blank", "sign", "slip", "concept"}
+
+
+def test_study_plan(client):
+    r = client.get("/api/sarvam/plan")
+    assert r.status_code == 200
+    body = r.json()
+    for field in ("days", "due", "catchup", "total", "required_daily", "current_daily", "verdict", "shortfall", "note"):
+        assert field in body
+    assert len(body["days"]) == 7
+    assert sum(body["catchup"]) == body["shortfall"]
+    for i in range(7):
+        assert body["total"][i] == body["due"][i] + body["catchup"][i]
+    client.post("/api/sarvam/cards", json={"topic": "Optics", "question": "lens?", "answer": "converges"})
+    body2 = client.get("/api/sarvam/plan").json()
+    assert body2["due"][0] >= 1
+    assert sum(body2["catchup"]) == body2["shortfall"]

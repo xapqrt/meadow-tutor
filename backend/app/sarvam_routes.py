@@ -438,3 +438,8 @@ def weekly_digest_route():
 @router.get("/mistake-types")
 def mistake_types_route():
     return sf.classify_mistakes(_diary())
+
+
+@router.get("/plan")
+def study_plan_route(target: int = 300):
+    return sf.study_plan(_srs(), _exam_store(), target)

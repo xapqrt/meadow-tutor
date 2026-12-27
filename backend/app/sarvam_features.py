@@ -1103,3 +1103,30 @@ def classify_mistakes(diary):
     biggest = max(buckets, key=lambda k: buckets[k]) if total else None
     return {"total": total, "buckets": buckets, "biggest": biggest,
             "rows": rows[-10:][::-1]}
+
+
+# --- study plan card (Dec 27): 7-day due + catch-up spread, keyless -------------
+
+def study_plan(srs, exam_store=None, target_cards=None):
+    """One-tap 7-day plan: cards due each day (due_forecast) plus an even
+    catch-up share of the run-rate shortfall, so the total workload per day is
+    known. Catch-up is a suggested spread, never counted as due load. Composes
+    two already-verified keyless parts; pure store math, no LLM, no keys."""
+    rr = run_rate_card(srs, exam_store=exam_store, target_cards=target_cards)
+    fc = due_forecast(srs, days=7)
+    catchup = [0] * 7
+    shortfall = int(rr.get("shortfall") or 0)
+    if shortfall > 0:
+        share = -(-shortfall // 7)
+        left = shortfall
+        for i in range(7):
+            take = min(share, left)
+            catchup[i] = take
+            left -= take
+            if left <= 0:
+                break
+    totals = [fc["counts"][i] + catchup[i] for i in range(7)]
+    return {"days": fc["days"], "due": fc["counts"], "catchup": catchup,
+            "total": totals, "required_daily": rr.get("required_daily"),
+            "current_daily": rr.get("current_daily"), "verdict": rr.get("verdict"),
+            "shortfall": shortfall, "note": rr.get("note")}
