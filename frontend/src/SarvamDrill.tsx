@@ -4,7 +4,7 @@ import { Crosshair, Eye, Loader2, RefreshCw } from "lucide-react"
 /** Drill: a small practice set for the weakest topic (most lapses first).
  *  Keyless store math. */
 export type DrillCard = { id: string; topic: string; question: string; answer: string }
-export type Drill = { topic: string; cards: DrillCard[]; total: number }
+export type Drill = { topic: string; cards: DrillCard[]; total: number; cram?: boolean }
 
 export function normalizeDrill(data: unknown): Drill | null {
   if (!data || typeof data !== "object") return null
@@ -19,7 +19,7 @@ export function normalizeDrill(data: unknown): Drill | null {
     return [{ id: c.id, topic: c.topic, question: c.question, answer: c.answer }]
   })
   if (cards.length > d.total) return null
-  return { topic: d.topic, cards, total: Math.round(d.total) }
+  return { topic: d.topic, cards, total: Math.round(d.total), cram: d.cram === true }
 }
 
 export function SarvamDrill() {
@@ -58,6 +58,9 @@ export function SarvamDrill() {
         </button>
       </div>
       {err ? <p className="recall-err" aria-live="polite">{err}</p> : null}
+      {d && d.cram && d.cards.length > 0 ? (
+        <div className="cramstrip">Cram mode: overdue cards first (exam inside 7 days)</div>
+      ) : null}
       {d ? (
         d.cards.length === 0 ? (
           <p className="muted small">{d.topic ? `No cards in ${d.topic} yet.` : "Add cards and the weakest topic drills itself."}</p>
