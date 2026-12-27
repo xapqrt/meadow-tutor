@@ -245,6 +245,12 @@ def review_card(body: ReviewBody):
 
 
 
+
+
+@router.get("/dueforecast")
+def due_forecast_route():
+    return sf.due_forecast(_srs())
+
 @router.get("/streak")
 def study_streak_route():
     return sf.study_streak(_srs())

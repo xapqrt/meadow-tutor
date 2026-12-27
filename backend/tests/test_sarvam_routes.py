@@ -196,3 +196,16 @@ def test_study_streak(client):
     assert body2["current"] >= 1
     assert body2["active_days"] >= 1
     assert body2["best"] >= body2["current"]
+
+
+def test_due_forecast(client):
+    r = client.get("/api/sarvam/dueforecast")
+    assert r.status_code == 200
+    body = r.json()
+    assert len(body["days"]) == 7 and len(body["counts"]) == 7
+    assert sum(body["counts"]) == 0 and body["total"] == 0
+    client.post("/api/sarvam/cards", json={"topic": "Optics", "question": "snell law?", "answer": "n1 sin t1 = n2 sin t2"})
+    body2 = client.get("/api/sarvam/dueforecast").json()
+    assert body2["counts"][0] >= 1  # a fresh card is due now, folds into day 0
+    assert body2["total"] == sum(body2["counts"])
+    assert body2["days"][0] < body2["days"][-1]

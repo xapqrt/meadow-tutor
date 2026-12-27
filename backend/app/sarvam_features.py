@@ -652,3 +652,33 @@ def study_streak(srs, now=None):
     last = max(days).isoformat() if days else None
     return {"current": current, "best": max(best, current), "active_days": len(days),
             "last_active": last, "today_active": today in days}
+
+
+# --- due-load forecast (Dec 27): cards landing due over the next 7 days, keyless ----
+
+def due_forecast(srs, now=None, days=7):
+    """How many cards come due on each of the next `days` days (IST calendar
+    days). Overdue cards fold into day 0. Pure store math, no LLM, no keys."""
+    from datetime import timedelta
+    now = now or _now()
+    try:
+        base = datetime.fromisoformat(now) + timedelta(hours=5, minutes=30)
+    except ValueError:
+        base = datetime.now(timezone.utc)
+    today = base.date()
+    buckets = {i: 0 for i in range(days)}
+    for c in srs.all_cards().values():
+        due = c.get("due", "")
+        if not due:
+            continue
+        try:
+            dd = (datetime.fromisoformat(due) + timedelta(hours=5, minutes=30)).date()
+        except ValueError:
+            continue
+        idx = (dd - today).days
+        idx = 0 if idx < 0 else idx
+        if idx < days:
+            buckets[idx] += 1
+    return {"days": [(today + timedelta(days=i)).isoformat() for i in range(days)],
+            "counts": [buckets[i] for i in range(days)],
+            "total": sum(buckets.values())}
