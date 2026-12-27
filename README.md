@@ -3,6 +3,13 @@
 ![The study desk, a lesson, mistakes, and review](frontend/demo.gif)
 [Watch the ~27-second walkthrough: study desk, quiz bank, mistake analyzer, voice chat, 3D topic tree](docs/demo.mp4)
 
+## Try it in one command
+
+one-time: installing backend dependencies...
+starting Meadow Tutor demo (mock data included): http://127.0.0.1:8000
+
+Then open http://127.0.0.1:8000. Mock study data is included, there is no signup and no API key; every Sarvam feature runs keyless on the built-in mock provider until a real key is set.
+
 A personal JEE tutor that runs as a web app. You give it a chapter's PDFs (module, CTS sheets, solutions). It plans the chapter, teaches one idea at a time on an interactive study desk, talks with you in English or Hinglish, checks your maths with SymPy, and schedules reviews so you keep what you learned.
 
 Every Sarvam AI feature runs keyless today on a built-in mock provider, and flips to the real Sarvam models with one environment variable when credits land. Backend FastAPI, frontend React. On a Mac, the original voice mode (on-device speech, Gemini as teacher through the Antigravity CLI `agy`) still works alongside it.
