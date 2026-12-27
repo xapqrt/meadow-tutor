@@ -1237,3 +1237,21 @@ def export_info(srs):
     blob = json.dumps(data, ensure_ascii=False, indent=1)
     return {"version": 1, "total": total, "reviews": reviews,
             "topics": len(topics), "bytes": len(blob.encode("utf-8"))}
+
+
+def grade_mix(srs):
+    """How every grading in the store felt: again/hard/good/easy counts across
+    all card history, plus the again-rate. Pure store math, no LLM, no keys."""
+    counts = {"again": 0, "hard": 0, "good": 0, "easy": 0}
+    for c in srs.all_cards().values():
+        if not isinstance(c, dict):
+            continue
+        for h in c.get("history", []):
+            if not isinstance(h, dict):
+                continue
+            r = h.get("rating")
+            if r in counts:
+                counts[r] += 1
+    total = sum(counts.values())
+    again_rate = round(100.0 * counts["again"] / total) if total else 0
+    return {"counts": counts, "reviews": total, "again_rate": again_rate}

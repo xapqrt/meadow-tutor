@@ -560,3 +560,22 @@ def test_deck_export(client):
     assert "lens?" in blob
     # export must not mutate the store
     assert client.get("/api/sarvam/exportinfo").json()["total"] == before + 1
+
+
+def test_grade_mix(client):
+    r = client.get("/api/sarvam/grademix")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["reviews"] == 0
+    assert body["counts"] == {"again": 0, "hard": 0, "good": 0, "easy": 0}
+    assert body["again_rate"] == 0
+    client.post("/api/sarvam/cards", json={"topic": "Optics", "question": "lens?", "answer": "1/f"})
+    key = "Optics::lens?"
+    client.post("/api/sarvam/review", json={"key": key, "rating": "again"})
+    client.post("/api/sarvam/review", json={"key": key, "rating": "good"})
+    body = client.get("/api/sarvam/grademix").json()
+    assert body["counts"]["again"] == 1
+    assert body["counts"]["good"] == 1
+    assert body["reviews"] == 2
+    assert body["counts"]["again"] + body["counts"]["hard"] + body["counts"]["good"] + body["counts"]["easy"] == body["reviews"]
+    assert body["again_rate"] == 50

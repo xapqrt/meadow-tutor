@@ -471,3 +471,8 @@ def export_route():
     blob = _json.dumps(data, ensure_ascii=False, indent=1)
     return _Resp(content=blob, media_type="application/json",
                  headers={"Content-Disposition": 'attachment; filename="meadow-tutor-backup-%s.json"' % stamp})
+
+
+@router.get("/grademix")
+def grade_mix_route():
+    return sf.grade_mix(_srs())
