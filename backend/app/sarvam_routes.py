@@ -287,6 +287,10 @@ def topic_accuracy_route():
 def trouble_route():
     return sf.trouble_cards(_srs())
 
+@router.get("/retention")
+def retention_route():
+    return sf.retention_trend(_srs())
+
 @router.get("/daily-audio")
 def daily_audio():
     return sf.daily_audio_revision(_srs())

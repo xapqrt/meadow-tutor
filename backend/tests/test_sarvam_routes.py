@@ -265,3 +265,21 @@ def test_trouble_cards(client):
     assert j["lapses"] >= sum(c["lapses"] for c in j["cards"])
     for c in j["cards"]:
         assert c["lapses"] >= 1 and c["reviews"] >= c["lapses"]
+
+
+def test_retention_trend(client):
+    r = client.get("/api/sarvam/retention")
+    assert r.status_code == 200
+    base = r.json()
+    assert len(base["days"]) == 7
+    srs = sarvam_routes._srs()
+    k = srs.add("Kinematics", "retention probe?", "a")
+    srs.schedule(k, "good"); srs.schedule(k, "again")
+    j = client.get("/api/sarvam/retention").json()
+    assert len(j["days"]) == 7
+    today = j["days"][-1]
+    assert today["reviews"] >= 2 and today["recalled"] >= 1
+    assert today["accuracy"] == round(100 * today["recalled"] / today["reviews"])
+    assert j["days"][0]["reviews"] >= 0
+    assert j["reviews"] >= sum(d["reviews"] for d in j["days"]) - 2  # earlier fires may add
+    assert [d["date"] for d in j["days"]] == sorted(d["date"] for d in j["days"])

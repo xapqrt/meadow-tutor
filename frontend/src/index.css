@@ -2139,3 +2139,10 @@ body.sheetfull .pane.right { backdrop-filter: none !important; -webkit-backdrop-
 .tcard-topic { width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #1A160E; }
 .tcard-q { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tcard-n { width: 96px; text-align: right; font-variant-numeric: tabular-nums; color: #B4462B; }
+
+.retc { display: flex; flex-direction: column; gap: 8px; }
+.retc-body { display: flex; flex-direction: column; gap: 6px; }
+.retc-strip { display: flex; align-items: flex-end; gap: 10px; height: 44px; }
+.retc-col { display: flex; flex-direction: column; align-items: center; gap: 3px; flex: 1; }
+.retc-bar { width: 100%; max-width: 26px; background: #2D6A4F; border-radius: 4px; }
+.retc-wd { font-size: 10px; color: #6B6357; }

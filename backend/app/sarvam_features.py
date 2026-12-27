@@ -754,3 +754,41 @@ def trouble_cards(srs, limit=5):
                      "reviews": reviews})
     rows.sort(key=lambda r: (-r["lapses"], -r["reviews"]))
     return {"cards": rows[:limit], "lapses": sum(r["lapses"] for r in rows)}
+
+
+# --- retention trend (Dec 27): per-day recall rate, last 7 IST days, keyless ----
+
+def retention_trend(srs, now=None, days=7):
+    """Per-IST-day recall rate over the last `days` days from card history.
+    hard/good/easy count as recalled, again as a lapse; days with no gradings
+    come back with reviews 0. Oldest day first. Pure store math, no LLM, no keys."""
+    from datetime import timedelta
+    now = now or _now()
+    try:
+        base = datetime.fromisoformat(now) + timedelta(hours=5, minutes=30)
+    except ValueError:
+        base = datetime.now(timezone.utc)
+    today = base.date()
+    buckets = {}
+    for i in range(days):
+        buckets[today - timedelta(days=days - 1 - i)] = {"reviews": 0, "recalled": 0}
+    for c in srs.all_cards().values():
+        for h in c.get("history", []):
+            if not isinstance(h, dict) or h.get("rating") not in SRS_RATINGS:
+                continue
+            try:
+                hd = (datetime.fromisoformat(h["at"]) + timedelta(hours=5, minutes=30)).date()
+            except (ValueError, TypeError):
+                continue
+            b = buckets.get(hd)
+            if b is None:
+                continue
+            b["reviews"] += 1
+            if h["rating"] != "again":
+                b["recalled"] += 1
+    out = []
+    for day, b in sorted(buckets.items()):
+        out.append({"date": day.isoformat(), "reviews": b["reviews"],
+                    "recalled": b["recalled"],
+                    "accuracy": round(100.0 * b["recalled"] / b["reviews"]) if b["reviews"] else None})
+    return {"days": out, "reviews": sum(b["reviews"] for b in buckets.values())}
