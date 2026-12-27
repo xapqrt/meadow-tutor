@@ -178,6 +178,11 @@ class MistakeDiary:
         rows = self.store.read()["mistakes"]
         return rows if topic is None else [r for r in rows if r["topic"] == topic]
 
+    def recent(self, n=10):
+        """Newest diary entries first, capped at n, for the to-deck list."""
+        rows = self.store.read()["mistakes"]
+        return list(reversed(rows[-n:]))
+
     def analyze(self, provider=None):
         """Keyless counts by topic; a 105b narrative is added when a provider is given."""
         rows = self.entries()
@@ -682,3 +687,15 @@ def due_forecast(srs, now=None, days=7):
     return {"days": [(today + timedelta(days=i)).isoformat() for i in range(days)],
             "counts": [buckets[i] for i in range(days)],
             "total": sum(buckets.values())}
+
+
+# --- mistakes to deck (Dec 27): turn a logged mistake into an SRS card, keyless ----
+
+def convert_mistake(srs, topic, question, correct_answer):
+    """Turn a logged mistake into an SRS card (answer = the correct answer).
+    Duplicate-safe on the card key. Pure store math, no LLM, no keys."""
+    key = "%s::%s" % (topic, question)
+    if key in srs.all_cards():
+        return {"added": False, "key": key}
+    srs.add(topic, question, correct_answer)
+    return {"added": True, "key": key}

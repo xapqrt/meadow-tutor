@@ -218,10 +218,30 @@ def add_mistake(body: MistakeBody):
     return {"count": count}
 
 
+
+
+class ConvertBody(BaseModel):
+    topic: str
+    question: str
+    correct_answer: str
+
 @router.get("/mistakes/analyze")
 def analyze_mistakes():
     return _diary().analyze()
 
+
+
+
+@router.get("/mistakes/recent")
+def recent_mistakes():
+    return {"items": _diary().recent()}
+
+
+@router.post("/mistakes/convert")
+def convert_mistake_route(body: ConvertBody):
+    if not body.correct_answer.strip():
+        raise HTTPException(400, "correct_answer is required")
+    return sf.convert_mistake(_srs(), body.topic.strip(), body.question.strip(), body.correct_answer.strip())
 
 @router.get("/heatmap")
 def heatmap():

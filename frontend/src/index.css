@@ -2118,3 +2118,8 @@ body.sheetfull .pane.right { backdrop-filter: none !important; -webkit-backdrop-
 .dfc-count { font-size: 11px; color: #1A160E; }
 .dfc-wday { font-size: 10px; color: #6B6455; }
 .dfc-note { font-size: 13px; color: #6B6455; margin: 0; }
+
+/* mistakes to deck (Dec 27): recent diary rows with a send-to-deck button */
+.mistan-recent { display: flex; flex-direction: column; gap: 4px; }
+.mistan-rrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; }
+.mistan-rq { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #1A160E; }

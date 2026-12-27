@@ -21,12 +21,30 @@ export function normalizeMistakeAnalysis(data: unknown): MistakeAnalysis | null 
   return { total: d.total, by_topic: byTopic, worst }
 }
 
+export type RecentMistake = { topic: string; question: string; my: string | null; correct: string | null; ts: string }
+
+export function normalizeRecentMistakes(data: unknown): RecentMistake[] {
+  if (!data || typeof data !== "object") return []
+  const items = (data as Record<string, unknown>).items
+  if (!Array.isArray(items)) return []
+  return items.flatMap((it) => {
+    if (!it || typeof it !== "object") return []
+    const d = it as Record<string, unknown>
+    if (typeof d.topic !== "string" || typeof d.question !== "string") return []
+    if (typeof d.ts !== "string" || !d.ts) return []
+    const opt = (v: unknown) => (typeof v === "string" && v ? v : null)
+    return [{ topic: d.topic, question: d.question, my: opt(d.my), correct: opt(d.correct), ts: d.ts }]
+  })
+}
+
 export function SarvamMistakes() {
   const [analysis, setAnalysis] = useState<MistakeAnalysis | null>(null)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState("")
   const [form, setForm] = useState({ topic: "", question: "", my: "", correct: "" })
   const [logMsg, setLogMsg] = useState("")
+  const [recent, setRecent] = useState<RecentMistake[] | null>(null)
+  const [deckMsg, setDeckMsg] = useState("")
 
   function load() {
     setBusy(true); setErr("")
@@ -41,7 +59,31 @@ export function SarvamMistakes() {
       .finally(() => setBusy(false))
   }
 
-  useEffect(load, [])
+  function loadRecent() {
+    fetch("/api/sarvam/mistakes/recent")
+      .then(async (r) => { if (!r.ok) throw new Error(r.statusText); setRecent(normalizeRecentMistakes(await r.json())) })
+      .catch(() => setRecent([]))
+  }
+
+  function convert(r: RecentMistake) {
+    if (!r.correct) return
+    setBusy(true); setErr(""); setDeckMsg("")
+    fetch("/api/sarvam/mistakes/convert", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ topic: r.topic, question: r.question, correct_answer: r.correct }),
+    })
+      .then(async (res) => {
+        if (!res.ok) throw new Error(res.statusText)
+        const j = await res.json()
+        setDeckMsg(j.added ? "Added to deck" : "Already in deck")
+        loadRecent()
+      })
+      .catch((e) => setErr(e instanceof Error ? e.message : "convert failed"))
+      .finally(() => setBusy(false))
+  }
+
+  useEffect(() => { load(); loadRecent() }, [])
 
   function log() {
     const t = form.topic.trim(), q = form.question.trim()
@@ -92,6 +134,18 @@ export function SarvamMistakes() {
               <span className="cheat-risk">{r.count}</span>
             </div>
           ))}
+        </div>
+      ) : null}
+      {recent && recent.length ? (
+        <div className="mistan-recent">
+          <p className="muted small">Recent mistakes</p>
+          {recent.map((r) => (
+            <div key={r.ts} className="mistan-rrow">
+              <span className="mistan-rq">{r.topic}: {r.question}</span>
+              <button className="chip" disabled={busy || !r.correct} onClick={() => convert(r)} aria-label={`Send ${r.question} to the deck`}>To deck</button>
+            </div>
+          ))}
+          {deckMsg ? <p className="muted small" aria-live="polite">{deckMsg}</p> : null}
         </div>
       ) : null}
       <div className="mistan-log">

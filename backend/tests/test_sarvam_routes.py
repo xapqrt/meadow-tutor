@@ -209,3 +209,21 @@ def test_due_forecast(client):
     assert body2["counts"][0] >= 1  # a fresh card is due now, folds into day 0
     assert body2["total"] == sum(body2["counts"])
     assert body2["days"][0] < body2["days"][-1]
+
+
+def test_mistakes_to_deck(client):
+    r = client.post("/api/sarvam/mistakes/convert", json={"topic": "Optics", "question": "snell law dup?", "correct_answer": ""})
+    assert r.status_code == 400  # correct_answer is required
+    r = client.post("/api/sarvam/mistakes", json={"topic": "Thermo", "question": "carnot efficiency?", "my_answer": "1", "correct_answer": "1 - Tc/Th"})
+    assert r.status_code == 200
+    r = client.get("/api/sarvam/mistakes/recent")
+    assert r.status_code == 200
+    items = r.json()["items"]
+    assert items and items[0]["topic"] == "Thermo"
+    before = client.get("/api/sarvam/review/stats").json()["total"]
+    r = client.post("/api/sarvam/mistakes/convert", json={"topic": "Thermo", "question": "carnot efficiency?", "correct_answer": "1 - Tc/Th"})
+    assert r.status_code == 200 and r.json()["added"] is True
+    assert client.get("/api/sarvam/review/stats").json()["total"] == before + 1
+    r = client.post("/api/sarvam/mistakes/convert", json={"topic": "Thermo", "question": "carnot efficiency?", "correct_answer": "1 - Tc/Th"})
+    assert r.json()["added"] is False  # duplicate-safe on the card key
+    assert client.get("/api/sarvam/review/stats").json()["total"] == before + 1
