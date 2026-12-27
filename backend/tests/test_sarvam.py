@@ -540,3 +540,27 @@ def test_all_five_products_have_both_provider_paths():
         assert hasattr(sarvam.MockSarvam, m), "mock missing %s" % m
         assert hasattr(sarvam.LiveSarvam, m), "live missing %s" % m
 
+
+
+class Calibration(unittest.TestCase):
+    def test_overconfident_topic(self):
+        out = sf.calibration([{'topic': 'chem', 'predicted': 90, 'actual': 60}])
+        self.assertEqual(out['topics'][0]['verdict'], 'overconfident')
+        self.assertEqual(out['topics'][0]['gap'], 30.0)
+
+    def test_calibrated_boundary(self):
+        out = sf.calibration([{'topic': 'math', 'predicted': 70, 'actual': 69}])
+        self.assertEqual(out['topics'][0]['verdict'], 'calibrated')
+
+    def test_topic_filter(self):
+        out = sf.calibration([{'topic': 'a', 'predicted': 80, 'actual': 50},
+                              {'topic': 'b', 'predicted': 55, 'actual': 60}], topic='b')
+        self.assertEqual(len(out['topics']), 1)
+        self.assertEqual(out['topics'][0]['topic'], 'b')
+
+    def test_empty(self):
+        self.assertEqual(sf.calibration([])['topics'], [])
+
+    def test_deterministic(self):
+        recs = [{'topic': 'x', 'predicted': 70, 'actual': 65}]
+        self.assertEqual(sf.calibration(recs), sf.calibration(recs))

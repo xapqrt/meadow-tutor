@@ -542,3 +542,13 @@ def voice_grade_route(body: VoiceGradeBody):
 @router.get("/level-xp")
 def level_xp_route():
     return sf.level_xp(_srs())
+
+
+class CalibrationBody(BaseModel):
+    records: list = []
+    topic: object = None
+
+
+@router.post('/calibration')
+def build_calibration(body: CalibrationBody):
+    return sf.calibration(body.records, body.topic)

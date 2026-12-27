@@ -1646,3 +1646,23 @@ def level_xp(srs):
     return {"total_reviews": total, "correct": correct, "xp": xp, "level": level,
             "xp_into_level": into, "xp_for_next": 100 - into}
 
+
+def calibration(records, topic=None):
+    """Per-topic confidence calibration from predicted vs actual scores (0-100): mean gap and overconfident / calibrated / underconfident verdict. Pure function, keyless and deterministic."""
+    rows = [r for r in records or [] if r.get('topic')]
+    if topic is not None:
+        rows = [r for r in rows if r['topic'] == topic]
+    groups = {}
+    for r in rows:
+        g = groups.setdefault(r['topic'], {'n': 0, 'gap_sum': 0.0})
+        g['n'] += 1
+        g['gap_sum'] += float(r.get('predicted', 0)) - float(r.get('actual', 0))
+    summary = []
+    for t, g in groups.items():
+        gap = round(g['gap_sum'] / g['n'], 1)
+        verdict = 'overconfident' if gap > 2 else ('underconfident' if gap < -2 else 'calibrated')
+        summary.append({'topic': t, 'n': g['n'], 'gap': gap, 'verdict': verdict})
+    summary.sort(key=lambda s: s['gap'], reverse=True)
+    n_all = sum(s['n'] for s in summary)
+    overall = round(sum(s['gap'] * s['n'] for s in summary) / n_all, 1) if n_all else 0.0
+    return {'topics': summary, 'overall_gap': overall}

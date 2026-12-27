@@ -29,3 +29,19 @@ or the focus-timer card (5cf296b).
 3. Streak-breaker re-entry plan - after a broken focus-streak, a 3-day ramp plan
    sized to the last good session lengths. reach 3, novelty 3, hook 4,
    verifiability 4, history fit 3 = 17. PARKED.
+
+# MT next-feature candidates, round 3 (overnight fire 23:30 IST Sun Dec 27, MT-5 standing rule)
+
+Same rubric. None overlap the 32 existing features, rounds 1-2, the focus timer,
+level-up card + confetti (5d91779), or the guided demo tour (163d800).
+
+1. Confidence calibration tracker - from predicted vs actual scores per topic,
+   the mean gap and an overconfident / calibrated / underconfident verdict, so
+   the student sees where self-estimation drifts. reach 4, novelty 4, hook 4,
+   verifiability 5, history fit 4 = 21. BUILD.
+2. Interleaving mixer - one practice round whose slots are spread round-robin
+   across topics proportional to weakness weights, so same-topic items never
+   bunch up. reach 4, novelty 4, hook 3, verifiability 4, history fit 4 = 19. BUILD.
+3. Mistake autopsy taxonomy - classify diary mistakes into concept-gap, slip
+   and time-pressure kinds with per-topic counts and one corrective action.
+   reach 3, novelty 3, hook 3, verifiability 5, history fit 3 = 17. PARKED.
