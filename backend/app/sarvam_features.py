@@ -1255,3 +1255,61 @@ def grade_mix(srs):
     total = sum(counts.values())
     again_rate = round(100.0 * counts["again"] / total) if total else 0
     return {"counts": counts, "reviews": total, "again_rate": again_rate}
+
+
+def import_cards(srs, payload):
+    """Merge a deck-export backup back into the store, merge-only: absent keys
+    are added (progress fields and sanitized history preserved), existing keys
+    are kept untouched, nothing is ever deleted or overwritten. Raises
+    ValueError on any malformed payload; nothing is written unless a card was
+    added. Pure store math, no LLM, no keys."""
+    if not isinstance(payload, dict):
+        raise ValueError("payload must be an object")
+    version = payload.get("version")
+    if version is not None and version != 1:
+        raise ValueError("unsupported backup version %r (need version 1)" % (version,))
+    if not isinstance(payload.get("cards"), dict):
+        raise ValueError("not a meadow-tutor backup payload (need a cards object)")
+    data = srs.store.read()
+    cards = data.get("cards", {})
+    if not isinstance(cards, dict):
+        raise ValueError("store cards are not an object")
+    added = 0
+    skipped = 0
+    for key, card in payload["cards"].items():
+        if not isinstance(card, dict):
+            raise ValueError("card %r is not an object" % (key,))
+        topic = card.get("topic")
+        question = card.get("question")
+        answer = card.get("answer")
+        if not (isinstance(topic, str) and topic and isinstance(question, str) and question
+                and isinstance(answer, str)):
+            raise ValueError("card %r is missing topic, question or answer" % (key,))
+        if key in cards:
+            skipped += 1
+            continue
+
+        def _num(v, default, floor=0.0):
+            if isinstance(v, bool) or not isinstance(v, (int, float)) or v < floor:
+                return default
+            return v
+
+        history = []
+        raw_hist = card.get("history")
+        if isinstance(raw_hist, list):
+            for h in raw_hist:
+                if isinstance(h, dict) and h.get("rating") in SRS_RATINGS and isinstance(h.get("at"), str):
+                    history.append({"rating": h["rating"], "at": h["at"]})
+        cards[key] = {
+            "topic": topic, "question": question, "answer": answer,
+            "ease": _num(card.get("ease"), 2.5),
+            "interval_days": _num(card.get("interval_days"), 0),
+            "reps": int(_num(card.get("reps"), 0)),
+            "due": card["due"] if isinstance(card.get("due"), str) and card.get("due") else _now(),
+            "history": history,
+        }
+        added += 1
+    if added:
+        data["cards"] = cards
+        srs.store.write(data)
+    return {"added": added, "skipped": skipped, "total": len(srs.all_cards())}

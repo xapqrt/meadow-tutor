@@ -579,3 +579,37 @@ def test_grade_mix(client):
     assert body["reviews"] == 2
     assert body["counts"]["again"] + body["counts"]["hard"] + body["counts"]["good"] + body["counts"]["easy"] == body["reviews"]
     assert body["again_rate"] == 50
+
+
+def test_deck_import(client):
+    payload = {"version": 1, "cards": {
+        "Optics::lens?": {"topic": "Optics", "question": "lens?", "answer": "1/f",
+                          "ease": 2.5, "interval_days": 0, "reps": 1, "due": "2026-12-27T10:00:00+00:00",
+                          "history": [{"rating": "good", "at": "2026-12-26T10:00:00+00:00"},
+                                      {"rating": "bogus", "at": "2026-12-26T11:00:00+00:00"}]},
+    }}
+    r = client.post("/api/sarvam/import", json=payload)
+    assert r.status_code == 200
+    body = r.json()
+    assert body["added"] == 1 and body["skipped"] == 0
+    # bogus history entry dropped, good one kept
+    assert client.get("/api/sarvam/export").json()["cards"]["Optics::lens?"]["history"] == [
+        {"rating": "good", "at": "2026-12-26T10:00:00+00:00"}]
+    # merge is idempotent: re-import adds nothing, skips the existing key
+    body = client.post("/api/sarvam/import", json=payload).json()
+    assert body["added"] == 0 and body["skipped"] == 1
+    # the shipped export dumps the raw store (cards object, no version wrapper):
+    # that shape imports as a no-op merge
+    raw = client.get("/api/sarvam/export").json()
+    assert set(raw) == {"cards"}
+    body = client.post("/api/sarvam/import", json=raw).json()
+    assert body["added"] == 0
+    assert body["skipped"] == body["total"]
+    # an unknown version is rejected outright
+    assert client.post("/api/sarvam/import", json={"version": 2, "cards": {}}).status_code == 400
+    # malformed payloads are rejected whole
+    for bad in ({"version": 2, "cards": {}}, {"version": 1, "cards": {"k": "x"}},
+                {"version": 1, "cards": {"k": {"topic": "T", "question": "q"}}}):
+        assert client.post("/api/sarvam/import", json=bad).status_code == 400, bad
+    # a non-object JSON body is rejected by FastAPI validation before the route
+    assert client.post("/api/sarvam/import", json="nope").status_code in (400, 422)

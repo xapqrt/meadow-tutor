@@ -2284,3 +2284,9 @@ body.sheetfull .pane.right { backdrop-filter: none !important; -webkit-backdrop-
 .gmix-row { display: flex; justify-content: space-between; }
 .gmix-row strong { font-variant-numeric: tabular-nums; }
 .gmix-note { margin: 0; font-size: 12px; color: #94a3b8; }
+
+
+.dimp-pick { display: inline-flex; cursor: pointer; }
+.dimp-pick input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+.dimp-note, .dimp-status { margin: 6px 0 0; font-size: 12px; color: #94a3b8; }
+.dimp-status { color: #0ea5e9; }

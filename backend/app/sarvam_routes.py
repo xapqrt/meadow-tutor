@@ -476,3 +476,14 @@ def export_route():
 @router.get("/grademix")
 def grade_mix_route():
     return sf.grade_mix(_srs())
+
+
+@router.post("/import")
+def import_deck_route(payload: dict):
+    import json as _json
+    if len(_json.dumps(payload)) > 2_000_000:
+        raise HTTPException(400, "backup payload too large (2 MB cap)")
+    try:
+        return sf.import_cards(_srs(), payload)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
