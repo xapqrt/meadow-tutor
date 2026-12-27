@@ -1,0 +1,69 @@
+{
+ "cards": {
+  "Optics::Thin lens formula": {
+   "topic": "Optics",
+   "question": "Thin lens formula",
+   "answer": "1/f = 1/u + 1/v with sign convention",
+   "ease": 2.3,
+   "interval_days": 0,
+   "reps": 0,
+   "due": "2026-12-27T01:53:05+00:00",
+   "history": [
+    {
+     "at": "2026-12-27T01:53:05+00:00",
+     "rating": "again"
+    }
+   ]
+  },
+  "Optics::Snell law": {
+   "topic": "Optics",
+   "question": "Snell law",
+   "answer": "n1 sin t1 = n2 sin t2",
+   "ease": 2.3,
+   "interval_days": 0,
+   "reps": 0,
+   "due": "2026-12-27T11:24:45+00:00",
+   "history": [
+    {
+     "at": "2026-12-27T11:24:45+00:00",
+     "rating": "again"
+    }
+   ]
+  },
+  "LiveCheck::live convert probe?": {
+   "topic": "LiveCheck",
+   "question": "live convert probe?",
+   "answer": "works",
+   "ease": 2.5,
+   "interval_days": 0,
+   "reps": 0,
+   "due": "2026-12-27T01:17:38+00:00",
+   "history": []
+  },
+  "LiveProbe::probe q?": {
+   "topic": "LiveProbe",
+   "question": "probe q?",
+   "answer": "probe a",
+   "ease": 2.5,
+   "interval_days": 1,
+   "reps": 1,
+   "due": "2026-12-28T11:57:46+00:00",
+   "history": [
+    {
+     "at": "2026-12-27T11:57:46+00:00",
+     "rating": "good"
+    }
+   ]
+  },
+  "LiveProbe::wif q?": {
+   "topic": "LiveProbe",
+   "question": "wif q?",
+   "answer": "wif a",
+   "ease": 2.5,
+   "interval_days": 0,
+   "reps": 0,
+   "due": "2026-12-27T12:17:17+00:00",
+   "history": []
+  }
+ }
+}

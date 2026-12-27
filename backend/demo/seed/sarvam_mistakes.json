@@ -1,0 +1,28 @@
+{
+ "mistakes": [
+  {
+   "ts": "2026-12-25T07:38:10+00:00",
+   "topic": "Thermodynamics",
+   "question": "Why does entropy increase?",
+   "my": "Because heat spreads",
+   "correct": "Isolated systems evolve toward more probable macrostates",
+   "note": ""
+  },
+  {
+   "ts": "2026-12-25T07:38:10+00:00",
+   "topic": "Kinematics",
+   "question": "Projectile range formula?",
+   "my": "R = v^2/g",
+   "correct": "R = u^2 sin(2a)/g",
+   "note": ""
+  },
+  {
+   "ts": "2026-12-25T07:38:10+00:00",
+   "topic": "Thermodynamics",
+   "question": "Carnot efficiency?",
+   "my": "1 - T1/T2",
+   "correct": "1 - Tc/Th",
+   "note": ""
+  }
+ ]
+}

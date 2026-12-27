@@ -24,3 +24,6 @@ ocr/vision-ocr
 voice/eval/wavs/
 voice/samples/
 voice/sample_*.wav
+
+# demo venv created by demo.sh
+.venv-demo/

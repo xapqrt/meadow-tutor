@@ -1,0 +1,35 @@
+{
+ "exams": [
+  {
+   "name": "mock-exam",
+   "score": 1,
+   "of": 1,
+   "seconds_used": 0.0,
+   "detail": [
+    {
+     "id": "q1",
+     "given": 0,
+     "right": true
+    }
+   ]
+  },
+  {
+   "name": "desk-exam",
+   "score": 1,
+   "of": 1,
+   "seconds_used": 0.0,
+   "detail": [
+    {
+     "id": "q7",
+     "given": 1,
+     "right": true
+    }
+   ]
+  }
+ ],
+ "targets": {
+  "JEE": {
+   "date": "2027-05-23"
+  }
+ }
+}
