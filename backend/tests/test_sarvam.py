@@ -318,6 +318,38 @@ class SessionCompose(unittest.TestCase):
         out = sf.session_compose(self.diary, self.srs, 1)
         self.assertEqual(out['total'], 3)
 
+    def test_cram_fronts_overdue(self):
+        for i in range(3):
+            self.diary.add('optics', 'Q%d' % i, 'A', 'B')
+        self.diary.add('thermo', 'Q9', 'C', 'D')
+        self.srs.add('optics', 'lens law?', 'converges')
+        out = sf.session_compose(self.diary, self.srs, 45, exam_days_left=5)
+        self.assertTrue(out['cram'])
+        self.assertEqual(out['days_left'], 5)
+        self.assertEqual(out['overdue_cards'], 1)
+        self.assertEqual(out['blocks'][0]['mode'], 'recall')
+        self.assertTrue(out['blocks'][0]['overdue'])
+        self.assertEqual(out['blocks'][1]['topic'], 'optics')
+        self.assertEqual(out['total'], 45)
+
+    def test_cram_on_exam_day(self):
+        out = sf.session_compose(self.diary, self.srs, 30, exam_days_left=0)
+        self.assertTrue(out['cram'])
+        self.assertEqual(out['days_left'], 0)
+        self.assertEqual(out['total'], 30)
+
+    def test_cram_far_from_exam_unchanged(self):
+        self.srs.add('optics', 'lens?', 'focal')
+        out = sf.session_compose(self.diary, self.srs, 45, exam_days_left=10)
+        plain = sf.session_compose(self.diary, self.srs, 45)
+        self.assertEqual(out, plain)
+        self.assertNotIn('cram', out)
+
+    def test_cram_week_boundary_is_seven(self):
+        self.srs.add('optics', 'lens?', 'focal')
+        out = sf.session_compose(self.diary, self.srs, 45, exam_days_left=7)
+        self.assertNotIn('cram', out)
+
 
 class DoubtChain(unittest.TestCase):
     def test_two_levels_in_order(self):

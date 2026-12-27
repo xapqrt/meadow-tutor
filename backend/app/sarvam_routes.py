@@ -356,7 +356,17 @@ class MTSessionBody(BaseModel):
 
 @router.post('/session')
 def compose_session(body: MTSessionBody):
-    return sf.session_compose(_diary(), _srs(), body.minutes)
+    from datetime import datetime, timezone
+    days = None
+    try:
+        dates = [t.get("date") for t in (_exam_store().read().get("targets") or {}).values()
+                 if t.get("date")]
+        if dates:
+            target = min(datetime.fromisoformat(d).replace(tzinfo=timezone.utc) for d in dates)
+            days = (target - datetime.now(timezone.utc)).days
+    except (ValueError, TypeError, AttributeError):
+        days = None
+    return sf.session_compose(_diary(), _srs(), body.minutes, exam_days_left=days)
 
 
 class DoubtChainBody(BaseModel):

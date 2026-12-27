@@ -747,3 +747,19 @@ def test_level_xp(client):
     assert body["total_reviews"] == 2 and body["correct"] == 1 and body["xp"] == 25 and body["level"] == 1 and body["xp_into_level"] == 25
 
 
+def test_session_crams_when_exam_close(client):
+    import datetime
+    target = (datetime.datetime.now(datetime.timezone.utc)
+              + datetime.timedelta(days=5)).strftime("%Y-%m-%d")
+    r = client.post("/api/sarvam/countdown", json={"target_date": target})
+    assert r.status_code == 200
+    body = client.post("/api/sarvam/session", json={"minutes": 45}).json()
+    assert body["cram"] is True
+    assert 0 <= body["days_left"] < 7
+    assert body["total"] == 45
+
+
+def test_session_no_cram_without_target(client):
+    body = client.post("/api/sarvam/session", json={"minutes": 45}).json()
+    assert "cram" not in body
+    assert body["total"] == 45

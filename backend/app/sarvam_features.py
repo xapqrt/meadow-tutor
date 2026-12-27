@@ -521,12 +521,15 @@ def cheat_sheet_build(topic, notes_text="", provider=None):
     return {"topic": topic, "sections": sections}
 
 
-def session_compose(diary, srs, minutes=45):
+def session_compose(diary, srs, minutes=45, exam_days_left=None):
     """Tonight's plan from live weakness signals; deterministic and keyless.
 
     Weakest topic first (heatmap = mistakes + overdue penalty), mode rotation
     recall -> practice -> teach-back, equal time slices with leftover minutes on
     the weakest topic. minutes clamps to >= 3.
+
+    Cram mode: with the exam inside 7 days (exam_days_left 0..6), the plan
+    fronts an overdue-recall block on the weakest topic before the rotation.
     """
     minutes = max(3, int(minutes))
     heat = build_heatmap(diary, srs)
@@ -542,8 +545,24 @@ def session_compose(diary, srs, minutes=45):
                        'minutes': per, 'score': round(float(score), 2)})
     used = sum(b['minutes'] for b in blocks)
     blocks[0]['minutes'] += minutes - used
-    return {'minutes': minutes, 'blocks': blocks,
-            'total': sum(b['minutes'] for b in blocks)}
+    out = {'minutes': minutes, 'blocks': blocks,
+           'total': sum(b['minutes'] for b in blocks)}
+    cram = exam_days_left is not None and 0 <= int(exam_days_left) < 7
+    if cram:
+        overdue = len(srs.due())
+        if overdue >= 1:
+            host = blocks[0]
+            over_m = min(max(1, minutes // 4), host['minutes'] - 1)
+            if over_m >= 1:
+                host['minutes'] -= over_m
+                blocks.insert(0, {'topic': host['topic'], 'mode': 'recall',
+                                  'minutes': over_m, 'overdue': True})
+        out['total'] = sum(b['minutes'] for b in blocks)
+        out['cram'] = True
+        out['days_left'] = int(exam_days_left)
+        out['overdue_cards'] = overdue
+    return out
+
 
 def doubt_chain(doubt):
     'Two-step deepening follow-ups for a doubt; deterministic and keyless. A live provider can later author richer steps; the scaffold and shape stay fixed.'
