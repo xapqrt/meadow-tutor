@@ -28,6 +28,7 @@ export function SarvamDrill() {
   const [err, setErr] = useState("")
   const [idx, setIdx] = useState(0)
   const [open, setOpen] = useState(false)
+  const [forced, setForced] = useState(false)
 
   async function load() {
     setBusy(true); setErr("")
@@ -53,13 +54,14 @@ export function SarvamDrill() {
       <div className="cheat-head">
         <Crosshair aria-hidden="true" size={16} />
         <span className="cheat-sec-title">Drill</span>
+        <button onClick={() => setForced(!forced)} className="chip" aria-pressed={forced} aria-label="Toggle cram mode preview">{forced ? "Cram preview: on" : "Try cram mode"}</button>
         <button onClick={load} disabled={busy} className="chip" aria-label="Reload drill" style={{ marginLeft: "auto" }}>
           {busy ? <Loader2 aria-hidden="true" className="spin" size={12} /> : <RefreshCw aria-hidden="true" size={12} />} Reload
         </button>
       </div>
       {err ? <p className="recall-err" aria-live="polite">{err}</p> : null}
-      {d && d.cram && d.cards.length > 0 ? (
-        <div className="cramstrip">Cram mode: overdue cards first (exam inside 7 days)</div>
+      {d && (d.cram || forced) && d.cards.length > 0 ? (
+        <div className="cramstrip">{d.cram ? "Cram mode: overdue cards first (exam inside 7 days)" : "Cram mode preview: overdue cards first (exam inside 7 days)"}</div>
       ) : null}
       {d ? (
         d.cards.length === 0 ? (
