@@ -501,3 +501,18 @@ def test_study_plan(client):
     body2 = client.get("/api/sarvam/plan").json()
     assert body2["due"][0] >= 1
     assert sum(body2["catchup"]) == body2["shortfall"]
+
+
+def test_session_start(client):
+    r = client.get("/api/sarvam/starthere")
+    assert r.status_code == 200
+    body = r.json()
+    for field in ("due_now", "streak_current", "streak_best", "today_active", "last_active", "retention_recent", "reviews_recent", "weakest", "weakest_accuracy", "first_action", "note"):
+        assert field in body
+    assert body["due_now"] == 0
+    assert body["first_action"] == "Add a card to grow the deck"
+    assert body["retention_recent"] is None
+    client.post("/api/sarvam/cards", json={"topic": "Optics", "question": "mirror eq?", "answer": "focal"})
+    body2 = client.get("/api/sarvam/starthere").json()
+    assert body2["due_now"] >= 1
+    assert body2["first_action"].startswith("Clear")

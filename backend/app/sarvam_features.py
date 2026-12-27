@@ -1130,3 +1130,41 @@ def study_plan(srs, exam_store=None, target_cards=None):
             "total": totals, "required_daily": rr.get("required_daily"),
             "current_daily": rr.get("current_daily"), "verdict": rr.get("verdict"),
             "shortfall": shortfall, "note": rr.get("note")}
+
+
+# --- start here card (Dec 27): one deterministic next action, keyless ------------
+
+def session_start(srs, exam_store=None, target_cards=None):
+    """The one next action for a session start, from store signals only:
+    due cards outrank drilling, drilling outranks streak-keeping, an empty
+    deck says add. Composes four already-verified keyless parts; pure store
+    math, no LLM, no keys."""
+    fc = due_forecast(srs, days=1)
+    st = study_streak(srs)
+    rt = retention_trend(srs, days=7)
+    reviews_recent = int(rt.get("reviews") or 0)
+    recalled = sum(d.get("recalled", 0) for d in rt.get("days", []))
+    retention_recent = round(100.0 * recalled / reviews_recent) if reviews_recent else None
+    ta = topic_accuracy(srs)
+    topics = [t for t in ta.get("topics", []) if t.get("reviews", 0) > 0]
+    weakest = topics[0]["topic"] if topics else None
+    weakest_accuracy = topics[0]["accuracy"] if topics else None
+    due_now = int(fc["counts"][0])
+    if not srs.all_cards():
+        first_action = "Add a card to grow the deck"
+    elif due_now > 0:
+        first_action = "Clear %d due card%s" % (due_now, "" if due_now == 1 else "s")
+    elif weakest:
+        first_action = "Review %s, your weakest topic at %d%%" % (weakest, weakest_accuracy)
+    elif not st.get("today_active"):
+        first_action = "Grade any card to keep the streak"
+    else:
+        first_action = "Deck is clear for now"
+    note = "streak %d day%s (best %d), last active %s" % (
+        st.get("current", 0), "" if st.get("current", 0) == 1 else "s",
+        st.get("best", 0), st.get("last_active") or "never")
+    return {"due_now": due_now, "streak_current": st.get("current", 0),
+            "streak_best": st.get("best", 0), "today_active": st.get("today_active", False),
+            "last_active": st.get("last_active"), "retention_recent": retention_recent,
+            "reviews_recent": reviews_recent, "weakest": weakest,
+            "weakest_accuracy": weakest_accuracy, "first_action": first_action, "note": note}

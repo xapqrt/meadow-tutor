@@ -443,3 +443,8 @@ def mistake_types_route():
 @router.get("/plan")
 def study_plan_route(target: int = 300):
     return sf.study_plan(_srs(), _exam_store(), target)
+
+
+@router.get("/starthere")
+def session_start_route():
+    return sf.session_start(_srs())
