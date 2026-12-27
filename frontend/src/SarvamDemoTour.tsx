@@ -1,0 +1,168 @@
+import { useEffect, useRef, useState } from "react"
+import { Clapperboard, ChevronLeft, ChevronRight, X } from "lucide-react"
+
+/** Guided demo tour: a judge-speed walkthrough of the desk's flashiest stops.
+ *  Keyless and client-only: it scrolls to real sections on the live desk and
+ *  captions what a 60-second demo shows. No API, no key, no network calls. */
+export type TourStep = { find: string; title: string; body: string }
+
+export const DEMO_TOUR_STEPS: TourStep[] = [
+  {
+    find: "UP NEXT",
+    title: "The desk plans your session",
+    body: "Review, practice and teach minutes are budgeted before you start, and due cards never wait behind new material.",
+  },
+  {
+    find: "Session composer",
+    title: "Compose a session in one tap",
+    body: "Say how long you have and the composer splits it across recall, practice and teach steps for every topic.",
+  },
+  {
+    find: "Boss battle",
+    title: "Boss battle",
+    body: "A timed quiz run: 8 questions, 3 lives, a combo multiplier that grows with every correct answer, instant feedback.",
+  },
+  {
+    find: "7-day recall",
+    title: "The deck has a pulse",
+    body: "Streak, 7-day recall and deck readiness update live from the spaced-repetition schedule as you grade cards.",
+  },
+  {
+    find: "Deck backup",
+    title: "Your data is yours",
+    body: "One tap downloads every card, grade and schedule state as JSON. No lock-in, no account needed.",
+  },
+  {
+    find: "Deck stats",
+    title: "One command, no setup",
+    body: "git clone, then ./demo.sh. Mock data included, no signup, no API key. That is the whole onboarding.",
+  },
+]
+
+/** Pure step navigation so the tour logic is testable without a DOM. */
+export function tourStart(): number {
+  return 0
+}
+
+export function tourNext(step: number | null, n: number): number | null {
+  if (step === null) return 0
+  return step + 1 >= n ? null : step + 1
+}
+
+export function tourPrev(step: number | null): number | null {
+  if (step === null || step <= 0) return null
+  return step - 1
+}
+
+function findTarget(text: string): HTMLElement | null {
+  const nodes = document.querySelectorAll<HTMLElement>("h1, h2, h3, h4, strong, .cheat-head, [data-tour]")
+  for (const el of Array.from(nodes)) {
+    if ((el.textContent || "").toLowerCase().includes(text.toLowerCase())) return el
+  }
+  return null
+}
+
+export function SarvamDemoTour() {
+  const [step, setStep] = useState<number | null>(null)
+  const lastMark = useRef<HTMLElement | null>(null)
+
+  const clearMark = () => {
+    if (lastMark.current) {
+      lastMark.current.style.outline = ""
+      lastMark.current.style.boxShadow = ""
+      lastMark.current.style.borderRadius = ""
+      lastMark.current = null
+    }
+  }
+
+  useEffect(() => {
+    if (step === null) {
+      clearMark()
+      return
+    }
+    clearMark()
+    const target = findTarget(DEMO_TOUR_STEPS[step].find)
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "center" })
+      target.style.outline = "2px solid #7c3aed"
+      target.style.boxShadow = "0 0 0 6px rgba(124,58,237,0.25)"
+      target.style.borderRadius = "8px"
+      lastMark.current = target
+    }
+    return clearMark
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step])
+
+  const open = step !== null
+  const current = open ? DEMO_TOUR_STEPS[step] : null
+  const last = DEMO_TOUR_STEPS.length - 1
+  return (
+    <div className="card demo-tour" data-tour="demo-tour">
+      <div className="cheat-head">
+        <Clapperboard size={18} aria-hidden="true" />
+        <h3>Demo tour</h3>
+      </div>
+      <p className="muted">A judge-speed walkthrough of the desk in six stops: highlight plus caption, zero setup.</p>
+      {!open && (
+        <button className="btn" type="button" aria-label="Start the 60-second demo tour" onClick={() => setStep(tourStart())}>
+          Start 60-second tour
+        </button>
+      )}
+      {open && current && (
+        <div
+          className="tour-bar"
+          role="dialog"
+          aria-label="Demo tour"
+          style={{
+            position: "fixed",
+            left: 16,
+            right: 16,
+            bottom: 16,
+            zIndex: 60,
+            display: "flex",
+            gap: 12,
+            alignItems: "center",
+            justifyContent: "space-between",
+            padding: "12px 16px",
+            borderRadius: 12,
+            background: "rgba(17,17,27,0.94)",
+            color: "#f5f3ff",
+            boxShadow: "0 10px 30px rgba(0,0,0,0.35)",
+            maxWidth: 720,
+            margin: "0 auto",
+          }}
+        >
+          <div style={{ minWidth: 0 }}>
+            <strong style={{ display: "block", fontSize: 14 }}>
+              {step + 1}/{DEMO_TOUR_STEPS.length} · {current.title}
+            </strong>
+            <span style={{ fontSize: 13, opacity: 0.85 }}>{current.body}</span>
+          </div>
+          <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
+            <button
+              className="btn"
+              type="button"
+              aria-label="Previous tour stop"
+              disabled={step === 0}
+              onClick={() => setStep(tourPrev(step))}
+            >
+              <ChevronLeft size={16} aria-hidden="true" />
+            </button>
+            <button
+              className="btn"
+              type="button"
+              aria-label={step === last ? "Finish the demo tour" : "Next tour stop"}
+              onClick={() => setStep(tourNext(step, DEMO_TOUR_STEPS.length))}
+            >
+              {step === last ? "Finish" : "Next"}
+              <ChevronRight size={16} aria-hidden="true" />
+            </button>
+            <button className="btn" type="button" aria-label="Close the demo tour" onClick={() => setStep(null)}>
+              <X size={16} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
