@@ -258,6 +258,16 @@ cd frontend && npm run build                         # the server serves fronten
 
 </details>
 
+### Accessibility invariants (tested)
+
+`frontend/tests/arialabels.test.ts` enforces three rules across every Sarval card:
+
+- Every `input`, `textarea` and `select` carries `aria-label`, `aria-labelledby`, or a wrapping `<label>`.
+- Every `<button>` has a programmatic name: an open-tag `aria-label`/`aria-labelledby`/`title`, visible text, a JSX string literal, or a variable render expression. Icon-only buttons need an explicit `aria-label`.
+- Any component that sets a busy state and awaits a fetch must render its status line with `aria-live="polite"`.
+
+Status lines use one pattern: async busy and error text renders inside an `aria-live="polite"` element (`.recall-err` for errors), so screen readers announce state changes without a full re-render. Errors clear on the next successful action. Add new cards by copying one that already passes; the guard test fails the build on an unnamed button, an unlabeled control, or a missing live region.
+
 ## Keyboard shortcuts
 
 On the Today desk: `r` starts a review when something is due, `n` opens the new-chapter upload, and `e` starts a timed test when a question bank has content. The shortcuts stay quiet while you type in an input or hold a modifier. Keyboard focus is visible on buttons, chapter cards and sidebar entries (focus-visible outlines).
