@@ -637,6 +637,8 @@ def test_card_history(client):
     key = "Optics::prism?"
     miss = client.get("/api/sarvam/card-history", params={"key": "Optics::nope"})
     assert miss.status_code == 404
+    empty = client.get("/api/sarvam/card-history", params={})
+    assert empty.status_code == 400
     body = client.get("/api/sarvam/card-history", params={"key": key}).json()
     assert body["question"] == "prism?" and "answer" not in body
     assert body["entries"] == [] and body["total"] == 0
@@ -647,3 +649,30 @@ def test_card_history(client):
     assert [e["rating"] for e in body["entries"]] == ["good", "again"]
     assert body["entries"][0]["at"] <= body["entries"][1]["at"]
     assert body["lapses"] == 1
+
+
+def test_topic_mastery(client):
+    body = client.get("/api/sarvam/topic-mastery").json()
+    before = {r["topic"]: r for r in body["topics"]}
+    client.post("/api/sarvam/cards", json={"topic": "Waves", "question": "beat freq?", "answer": "diff"})
+    client.post("/api/sarvam/cards", json={"topic": "Waves", "question": "standing?", "answer": "nodes"})
+    client.post("/api/sarvam/review", json={"key": "Waves::beat freq?", "rating": "good"})
+    client.post("/api/sarvam/review", json={"key": "Waves::beat freq?", "rating": "again"})
+    client.post("/api/sarvam/cards", json={"topic": "Heat", "question": "zeroth law?", "answer": "equilibrium"})
+    body = client.get("/api/sarvam/topic-mastery").json()
+    rows = {r["topic"]: r for r in body["topics"]}
+    waves = rows["Waves"]
+    assert waves["cards"] == 2 and waves["seen"] == 1 and waves["mastery_pct"] == 50.0
+    assert waves["lapses"] == 1
+    assert waves["avg_interval_days"] == 0.0
+    heat = rows["Heat"]
+    assert heat["cards"] == 1 and heat["seen"] == 0 and heat["mastery_pct"] == 0.0
+    client.post("/api/sarvam/review", json={"key": "Heat::zeroth law?", "rating": "again"})
+    heat = rows_after = {r["topic"]: r for r in client.get("/api/sarvam/topic-mastery").json()["topics"]}["Heat"]
+    assert heat["seen"] == 1 and heat["mastery_pct"] == 100.0 and heat["lapses"] == 1
+    for topic, r in rows.items():
+        if topic in before:
+            assert r["cards"] >= before[topic]["cards"]
+    assert body["total_cards"] == sum(r["cards"] for r in body["topics"])
+    assert body["total_seen"] == sum(r["seen"] for r in body["topics"])
+    assert body["topics"][0]["topic"] == "Waves"

@@ -500,3 +500,10 @@ def card_history_route(key: str = ""):
         return sf.card_history(_srs(), key)
     except KeyError:
         raise HTTPException(status_code=404, detail="card not found")
+    except ValueError:
+        raise HTTPException(status_code=400, detail="key required")
+
+
+@router.get("/topic-mastery")
+def topic_mastery_route():
+    return sf.topic_mastery(_srs())

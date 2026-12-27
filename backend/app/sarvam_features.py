@@ -1365,3 +1365,33 @@ def card_history(srs, key):
             "due": c.get("due"), "interval_days": c.get("interval_days"),
             "reps": c.get("reps"), "lapses": lapses,
             "entries": entries[-50:], "total": len(entries)}
+
+
+def topic_mastery(srs):
+    """Per-topic progress: how many of each topic's cards have been graded at
+    least once (any history entry; a lapsed card in relearn still counts as
+    seen), the average interval across those seen cards, and the lapse count. Cards with no topic are bucketed as untagged so nothing vanishes.
+    The answer text is never returned. Sorted mastery first, topic second."""
+    cards = srs.all_cards()
+    topics = {}
+    for c in cards.values():
+        if not isinstance(c, dict):
+            continue
+        t = c.get("topic") or "untagged"
+        agg = topics.setdefault(t, {"cards": 0, "seen": 0, "interval_sum": 0.0, "lapses": 0})
+        agg["cards"] += 1
+        hist = c.get("history") if isinstance(c.get("history"), list) else []
+        if hist or c.get("reps", 0) > 0:
+            agg["seen"] += 1
+            agg["interval_sum"] += c.get("interval_days", 0)
+        agg["lapses"] += sum(1 for h in c.get("history", [])
+                             if isinstance(h, dict) and h.get("rating") == "again")
+    rows = []
+    for t, a in topics.items():
+        rows.append({"topic": t, "cards": a["cards"], "seen": a["seen"],
+                     "mastery_pct": round(100.0 * a["seen"] / a["cards"], 1) if a["cards"] else 0.0,
+                     "avg_interval_days": round(a["interval_sum"] / a["seen"], 1) if a["seen"] else 0.0,
+                     "lapses": a["lapses"]})
+    rows.sort(key=lambda r: (-r["mastery_pct"], r["topic"]))
+    return {"topics": rows, "total_cards": sum(r["cards"] for r in rows),
+            "total_seen": sum(r["seen"] for r in rows)}
