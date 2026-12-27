@@ -603,6 +603,47 @@ def run_rate(exam_days, cards_seen, cards_last_week, target_cards):
             'note': 'cards still unseen by exam day' if verdict == 'behind' else 'pace meets the target'}
 
 
+# --- run rate card (Dec 27): required daily pace vs last week, keyless -----------
+
+def run_rate_card(srs, exam_store=None, target_cards=None):
+    """One tap: required daily card rate to reach the target before the exam,
+    vs last week actual pace, with the shortfall. Wraps run_rate() with the
+    store-derived inputs. Pure store math, no LLM, no keys."""
+    cards = srs.all_cards()
+    cards_seen = len(cards)
+    from datetime import timedelta
+    try:
+        base = datetime.fromisoformat(_now()) + timedelta(hours=5, minutes=30)
+    except ValueError:
+        base = datetime.now(timezone.utc)
+    week_ago = (base - timedelta(days=7)).date().isoformat()
+    cards_last_week = 0
+    for c in cards.values():
+        for h in c.get("history", []):
+            if not isinstance(h, dict) or h.get("rating") not in SRS_RATINGS:
+                continue
+            at = str(h.get("at") or "")
+            if at and at[:10] >= week_ago:
+                cards_last_week += 1
+    exam_days = 30
+    if exam_store is not None:
+        try:
+            dates = [t.get("date") for t in (exam_store.read().get("targets") or {}).values()
+                     if t.get("date")]
+            if dates:
+                target = min(datetime.fromisoformat(d).replace(tzinfo=timezone.utc) for d in dates)
+                exam_days = max((target - datetime.now(timezone.utc)).days, 1)
+        except (ValueError, TypeError, AttributeError):
+            pass
+    target_cards = int(target_cards) if target_cards else 300
+    out = run_rate(exam_days, cards_seen, cards_last_week, target_cards)
+    out["exam_days"] = exam_days
+    out["cards_seen"] = cards_seen
+    out["cards_last_week"] = cards_last_week
+    out["target_cards"] = target_cards
+    return out
+
+
 # --- revision plan card (Dec 27): the day's minutes, split by weakness x exam ---
 
 def revision_plan(srs, diary, exam_store=None, minutes=None):
@@ -973,3 +1014,40 @@ def next_up(srs, limit=5):
     cards = [{"id": k, "topic": c.get("topic", ""), "question": c.get("question", ""),
               "due": due, "overdue": overdue} for _, k, c, due, overdue in rows[:limit]]
     return {"cards": cards, "total": len(rows)}
+
+
+
+# --- weekly digest (Dec 27): Sunday self-review composed from verified cards, keyless ----
+
+def weekly_digest(srs, now=None):
+    """One Sunday-style digest composed ONLY from the same functions the desk
+    cards already show (retention_trend, study_streak, topic_accuracy) so no
+    number can contradict its source card. Pure store math, no LLM, no keys."""
+    from datetime import timedelta
+    now = now or _now()
+    try:
+        base = datetime.fromisoformat(now) + timedelta(hours=5, minutes=30)
+    except ValueError:
+        base = datetime.now(timezone.utc)
+    trend = retention_trend(srs, now=now, days=14)
+    days = trend["days"]
+    prev_w, this_w = days[:7], days[7:]
+
+    def agg(rows):
+        rev = sum(r["reviews"] for r in rows)
+        rec = sum(r["recalled"] for r in rows)
+        return {"reviews": rev, "recalled": rec,
+                "accuracy": round(100.0 * rec / rev) if rev else None,
+                "active_days": sum(1 for r in rows if r["reviews"] > 0)}
+
+    tw, pw = agg(this_w), agg(prev_w)
+    delta = None
+    if tw["accuracy"] is not None and pw["accuracy"] is not None:
+        delta = tw["accuracy"] - pw["accuracy"]
+    streak = study_streak(srs, now=now)
+    topics = topic_accuracy(srs)["topics"]
+    weakest = topics[0] if topics else None
+    best = topics[-1] if len(topics) > 1 else None
+    return {"week_start": this_w[0]["date"], "week_end": this_w[-1]["date"],
+            "this_week": tw, "prev_week": pw, "delta_accuracy": delta,
+            "streak": streak, "weakest": weakest, "best": best}

@@ -409,3 +409,60 @@ def test_mistake_replay_route_shape():
     body = mistake_replay_route()
     assert isinstance(body, dict) and isinstance(body.get("cards"), list)
     assert body["total"] >= len(body["cards"])
+
+# --- run rate card (Dec 27): required pace vs last week, keyless ---------------------
+
+def test_run_rate_card_math():
+    import time
+    import app.sarvam_features as sf
+    st = sf.Store("/tmp/rr_a_%d.json" % int(time.time() * 1000000))
+    srs = sf.SRS(st)
+    for i in range(5):
+        srs.add("Optics", "Q%d?" % i, "A%d" % i)
+    keys = list(srs.all_cards().keys())
+    srs.schedule(keys[0], "good")
+    srs.schedule(keys[1], "good")
+    out = sf.run_rate_card(srs, exam_store=None, target_cards=100)
+    assert out["cards_seen"] == 5
+    assert out["cards_last_week"] == 2
+    assert out["current_daily"] == 0.3
+    assert out["exam_days"] == 30
+    assert out["verdict"] == "behind"
+    assert out["required_daily"] == 4
+    assert out["shortfall"] == 111
+    assert out["target_cards"] == 100
+
+
+def test_run_rate_card_on_track_and_route():
+    import time
+    import app.sarvam_features as sf
+    st = sf.Store("/tmp/rr_b_%d.json" % int(time.time() * 1000000))
+    srs = sf.SRS(st)
+    srs.add("Optics", "Q?", "A")
+    out = sf.run_rate_card(srs, exam_store=None, target_cards=1)
+    assert out["verdict"] == "on track"
+    assert out["required_daily"] == 0 and out["shortfall"] == 0
+    from app.sarvam_routes import run_rate_route
+    body = run_rate_route(target=50)
+    assert isinstance(body, dict) and body["verdict"] in ("on track", "behind")
+    assert body["target_cards"] == 50 and body["cards_seen"] >= 0
+
+
+
+def test_weekly_digest(client):
+    r = client.get("/api/sarvam/weeklydigest")
+    assert r.status_code == 200
+    body = r.json()
+    assert len(body["week_start"]) == 10 and len(body["week_end"]) == 10
+    assert body["this_week"]["reviews"] == 0
+    assert body["delta_accuracy"] is None
+    assert body["weakest"] is None
+    client.post("/api/sarvam/cards", json={"topic": "Optics", "question": "snell?", "answer": "n1 sin t1 = n2 sin t2"})
+    client.post("/api/sarvam/review", json={"key": "Optics::snell?", "rating": "good"})
+    body2 = client.get("/api/sarvam/weeklydigest").json()
+    ret = client.get("/api/sarvam/retention").json()
+    assert body2["this_week"]["reviews"] == ret["reviews"] == 1
+    assert body2["this_week"]["accuracy"] == 100
+    assert body2["delta_accuracy"] is None  # prev week empty, no fake delta
+    assert body2["streak"]["current"] >= 1
+    assert body2["weakest"]["topic"] == "Optics"

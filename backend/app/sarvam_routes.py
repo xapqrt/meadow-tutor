@@ -421,3 +421,14 @@ def quiz_mix_route(n: int = 10):
 @router.get("/mistake-replay")
 def mistake_replay_route(limit: int = 5):
     return sf.mistake_replay(_srs(), limit)
+
+
+@router.get("/run-rate")
+def run_rate_route(target: int = 300):
+    return sf.run_rate_card(_srs(), _exam_store(), target)
+
+
+
+@router.get("/weeklydigest")
+def weekly_digest_route():
+    return sf.weekly_digest(_srs())
