@@ -56,3 +56,58 @@ describe("aria-live status on async busy cards", () => {
     expect(missing, `no aria-live status line: ${missing.join("; ")}`).toEqual([])
   })
 })
+
+
+// Source guard (b7b2c93 pattern): every <button> carries an accessible name
+// (aria-label / aria-labelledby / title) or renders visible text, so an
+// icon-only button can never regress to nameless. String literals inside JSX
+// expressions count as visible text; a truly icon-only button must carry a
+// name attribute.
+const BUTTON = /<button\b[\s\S]*?<\/button>|<button\b[^>]*\/>/g
+
+function flattenBraces(s: string): string {
+  let out = s
+  while (/\{[^{}]*\}/.test(out)) out = out.replace(/\{[^{}]*\}/g, " ")
+  return out
+}
+
+function openTagEnd(s: string, start: number): number {
+  let depth = 0
+  for (let i = start; i < s.length; i++) {
+    const c = s[i]
+    if (c === "{") depth++
+    else if (c === "}") depth--
+    else if (c === ">" && depth <= 0) return i + 1
+  }
+  return s.length
+}
+
+describe("accessible names on every button", () => {
+  it("every button has aria-label/aria-labelledby/title or visible text", () => {
+    const missing: string[] = []
+    for (const f of files) {
+      const src = readFileSync(join("src", f), "utf8")
+      for (const m of src.matchAll(BUTTON)) {
+        const line = src.slice(0, m.index).split("\n").length
+        const end = openTagEnd(src, m.index)
+        const open = src.slice(m.index, end)
+        const body = src.slice(end, m.index + m[0].length)
+        const named = /aria-(?:label|labelledby)|\btitle=/.test(open)
+        const freeText = flattenBraces(body).replace(/<[^>]*>/g, " ").trim()
+        const labelLits = (body.match(/"([^"\n]*)"/g) || [])
+          .map((s) => s.slice(1, -1))
+          .filter((s) => /\s|[^a-z]/.test(s))
+        const renderExpr = (body.match(/\{([^{}]*)\}/g) || []).some(
+          (b) => {
+            const inner = b.slice(1, -1).trim()
+            return inner !== "" && !/^\d+$/.test(inner) && !/[<=]/.test(b)
+          }
+        )
+        if (!named && !freeText && !labelLits.length && !renderExpr) {
+          missing.push(`${f}:${line} button`)
+        }
+      }
+    }
+    expect(missing, `nameless buttons: ${missing.join("; ")}`).toEqual([])
+  })
+})
