@@ -955,11 +955,13 @@ def retention_trend(srs, now=None, days=7):
 
 # --- drill queue (Dec 27): weakest-topic practice set, keyless ----
 
-def drill_queue(srs, topic=None, limit=5):
+def drill_queue(srs, topic=None, limit=5, overdue_first=False):
     """A small practice set for the weakest topic (or the one named). Weakest =
     the lowest-recall topic from card history; with no gradings anywhere it
     falls back to the topic with the most cards. Cards ordered most again-lapses
-    first, then earliest due. Pure store math, no LLM, no keys."""
+    first, then earliest due. With overdue_first (cram mode, exam inside 7 days)
+    overdue cards come before future-due ones, each group still lapses-first.
+    Pure store math, no LLM, no keys."""
     def lapses(c):
         return sum(1 for h in c.get("history", [])
                    if isinstance(h, dict) and h.get("rating") == "again")
@@ -978,10 +980,24 @@ def drill_queue(srs, topic=None, limit=5):
             topic = max(counts, key=counts.get)
     pool = [(k, c) for k, c in srs.all_cards().items()
             if (c.get("topic") or "Untagged") == topic]
-    pool.sort(key=lambda kc: (-lapses(kc[1]), kc[1].get("due", "")))
+    if overdue_first:
+        from datetime import datetime, timezone
+        # overdue = due at or before now, same UTC-ISO strings the SRS stores
+        now_utc = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        def is_overdue(c):
+            d = c.get("due")
+            return bool(d) and str(d) <= now_utc
+        over = [kc for kc in pool if is_overdue(kc[1])]
+        rest = [kc for kc in pool if not is_overdue(kc[1])]
+        over.sort(key=lambda kc: (-lapses(kc[1]), kc[1].get("due", "")))
+        rest.sort(key=lambda kc: (-lapses(kc[1]), kc[1].get("due", "")))
+        pool = over + rest
+    else:
+        pool.sort(key=lambda kc: (-lapses(kc[1]), kc[1].get("due", "")))
     cards = [{"id": k, "topic": c.get("topic", ""), "question": c.get("question", ""),
               "answer": c.get("answer", "")} for k, c in pool[:limit]]
-    return {"topic": topic, "cards": cards, "total": len(pool)}
+    return {"topic": topic, "cards": cards, "total": len(pool),
+            **({"cram": True} if overdue_first else {})}
 
 
 # --- mastery mix (Dec 27): cards by SRS stage, keyless ---------------------------------

@@ -312,7 +312,14 @@ def retention_route():
 
 @router.get("/drill")
 def drill_route(topic: str | None = None):
-    return sf.drill_queue(_srs(), topic=topic)
+    cram = False
+    try:
+        dl = countdown_get().get("days_left")
+        if dl is not None and 0 <= int(dl) <= 6:
+            cram = True
+    except Exception:
+        cram = False
+    return sf.drill_queue(_srs(), topic=topic, overdue_first=cram)
 
 
 @router.get("/mastery")

@@ -311,6 +311,21 @@ def test_drill_queue(client):
     assert client.get("/api/sarvam/drill", params={"topic": "Nope"}).json()["cards"] == []
 
 
+def test_drill_cram_overdue_first(client):
+    srs = sarvam_routes._srs()
+    a = srs.add("Optics", "cram q1?", "a1")
+    b = srs.add("Optics", "cram q2?", "a2")
+    srs.schedule(b, "again"); srs.schedule(b, "again"); srs.schedule(b, "good")  # 2 lapses, due tomorrow
+    srs.schedule(a, "again")                                                     # 1 lapse, overdue
+    plain = client.get("/api/sarvam/drill", params={"topic": "Optics"}).json()
+    assert plain.get("cram") is None
+    assert [x["id"] for x in plain["cards"]] == [b, a]   # lapses-first wins outside cram
+    client.post("/api/sarvam/countdown", json={"target_date": "2027-01-03"})     # exam inside 7 days
+    cram = client.get("/api/sarvam/drill", params={"topic": "Optics"}).json()
+    assert cram.get("cram") is True
+    assert [x["id"] for x in cram["cards"]] == [a, b]    # overdue first
+
+
 def test_mastery_mix(client):
     srs = sarvam_routes._srs()
     a = srs.add("Optics", "mastery q1?", "a1")
