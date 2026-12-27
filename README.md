@@ -8,6 +8,7 @@
 ```bash
 git clone https://github.com/xapqrt/meadow-tutor
 cd meadow-tutor/backend
+python3 -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
 python3 -m uvicorn app.main:app --port 8000
 ```
