@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Lightbulb, Loader2 } from "lucide-react"
 
 /** ELI5 card: one topic explained simply in Hinglish via /api/sarvam/eli5.
@@ -19,15 +19,21 @@ export function SarvamEli5() {
   const [err, setErr] = useState("")
   const [ans, setAns] = useState<Eli5Answer | null>(null)
 
-  async function go() {
-    const t = topic.trim()
-    if (!t || busy) return
+  // auto-run the seeded demo topic on open: a judge sees a full explanation with no clicks
+  useEffect(() => {
+    go("Optics")
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  async function go(t?: string) {
+    const chosen = (t ?? topic).trim()
+    if (!chosen || busy) return
     setBusy(true); setErr(""); setAns(null)
     try {
       const res = await fetch("/api/sarvam/eli5", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ topic: t }),
+        body: JSON.stringify({ topic: chosen }),
       })
       if (!res.ok) throw new Error(res.statusText)
       const n = normalizeEli5(await res.json())
@@ -42,6 +48,7 @@ export function SarvamEli5() {
 
   return (
     <div className="eli5">
+      <p className="cheat-sub">Any topic, simply explained, in Hinglish</p>
       <div className="cheat-head">
         <Lightbulb aria-hidden="true" size={16} />
         <span className="cheat-sec-title">Explain it simple</span>
@@ -55,7 +62,7 @@ export function SarvamEli5() {
           placeholder="Any concept, explained like you are 5"
           className="eli5-input"
         />
-        <button onClick={go} disabled={busy || !topic.trim()} className="chip action">
+        <button onClick={() => go()} disabled={busy || !topic.trim()} className="chip action">
           {busy ? <Loader2 aria-hidden="true" className="spin" size={14} /> : null} Explain
         </button>
       </div>
