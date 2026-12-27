@@ -823,3 +823,22 @@ def drill_queue(srs, topic=None, limit=5):
     cards = [{"id": k, "topic": c.get("topic", ""), "question": c.get("question", ""),
               "answer": c.get("answer", "")} for k, c in pool[:limit]]
     return {"topic": topic, "cards": cards, "total": len(pool)}
+
+
+# --- mastery mix (Dec 27): cards by SRS stage, keyless ---------------------------------
+
+def mastery_mix(srs):
+    """Deck shape by stage: new (never graded), learning (graded, interval < 1
+    day), young (1 to 20 days), mature (21+ days). Pure store math, no LLM,
+    no keys."""
+    stages = {"new": 0, "learning": 0, "young": 0, "mature": 0}
+    for c in srs.all_cards().values():
+        if c.get("reps", 0) == 0:
+            stages["new"] += 1
+        elif c.get("interval_days", 0) < 1:
+            stages["learning"] += 1
+        elif c.get("interval_days", 0) < 21:
+            stages["young"] += 1
+        else:
+            stages["mature"] += 1
+    return {"stages": stages, "total": len(srs.all_cards())}

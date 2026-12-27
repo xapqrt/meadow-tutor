@@ -301,3 +301,19 @@ def test_drill_queue(client):
     j2 = client.get("/api/sarvam/drill", params={"topic": "Thermo"}).json()
     assert j2["topic"] == "Thermo" and [x["id"] for x in j2["cards"]] == [c]
     assert client.get("/api/sarvam/drill", params={"topic": "Nope"}).json()["cards"] == []
+
+
+def test_mastery_mix(client):
+    srs = sarvam_routes._srs()
+    a = srs.add("Optics", "mastery q1?", "a1")
+    b = srs.add("Optics", "mastery q2?", "a2")
+    j = client.get("/api/sarvam/mastery").json()
+    st = j["stages"]
+    assert set(st) == {"new", "learning", "young", "mature"}
+    assert j["total"] == len(srs.all_cards())
+    assert sum(st.values()) == j["total"]
+    before_new = st["new"]
+    srs.schedule(a, "good"); srs.schedule(a, "good")
+    j2 = client.get("/api/sarvam/mastery").json()
+    assert j2["stages"]["new"] == before_new - 1   # graded card left the new bucket
+    assert sum(j2["stages"].values()) == j2["total"]

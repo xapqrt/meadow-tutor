@@ -295,6 +295,11 @@ def retention_route():
 def drill_route(topic: str | None = None):
     return sf.drill_queue(_srs(), topic=topic)
 
+
+@router.get("/mastery")
+def mastery_route():
+    return sf.mastery_mix(_srs())
+
 @router.get("/daily-audio")
 def daily_audio():
     return sf.daily_audio_revision(_srs())
