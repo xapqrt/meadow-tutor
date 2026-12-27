@@ -33,6 +33,19 @@ Hinglish). `backend/app/sarvam_features.py` builds every feature on those five v
 | Voice revision | Saaras STT + sarvam-105b + Bulbul TTS | runs on the mock now |
 | Photo of notes -> quiz | Document AI (sarvam-vision-v1) + sarvam-105b | runs on the mock now |
 | Hinglish ELI5 | sarvam-105b + Mayura translate | runs on the mock now |
+
+## Mock test loop
+
+One flow, four calls, all keyless on the mock provider:
+
+```bash
+curl -s localhost:8000/api/sarvam/mock-test                                  # mixed multi-subject paper
+curl -s -X POST localhost:8000/api/sarvam/mock-test/submit -H "Content-Type: application/json" -d @answers.json   # graded + per-subject post-mortem
+curl -s localhost:8000/api/sarvam/mock-test/history                          # score trend, deltas, chronic weakest
+curl -s localhost:8000/api/sarvam/mock-test/drill                            # targeted drill at what keeps hurting
+```
+
+Take a mock, get graded, watch the trend, drill the weak spot. The drill reads the history and aims at the subject that costs the most marks.
 | Spaced repetition | pure logic | fully working, no key |
 | Step-by-step doubt solver | sarvam-105b | runs on the mock now |
 | JEE exam mode | pure logic + 105b question banks | fully working, no key |

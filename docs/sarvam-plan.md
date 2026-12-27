@@ -77,3 +77,5 @@ A daily build-and-commit driver fires once a day (21:00 IST): pick the next impr
 from this doc's backlog, build it keyless, keep the suite green, commit with a real
 message, push. Backlog after Dec 26: Hinglish
 lexicon hooking into voice/, mock-to-live swap once SARVAM_API_KEY lands in the vault, demo v2.1 swap pending the per-item yes.
+
+Dec 28 0520 IST: mock-test loop shipped end to end (build -> submit -> history -> drill, /api/sarvam/mock-test*), README documents the loop, suite green on pushed head.
