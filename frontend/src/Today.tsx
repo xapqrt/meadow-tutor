@@ -109,6 +109,7 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
       const k = e.key.toLowerCase()
       if (k === 'r' && data && data.due_total > 0) { e.preventDefault(); onReview() }
       else if (k === 'n') { e.preventDefault(); input.current?.click() }
+      else if (/^[1-9]$/.test(k) && data) { e.preventDefault(); const i = parseInt(k, 10) - 1; jumpTo(i); setActiveChip(i) }
       else if (k === 'e' && data) {
         const ex = data.chapters.filter((c) => c.bank > 0)
         if (ex.length) { e.preventDefault(); onExam(ex.map((c) => c.id)) }
@@ -180,7 +181,7 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
       <div className="tkeys" role="group" aria-label="Today shortcuts, tappable on touch screens">
         {todayShortcuts(data.due_total, examable.length).map((s) => (
           <button key={s.key} className="tkey" disabled={!s.enabled || busy}
-            onClick={() => (s.key === 'r' ? onReview() : s.key === 'n' ? input.current?.click() : onExam(examable.map((c) => c.id)))}>
+            onClick={() => (s.key === 'r' ? onReview() : s.key === 'n' ? input.current?.click() : s.key === '1-9' ? (jumpTo(0), setActiveChip(0)) : onExam(examable.map((c) => c.id)))}>
             <kbd>{s.key}</kbd>
             {s.label}
           </button>
