@@ -16,6 +16,10 @@ Then open http://127.0.0.1:8000 (demo.sh picks the next free port if 8000 is tak
 
 Backend FastAPI, frontend React. On a Mac, the original voice mode (on-device speech, Gemini as teacher through the Antigravity CLI `agy`) still works alongside it.
 
+## Share a desk card
+
+Every desk card has a stable deep link: append `#card-N` to the app URL and the desk scrolls straight to that card once it renders. Cards are numbered in desk order from 0, matching the jump-nav chips above the desk (click a chip or a link, same target): `#card-0` is the guided tour, `#card-1` the photo quiz, `#card-59` the 3D topic tree. The `1-9` keys land on cards 1-9 the same way, and a shared link works whether or not the chip strip is visible.
+
 ## Sarvam edition (Dec 25, 2026)
 
 A second brain for the tutor: the five Sarvam AI products, behind the same features. Shipped state (Dec 28): 68 routes under `/api/sarvam` and 58 feature cards mounted on the study desk, all keyless on the mock provider.
