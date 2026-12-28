@@ -159,7 +159,7 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
   }, [])
   useEffect(() => {
     const chip = document.querySelectorAll('.jumpchip')[activeChip] as HTMLElement | undefined
-    chip?.scrollIntoView({ block: 'nearest', inline: 'center' })
+    chip?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' })
   }, [activeChip])
   if (!data) return <div className="today"><p className="muted">{T.loadingDesk}</p></div>
   const hello = T.hello()
