@@ -37,7 +37,7 @@ export function normalizeStreakGrid(data: unknown): StreakGrid | null {
   const activeCells = typeof d.active_cells === "number" && Number.isFinite(d.active_cells) && d.active_cells >= 0 ? d.active_cells : null
   if (days === null || activeCells === null || !Array.isArray(d.cells)) return null
   if (d.cells.length !== days) return null
-  const cells: { date: string; active: boolean }[] = []
+  const cells: { date: string; active: boolean; count: number }[] = []
   for (const c of d.cells) {
     if (!c || typeof c !== "object") return null
     const cell = c as Record<string, unknown>
