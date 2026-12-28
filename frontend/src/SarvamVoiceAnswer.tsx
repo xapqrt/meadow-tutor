@@ -39,6 +39,19 @@ function getSR(): (new () => SRType) | null {
   return (w.webkitSpeechRecognition || w.SpeechRecognition) as (new () => SRType) | null
 }
 
+
+// One-click judge demo: a plausible sample answer derived from the expected
+// text, graded through the same /api/sarvam/voicegrade call as a real answer.
+export function sampleFromExpected(answer: string): string {
+  const words = answer.trim().split(/\s+/).filter(Boolean)
+  if (words.length <= 3) return answer
+  const keep = Math.max(2, Math.ceil(words.length * 0.6))
+  const head = words.slice(0, keep)
+  const tail = words.slice(keep)
+  if (!tail.length) return head.join(" ")
+  return head.join(" ") + ", and something about " + tail.slice(0, 2).join(" and ")
+}
+
 export function SarvamVoiceAnswer() {
   const [cards, setCards] = useState<DrillCard[] | null>(null)
   const [idx, setIdx] = useState(0)
@@ -139,6 +152,7 @@ export function SarvamVoiceAnswer() {
             <input className="vac-input" value={typed} onChange={(e) => setTyped(e.target.value)}
               placeholder={sr ? "or type what you said" : "type your answer"} aria-label="Your answer" />
             <button onClick={() => { gradeSaid(typed); setTyped("") }} disabled={busy || !typed.trim()} className="chip vac-go">Grade</button>
+            <button onClick={() => { if (card) void gradeSaid(sampleFromExpected(card.answer)) }} disabled={busy || !card} className="chip vac-sample" aria-label="Try a sample answer">Try a sample answer</button>
           </div>
           {grade ? (
             <div className="vac-result">
