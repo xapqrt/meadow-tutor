@@ -1594,10 +1594,10 @@
 }
 
 /* Desk jump-nav: one chip per card, horizontally scrollable strip (see Today.tsx). */
-.jumpnav { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 6px; scrollbar-width: none; }
+.jumpnav { display: flex; gap: 6px; overflow-x: auto; padding: 8px 0 6px; scrollbar-width: none; position: sticky; top: 0; z-index: 40; background: #fafafc; box-shadow: 0 2px 8px rgba(0,0,0,.05); }
 .jumpnav::-webkit-scrollbar { display: none; }
 .jumpchip { flex: 0 0 auto; border: 1px solid rgba(0,0,0,.14); background: #fff; border-radius: 999px; padding: 4px 10px; font-size: 12px; cursor: pointer; color: #444; }
 .jumpchip:hover { border-color: rgba(0,0,0,.35); color: #111; }
-.jump-anchor { scroll-margin-top: 12px; }
+.jump-anchor { scroll-margin-top: 56px; }
 .jumpchip.active { background: #111; color: #fff; border-color: #111; }
 .jumpchip.active:hover { color: #fff; }
