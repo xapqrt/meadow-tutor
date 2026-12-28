@@ -14,7 +14,7 @@ fi
 
 if [ ! -d backend/.venv-demo ]; then
   echo "one-time: installing backend dependencies..."
-  ( cd backend && uv venv .venv-demo && uv pip install --python .venv-demo/bin/python -r requirements.txt )
+  ( rm -rf backend/.venv-demo && cd backend && uv venv .venv-demo && uv pip install --python .venv-demo/bin/python -r requirements.txt )
 fi
 
 # bundle the mock deck so the desk is never empty (no signup, no key)
