@@ -36,7 +36,7 @@ Hinglish). `backend/app/sarvam_features.py` builds every feature on those five v
 
 ## Mock test loop
 
-One flow, four calls, all keyless on the mock provider:
+One flow, six calls, all keyless on the mock provider:
 
 ```bash
 curl -s -X POST localhost:8000/api/sarvam/mock-test -H "Content-Type: application/json" -d "{}"   # mixed multi-subject paper
@@ -46,13 +46,22 @@ B = "http://127.0.0.1:8000/api/sarvam"
 p = json.load(urllib.request.urlopen(urllib.request.Request(B + "/mock-test", b"{}", {"Content-Type": "application/json"})))
 a = {q["id"]: q["answer_index"] for s in p["sections"] for q in s["questions"] if "answer_index" in q}
 r = urllib.request.urlopen(urllib.request.Request(B + "/mock-test/submit", json.dumps({"sections": p["sections"], "answers": a}).encode(), {"Content-Type": "application/json"}))
-print(json.load(r)["score"])
-PY   # graded + per-subject post-mortem (answers chained from the build response)
+print(json.load(r)["score"])  # graded + per-subject post-mortem (answers chained from the build response)
+PY
 curl -s localhost:8000/api/sarvam/mock-test/history                          # score trend, deltas, chronic weakest
 curl -s localhost:8000/api/sarvam/mock-test/drill                            # targeted drill at what keeps hurting
+python3 - <<'PY'
+import json, urllib.request
+B = "http://127.0.0.1:8000/api/sarvam"
+d = json.load(urllib.request.urlopen(B + "/mock-test/drill"))
+a = {q["id"]: q["answer_index"] for q in d["questions"] if "answer_index" in q}
+r = urllib.request.urlopen(urllib.request.Request(B + "/mock-test/drill/submit", json.dumps({"subject": d["subject"], "answers": a}).encode(), {"Content-Type": "application/json"}))
+print(json.load(r)["score"])  # the drill attempt gets graded and logged as a drill row
+PY
+curl -s localhost:8000/api/sarvam/mock-test/drill/history                        # the drill lane, kept apart from mock scores
 ```
 
-Take a mock, get graded, watch the trend, drill the weak spot. The drill reads the history and aims at the subject that costs the most marks.
+Take a mock, get graded, watch the trend, drill the weak spot, and the drill itself gets graded and logged. The drill reads the history and aims at the subject that costs the most marks; mocks and drills stay in separate score lanes.
 | Spaced repetition | pure logic | fully working, no key |
 | Step-by-step doubt solver | sarvam-105b | runs on the mock now |
 | JEE exam mode | pure logic + 105b question banks | fully working, no key |
