@@ -20,7 +20,7 @@
 - [DONE 1500 Dec 28] [cpu] MT demo: desk card order tuned for a judge - ALREADY SHIPPED, stale line: commits 9258932+b8ca1b1 landed tour/photo-quiz/ladder first with streak, confused topics, boss battle, mistake replay, flashcards right behind; fresh-clone first 6 chips match, vitest 347 green
 - [READY] [cpu] MT demo: 60-second stranger test as a CI workflow (.github/workflows) running demo.sh assertions on every push
 - [READY] [cpu] MT perf: desk paints fully under 2s on the seeded demo - measure lazy-chunk waterfall, fix the slowest chunk
-- [READY] [cpu] MT demo: keyboard hints row on the desk (1-9 jump to cards) for the demo video
+- [DONE 1615 Dec 28] [cpu] MT demo: keyboard hints row (1-9 jump) - shipped (8ae32f2): keys 1-9 jump to cards 1-9, tkeys pill row gains a tappable 1-9 Jump pill, fresh-clone screenshot confirms it on the desk; demo media 56adcde
 - [READY] [cpu] MT demo: docs/demo.mp4 linked from the repo About panel description
 - [DONE 1515 Dec 28] [cpu] MT demo: README quickstart one command - ALREADY SHIPPED, stale line: commit 98e8785 made it one line (git clone + ./demo.sh), manual venv block demoted to a Manual setup section at the end; fresh-clone ./demo.sh boot verified: HTTP 200 on / and /api/today with mock data
 - [READY] [cpu] MT demo: 4:5 crop of the desk hero card as a social-size preview image for the launch post
@@ -30,3 +30,4 @@
 - [READY] [cpu] MT demo: second README trim pass - the Sarvam feature table rows stay, but the long mock-test curl wall moves below the gif caption fold
 - [READY] [cpu] MT demo: confused-topics card gains a one-line contrast note per pair (how the two topics differ) for the demo read
 - [READY] [cpu] MT demo: README documents hash deep links - judges share a card link (#card-N) and it lands on that card
+- [READY] [cpu] MT demo: jump-nav strip hides on scroll-down and returns on scroll-up, so cards get the full viewport while reading
