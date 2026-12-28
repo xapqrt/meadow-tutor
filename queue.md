@@ -14,3 +14,13 @@
 - [DONE 1340 Dec 28] [cpu] MT demo: 15-second screen recording script for the deck-build to review loop - SHIPPED docs/DEMO_SCRIPT.md: 5-shot storyboard 0:00-0:15 (desk, deck-build on Flashcards, flip with source note, Review + Good rating, caught-up close), clicks against the live routes (deck-build POST, review view, FSRS ratings) verified in the tree this fire
 - [DONE 1220 Dec 28] [cpu] MT deck-build per-card source note: shipped this fire - sf.deck_build takes notes_text, provider source kept, deterministic note-line fallback, DeckBody.notes passthrough, SarvamFlashcards shows the source on flip, 5 tests
 - [DONE 1320 Dec 28] [cpu] MT docs: one-paragraph what-is-meadow-tutor blurb for the README top - SHIPPED as the move: existing blurb relocated to directly under the title, before demo.gif
+- [READY] [cpu] MT demo: one-line caption under the README gif naming the three things a judge sees first (10-ideas greeting, live streak, confused-topics card)
+- [READY] [cpu] MT demo: desk jump-nav - anchor links at the top of Today so a judge reaches any card in one click instead of a long scroll
+- [READY] [cpu] MT demo: seed a second confusion pair into the demo mistakes seed so the confused-topics card shows 2+ pairs, not one
+- [READY] [cpu] MT demo: desk card order tuned for a judge - greeting, streak, confused-topics before the utility cards
+- [READY] [cpu] MT demo: 60-second stranger test as a CI workflow (.github/workflows) running demo.sh assertions on every push
+- [READY] [cpu] MT perf: desk paints fully under 2s on the seeded demo - measure lazy-chunk waterfall, fix the slowest chunk
+- [READY] [cpu] MT demo: keyboard hints row on the desk (1-9 jump to cards) for the demo video
+- [READY] [cpu] MT demo: docs/demo.mp4 linked from the repo About panel description
+- [READY] [cpu] MT demo: README quickstart trimmed to one command + one URL, install block demoted below the fold
+- [READY] [cpu] MT demo: 4:5 crop of the desk hero card as a social-size preview image for the launch post
