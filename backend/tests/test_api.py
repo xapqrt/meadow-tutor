@@ -198,6 +198,7 @@ def test_mock_test_history(client):
     assert hist["count"] >= 1
     assert hist["chronic_weakest"] in {"physics", "chemistry", "maths"}
     assert hist["trend"] in {"up", "down", "flat"}
+    assert isinstance(hist["tests"][-1].get("date"), str) and hist["tests"][-1]["date"]
 
 
 def test_mock_test_drill(client):

@@ -67,6 +67,13 @@ describe("normalizeMockDrill", () => {
 import { normalizeMockHistory } from "../src/SarvamMockTest"
 
 describe("normalizeMockHistory", () => {
+  it("passes the mock date through and drops garbage", () => {
+    const h = normalizeMockHistory({ tests: [{ name: "JEE Mock Test", score: 8, max: 12, date: "2026-12-28T20:30:00+00:00" }], count: 1 })
+    expect(h?.tests[0].date).toBe("2026-12-28T20:30:00+00:00")
+    const h2 = normalizeMockHistory({ tests: [{ name: "x", score: 1, max: 2, date: 42 }], count: 1 })
+    expect(h2?.tests[0].date).toBeNull()
+  })
+
   it("keeps well-formed history rows and drops bad ones", () => {
     const h = normalizeMockHistory({ tests: [
       { name: "JEE Mock Test", score: 8, max: 24, weakest_subject: "chemistry", delta_vs_prev: null },

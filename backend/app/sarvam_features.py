@@ -1997,7 +1997,7 @@ def mock_test_postmortem(sections, answers=None, minutes=45, store=None, name="J
                            "right": right})
         per_subject[subj] = {"score": scored, "max": possible}
     result = {"name": name, "score": round(sum(v["score"] for v in per_subject.values()), 1),
-              "max": sum(v["max"] for v in per_subject.values()), "minutes": minutes,
+              "max": sum(v["max"] for v in per_subject.values()), "minutes": minutes, "date": _now(),
               "per_subject": per_subject,
               "weakest_subject": min(per_subject, key=lambda s: per_subject[s]["score"] / max(per_subject[s]["max"], 1)),
               "drill_next": "weakest subject first: %s" % min(per_subject, key=lambda s: per_subject[s]["score"] / max(per_subject[s]["max"], 1)),
@@ -2019,7 +2019,7 @@ def mock_test_history(store, name_contains="Mock", kind="mock"):
     prev = None
     for e in rows:
         row = {"name": e.get("name"), "score": e.get("score"), "max": e.get("max"),
-               "minutes": e.get("minutes"), "weakest_subject": e.get("weakest_subject"),
+               "minutes": e.get("minutes"), "date": e.get("date"), "weakest_subject": e.get("weakest_subject"),
                "delta_vs_prev": (round(e["score"] - prev, 1) if prev is not None and isinstance(e.get("score"), (int, float)) else None)}
         prev = e.get("score") if isinstance(e.get("score"), (int, float)) else prev
         out.append(row)

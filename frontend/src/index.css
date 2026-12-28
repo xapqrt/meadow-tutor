@@ -2433,3 +2433,5 @@ body.sheetfull .pane.right { backdrop-filter: none !important; -webkit-backdrop-
 .risk-hot { color: #C9552E; font-weight: 600; }
 .risk-warm { color: #D9973B; }
 .risk-cool { color: #6B6455; }
+
+.mock-hist-rows { list-style: none; margin: 4px 0 0; padding: 0; }

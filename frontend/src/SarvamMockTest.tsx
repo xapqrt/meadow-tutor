@@ -115,7 +115,7 @@ export function normalizeMockDrillHistory(data: unknown): MHDrillHistory | null 
   return { tests, count: tests.length }
 }
 
-export type MTHistory = { tests: { name: string | null; score: number | null; max: number | null; weakest_subject: string | null; delta_vs_prev: number | null }[]; count: number; chronic_weakest: string | null; trend: string }
+export type MTHistory = { tests: { name: string | null; score: number | null; max: number | null; weakest_subject: string | null; delta_vs_prev: number | null; date: string | null }[]; count: number; chronic_weakest: string | null; trend: string }
 
 export function normalizeMockHistory(data: unknown): MTHistory | null {
   if (!data || typeof data !== "object") return null
@@ -131,6 +131,7 @@ export function normalizeMockHistory(data: unknown): MTHistory | null {
       max: typeof r.max === "number" && Number.isFinite(r.max) ? r.max : null,
       weakest_subject: typeof r.weakest_subject === "string" ? r.weakest_subject : null,
       delta_vs_prev: typeof r.delta_vs_prev === "number" && Number.isFinite(r.delta_vs_prev) ? r.delta_vs_prev : null,
+      date: typeof r.date === "string" ? r.date : null,
     }]
   })
   return {
@@ -279,6 +280,16 @@ export function SarvamMockTest() {
           {delta !== null ? (delta >= 0 ? ", up " : ", down ") + Math.abs(delta).toFixed(1) + " from prev" : ""}
           {best !== null ? ", best " + best : ""}
         </p>
+      ) : null}
+      {hist && hist.count > 0 && last ? (
+        <ul className="mock-hist-rows" aria-label="Mock test history">
+          {hist.tests.slice(-10).map((t, i) => (
+            <li key={t.date || i} className="muted small">
+              {t.name || "Mock"}: {t.score !== null ? t.score + "/" + (t.max ?? "?") : "no score"}
+              {t.date ? " \u00b7 " + t.date.slice(0, 10) : ""}
+            </li>
+          ))}
+        </ul>
       ) : null}
       {err ? <p className="recall-err" aria-live="polite">{err}</p> : null}
       {p ? (
