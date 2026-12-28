@@ -389,7 +389,10 @@ def generate_question_bank(topic, n=5, provider=None):
 
 
 def grade_with_marking_scheme(question, student_answer, max_marks=4, provider=None):
-    """Creative: the examiner's eye. Marks split like a real marking scheme."""
+    """Creative: the examiner's eye. Marks split like a real marking scheme.
+    A blank answer scores 0 by rule: nothing written has nothing to mark."""
+    if not (student_answer or "").strip():
+        return {"marks": 0, "notes": "blank answer scores 0"}
     p = provider or get_provider()
     return p.chat_json([{"role": "user",
                          "content": "grade with marking scheme out of %d: %s | answer: %s"

@@ -210,6 +210,13 @@ def test_mock_test_drill(client):
     assert d2.json()["subject"] == "maths"
 
 
+def test_drill_submit_blank_scores_zero(client):
+    r = client.post("/api/sarvam/mock-test/drill/submit",
+                    json={"subject": "physics", "answers": {}})
+    assert r.status_code == 200
+    assert r.json()["score"] == 0
+
+
 def test_mock_test_drill_submit_and_history(client):
     d = client.post("/api/sarvam/mock-test/drill/submit",
                     json={"subject": "physics", "answers": {}})
