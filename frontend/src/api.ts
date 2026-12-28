@@ -129,6 +129,7 @@ export const api = {
   reviewNext: (last_doc: number | null, skip: number[]) => post('/api/review/next', { last_doc, skip }).then((r) => j<ReviewCard>(r)),
   reviewAnswer: (id: number, b: { answer: string; hinted: boolean; seconds: number; gave_up: boolean; confidence?: string | null }) =>
     post(`/api/review/${id}/answer`, b).then((r) => j<ReviewResult>(r)),
+  reviewRate: (id: number, rating: string) => post(`/api/review/${id}/rate`, { rating }).then((r) => j<{ days: number }>(r)),
   insights: () => fetch('/api/insights').then((r) => j<Insights>(r)),
   dismissLetter: () => post('/api/letter/dismiss').then((r) => j<{ ok: boolean }>(r)),
   plan: (minutes: number) => fetch(`/api/plan?minutes=${minutes}`).then((r) => j<SessionPlan>(r)),

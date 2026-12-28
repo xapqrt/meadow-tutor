@@ -12,6 +12,7 @@ const days = (d: number | null) => (d != null && d >= 1 ? `${Math.round(d)} day$
 export function Review({ onExit, onDiscuss }: { onExit: () => void; onDiscuss: (docId: number, text: string) => void }) {
   const [card, setCard] = useState<ReviewCard | null>(null)
   const [res, setRes] = useState<ReviewResult | null>(null)
+  const [selfRate, setSelfRate] = useState<string | null>(null)
   const [answer, setAnswer] = useState('')
   const [hint, setHint] = useState(false)
   const [busy, setBusy] = useState<'next' | 'check' | null>('next')
@@ -31,7 +32,7 @@ export function Review({ onExit, onDiscuss }: { onExit: () => void; onDiscuss: (
   const box = useRef<HTMLTextAreaElement>(null)
 
   const next = useCallback(async (lastDoc: number | null) => {
-    setBusy('next'); setErr(null); setRes(null); setAnswer(''); setHint(false); setConf(null); setAutopsyLogged(null); setCbmInfo(null); setRpktSteps(null); setRpktIdx(0); setRpktRoot(null); setFireInfo(null); setMath(false)
+    setBusy('next'); setErr(null); setRes(null); setAnswer(''); setHint(false); setConf(null); setAutopsyLogged(null); setSelfRate(null); setCbmInfo(null); setRpktSteps(null); setRpktIdx(0); setRpktRoot(null); setFireInfo(null); setMath(false)
     try {
       const c = await api.reviewNext(lastDoc, skip.current)
       setCard(c); started.current = Date.now()
@@ -61,12 +62,21 @@ export function Review({ onExit, onDiscuss }: { onExit: () => void; onDiscuss: (
       setLog((l) => [...l, { name: r.idea?.name ?? card.idea ?? card.concept ?? 'Saved card', correct: r.correct, days: r.days }])
     } catch (e) { setErr((e as Error).message) } finally { setBusy(null) }
   }
+  const doRate = (rating: 'again' | 'hard' | 'easy') => {
+    if (!card || card.done || selfRate) return
+    setSelfRate('…')
+    api.reviewRate(card.id, rating).then((d) => setSelfRate(`back in ${days(d.days)}`)).catch(() => setSelfRate(null))
+  }
   useEffect(() => {  // Enter moves on from a result; 1-4 logs Autopsy on a missed review card
     if (!res || !card || card.done) return
     const onKey = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement)?.tagName === 'TEXTAREA' || (e.target as HTMLElement)?.tagName === 'INPUT') return
       if (e.metaKey || e.ctrlKey || e.altKey) return
       if (e.key === 'Enter') { e.preventDefault(); next(card.doc_id); return }
+      if (res.correct && !selfRate && e.key.length === 1) {
+        const rk = ({ a: 'again', h: 'hard', e: 'easy' } as Record<string, 'again' | 'hard' | 'easy'>)[e.key.toLowerCase()]
+        if (rk) { e.preventDefault(); doRate(rk); return }
+      }
       if (!res.correct && !autopsyLogged) {
         const map: Record<string, ['misread' | 'algebra' | 'guess' | 'concept', string]> = {
           '1': ['misread', 'Misread'], '2': ['algebra', 'Algebra'], '3': ['guess', 'Guess'], '4': ['concept', 'Concept'],
@@ -80,7 +90,7 @@ export function Review({ onExit, onDiscuss }: { onExit: () => void; onDiscuss: (
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [res, card, next, autopsyLogged])
+  }, [res, card, next, autopsyLogged, selfRate])
 
   if (card?.done) return (
     <div className="review"><div className="rv-done">
@@ -134,6 +144,20 @@ export function Review({ onExit, onDiscuss }: { onExit: () => void; onDiscuss: (
             <div className={`rv-res ${res.correct ? 'ok' : 'bad'}`}>
               <p className="rv-verdict">{res.correct ? <Check aria-hidden="true" size={16} /> : <X aria-hidden="true" size={16} />}<b>{res.correct ? 'Right' : 'Not quite'}</b>
                 <span className="muted">{RATING[res.rating]} · back in {days(res.days)}</span></p>
+              {res.correct && (selfRate
+                ? <p className="muted" style={{ fontSize: 12 }}>Rescheduled: {selfRate}</p>
+                : (
+                  <div className="rv-autopsy">
+                    <span className="ed-kicker">How was it really?</span>
+                    <div className="rv-autopsy-row">
+                      {([['again', 'a', 'I was guessing'], ['hard', 'h', 'Rough recall'], ['easy', 'e', 'Too easy']] as const).map(([rating, k, lbl]) => (
+                        <button key={rating} type="button" className="ed-ghost" onClick={() => doRate(rating)}>
+                          <kbd>{k}</kbd> {lbl}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ))}
               {res.feedback && <Md>{res.feedback}</Md>}
               {res.idea && <div className="rv-idea"><small>The idea behind it</small><b>{res.idea.name}</b><Md inline>{res.idea.statement}</Md></div>}
               <div className="rv-sol"><b>Answer:</b> <Md inline>{res.answer}</Md>{res.verified && <span className="rv-ver" title="This answer key was checked with SymPy"><Check aria-hidden="true" size={12} /> SymPy-checked</span>}<Md>{res.solution}</Md></div>
