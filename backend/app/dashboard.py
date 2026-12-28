@@ -6,6 +6,20 @@ import time
 from . import curriculum, studio, teacher, tutor
 
 
+def _srs_due_today() -> int:
+    """SRS cards due right now (overdue folded into today), so the desk headline
+    counts the deck's real work, not just legacy chapter reviews."""
+    try:
+        from . import sarvam_features as sf
+        from .sarvam_routes import _store
+
+        fc = sf.due_forecast(sf.SRS(_store("sarvam_cards.json")), days=1)
+        counts = fc.get("counts") or []
+        return int(counts[0]) if counts else 0
+    except Exception:
+        return 0
+
+
 def today() -> dict:
     con = teacher.db()
     curriculum.db()
@@ -40,4 +54,4 @@ def today() -> dict:
     shaky = [{**dict(r), "chapter": names.get(r["doc_id"], "")} for r in con.execute(
         "SELECT doc_id, concept, p FROM skills WHERE p < 0.6 ORDER BY p LIMIT 6")]
     return {"chapters": chapters, "week": week, "weak": weak, "tags": tags, "shaky": shaky,
-            "due_total": sum(c["due"] for c in chapters), "goal": tutor.goal_status().get("goal"), **studio.stats()}
+            "due_total": sum(c["due"] for c in chapters) + _srs_due_today(), "goal": tutor.goal_status().get("goal"), **studio.stats()}
