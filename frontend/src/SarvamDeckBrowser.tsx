@@ -53,6 +53,10 @@ export function normalizeDeckBrowse(data: unknown): DeckBrowse | null {
   return { cards, total, showing, topics }
 }
 
+export function previewNote(note: string): string {
+  return note.length > 80 ? note.slice(0, 80) + "\u2026" : note
+}
+
 function dayPart(due: string): string {
   return due.length >= 10 ? due.slice(0, 10) : due
 }
@@ -123,7 +127,7 @@ export function SarvamDeckBrowser() {
                 <div className="dbrow-line" key={row.key}>
                   <span className="dbrow-q">{row.question}</span>
                   <span className="dbrow-meta">{row.topic} · due {dayPart(row.due)} · {row.interval_days}d · {row.reps} reps{row.lapses > 0 ? ` · ${row.lapses} lapses` : ""}</span>
-                  {row.note ? <span className="dbrow-src">{row.note}</span> : null}
+                  {row.note ? <span className="dbrow-src">{previewNote(row.note)}</span> : null}
                 </div>
               ))}
             </div>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { normalizeDeckBrowse } from "../src/SarvamDeckBrowser"
+import { normalizeDeckBrowse, previewNote } from "../src/SarvamDeckBrowser"
 
 describe("normalizeDeckBrowse", () => {
   it("keeps a non-empty note preview", () => {
@@ -30,5 +30,22 @@ describe("normalizeDeckBrowse", () => {
     expect(normalizeDeckBrowse({ cards: [], total: -1, showing: 0, topics: [] })).toBeNull()
     expect(normalizeDeckBrowse({ cards: [], total: 0, showing: 0 })).toBeNull()
     expect(normalizeDeckBrowse(null)).toBeNull()
+  })
+})
+
+// Card 64: note previews are capped at 80 chars with an ellipsis suffix;
+// the CSS .dbrow-src one-line ellipsis stays for width.
+describe("previewNote", () => {
+  it("caps an 81-char note at 80 chars plus an ellipsis", () => {
+    const n = "x".repeat(81)
+    const out = previewNote(n)
+    expect(out.length).toBe(81)
+    expect(out.startsWith("x".repeat(80))).toBe(true)
+    expect(out.endsWith("\u2026")).toBe(true)
+  })
+
+  it("keeps a note at or under 80 chars verbatim", () => {
+    expect(previewNote("from your notes: thin lens")).toBe("from your notes: thin lens")
+    expect(previewNote("y".repeat(80)).length).toBe(80)
   })
 })
