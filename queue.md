@@ -50,7 +50,7 @@
 - [DONE 2015 Dec 28] [cpu] MT demo: tour end-card CTA ships (Try the mock test closes the tour and jump-scrolls to the Mock test card, commit 32a3899, live-verified)
 - [DONE 0108 Dec 29] [cpu] MT polish: cheat-head title tooltips - SHIPPED card 51: shortcutTitle helper exported from todayShortcuts.ts (cards 1-9 get Press N, later chips none), jumpchip title wired in Today.tsx, dist rebuilt, vitest 361 passed 1 skipped (3 new), full pytest backend+voice running on pushed head with junitxml, verdict this fire
 - [DONE 0040 Dec 29] [cpu] MT demo: confused-topics empty state - ALREADY SHIPPED, stale line: the zero-pairs branch (No cross-topic stumbles yet...) landed with the card itself (96bc4e4); verified in source this fire and pinned with a regression test
-- [READY] [cpu] MT demo: deck browser shows note previews so a judge skims content without opening cards
+- [DONE 0134 Dec 29] [cpu] MT demo: deck browser shows note previews - SHIPPED card 53: deckcards rows carry a one-line note preview (the card source note, 80-char cap, answer text still never returned), dbrow renders it under the question, dbrow-src CSS ellipsis line, vitest 362 passed 1 skipped, backend test asserts note is str
 - [READY] [llm] MT feature: panic mode UI per docs/sarvam-plan.md backlog - exam under 3 days turns the desk into a one-screen cram plan from weakest topics
 - [READY] [llm] MT feature: Hinglish lexicon hook into voice/ per docs/sarvam-plan.md backlog order
 - [READY] [cpu] MT demo: keyboard-shortcut cheat card lists every shortcut from todayShortcuts.ts in one grid
