@@ -1,0 +1,143 @@
+import { useEffect, useState } from "react"
+import { ClipboardList, Loader2, Send } from "lucide-react"
+
+/** Mock test lane on the desk: a mixed multi-subject paper builds on open,
+ *  one click submits sample answers and shows the postmortem. Keyless. */
+export type MTQuestion = { id: string; question: string; options: string[] | null; answer_index: number | null }
+export type MTSection = { subject: string; questions: MTQuestion[] }
+export type MTPaper = { name: string; minutes: number; sections: MTSection[]; total_questions: number; max_marks: number }
+export type MTPostmortem = { score: number; max: number; minutes: number; weakest_subject: string; drill_next: string; per_subject: Record<string, { score: number; max: number }> }
+
+export function normalizeMockPaper(data: unknown): MTPaper | null {
+  if (!data || typeof data !== "object") return null
+  const d = data as Record<string, unknown>
+  if (typeof d.total_questions !== "number" || !Number.isFinite(d.total_questions) || d.total_questions < 0) return null
+  if (!Array.isArray(d.sections)) return null
+  const sections: MTSection[] = []
+  for (const s of d.sections) {
+    if (!s || typeof s !== "object") return null
+    const sec = s as Record<string, unknown>
+    if (typeof sec.subject !== "string" || !Array.isArray(sec.questions)) return null
+    const qs: MTQuestion[] = sec.questions.flatMap((q: unknown) => {
+      if (!q || typeof q !== "object") return []
+      const r = q as Record<string, unknown>
+      if (typeof r.id !== "string" || !r.id || typeof r.question !== "string" || !r.question) return []
+      return [{
+        id: r.id, question: r.question,
+        options: Array.isArray(r.options) && r.options.every((o) => typeof o === "string") ? (r.options as string[]) : null,
+        answer_index: typeof r.answer_index === "number" ? r.answer_index : null,
+      }]
+    })
+    sections.push({ subject: sec.subject, questions: qs })
+  }
+  return {
+    name: typeof d.name === "string" ? d.name : "JEE Mock Test",
+    minutes: typeof d.minutes === "number" ? d.minutes : 45,
+    sections, total_questions: Math.round(d.total_questions),
+    max_marks: typeof d.max_marks === "number" ? Math.round(d.max_marks) : d.total_questions * 4,
+  }
+}
+
+export function normalizeMockPostmortem(data: unknown): MTPostmortem | null {
+  if (!data || typeof data !== "object") return null
+  const d = data as Record<string, unknown>
+  if (typeof d.score !== "number" || !Number.isFinite(d.score)) return null
+  if (typeof d.max !== "number" || !Number.isFinite(d.max)) return null
+  if (!d.per_subject || typeof d.per_subject !== "object") return null
+  const per: Record<string, { score: number; max: number }> = {}
+  for (const [k, v] of Object.entries(d.per_subject as Record<string, unknown>)) {
+    if (v && typeof v === "object") {
+      const r = v as Record<string, unknown>
+      if (typeof r.score === "number" && typeof r.max === "number") per[k] = { score: r.score, max: r.max }
+    }
+  }
+  return {
+    score: d.score, max: d.max,
+    minutes: typeof d.minutes === "number" ? d.minutes : 45,
+    weakest_subject: typeof d.weakest_subject === "string" ? d.weakest_subject : "",
+    drill_next: typeof d.drill_next === "string" ? d.drill_next : "",
+    per_subject: per,
+  }
+}
+
+const SAMPLE = 6
+
+export function SarvamMockTest() {
+  const [p, setP] = useState<MTPaper | null>(null)
+  const [pm, setPm] = useState<MTPostmortem | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState("")
+
+  async function build() {
+    setBusy(true); setErr(""); setPm(null)
+    try {
+      const res = await fetch("/api/sarvam/mock-test", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })
+      if (!res.ok) throw new Error(res.statusText)
+      const n = normalizeMockPaper(await res.json())
+      if (!n) throw new Error("paper unreadable")
+      setP(n)
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "mock test failed")
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function submitSample() {
+    if (!p) return
+    setBusy(true); setErr("")
+    try {
+      const answers: Record<string, number> = {}
+      for (const sec of p.sections) for (const q of sec.questions) if (q.answer_index !== null) answers[q.id] = 0
+      const res = await fetch("/api/sarvam/mock-test/submit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sections: p.sections, answers, minutes: p.minutes }) })
+      if (!res.ok) throw new Error(res.statusText)
+      const n = normalizeMockPostmortem(await res.json())
+      if (!n) throw new Error("postmortem unreadable")
+      setPm(n)
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "mock submit failed")
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  useEffect(() => { build() }, [])
+
+  const shown = p ? p.sections.flatMap((s) => s.questions.map((q) => ({ subject: s.subject, q }))).slice(0, SAMPLE) : []
+
+  return (
+    <div className="drc">
+      <div className="cheat-head">
+        <ClipboardList aria-hidden="true" size={16} />
+        <span className="cheat-sec-title">Mock test</span>
+        <button onClick={build} disabled={busy} className="chip" aria-label="Rebuild mock paper" style={{ marginLeft: "auto" }}>
+          {busy ? <Loader2 aria-hidden="true" className="spin" size={12} /> : <ClipboardList aria-hidden="true" size={12} />} Rebuild
+        </button>
+        {p && pm === null ? (
+          <button onClick={submitSample} disabled={busy} className="chip" aria-label="Submit sample answers">
+            {busy ? <Loader2 aria-hidden="true" className="spin" size={12} /> : <Send aria-hidden="true" size={12} />} Submit sample answers
+          </button>
+        ) : null}
+      </div>
+      {err ? <p className="recall-err" aria-live="polite">{err}</p> : null}
+      {p ? (
+        <div className="drc-body">
+          <p className="muted small">{p.name}: {p.total_questions} questions, {p.max_marks} marks, {p.minutes} min. Sample answers go in with one click.</p>
+          {pm ? (
+            <p className="muted small">Postmortem: score {pm.score}/{pm.max} · weakest: {pm.weakest_subject || "-"}{pm.drill_next ? " · next: " + pm.drill_next : ""}</p>
+          ) : null}
+          {shown.map(({ subject, q }, i) => (
+            <div key={q.id}>
+              <p className="drc-q">{i + 1}. [{subject}] {q.question}</p>
+              {q.options ? (
+                <ul className="muted small">{q.options.map((o, oi) => (<li key={oi}>{o}</li>))}</ul>
+              ) : null}
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p className="muted small">Building a mixed multi-subject mock paper…</p>
+      )}
+    </div>
+  )
+}

@@ -1,0 +1,43 @@
+import { describe, expect, it } from "vitest"
+import { normalizeMockPaper, normalizeMockPostmortem } from "../src/SarvamMockTest"
+
+// The mock-test adapter feeds the desk card: build a mixed paper, submit
+// sample answers, show the postmortem. Keyless on the mock provider.
+describe("normalizeMockPaper", () => {
+  const paper = { name: "JEE Mock Test", minutes: 45, total_questions: 2, max_marks: 8, sections: [
+    { subject: "physics", questions: [
+      { id: "p1", question: "q1", options: ["a", "b"], answer_index: 1 },
+      { id: "p2", question: "q2" },
+      { id: "", question: "bad" },
+      {},
+    ] },
+  ] }
+
+  it("keeps well-formed papers and drops bad questions", () => {
+    const n = normalizeMockPaper(paper)
+    expect(n).not.toBeNull()
+    expect(n && n.total_questions).toBe(2)
+    expect(n && n.sections[0].questions.length).toBe(2)
+    expect(n && n.sections[0].questions[0].options).toEqual(["a", "b"])
+    expect(n && n.sections[0].questions[1].options).toBeNull()
+  })
+
+  it("rejects bad shapes", () => {
+    expect(normalizeMockPaper(null)).toBeNull()
+    expect(normalizeMockPaper({ total_questions: -1, sections: [] })).toBeNull()
+    expect(normalizeMockPaper({ total_questions: 1, sections: "x" })).toBeNull()
+    expect(normalizeMockPaper({ total_questions: 1, sections: [{}] })).toBeNull()
+    expect(normalizeMockPaper({ total_questions: 1, sections: [{ subject: "p", questions: 5 }] })).toBeNull()
+  })
+})
+
+describe("normalizeMockPostmortem", () => {
+  it("keeps well-formed postmortems and rejects bad shapes", () => {
+    const n = normalizeMockPostmortem({ score: 12, max: 36, minutes: 45, weakest_subject: "chemistry", drill_next: "weakest subject first: chemistry", per_subject: { chemistry: { score: 0, max: 12 }, junk: "x" } })
+    expect(n && n.score).toBe(12)
+    expect(n && Object.keys(n.per_subject).length).toBe(1)
+    expect(normalizeMockPostmortem(null)).toBeNull()
+    expect(normalizeMockPostmortem({ max: 10 })).toBeNull()
+    expect(normalizeMockPostmortem({ score: 1, max: 2 })).toBeNull()
+  })
+})
