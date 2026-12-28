@@ -79,6 +79,10 @@ def db() -> sqlite3.Connection:
                     con.execute("ALTER TABLE documents ADD COLUMN ocr TEXT")
                 except sqlite3.OperationalError:
                     pass
+                try:  # legacy DBs predate the enabled column; backfill it so the boot resume/OCR
+                    con.execute("ALTER TABLE documents ADD COLUMN enabled INTEGER DEFAULT 1")  # queries never see it missing
+                except sqlite3.OperationalError:
+                    pass
                 con.commit()
                 _INIT_TAGS.add(init_key)
     return con
