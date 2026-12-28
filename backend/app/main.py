@@ -713,6 +713,19 @@ async def review_answer(rid: int, r: ReviewAnswer):
     return out
 
 
+class RateBody(BaseModel):
+    rating: str
+
+
+@app.post("/api/review/{rid}/rate")
+def review_rate(rid: int, r: RateBody):
+    """Manual self-rating: let the student override the auto grade (e.g. 'I got it right but I was guessing')."""
+    days = review.rate(review.db(), rid, r.rating)
+    if days is None:
+        raise HTTPException(404, "No such card or rating")
+    return {"days": days}
+
+
 class ExamReq(BaseModel):
     doc_ids: list[int]
     n: int = 10
