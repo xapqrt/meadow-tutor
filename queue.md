@@ -49,7 +49,7 @@
 - [READY] [cpu] MT demo: streak-grid cells get title tooltips with the day review count
 - [DONE 2015 Dec 28] [cpu] MT demo: tour end-card CTA ships (Try the mock test closes the tour and jump-scrolls to the Mock test card, commit 32a3899, live-verified)
 - [READY] [cpu] MT polish: cheat-head title tooltips name the keyboard shortcut per card, sourced from todayShortcuts.ts
-- [READY] [cpu] MT demo: confused-topics empty state explains what the card shows when no pairs share questions
+- [DONE 0040 Dec 29] [cpu] MT demo: confused-topics empty state - ALREADY SHIPPED, stale line: the zero-pairs branch (No cross-topic stumbles yet...) landed with the card itself (96bc4e4); verified in source this fire and pinned with a regression test
 - [READY] [cpu] MT demo: deck browser shows note previews so a judge skims content without opening cards
 - [READY] [llm] MT feature: panic mode UI per docs/sarvam-plan.md backlog - exam under 3 days turns the desk into a one-screen cram plan from weakest topics
 - [READY] [llm] MT feature: Hinglish lexicon hook into voice/ per docs/sarvam-plan.md backlog order
