@@ -1,0 +1,36 @@
+# Stranger test in CI: the one-command demo (git clone && ./demo.sh) must
+# serve the desk and the mock API on every push, so a judge never hits a
+# broken first minute.
+name: demo-test
+on: [push, workflow_dispatch]
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Boot the one-command demo and assert it serves
+        run: |
+          ./demo.sh > demo.log 2>&1 &
+          DEMO_PID=$!
+          ok=0
+          for i in $(seq 1 90); do
+            code=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8000/)
+            if [ "$code" = "200" ]; then ok=1; break; fi
+            sleep 3
+          done
+          if [ "$ok" != "1" ]; then
+            echo "demo did not serve 200 within the boot window"
+            tail -60 demo.log
+            kill $DEMO_PID 2>/dev/null || true
+            exit 1
+          fi
+          code_api=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8000/api/today)
+          body=$(curl -s http://127.0.0.1:8000/api/today)
+          echo "root=200 api=$code_api body_bytes=$(printf %s "$body" | wc -c)"
+          test "$code_api" = "200"
+          printf %s "$body" | python3 -c "import sys, json; d = json.load(sys.stdin); assert len(d) > 0, \"empty json body\"; print(\"json keys:\", list(d)[:5])"
+          kill $DEMO_PID 2>/dev/null || true
+      - name: Demo boot log on failure
+        if: failure()
+        run: |
+          tail -60 demo.log || true
