@@ -72,6 +72,12 @@ export function SarvamDemoTour() {
   const [step, setStep] = useState<number | null>(null)
   const lastMark = useRef<HTMLElement | null>(null)
 
+  useEffect(() => {
+    const onStart = () => setStep(tourStart())
+    window.addEventListener("mt:tour-start", onStart)
+    return () => window.removeEventListener("mt:tour-start", onStart)
+  }, [])
+
   const clearMark = () => {
     if (lastMark.current) {
       lastMark.current.style.outline = ""

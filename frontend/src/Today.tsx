@@ -206,9 +206,12 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
         <div className="firstvisit">
           <div>
             <strong>New here?</strong>
-            <p className="muted small">The desk ships with mock study data, no signup and no API key. Scroll to the <b>Demo tour</b> card and tap Start tour: one click walks you through everything.</p>
+            <p className="muted small">The desk ships with mock study data, no signup and no API key. Tap <b>Start tour</b>: one click walks you through everything.</p>
           </div>
-          <button className="btn" onClick={() => { try { localStorage.setItem('mt-first-visit', '1') } catch { /* private mode */ } setFirstVisit(false) }}>Got it</button>
+          <div>
+            <button className="btn" onClick={() => { window.dispatchEvent(new CustomEvent("mt:tour-start")); try { localStorage.setItem('mt-first-visit', '1') } catch { /* private mode */ } setFirstVisit(false) }}>Start tour</button>{' '}
+            <button className="btn" onClick={() => { try { localStorage.setItem('mt-first-visit', '1') } catch { /* private mode */ } setFirstVisit(false) }}>Got it</button>
+          </div>
         </div>
       )}
       <div className="ed-strip">
