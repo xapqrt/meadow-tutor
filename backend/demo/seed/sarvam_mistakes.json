@@ -23,6 +23,30 @@
    "my": "1 - T1/T2",
    "correct": "1 - Tc/Th",
    "note": ""
+  },
+  {
+   "ts": "2026-12-24T13:20:00+00:00",
+   "topic": "Optics",
+   "question": "State Snells law.",
+   "my": "n2 = n1 sin i / sin r",
+   "correct": "n1 sin i = n2 sin r",
+   "note": "keep n1 on the left"
+  },
+  {
+   "ts": "2026-12-25T12:05:00+00:00",
+   "topic": "Optics",
+   "question": "Where does the image sit for a plane mirror?",
+   "my": "On the mirror surface",
+   "correct": "As far behind the mirror as the object is in front",
+   "note": "distance, not on the surface"
+  },
+  {
+   "ts": "2026-12-26T13:10:00+00:00",
+   "topic": "Optics",
+   "question": "When does total internal reflection happen?",
+   "my": "At any angle in the denser medium",
+   "correct": "Only beyond the critical angle, going denser to rarer",
+   "note": "critical angle gate"
   }
  ]
 }
