@@ -146,6 +146,10 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
     }, 150)
     return () => clearInterval(iv)
   }, [])
+  useEffect(() => {
+    const chip = document.querySelectorAll('.jumpchip')[activeChip] as HTMLElement | undefined
+    chip?.scrollIntoView({ block: 'nearest', inline: 'center' })
+  }, [activeChip])
   if (!data) return <div className="today"><p className="muted">{T.loadingDesk}</p></div>
   const hello = T.hello()
   const max = Math.max(1, ...data.week.map((w) => w.right))
