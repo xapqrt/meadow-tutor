@@ -28,6 +28,13 @@ export function normalizeTeachBack(data: unknown): TeachResult | null {
   return result
 }
 
+// One-click judge demo: a bundled sample topic + explanation runs the exact
+// same /api/sarvam/teach-back flow a typed explanation takes.
+export const SAMPLE_TEACH = {
+  topic: "Newton's laws of motion",
+  text: "Newton's first law says a body stays at rest or in uniform motion unless a net force acts on it. The second law says F equals m times a, so the same force accelerates a lighter body more. The third law says every action has an equal and opposite reaction, like a rocket pushing gas down and rising up.",
+}
+
 export function SarvamTeachBack() {
   const [topic, setTopic] = useState("")
   const [text, setText] = useState("")
@@ -35,8 +42,8 @@ export function SarvamTeachBack() {
   const [err, setErr] = useState("")
   const [res, setRes] = useState<TeachResult | null>(null)
 
-  function check() {
-    if (!topic.trim() || !text.trim()) {
+  function check(t: string = topic, x: string = text) {
+    if (!t.trim() || !x.trim()) {
       setErr("Topic aur explanation dono likho")
       return
     }
@@ -44,7 +51,7 @@ export function SarvamTeachBack() {
     fetch("/api/sarvam/teach-back", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ topic: topic.trim(), transcript_or_text: text.trim() }),
+      body: JSON.stringify({ topic: t.trim(), transcript_or_text: x.trim() }),
     })
       .then(async (r) => {
         if (!r.ok) throw new Error(r.statusText)
@@ -78,7 +85,13 @@ export function SarvamTeachBack() {
         rows={3}
       />
       <div>
-        <button onClick={check} disabled={busy} className="chip action">
+        <button
+          className="chip"
+          onClick={() => { setTopic(SAMPLE_TEACH.topic); setText(SAMPLE_TEACH.text); setRes(null); check(SAMPLE_TEACH.topic, SAMPLE_TEACH.text) }}
+          disabled={busy}
+          aria-label="Try a sample teach-back"
+        >Try a sample</button>
+        <button onClick={() => check()} disabled={busy} className="chip action">
           {busy ? <Loader2 aria-hidden="true" className="spin" size={14} /> : null} Check teach-back
         </button>
       </div>

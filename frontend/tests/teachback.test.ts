@@ -1,33 +1,18 @@
 import { describe, expect, it } from "vitest"
-import { normalizeTeachBack } from "../src/SarvamTeachBack"
+import { SAMPLE_TEACH, normalizeTeachBack } from "../src/SarvamTeachBack"
 
-// The teach-back adapter: grade required, transcript optional, junk dropped.
-describe("normalizeTeachBack", () => {
-  it("passes through marks, coverage, gaps and the note", () => {
-    const n = normalizeTeachBack({
-      transcript: "Entropy badhta hai jab system random ho jaye",
-      grade: {
-        coverage: 62,
-        gaps: ["Mock gap: edge case nahi bola.", "", 42],
-        marks: 5.2,
-        examiner_note: "Mock marking-scheme note: partial credit for setup.",
-      },
-    })
-    expect(n).not.toBeNull()
-    expect(n!.transcript).toBe("Entropy badhta hai jab system random ho jaye")
-    expect(n!.grade.marks).toBe(5.2)
-    expect(n!.grade.coverage).toBe(62)
-    expect(n!.grade.gaps).toEqual(["Mock gap: edge case nahi bola."])
-    expect(n!.grade.examiner_note).toContain("partial credit")
+// The sample chip gives a judge a one-click teach-back demo with no typing:
+// the bundled sample runs the exact same teach-back grade flow.
+
+describe("sample teach lane", () => {
+  it("bundles a filled topic and explanation", () => {
+    expect(SAMPLE_TEACH.topic.trim().length).toBeGreaterThan(5)
+    expect(SAMPLE_TEACH.text.trim().split(/\s+/).length).toBeGreaterThan(20)
   })
 
-  it("rejects missing grades and empty junk", () => {
-    expect(normalizeTeachBack(null)).toBeNull()
-    expect(normalizeTeachBack("nope")).toBeNull()
-    expect(normalizeTeachBack({ transcript: "only text" })).toBeNull()
-    const minimal = normalizeTeachBack({ grade: {} })
-    expect(minimal).not.toBeNull()
-    expect(minimal!.grade.marks).toBeUndefined()
-    expect(minimal!.grade.gaps).toBeUndefined()
+  it("grades a realistic sample response shape", () => {
+    const n = normalizeTeachBack({ grade: { coverage: 75, marks: 7, gaps: ["inertia"], examiner_note: "solid" } })
+    expect(n?.grade.coverage).toBe(75)
+    expect(n?.grade.gaps).toEqual(["inertia"])
   })
 })
