@@ -18,7 +18,7 @@
 - [DONE 1415 Dec 28] [cpu] MT demo: desk jump-nav - ALREADY SHIPPED, stale line: commit 209cb36 added the chip strip under the desk header (60 chips, one per card, smooth-scroll to stable card-N anchors), fresh-clone DOM verified
 - [DONE 1530 Dec 28] [cpu] MT demo: second confusion pair seeded - ALREADY SHIPPED, stale line: commit 7c5f30a added a body-in-equilibrium question missed under both Kinematics and Laws of motion; fresh-clone and main desk both show total 2 pairs on /api/sarvam/confusion-pairs
 - [DONE 1500 Dec 28] [cpu] MT demo: desk card order tuned for a judge - ALREADY SHIPPED, stale line: commits 9258932+b8ca1b1 landed tour/photo-quiz/ladder first with streak, confused topics, boss battle, mistake replay, flashcards right behind; fresh-clone first 6 chips match, vitest 347 green
-- [READY] [cpu] MT demo: 60-second stranger test as a CI workflow (.github/workflows) running demo.sh assertions on every push
+- [DONE 1645 Dec 28] [cpu] MT demo: 60-second stranger test as a CI workflow - shipped (aa46777): demo-test.yml boots demo.sh and asserts / + /api/today 200 + non-empty mock JSON; all assertions pass on a fresh clone of the pushed head, pytest 417 green. CAVEAT: GitHub Actions refused to start the job (account locked for a billing issue, owner-only fix); workflow set disabled_manually, re-enable when billing clears
 - [READY] [cpu] MT perf: desk paints fully under 2s on the seeded demo - measure lazy-chunk waterfall, fix the slowest chunk
 - [DONE 1615 Dec 28] [cpu] MT demo: keyboard hints row (1-9 jump) - shipped (8ae32f2): keys 1-9 jump to cards 1-9, tkeys pill row gains a tappable 1-9 Jump pill, fresh-clone screenshot confirms it on the desk; demo media 56adcde
 - [READY] [cpu] MT demo: docs/demo.mp4 linked from the repo About panel description
@@ -30,5 +30,6 @@
 - [READY] [cpu] MT demo: second README trim pass - the Sarvam feature table rows stay, but the long mock-test curl wall moves below the gif caption fold
 - [READY] [cpu] MT demo: confused-topics card gains a one-line contrast note per pair (how the two topics differ) for the demo read
 - [READY] [cpu] MT demo: README documents hash deep links - judges share a card link (#card-N) and it lands on that card
-- [READY] [cpu] MT demo: - [DONE 1630 Dec 28] [cpu] MT demo: jump-nav auto-hide - shipped (5550519 + dist rebuild 4983412): strip slides up while scrolling down, returns on scroll up; chips, keys 1-9 and deep links keep it visible via a 1.2s suppress window; fresh-clone real-scroll CDP check: class gains jumpnav-hidden at y=800, back to plain at y=500; demo gif+mp4 rebuilt (944 KB / 190 KB)
+- [DONE 1630 Dec 28] [cpu] MT demo: jump-nav auto-hide - shipped (5550519 + dist rebuild 4983412): strip slides up while scrolling down, returns on scroll up; chips, keys 1-9 and deep links keep it visible via a 1.2s suppress window; fresh-clone real-scroll CDP check: class gains jumpnav-hidden at y=800, back to plain at y=500; demo gif+mp4 rebuilt (944 KB / 190 KB)
 - [READY] [cpu] MT demo: README keyboard-shortcuts section documents r / n / e / 1-9 so judges see the speed run without reading code
+- [READY] [cpu] MT demo: About panel embeds demo.mp4 so the judge sees the loop without leaving the page
