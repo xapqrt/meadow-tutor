@@ -22,6 +22,20 @@ export function normalizeDrill(data: unknown): Drill | null {
   return { topic: d.topic, cards, total: Math.round(d.total), cram: d.cram === true }
 }
 
+/** Card 66 (queue row 59): drill deep-link — "#drill-topic=<topic>" preselects the drill topic. */
+export function drillTopicFromHash(hash: string): string | null {
+  const m = /^#drill-topic=([^&]+)$/.exec(hash || "")
+  if (!m) return null
+  let topic = ""
+  try {
+    topic = decodeURIComponent(m[1])
+  } catch {
+    return null
+  }
+  topic = topic.trim()
+  return topic.length > 0 && topic.length <= 120 ? topic : null
+}
+
 export function SarvamDrill() {
   const [d, setD] = useState<Drill | null>(null)
   const [busy, setBusy] = useState(false)
@@ -30,10 +44,10 @@ export function SarvamDrill() {
   const [open, setOpen] = useState(false)
   const [forced, setForced] = useState(false)
 
-  async function load() {
+  async function load(topic?: string | null) {
     setBusy(true); setErr("")
     try {
-      const res = await fetch("/api/sarvam/drill")
+      const res = await fetch(topic ? "/api/sarvam/drill?topic=" + encodeURIComponent(topic) : "/api/sarvam/drill")
       if (!res.ok) throw new Error(res.statusText)
       const n = normalizeDrill(await res.json())
       if (!n) throw new Error("drill unreadable")
@@ -45,7 +59,15 @@ export function SarvamDrill() {
     }
   }
 
-  useEffect(() => { load() }, [])
+  useEffect(() => {
+    const t = drillTopicFromHash(window.location.hash)
+    if (t) {
+      load(t)
+      history.replaceState(null, "", window.location.pathname + window.location.search)
+    } else {
+      load()
+    }
+  }, [])
 
   const cur = d && d.cards.length > 0 ? d.cards[Math.min(idx, d.cards.length - 1)] : null
 
@@ -55,7 +77,7 @@ export function SarvamDrill() {
         <Crosshair aria-hidden="true" size={16} />
         <span className="cheat-sec-title">Drill</span>
         <button onClick={() => setForced(!forced)} className="chip" aria-pressed={forced} aria-label="Toggle cram mode preview">{forced ? "Cram preview: on" : "Try cram mode"}</button>
-        <button onClick={load} disabled={busy} className="chip" aria-label="Reload drill" style={{ marginLeft: "auto" }}>
+        <button onClick={() => load()} disabled={busy} className="chip" aria-label="Reload drill" style={{ marginLeft: "auto" }}>
           {busy ? <Loader2 aria-hidden="true" className="spin" size={12} /> : <RefreshCw aria-hidden="true" size={12} />} Reload
         </button>
       </div>

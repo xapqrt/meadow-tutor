@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { normalizeDrill } from "../src/SarvamDrill"
+import { normalizeDrill, drillTopicFromHash } from "../src/SarvamDrill"
 
 // The drill adapter feeds the weakest-topic practice card on the desk.
 describe("normalizeDrill", () => {
@@ -20,5 +20,17 @@ describe("normalizeDrill", () => {
     expect(normalizeDrill({ topic: "T", total: 3, cards: [] })).toEqual({ topic: "T", cards: [], total: 3, cram: false })
     expect(normalizeDrill({ topic: "T", total: 1, cram: true, cards: [{ id: "a", topic: "T", question: "q", answer: "x" }] })).toEqual({ topic: "T", cards: [{ id: "a", topic: "T", question: "q", answer: "x" }], total: 1, cram: true })
     expect(normalizeDrill(null)).toBeNull()
+  })
+})
+
+describe("drillTopicFromHash (card 66)", () => {
+  it("parses an encoded topic from the drill hash", () => {
+    expect(drillTopicFromHash("#drill-topic=" + encodeURIComponent("Newton's Laws"))).toBe("Newton's Laws")
+    expect(drillTopicFromHash("#other=1")).toBeNull()
+  })
+  it("rejects empty or oversized topics", () => {
+    expect(drillTopicFromHash("#drill-topic=")).toBeNull()
+    expect(drillTopicFromHash("#drill-topic=" + "x".repeat(121))).toBeNull()
+    expect(drillTopicFromHash("")).toBeNull()
   })
 })
