@@ -39,6 +39,21 @@ export function normalizeQuiz(data: unknown): PhotoQuizData {
   return out
 }
 
+
+// One-click judge demo: the bundled sample photo runs the exact same
+// /api/sarvam/notes-quiz flow a real camera photo takes.
+export const SAMPLE_PHOTO_URL = "/sample-notes.png"
+
+export function bytesToFile(blob: Blob, name: string): File {
+  return new File([blob], name, { type: blob.type || "image/png" })
+}
+
+export async function samplePhoto(): Promise<File> {
+  const res = await fetch(SAMPLE_PHOTO_URL)
+  if (!res.ok) throw new Error(res.statusText)
+  return bytesToFile(await res.blob(), "sample-notes.png")
+}
+
 export function SarvamPhotoQuiz() {
   const input = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
@@ -66,6 +81,7 @@ export function SarvamPhotoQuiz() {
       <button className="chip action" onClick={() => input.current?.click()} disabled={busy}>
         {busy ? <Loader2 aria-hidden="true" size={13} className="spin" /> : <Camera aria-hidden="true" size={13} />} {busy ? "Reading…" : "Photo quiz"}
       </button>
+      <button className="chip" onClick={() => { samplePhoto().then(go).catch((e: unknown) => setErr(e instanceof Error ? e.message : "sample photo failed")) }} disabled={busy} aria-label="Try a sample photo">Try a sample photo</button>
       {err && <p className="photoquiz-err" aria-live="polite">{err}</p>}
       {data && (
         <div>
