@@ -1,68 +1,75 @@
 {
  "cards": {
-  "Optics::Thin lens formula": {
+  "Optics::State the law of reflection.": {
    "topic": "Optics",
-   "question": "Thin lens formula",
-   "answer": "1/f = 1/u + 1/v with sign convention",
-   "ease": 2.3,
-   "interval_days": 0,
-   "reps": 0,
-   "due": "2026-12-27T01:53:05+00:00",
-   "history": [
-    {
-     "at": "2026-12-27T01:53:05+00:00",
-     "rating": "again"
-    }
-   ]
-  },
-  "Optics::Snell law": {
-   "topic": "Optics",
-   "question": "Snell law",
-   "answer": "n1 sin t1 = n2 sin t2",
-   "ease": 2.3,
-   "interval_days": 0,
-   "reps": 0,
-   "due": "2026-12-27T11:24:45+00:00",
-   "history": [
-    {
-     "at": "2026-12-27T11:24:45+00:00",
-     "rating": "again"
-    }
-   ]
-  },
-  "LiveCheck::live convert probe?": {
-   "topic": "LiveCheck",
-   "question": "live convert probe?",
-   "answer": "works",
+   "question": "State the law of reflection.",
+   "answer": "The angle of incidence equals the angle of reflection, both measured from the normal.",
    "ease": 2.5,
-   "interval_days": 0,
-   "reps": 0,
-   "due": "2026-12-27T01:17:38+00:00",
-   "history": []
-  },
-  "LiveProbe::probe q?": {
-   "topic": "LiveProbe",
-   "question": "probe q?",
-   "answer": "probe a",
-   "ease": 2.5,
-   "interval_days": 1,
-   "reps": 1,
-   "due": "2026-12-28T11:57:46+00:00",
+   "interval_days": 3,
+   "reps": 5,
+   "due": "2026-12-28T06:00:00+00:00",
    "history": [
     {
-     "at": "2026-12-27T11:57:46+00:00",
+     "at": "2026-12-23T13:00:00+00:00",
+     "rating": "good"
+    },
+    {
+     "at": "2026-12-24T13:00:00+00:00",
+     "rating": "good"
+    },
+    {
+     "at": "2026-12-25T13:00:00+00:00",
+     "rating": "good"
+    },
+    {
+     "at": "2026-12-26T13:00:00+00:00",
+     "rating": "good"
+    },
+    {
+     "at": "2026-12-27T13:00:00+00:00",
      "rating": "good"
     }
    ]
   },
-  "LiveProbe::wif q?": {
-   "topic": "LiveProbe",
-   "question": "wif q?",
-   "answer": "wif a",
+  "Optics::State Snells law.": {
+   "topic": "Optics",
+   "question": "State Snells law.",
+   "answer": "n1 sin i = n2 sin r, where n is the refractive index of each medium.",
+   "ease": 2.3,
+   "interval_days": 2,
+   "reps": 5,
+   "due": "2026-12-28T06:00:00+00:00",
+   "history": [
+    {
+     "at": "2026-12-23T13:00:00+00:00",
+     "rating": "again"
+    },
+    {
+     "at": "2026-12-24T13:00:00+00:00",
+     "rating": "good"
+    },
+    {
+     "at": "2026-12-25T13:00:00+00:00",
+     "rating": "good"
+    },
+    {
+     "at": "2026-12-26T13:00:00+00:00",
+     "rating": "hard"
+    },
+    {
+     "at": "2026-12-27T13:00:00+00:00",
+     "rating": "good"
+    }
+   ]
+  },
+  "Optics::Thin lens formula?": {
+   "topic": "Optics",
+   "question": "Thin lens formula?",
+   "answer": "1/f = 1/u + 1/v with sign convention",
    "ease": 2.5,
    "interval_days": 0,
    "reps": 0,
-   "due": "2026-12-27T12:17:17+00:00",
+   "due": "2026-12-28T06:00:00+00:00",
    "history": []
   }
  }
