@@ -1599,3 +1599,5 @@
 .jumpchip { flex: 0 0 auto; border: 1px solid rgba(0,0,0,.14); background: #fff; border-radius: 999px; padding: 4px 10px; font-size: 12px; cursor: pointer; color: #444; }
 .jumpchip:hover { border-color: rgba(0,0,0,.35); color: #111; }
 .jump-anchor { scroll-margin-top: 12px; }
+.jumpchip.active { background: #111; color: #fff; border-color: #111; }
+.jumpchip.active:hover { color: #fff; }

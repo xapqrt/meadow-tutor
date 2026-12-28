@@ -69,3 +69,13 @@ export function jumpId(i: number): string {
 export function jumpTo(i: number): void {
   document.getElementById(jumpId(i))?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
+
+/** The card to light up: the last card whose top sits above the viewport midline. */
+export function activeCardIndex(tops: number[], mid: number): number {
+  let active = 0
+  for (let i = 0; i < tops.length; i++) {
+    if (tops[i] <= mid) active = i
+    else break
+  }
+  return active
+}

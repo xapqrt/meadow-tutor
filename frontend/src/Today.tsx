@@ -71,7 +71,7 @@ const SarvamLevelUp = lazy(() => import("./SarvamLevelUp").then(m => ({ default:
 
 const sarvamCards = [SarvamDemoTour, SarvamPhotoQuiz, SarvamLadder, SarvamBrainDump, SarvamFormulaDrill, SarvamMythCheck, SarvamSpeedRound, SarvamFlashcards, SarvamFocusTimer, SarvamSessionComposer, SarvamReview, SarvamStartHere, SarvamDeckStats, SarvamReadiness, SarvamDeckExport, SarvamGradeMix, SarvamDeckImport, SarvamDeckBrowser, SarvamCardHistory, SarvamTopicMastery, SarvamReviewClock, SarvamWhatIf, SarvamStreak, SarvamLevelUp, SarvamDueForecast, SarvamTopicAccuracy, SarvamTrouble, SarvamRetention, SarvamDrill, SarvamMockTest, SarvamVoiceAnswer, SarvamBossBattle, SarvamMastery, SarvamQuizMix, SarvamMistakeReplay, SarvamMistakeTypes, SarvamRunRate, SarvamPlan, SarvamLoadBalance, SarvamWeeklyDigest, SarvamSessionLog, SarvamPaceForecast, SarvamNextUp, SarvamCheatSheet, SarvamPanic, SarvamTeachBack, SarvamHeatmap, SarvamExam, SarvamAudio, SarvamAudioFlashcards, SarvamEli5, SarvamProductMap, SarvamDoubt, SarvamMistakes, SarvamConfusionPairs, SarvamQuestionBank, SarvamGrade, SarvamTopic3D, SarvamVideoLesson, TopicTree3D]
 import { todayShortcuts } from './todayShortcuts'
-import { JUMP_LABELS, jumpId, jumpTo } from './jumpnav'
+import { JUMP_LABELS, jumpId, jumpTo, activeCardIndex } from './jumpnav'
 import type { Goal } from './types'
 
 export type TodayData = {
@@ -97,6 +97,7 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
   const [letterOpen, setLetterOpen] = useState(true)
   const [overnight, setOvernight] = useState<OvernightSession | null>(null)
   const [prepping, setPrepping] = useState(false)
+  const [activeChip, setActiveChip] = useState(0)
   const [firstVisit, setFirstVisit] = useState(() => {
     try { return !localStorage.getItem('mt-first-visit') } catch { return false }
   })
@@ -117,6 +118,21 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
     return () => window.removeEventListener('keydown', onKey)
   }, [data, onReview, onExam])
   useEffect(() => { api.insights().then(setIns).catch(() => {}); api.overnightSession().then((r) => setOvernight(r.session)).catch(() => {}) }, [data])
+
+  useEffect(() => {
+    let raf = 0
+    const onScroll = () => {
+      if (raf) return
+      raf = requestAnimationFrame(() => {
+        raf = 0
+        const els = Array.from(document.querySelectorAll<HTMLElement>('.jump-anchor'))
+        setActiveChip(activeCardIndex(els.map((el) => el.getBoundingClientRect().top), window.innerHeight * 0.35))
+      })
+    }
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => { window.removeEventListener('scroll', onScroll); if (raf) cancelAnimationFrame(raf) }
+  }, [])
   if (!data) return <div className="today"><p className="muted">{T.loadingDesk}</p></div>
   const hello = T.hello()
   const max = Math.max(1, ...data.week.map((w) => w.right))
@@ -155,7 +171,7 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
       </div>
       <nav className="jumpnav" aria-label="Jump to a desk card">
         {sarvamCards.map((_card, i) => (
-          <button key={i} className="jumpchip" onClick={() => jumpTo(i)}>{JUMP_LABELS[i] ?? 'Card'}</button>
+          <button key={i} className={"jumpchip" + (activeChip === i ? " active" : "")} aria-current={activeChip === i ? 'true' : undefined} onClick={() => { jumpTo(i); setActiveChip(i) }}>{JUMP_LABELS[i] ?? 'Card'}</button>
         ))}
       </nav>
       {firstVisit && (
