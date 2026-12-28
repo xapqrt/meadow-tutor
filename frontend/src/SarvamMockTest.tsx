@@ -81,6 +81,24 @@ export function normalizeMockDrill(data: unknown): MDMockDrill | null {
   return { subject: d.subject, reason: typeof d.reason === "string" ? d.reason : "", trend: typeof d.trend === "string" ? d.trend : "flat", questions: qs }
 }
 
+export type MHDrillHistory = { tests: { name: string | null; score: number | null; max: number | null }[]; count: number }
+
+export function normalizeMockDrillHistory(data: unknown): MHDrillHistory | null {
+  if (!data || typeof data !== "object") return null
+  const d = data as Record<string, unknown>
+  if (!Array.isArray(d.tests)) return null
+  const tests = d.tests.flatMap((t: unknown) => {
+    if (!t || typeof t !== "object") return []
+    const r = t as Record<string, unknown>
+    return [{
+      name: typeof r.name === "string" ? r.name : null,
+      score: typeof r.score === "number" && Number.isFinite(r.score) ? r.score : null,
+      max: typeof r.max === "number" && Number.isFinite(r.max) ? r.max : null,
+    }]
+  })
+  return { tests, count: tests.length }
+}
+
 export type MTHistory = { tests: { name: string | null; score: number | null; max: number | null; weakest_subject: string | null; delta_vs_prev: number | null }[]; count: number; chronic_weakest: string | null; trend: string }
 
 export function normalizeMockHistory(data: unknown): MTHistory | null {
@@ -115,6 +133,7 @@ export function SarvamMockTest() {
   const [err, setErr] = useState("")
   const [drill, setDrill] = useState<MDMockDrill | null>(null)
   const [hist, setHist] = useState<MTHistory | null>(null)
+  const [drillHist, setDrillHist] = useState<MHDrillHistory | null>(null)
 
   async function build() {
     setBusy(true); setErr(""); setPm(null); setDrill(null)
@@ -159,6 +178,7 @@ export function SarvamMockTest() {
       const n = normalizeMockDrill(await res.json())
       if (!n) throw new Error("drill unreadable")
       setDrill(n)
+      loadDrillHistory()
     } catch (e) {
       setErr(e instanceof Error ? e.message : "drill failed")
     } finally {
@@ -177,6 +197,15 @@ export function SarvamMockTest() {
     } catch { /* history is best-effort */ }
   }
 
+  async function loadDrillHistory() {
+    try {
+      const res = await fetch("/api/sarvam/mock-test/drill/history")
+      if (!res.ok) return
+      const n = normalizeMockDrillHistory(await res.json())
+      if (n) setDrillHist(n)
+    } catch { /* drill history is best-effort */ }
+  }
+
   const shown = p ? p.sections.flatMap((s) => s.questions.map((q) => ({ subject: s.subject, q }))).slice(0, SAMPLE) : []
 
   const last = hist && hist.tests.length ? hist.tests[hist.tests.length - 1] : null
@@ -185,6 +214,12 @@ export function SarvamMockTest() {
   const prev = scored.length >= 2 ? scored[scored.length - 2] : null
   const delta = last && last.score !== null && prev && prev.score !== null ? (last.score as number) - (prev.score as number) : null
   const best = scored.length ? Math.max(...scored.map((t) => t.score as number)) : null
+
+  const dScored = drillHist ? drillHist.tests.filter((t) => t.score !== null) : []
+  const dPrev = dScored.length >= 2 ? dScored[dScored.length - 2] : null
+  const dLast = dScored.length ? dScored[dScored.length - 1] : null
+  const dDelta = dLast && dPrev && dLast.score !== null && dPrev.score !== null ? (dLast.score as number) - (dPrev.score as number) : null
+  const dBest = dScored.length ? Math.max(...dScored.map((t) => t.score as number)) : null
 
   return (
     <div className="drc">
@@ -225,6 +260,11 @@ export function SarvamMockTest() {
             {drill ? (
               <div>
                 <p className="muted small">Drill: {drill.subject} ({drill.reason}, trend {drill.trend})</p>
+                {drillHist && drillHist.count > 0 && dLast && dLast.score !== null ? (
+                  <p className="muted small">
+                    Drill history: {drillHist.count} attempts{dDelta !== null ? (dDelta >= 0 ? ", up " : ", down ") + Math.abs(dDelta).toFixed(1) + " from prev" : ""}{dBest !== null ? ", best " + dBest : ""}
+                  </p>
+                ) : null}
                 {drill.questions.slice(0, 3).map((q, i) => (
                   <p key={q.id} className="drc-q">{i + 1}. {q.question}</p>
                 ))}

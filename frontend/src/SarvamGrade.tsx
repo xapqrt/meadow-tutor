@@ -20,6 +20,11 @@ export function normalizeGrade(data: unknown, maxMarks = 4): Grade | null {
   return { marks: Math.min(d.marks, ceiling), coverage, gaps, note }
 }
 
+export const SAMPLE_GRADE = {
+  q: "State Newton's first law of motion. Why does a passenger lurch forward when a bus stops suddenly?",
+  a: "Newton's first law says an object keeps moving unless a force acts on it. When the bus stops, the passenger's body keeps moving forward because no force stopped it yet, so he lurches forward. Friction with the seat slows it a little.",
+}
+
 export function SarvamGrade() {
   const [q, setQ] = useState("")
   const [a, setA] = useState("")
@@ -28,9 +33,9 @@ export function SarvamGrade() {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState("")
 
-  function mark() {
-    const question = q.trim()
-    const answer = a.trim()
+  function mark(qq?: string, aa?: string) {
+    const question = (qq ?? q).trim()
+    const answer = (aa ?? a).trim()
     if (!question || !answer) return
     const ceiling = max > 0 ? max : 4
     setBusy(true)
@@ -81,7 +86,20 @@ export function SarvamGrade() {
           value={max}
           onChange={(e) => setMax(Number(e.target.value) || 0)}
         />
-        <button onClick={mark} disabled={busy || !q.trim() || !a.trim()} className="chip action">
+        <button
+          onClick={() => {
+            setQ(SAMPLE_GRADE.q)
+            setA(SAMPLE_GRADE.a)
+            setMax(4)
+            mark(SAMPLE_GRADE.q, SAMPLE_GRADE.a)
+          }}
+          disabled={busy}
+          className="chip"
+          aria-label="Try a sample grade"
+        >
+          Try a sample
+        </button>
+        <button onClick={() => mark()} disabled={busy || !q.trim() || !a.trim()} className="chip action">
           {busy ? <Loader2 aria-hidden="true" className="spin" size={14} /> : null} Mark it
         </button>
       </div>
