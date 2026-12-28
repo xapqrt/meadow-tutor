@@ -54,3 +54,4 @@
 - [READY] [llm] MT feature: panic mode UI per docs/sarvam-plan.md backlog - exam under 3 days turns the desk into a one-screen cram plan from weakest topics
 - [READY] [llm] MT feature: Hinglish lexicon hook into voice/ per docs/sarvam-plan.md backlog order
 - [READY] [cpu] MT demo: keyboard-shortcut cheat card lists every shortcut from todayShortcuts.ts in one grid
+- [READY] [cpu] MT demo: mock history line gains a tiny sparkline of the last 10 mock scores
