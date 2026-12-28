@@ -39,8 +39,15 @@ Hinglish). `backend/app/sarvam_features.py` builds every feature on those five v
 One flow, four calls, all keyless on the mock provider:
 
 ```bash
-curl -s localhost:8000/api/sarvam/mock-test                                  # mixed multi-subject paper
-curl -s -X POST localhost:8000/api/sarvam/mock-test/submit -H "Content-Type: application/json" -d @answers.json   # graded + per-subject post-mortem
+curl -s -X POST localhost:8000/api/sarvam/mock-test -H "Content-Type: application/json" -d "{}"   # mixed multi-subject paper
+python3 - <<'PY'
+import json, urllib.request
+B = "http://127.0.0.1:8000/api/sarvam"
+p = json.load(urllib.request.urlopen(urllib.request.Request(B + "/mock-test", b"{}", {"Content-Type": "application/json"})))
+a = {q["id"]: q["answer_index"] for s in p["sections"] for q in s["questions"] if "answer_index" in q}
+r = urllib.request.urlopen(urllib.request.Request(B + "/mock-test/submit", json.dumps({"sections": p["sections"], "answers": a}).encode(), {"Content-Type": "application/json"}))
+print(json.load(r)["score"])
+PY   # graded + per-subject post-mortem (answers chained from the build response)
 curl -s localhost:8000/api/sarvam/mock-test/history                          # score trend, deltas, chronic weakest
 curl -s localhost:8000/api/sarvam/mock-test/drill                            # targeted drill at what keeps hurting
 ```

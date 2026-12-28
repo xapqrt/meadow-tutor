@@ -79,3 +79,5 @@ message, push. Backlog after Dec 26: Hinglish
 lexicon hooking into voice/, mock-to-live swap once SARVAM_API_KEY lands in the vault, demo v2.1 swap pending the per-item yes.
 
 Dec 28 0520 IST: mock-test loop shipped end to end (build -> submit -> history -> drill, /api/sarvam/mock-test*), README documents the loop, suite green on pushed head.
+
+Dec 28 0749 IST: cold-clone stranger test on 6cb3f1d found the README build line broken as written (GET on a POST route 404s) and the submit line needs an answers.json a stranger does not have; README fixed to POST + chained python submit, suite green on pushed head.
