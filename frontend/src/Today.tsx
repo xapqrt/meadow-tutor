@@ -71,6 +71,7 @@ const SarvamLevelUp = lazy(() => import("./SarvamLevelUp").then(m => ({ default:
 
 const sarvamCards = [SarvamDemoTour, SarvamPhotoQuiz, SarvamLadder, SarvamStreak, SarvamConfusionPairs, SarvamBossBattle, SarvamMistakeReplay, SarvamFlashcards, SarvamBrainDump, SarvamFormulaDrill, SarvamMythCheck, SarvamSpeedRound, SarvamFocusTimer, SarvamSessionComposer, SarvamReview, SarvamStartHere, SarvamDeckStats, SarvamReadiness, SarvamDeckExport, SarvamGradeMix, SarvamDeckImport, SarvamDeckBrowser, SarvamCardHistory, SarvamTopicMastery, SarvamReviewClock, SarvamWhatIf, SarvamLevelUp, SarvamDueForecast, SarvamTopicAccuracy, SarvamTrouble, SarvamRetention, SarvamDrill, SarvamMockTest, SarvamVoiceAnswer, SarvamMastery, SarvamQuizMix, SarvamMistakeTypes, SarvamRunRate, SarvamPlan, SarvamLoadBalance, SarvamWeeklyDigest, SarvamSessionLog, SarvamPaceForecast, SarvamNextUp, SarvamCheatSheet, SarvamPanic, SarvamTeachBack, SarvamHeatmap, SarvamExam, SarvamAudio, SarvamAudioFlashcards, SarvamEli5, SarvamProductMap, SarvamDoubt, SarvamMistakes, SarvamQuestionBank, SarvamGrade, SarvamTopic3D, SarvamVideoLesson, TopicTree3D]
 import { todayShortcuts, shortcutTitle } from './todayShortcuts'
+import { ShortcutSheet } from './ShortcutSheet'
 import { JUMP_LABELS, jumpId, jumpTo, activeCardIndex } from './jumpnav'
 import type { Goal } from './types'
 
@@ -228,6 +229,7 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
           </div>
         </div>
       )}
+      <ShortcutSheet dueTotal={data.due_total} examable={examable.length} />
       <div className="ed-strip">
         {overnight ? (
           <>

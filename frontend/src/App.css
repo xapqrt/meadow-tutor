@@ -1611,3 +1611,13 @@
 .pm-split-fill.weak { background: #b91c1c; }
 .pm-split-fill { display: block; height: 100%; border-radius: 3px; background: #2D6A4F; transition: width .15s linear; }
 .pm-split-score { text-align: right; font-variant-numeric: tabular-nums; }
+
+.cheatsheet { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 10px 0 4px; background: var(--card, #fff); }
+.cheatsheet h2 { margin: 0 0 8px; font-size: 14px; }
+.cheatsheet-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px 14px; }
+.cheatsheet-grid li { display: flex; align-items: flex-start; gap: 8px; }
+.cheatsheet-grid kbd { font: 600 11px var(--mono); color: var(--ink); border: 1px solid var(--line-strong); border-radius: 4px; padding: 1px 6px; margin-top: 1px; flex: none; }
+.cheatsheet-grid li.off { opacity: .45; }
+.cheatsheet-grid strong { display: block; font-size: 13px; }
+.cheatsheet p { margin: 8px 0 0; }
+
