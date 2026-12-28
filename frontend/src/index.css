@@ -57,6 +57,8 @@ em { font-style: normal; }
 .chip { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 9px; border-radius: 99px; background: color-mix(in srgb, var(--bad) 8%, var(--panel)); border: 1px solid color-mix(in srgb, var(--bad) 16%, transparent); color: color-mix(in srgb, var(--bad) 84%, var(--ink)); font-weight: 600; font-size: 12px; transition: transform 140ms var(--ease), background 140ms var(--ease); }
 .chip:hover { background: color-mix(in srgb, var(--bad) 13%, var(--panel)); }
 .chip.action { background: var(--accent-soft); color: var(--accent); }
+.chip.demo { background: transparent; border: 1px solid var(--accent-line); color: var(--accent); }
+.chip.demo:hover { background: var(--accent-soft); }
 .spin { animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 

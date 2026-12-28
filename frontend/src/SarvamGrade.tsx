@@ -94,7 +94,7 @@ export function SarvamGrade() {
             mark(SAMPLE_GRADE.q, SAMPLE_GRADE.a)
           }}
           disabled={busy}
-          className="chip"
+          className="chip demo"
           aria-label="Try a sample grade"
         >
           Try a sample

@@ -81,7 +81,7 @@ export function SarvamPhotoQuiz() {
       <button className="chip action" onClick={() => input.current?.click()} disabled={busy}>
         {busy ? <Loader2 aria-hidden="true" size={13} className="spin" /> : <Camera aria-hidden="true" size={13} />} {busy ? "Reading…" : "Photo quiz"}
       </button>
-      <button className="chip" onClick={() => { samplePhoto().then(go).catch((e: unknown) => setErr(e instanceof Error ? e.message : "sample photo failed")) }} disabled={busy} aria-label="Try a sample photo">Try a sample photo</button>
+      <button className="chip demo" onClick={() => { samplePhoto().then(go).catch((e: unknown) => setErr(e instanceof Error ? e.message : "sample photo failed")) }} disabled={busy} aria-label="Try a sample photo">Try a sample photo</button>
       {err && <p className="photoquiz-err" aria-live="polite">{err}</p>}
       {data && (
         <div>

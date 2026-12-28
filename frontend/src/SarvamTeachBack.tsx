@@ -86,7 +86,7 @@ export function SarvamTeachBack() {
       />
       <div>
         <button
-          className="chip"
+          className="chip demo"
           onClick={() => { setTopic(SAMPLE_TEACH.topic); setText(SAMPLE_TEACH.text); setRes(null); check(SAMPLE_TEACH.topic, SAMPLE_TEACH.text) }}
           disabled={busy}
           aria-label="Try a sample teach-back"
