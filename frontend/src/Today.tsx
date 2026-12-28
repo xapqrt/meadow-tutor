@@ -133,6 +133,17 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => { window.removeEventListener('scroll', onScroll); if (raf) cancelAnimationFrame(raf) }
   }, [])
+  useEffect(() => {
+    const hash = window.location.hash
+    if (!/^#[A-Za-z][\w-]*$/.test(hash)) return
+    let tries = 0
+    const iv = setInterval(() => {
+      const el = document.querySelector<HTMLElement>(hash)
+      if (el) { clearInterval(iv); el.scrollIntoView({ block: 'start' }) }
+      else if (++tries > 12) clearInterval(iv)
+    }, 150)
+    return () => clearInterval(iv)
+  }, [])
   if (!data) return <div className="today"><p className="muted">{T.loadingDesk}</p></div>
   const hello = T.hello()
   const max = Math.max(1, ...data.week.map((w) => w.right))
