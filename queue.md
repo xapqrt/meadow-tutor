@@ -16,7 +16,7 @@
 - [DONE 1320 Dec 28] [cpu] MT docs: one-paragraph what-is-meadow-tutor blurb for the README top - SHIPPED as the move: existing blurb relocated to directly under the title, before demo.gif
 - [DONE 1515 Dec 28] [cpu] MT demo: caption under README gif - ALREADY SHIPPED, stale line: commit 98e8785 added it (tour/photo quiz/ladder lead, streak+confused topics+boss battle behind)
 - [DONE 1415 Dec 28] [cpu] MT demo: desk jump-nav - ALREADY SHIPPED, stale line: commit 209cb36 added the chip strip under the desk header (60 chips, one per card, smooth-scroll to stable card-N anchors), fresh-clone DOM verified
-- [READY] [cpu] MT demo: seed a second confusion pair into the demo mistakes seed so the confused-topics card shows 2+ pairs, not one
+- [DONE 1530 Dec 28] [cpu] MT demo: second confusion pair seeded - ALREADY SHIPPED, stale line: commit 7c5f30a added a body-in-equilibrium question missed under both Kinematics and Laws of motion; fresh-clone and main desk both show total 2 pairs on /api/sarvam/confusion-pairs
 - [DONE 1500 Dec 28] [cpu] MT demo: desk card order tuned for a judge - ALREADY SHIPPED, stale line: commits 9258932+b8ca1b1 landed tour/photo-quiz/ladder first with streak, confused topics, boss battle, mistake replay, flashcards right behind; fresh-clone first 6 chips match, vitest 347 green
 - [READY] [cpu] MT demo: 60-second stranger test as a CI workflow (.github/workflows) running demo.sh assertions on every push
 - [READY] [cpu] MT perf: desk paints fully under 2s on the seeded demo - measure lazy-chunk waterfall, fix the slowest chunk
@@ -28,3 +28,4 @@
 - [READY] [cpu] MT demo: scroll-spy smooths the chip strip - active chip scrolls into view inside the nav strip on long desks
 - [READY] [cpu] MT demo: sticky jump-nav strip - the chip strip stays pinned at the top of the viewport while scrolling
 - [READY] [cpu] MT demo: second README trim pass - the Sarvam feature table rows stay, but the long mock-test curl wall moves below the gif caption fold
+- [READY] [cpu] MT demo: confused-topics card gains a one-line contrast note per pair (how the two topics differ) for the demo read
