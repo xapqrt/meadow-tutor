@@ -26,6 +26,7 @@
 - [READY] [cpu] MT demo: 4:5 crop of the desk hero card as a social-size preview image for the launch post
 - [DONE 1430 Dec 28] [cpu] MT demo: jump-nav active-chip highlight - ALREADY SHIPPED, stale line: commits 0a4f32e+c8178d6 added the scroll-spy (last anchor above the viewport midline lights its chip, aria-current, honest on click), fresh-clone DOM exactly 1 active chip at load, vitest 347 green
 - [READY] [cpu] MT demo: scroll-spy smooths the chip strip - active chip scrolls into view inside the nav strip on long desks
-- [READY] [cpu] MT demo: sticky jump-nav strip - the chip strip stays pinned at the top of the viewport while scrolling
+- [DONE 1545 Dec 28] [cpu] MT demo: sticky jump-nav strip - shipped (a3a5fd5 + spy fix 4b793b7 + chip auto-center b3e6572); fresh-clone #card-30 screenshot shows the strip pinned at the top with the active chip centered and lit
 - [READY] [cpu] MT demo: second README trim pass - the Sarvam feature table rows stay, but the long mock-test curl wall moves below the gif caption fold
 - [READY] [cpu] MT demo: confused-topics card gains a one-line contrast note per pair (how the two topics differ) for the demo read
+- [READY] [cpu] MT demo: README documents hash deep links - judges share a card link (#card-N) and it lands on that card
