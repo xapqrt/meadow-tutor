@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import { Bug, Loader2 } from "lucide-react"
+import { heatBucket } from "./SarvamHeatmap"
 
 /** Mistake analyzer card: raw counts from the mistake diary, worst topic first,
  *  plus a one-line quick-log so a wrong answer gets written down while it is fresh. */
@@ -129,7 +130,7 @@ export function SarvamMistakes() {
             <div key={r.topic} className="heat-row">
               <span className="heat-topic">{r.topic}</span>
               <span className="heat-bar">
-                <span className="heat-fill" style={{ width: `${Math.max(8, Math.round((r.count / rows[0].count) * 100))}%` }} />
+                <span className={`heat-fill heat-${heatBucket(r.count, rows[0].count)}`} style={{ width: `${Math.max(8, Math.round((r.count / rows[0].count) * 100))}%` }} />
               </span>
               <span className="cheat-risk">{r.count}</span>
             </div>
