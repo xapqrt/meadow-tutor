@@ -24,6 +24,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import re
 import os
 import urllib.error
 import urllib.request
@@ -104,14 +105,21 @@ class MockSarvam(BaseSarvam):
         kind = _last_user(messages).lower()
         a, b = int(seed[:6], 16), int(seed[6:12], 16)
         if "quiz" in kind or "question" in kind:
+            m = re.search(r"on ([a-z0-9 _-]+?)(?: with|,|\.|$)", _last_user(messages).lower())
+            topic = m.group(1).strip() if m else "the topic"
             return json.dumps({
                 "questions": [
-                    {"id": "q%d" % (a % 97), "topic": "seed-topic", "type": "mcq",
-                     "question": "Mock question: which option follows from the note?",
-                     "options": ["A", "B", "C", "D"], "answer_index": a % 4,
+                    {"id": "q%d" % (a % 97), "topic": topic, "type": "mcq",
+                     "question": "Mock question on %s: which option follows from the note?" % topic,
+                     "options": [
+                         "Restates the %s note's definition verbatim." % topic,
+                         "Flips one condition from the %s note." % topic,
+                         "Swaps in an adjacent %s concept." % topic,
+                         "Contradicts the %s key idea." % topic,
+                     ], "answer_index": a % 4,
                      "why": "Mock explanation from the seeded note."},
-                    {"id": "q%d" % (b % 97), "topic": "seed-topic", "type": "short",
-                     "question": "Mock short answer: state the key idea in one line.",
+                    {"id": "q%d" % (b % 97), "topic": topic, "type": "short",
+                     "question": "Mock short answer on %s: state the key idea in one line." % topic,
                      "answer": "The key idea, per the note."},
                 ]
             })

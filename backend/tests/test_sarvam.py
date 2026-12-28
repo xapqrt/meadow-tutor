@@ -64,7 +64,11 @@ class MockProvider(unittest.TestCase):
         out = self.p.chat_json([{"role": "user", "content": "make a quiz on optics"}])
         self.assertIn("questions", out)
         self.assertGreaterEqual(len(out["questions"]), 2)
-        self.assertIn("answer_index", out["questions"][0])
+        mcq = out["questions"][0]
+        self.assertIn("answer_index", mcq)
+        self.assertEqual(len(mcq["options"]), 4)
+        self.assertTrue(all(len(o) > 10 for o in mcq["options"]), mcq["options"])
+        self.assertIn("optics", mcq["question"])
 
     def test_transcribe_shape(self):
         out = self.p.transcribe(b"audio-bytes")
