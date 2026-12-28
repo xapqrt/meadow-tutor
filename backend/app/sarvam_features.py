@@ -235,6 +235,7 @@ class MistakeDiary:
 # instead of just naming it. Unknown pairs stay note-free: no invented physics.
 CONTRAST_NOTES = {
     ("Optics", "Refraction"): "Optics is the umbrella: mirrors, lenses and waves. Refraction is one slice of it, light bending as it changes medium, ruled by Snell's law.",
+    ("Kinematics", "Laws of motion"): "Kinematics is the how of motion: position, velocity, graphs. Laws of motion is the why: forces cause it. A body in equilibrium has net force zero, so it keeps whatever motion it already has.",
 }
 
 

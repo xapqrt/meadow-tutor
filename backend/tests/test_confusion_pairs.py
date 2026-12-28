@@ -60,6 +60,15 @@ def test_sorted_by_shared_count_desc():
     assert out["pairs"][0]["topics"] == ["A", "B"] and out["pairs"][0]["shared_questions"] == 2
 
 
+def test_known_pair_carries_a_contrast_note():
+    rows = [{"topic": "Kinematics", "question": "for a body in equilibrium, what is the net force?"},
+            {"topic": "Laws of motion", "question": "for a body in equilibrium, what is the net force?"}]
+    out = confusion_pairs(diary(rows))
+    row = out["pairs"][0]
+    assert row["topics"] == ["Kinematics", "Laws of motion"]
+    assert "net force zero" in row["contrast"]
+
+
 def test_empty_diary():
     assert confusion_pairs(diary([])) == {"pairs": [], "total": 0}
 
