@@ -936,17 +936,20 @@ def study_streak_grid(srs, now=None, days=28):
         base = datetime.now(timezone.utc)
     today = base.date()
     graded = set()
+    counts = {}
     for c in srs.all_cards().values():
         for h in c.get("history", []):
             if isinstance(h, dict) and h.get("at"):
                 try:
-                    graded.add((datetime.fromisoformat(h["at"]) + timedelta(hours=5, minutes=30)).date())
+                    d = (datetime.fromisoformat(h["at"]) + timedelta(hours=5, minutes=30)).date()
+                    graded.add(d)
+                    counts[d] = counts.get(d, 0) + 1
                 except ValueError:
                     pass
     cells = []
     for i in range(days - 1, -1, -1):
         d = today - timedelta(days=i)
-        cells.append({"date": d.isoformat(), "active": d in graded})
+        cells.append({"date": d.isoformat(), "active": d in graded, "count": counts.get(d, 0)})
     return {"days": days, "cells": cells, "active_cells": sum(1 for c in cells if c["active"])}
 
 

@@ -56,6 +56,14 @@ def test_grid_empty_history_all_inactive():
     assert all(c["active"] is False for c in g["cells"])
 
 
+def test_grid_counts_reviews_per_day():
+    g = study_streak_grid(StubSrs([_day(20), _day(20), _day(28)]), now=NOW)
+    assert g["cells"][19]["count"] == 2
+    assert g["cells"][27]["count"] == 1
+    assert g["cells"][18]["count"] == 0
+    assert g["active_cells"] == 2
+
+
 def test_grid_route(client):
     r = client.get("/api/sarvam/streak_grid")
     assert r.status_code == 200

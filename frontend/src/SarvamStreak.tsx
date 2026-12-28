@@ -15,7 +15,7 @@ export type StudyStreak = {
 export type StreakGrid = {
   days: number
   activeCells: number
-  cells: { date: string; active: boolean }[]
+  cells: { date: string; active: boolean; count: number }[]
 }
 
 export function normalizeStreak(data: unknown): StudyStreak | null {
@@ -43,7 +43,8 @@ export function normalizeStreakGrid(data: unknown): StreakGrid | null {
     const cell = c as Record<string, unknown>
     if (typeof cell.date !== "string" || !cell.date) return null
     if (typeof cell.active !== "boolean") return null
-    cells.push({ date: cell.date, active: cell.active === true })
+    const count = typeof cell.count === "number" && Number.isFinite(cell.count) && cell.count >= 0 ? cell.count : 0
+    cells.push({ date: cell.date, active: cell.active === true, count })
   }
   return { days, activeCells, cells }
 }
@@ -97,7 +98,7 @@ export function SarvamStreak() {
       {g ? (
         <div className="streakgrid" role="img" aria-label={"last 28 days, " + g.activeCells + " active"}>
           {g.cells.map((c) => (
-            <span key={c.date} title={c.date} className={"streakgrid-cell" + (c.active ? " active" : "")} />
+            <span key={c.date} title={c.active ? c.date + ": " + c.count + (c.count === 1 ? " review" : " reviews") : c.date} className={"streakgrid-cell" + (c.active ? " active" : "")} />
           ))}
         </div>
       ) : null}

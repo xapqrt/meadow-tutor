@@ -16,6 +16,16 @@ describe("normalizeStreakGrid", () => {
     expect(normalizeStreakGrid({ days: 28, active_cells: 0, cells })).toBeNull()
   })
 
+  it("keeps a per-day review count and defaults a missing one to 0", () => {
+    const cells = [
+      { date: "2026-12-27", active: true, count: 3 },
+      { date: "2026-12-28", active: false },
+    ]
+    const n = normalizeStreakGrid({ days: 2, active_cells: 1, cells })
+    expect(n && n.cells[0]).toEqual({ date: "2026-12-27", active: true, count: 3 })
+    expect(n && n.cells[1]).toEqual({ date: "2026-12-28", active: false, count: 0 })
+  })
+
   it("rejects a malformed cell", () => {
     const cells = Array.from({ length: 28 }, () => ({ date: "2026-12-01" }))
     expect(normalizeStreakGrid({ days: 28, active_cells: 0, cells })).toBeNull()
