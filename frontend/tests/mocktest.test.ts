@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs"
+import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 import { normalizeMockPaper, normalizeMockPostmortem, normalizeMockDrill, postmortemSplitRows } from "../src/SarvamMockTest"
 
@@ -96,5 +98,21 @@ describe("postmortemSplitRows", () => {
   })
   it("returns nothing without a postmortem", () => {
     expect(postmortemSplitRows(null)).toEqual([])
+  })
+})
+
+// Card 58 (2230-fire live-verify wart): the postmortem had TWO stacked
+// weakest-drill CTAs (a <p>-wrapped one plus the drc-actions one). Guard:
+// exactly one drill CTA, and it is the drc-actions one with the busy guard.
+describe("drill CTA dedupe", () => {
+  const src = readFileSync(join("src", "SarvamMockTest.tsx"), "utf8")
+
+  it("renders exactly one weakest-subject drill CTA", () => {
+    expect((src.match(/aria-label="Drill /g) ?? []).length).toBe(1)
+  })
+
+  it("the surviving drill CTA is the drc-actions one with a busy guard", () => {
+    expect(src).toContain("disabled={busy} className=\"chip demo\" aria-label=\"Drill ")
+    expect(src).not.toContain("Drill your weakest subject")
   })
 })
