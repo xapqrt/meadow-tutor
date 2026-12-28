@@ -97,6 +97,9 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
   const [letterOpen, setLetterOpen] = useState(true)
   const [overnight, setOvernight] = useState<OvernightSession | null>(null)
   const [prepping, setPrepping] = useState(false)
+  const [navHidden, setNavHidden] = useState(false)
+  const lastY = useRef(0)
+  const suppressHide = useRef(0)
   const [activeChip, setActiveChip] = useState(0)
   const [firstVisit, setFirstVisit] = useState(() => {
     try { return !localStorage.getItem('mt-first-visit') } catch { return false }
@@ -109,7 +112,7 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
       const k = e.key.toLowerCase()
       if (k === 'r' && data && data.due_total > 0) { e.preventDefault(); onReview() }
       else if (k === 'n') { e.preventDefault(); input.current?.click() }
-      else if (/^[1-9]$/.test(k) && data) { e.preventDefault(); const i = parseInt(k, 10) - 1; jumpTo(i); setActiveChip(i) }
+      else if (/^[1-9]$/.test(k) && data) { e.preventDefault(); const i = parseInt(k, 10) - 1; suppressHide.current = Date.now() + 1200; jumpTo(i); setActiveChip(i) }
       else if (k === 'e' && data) {
         const ex = data.chapters.filter((c) => c.bank > 0)
         if (ex.length) { e.preventDefault(); onExam(ex.map((c) => c.id)) }
@@ -128,6 +131,13 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
         raf = 0
         const els = Array.from(document.querySelectorAll<HTMLElement>('.jump-anchor'))
         setActiveChip(activeCardIndex(els.map((el) => el.getBoundingClientRect().top), window.innerHeight * 0.35))
+        const sc = document.querySelector('.scroll') as HTMLElement | null
+        const y = sc ? sc.scrollTop : window.scrollY
+        if (Date.now() < suppressHide.current) setNavHidden(false)
+        else if (y <= 120) setNavHidden(false)
+        else if (y - lastY.current > 6) setNavHidden(true)
+        else if (lastY.current - y > 6) setNavHidden(false)
+        lastY.current = y
       })
     }
     onScroll()
@@ -142,7 +152,7 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
     let tries = 0
     const iv = setInterval(() => {
       const el = document.querySelector<HTMLElement>(hash)
-      if (el) { clearInterval(iv); el.scrollIntoView({ block: 'start' }) }
+      if (el) { clearInterval(iv); suppressHide.current = Date.now() + 1200; el.scrollIntoView({ block: 'start' }) }
       else if (++tries > 12) clearInterval(iv)
     }, 150)
     return () => clearInterval(iv)
@@ -181,15 +191,15 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
       <div className="tkeys" role="group" aria-label="Today shortcuts, tappable on touch screens">
         {todayShortcuts(data.due_total, examable.length).map((s) => (
           <button key={s.key} className="tkey" disabled={!s.enabled || busy}
-            onClick={() => (s.key === 'r' ? onReview() : s.key === 'n' ? input.current?.click() : s.key === '1-9' ? (jumpTo(0), setActiveChip(0)) : onExam(examable.map((c) => c.id)))}>
+            onClick={() => (s.key === 'r' ? onReview() : s.key === 'n' ? input.current?.click() : s.key === '1-9' ? (suppressHide.current = Date.now() + 1200, jumpTo(0), setActiveChip(0)) : onExam(examable.map((c) => c.id)))}>
             <kbd>{s.key}</kbd>
             {s.label}
           </button>
         ))}
       </div>
-      <nav className="jumpnav" aria-label="Jump to a desk card">
+      <nav className={"jumpnav" + (navHidden ? " jumpnav-hidden" : "")} aria-label="Jump to a desk card">
         {sarvamCards.map((_card, i) => (
-          <button key={i} className={"jumpchip" + (activeChip === i ? " active" : "")} aria-current={activeChip === i ? 'true' : undefined} onClick={() => { jumpTo(i); setActiveChip(i) }}>{JUMP_LABELS[i] ?? 'Card'}</button>
+          <button key={i} className={"jumpchip" + (activeChip === i ? " active" : "")} aria-current={activeChip === i ? 'true' : undefined} onClick={() => { suppressHide.current = Date.now() + 1200; jumpTo(i); setActiveChip(i) }}>{JUMP_LABELS[i] ?? 'Card'}</button>
         ))}
       </nav>
       {firstVisit && (
