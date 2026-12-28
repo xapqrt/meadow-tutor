@@ -14,7 +14,7 @@
 - [DONE 1340 Dec 28] [cpu] MT demo: 15-second screen recording script for the deck-build to review loop - SHIPPED docs/DEMO_SCRIPT.md: 5-shot storyboard 0:00-0:15 (desk, deck-build on Flashcards, flip with source note, Review + Good rating, caught-up close), clicks against the live routes (deck-build POST, review view, FSRS ratings) verified in the tree this fire
 - [DONE 1220 Dec 28] [cpu] MT deck-build per-card source note: shipped this fire - sf.deck_build takes notes_text, provider source kept, deterministic note-line fallback, DeckBody.notes passthrough, SarvamFlashcards shows the source on flip, 5 tests
 - [DONE 1320 Dec 28] [cpu] MT docs: one-paragraph what-is-meadow-tutor blurb for the README top - SHIPPED as the move: existing blurb relocated to directly under the title, before demo.gif
-- [READY] [cpu] MT demo: one-line caption under the README gif naming the three things a judge sees first (10-ideas greeting, live streak, confused-topics card)
+- [DONE 1515 Dec 28] [cpu] MT demo: caption under README gif - ALREADY SHIPPED, stale line: commit 98e8785 added it (tour/photo quiz/ladder lead, streak+confused topics+boss battle behind)
 - [DONE 1415 Dec 28] [cpu] MT demo: desk jump-nav - ALREADY SHIPPED, stale line: commit 209cb36 added the chip strip under the desk header (60 chips, one per card, smooth-scroll to stable card-N anchors), fresh-clone DOM verified
 - [READY] [cpu] MT demo: seed a second confusion pair into the demo mistakes seed so the confused-topics card shows 2+ pairs, not one
 - [DONE 1500 Dec 28] [cpu] MT demo: desk card order tuned for a judge - ALREADY SHIPPED, stale line: commits 9258932+b8ca1b1 landed tour/photo-quiz/ladder first with streak, confused topics, boss battle, mistake replay, flashcards right behind; fresh-clone first 6 chips match, vitest 347 green
@@ -22,8 +22,9 @@
 - [READY] [cpu] MT perf: desk paints fully under 2s on the seeded demo - measure lazy-chunk waterfall, fix the slowest chunk
 - [READY] [cpu] MT demo: keyboard hints row on the desk (1-9 jump to cards) for the demo video
 - [READY] [cpu] MT demo: docs/demo.mp4 linked from the repo About panel description
-- [READY] [cpu] MT demo: README quickstart trimmed to one command + one URL, install block demoted below the fold
+- [DONE 1515 Dec 28] [cpu] MT demo: README quickstart one command - ALREADY SHIPPED, stale line: commit 98e8785 made it one line (git clone + ./demo.sh), manual venv block demoted to a Manual setup section at the end; fresh-clone ./demo.sh boot verified: HTTP 200 on / and /api/today with mock data
 - [READY] [cpu] MT demo: 4:5 crop of the desk hero card as a social-size preview image for the launch post
 - [DONE 1430 Dec 28] [cpu] MT demo: jump-nav active-chip highlight - ALREADY SHIPPED, stale line: commits 0a4f32e+c8178d6 added the scroll-spy (last anchor above the viewport midline lights its chip, aria-current, honest on click), fresh-clone DOM exactly 1 active chip at load, vitest 347 green
 - [READY] [cpu] MT demo: scroll-spy smooths the chip strip - active chip scrolls into view inside the nav strip on long desks
 - [READY] [cpu] MT demo: sticky jump-nav strip - the chip strip stays pinned at the top of the viewport while scrolling
+- [READY] [cpu] MT demo: second README trim pass - the Sarvam feature table rows stay, but the long mock-test curl wall moves below the gif caption fold
