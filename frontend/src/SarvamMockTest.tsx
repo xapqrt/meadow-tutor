@@ -271,6 +271,13 @@ export function SarvamMockTest() {
           {pm ? (
             <>
             <p className="muted small">Postmortem: score {pm.score}/{pm.max} · weakest: {pm.weakest_subject || "-"}{pm.drill_next ? " · next: " + pm.drill_next : ""}</p>
+            {pm.weakest_subject ? (
+              <p className="muted small">
+                <button onClick={() => drillWeakest()} disabled={busy} className="chip" aria-label="Drill your weakest subject">
+                  <ClipboardList aria-hidden="true" size={12} /> Drill {pm.weakest_subject}
+                </button>
+              </p>
+            ) : null}
             <div className="drc-actions">
               {!drill && pm.weakest_subject ? (
                 <button onClick={drillWeakest} disabled={busy} className="chip" aria-label="Drill the weakest subject">
