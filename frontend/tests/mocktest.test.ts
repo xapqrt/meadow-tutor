@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { normalizeMockPaper, normalizeMockPostmortem } from "../src/SarvamMockTest"
+import { normalizeMockPaper, normalizeMockPostmortem, normalizeMockDrill } from "../src/SarvamMockTest"
 
 // The mock-test adapter feeds the desk card: build a mixed paper, submit
 // sample answers, show the postmortem. Keyless on the mock provider.
@@ -39,5 +39,25 @@ describe("normalizeMockPostmortem", () => {
     expect(normalizeMockPostmortem(null)).toBeNull()
     expect(normalizeMockPostmortem({ max: 10 })).toBeNull()
     expect(normalizeMockPostmortem({ score: 1, max: 2 })).toBeNull()
+  })
+})
+
+describe("normalizeMockDrill", () => {
+  it("keeps well-formed drills and drops bad questions", () => {
+    const n = normalizeMockDrill({ subject: "chemistry", reason: "chronic weakest across 2 logged mock tests", trend: "down", questions: [
+      { id: "c1", question: "q1", options: ["a", "b"], answer_index: 0 },
+      { id: "", question: "bad" },
+    ] })
+    expect(n).not.toBeNull()
+    expect(n && n.subject).toBe("chemistry")
+    expect(n && n.questions.length).toBe(1)
+    expect(n && n.trend).toBe("down")
+  })
+
+  it("rejects bad shapes", () => {
+    expect(normalizeMockDrill(null)).toBeNull()
+    expect(normalizeMockDrill({ subject: "", questions: [] })).toBeNull()
+    expect(normalizeMockDrill({ subject: "maths", questions: "x" })).toBeNull()
+    expect(normalizeMockDrill({ subject: "maths" })).toBeNull()
   })
 })

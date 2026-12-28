@@ -60,6 +60,27 @@ export function normalizeMockPostmortem(data: unknown): MTPostmortem | null {
   }
 }
 
+
+export type MDMockDrill = { subject: string; reason: string; trend: string; questions: MTQuestion[] }
+
+export function normalizeMockDrill(data: unknown): MDMockDrill | null {
+  if (!data || typeof data !== "object") return null
+  const d = data as Record<string, unknown>
+  if (typeof d.subject !== "string" || !d.subject) return null
+  if (!Array.isArray(d.questions)) return null
+  const qs: MTQuestion[] = d.questions.flatMap((q: unknown) => {
+    if (!q || typeof q !== "object") return []
+    const r = q as Record<string, unknown>
+    if (typeof r.id !== "string" || !r.id || typeof r.question !== "string" || !r.question) return []
+    return [{
+      id: r.id, question: r.question,
+      options: Array.isArray(r.options) && r.options.every((o) => typeof o === "string") ? (r.options as string[]) : null,
+      answer_index: typeof r.answer_index === "number" ? r.answer_index : null,
+    }]
+  })
+  return { subject: d.subject, reason: typeof d.reason === "string" ? d.reason : "", trend: typeof d.trend === "string" ? d.trend : "flat", questions: qs }
+}
+
 const SAMPLE = 6
 
 export function SarvamMockTest() {
@@ -67,9 +88,10 @@ export function SarvamMockTest() {
   const [pm, setPm] = useState<MTPostmortem | null>(null)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState("")
+  const [drill, setDrill] = useState<MDMockDrill | null>(null)
 
   async function build() {
-    setBusy(true); setErr(""); setPm(null)
+    setBusy(true); setErr(""); setPm(null); setDrill(null)
     try {
       const res = await fetch("/api/sarvam/mock-test", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })
       if (!res.ok) throw new Error(res.statusText)
@@ -101,6 +123,22 @@ export function SarvamMockTest() {
     }
   }
 
+  async function drillWeakest() {
+    if (!pm || !pm.weakest_subject) return
+    setBusy(true); setErr("")
+    try {
+      const res = await fetch("/api/sarvam/mock-test/drill?subject=" + encodeURIComponent(pm.weakest_subject))
+      if (!res.ok) throw new Error(res.statusText)
+      const n = normalizeMockDrill(await res.json())
+      if (!n) throw new Error("drill unreadable")
+      setDrill(n)
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "drill failed")
+    } finally {
+      setBusy(false)
+    }
+  }
+
   useEffect(() => { build() }, [])
 
   const shown = p ? p.sections.flatMap((s) => s.questions.map((q) => ({ subject: s.subject, q }))).slice(0, SAMPLE) : []
@@ -124,7 +162,24 @@ export function SarvamMockTest() {
         <div className="drc-body">
           <p className="muted small">{p.name}: {p.total_questions} questions, {p.max_marks} marks, {p.minutes} min. Sample answers go in with one click.</p>
           {pm ? (
+            <>
             <p className="muted small">Postmortem: score {pm.score}/{pm.max} · weakest: {pm.weakest_subject || "-"}{pm.drill_next ? " · next: " + pm.drill_next : ""}</p>
+            <div className="drc-actions">
+              {!drill && pm.weakest_subject ? (
+                <button onClick={drillWeakest} disabled={busy} className="chip" aria-label="Drill the weakest subject">
+                  {busy ? <Loader2 aria-hidden="true" className="spin" size={12} /> : <Send aria-hidden="true" size={12} />} Drill {pm.weakest_subject}
+                </button>
+              ) : null}
+            </div>
+            {drill ? (
+              <div>
+                <p className="muted small">Drill: {drill.subject} ({drill.reason}, trend {drill.trend})</p>
+                {drill.questions.slice(0, 3).map((q, i) => (
+                  <p key={q.id} className="drc-q">{i + 1}. {q.question}</p>
+                ))}
+              </div>
+            ) : null}
+            </>
           ) : null}
           {shown.map(({ subject, q }, i) => (
             <div key={q.id}>
