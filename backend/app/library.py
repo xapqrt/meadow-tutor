@@ -24,7 +24,8 @@ PAGES_DIR = DATA / "pages"
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS documents(
   id INTEGER PRIMARY KEY, sha TEXT UNIQUE, name TEXT, path TEXT,
-  kind TEXT, subject TEXT, chapter TEXT, pages INTEGER, added REAL DEFAULT (strftime('%s','now')));
+  kind TEXT, subject TEXT, chapter TEXT, pages INTEGER, added REAL DEFAULT (strftime('%s','now')),
+  enabled INTEGER DEFAULT 1);
 CREATE TABLE IF NOT EXISTS pages(
   doc_id INTEGER, n INTEGER, text TEXT, method TEXT, garbled INTEGER, clean TEXT,
   review INTEGER DEFAULT 0, PRIMARY KEY(doc_id, n));
