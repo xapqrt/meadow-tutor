@@ -61,3 +61,26 @@ describe("normalizeMockDrill", () => {
     expect(normalizeMockDrill({ subject: "maths" })).toBeNull()
   })
 })
+
+import { normalizeMockHistory } from "../src/SarvamMockTest"
+
+describe("normalizeMockHistory", () => {
+  it("keeps well-formed history rows and drops bad ones", () => {
+    const h = normalizeMockHistory({ tests: [
+      { name: "JEE Mock Test", score: 8, max: 24, weakest_subject: "chemistry", delta_vs_prev: null },
+      { name: null, score: "x", max: 24, weakest_subject: "physics", delta_vs_prev: 1.5 },
+    ], count: 2, chronic_weakest: "chemistry", trend: "up" })
+    expect(h).not.toBeNull()
+    expect(h!.count).toBe(2)
+    expect(h!.tests).toHaveLength(2)
+    expect(h!.tests[0].score).toBe(8)
+    expect(h!.tests[1].score).toBeNull()
+    expect(h!.chronic_weakest).toBe("chemistry")
+    expect(h!.trend).toBe("up")
+  })
+  it("returns null on malformed payloads", () => {
+    expect(normalizeMockHistory(null)).toBeNull()
+    expect(normalizeMockHistory({ tests: "no", count: -1 })).toBeNull()
+    expect(normalizeMockHistory({ tests: [], count: 0 })).not.toBeNull()
+  })
+})

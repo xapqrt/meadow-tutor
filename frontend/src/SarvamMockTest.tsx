@@ -81,6 +81,31 @@ export function normalizeMockDrill(data: unknown): MDMockDrill | null {
   return { subject: d.subject, reason: typeof d.reason === "string" ? d.reason : "", trend: typeof d.trend === "string" ? d.trend : "flat", questions: qs }
 }
 
+export type MTHistory = { tests: { name: string | null; score: number | null; max: number | null; weakest_subject: string | null; delta_vs_prev: number | null }[]; count: number; chronic_weakest: string | null; trend: string }
+
+export function normalizeMockHistory(data: unknown): MTHistory | null {
+  if (!data || typeof data !== "object") return null
+  const d = data as Record<string, unknown>
+  if (typeof d.count !== "number" || !Number.isFinite(d.count) || d.count < 0) return null
+  if (!Array.isArray(d.tests)) return null
+  const tests = d.tests.flatMap((t: unknown) => {
+    if (!t || typeof t !== "object") return []
+    const r = t as Record<string, unknown>
+    return [{
+      name: typeof r.name === "string" ? r.name : null,
+      score: typeof r.score === "number" && Number.isFinite(r.score) ? r.score : null,
+      max: typeof r.max === "number" && Number.isFinite(r.max) ? r.max : null,
+      weakest_subject: typeof r.weakest_subject === "string" ? r.weakest_subject : null,
+      delta_vs_prev: typeof r.delta_vs_prev === "number" && Number.isFinite(r.delta_vs_prev) ? r.delta_vs_prev : null,
+    }]
+  })
+  return {
+    tests, count: Math.round(d.count),
+    chronic_weakest: typeof d.chronic_weakest === "string" ? d.chronic_weakest : null,
+    trend: typeof d.trend === "string" ? d.trend : "flat",
+  }
+}
+
 const SAMPLE = 6
 
 export function SarvamMockTest() {
@@ -89,6 +114,7 @@ export function SarvamMockTest() {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState("")
   const [drill, setDrill] = useState<MDMockDrill | null>(null)
+  const [hist, setHist] = useState<MTHistory | null>(null)
 
   async function build() {
     setBusy(true); setErr(""); setPm(null); setDrill(null)
@@ -116,6 +142,7 @@ export function SarvamMockTest() {
       const n = normalizeMockPostmortem(await res.json())
       if (!n) throw new Error("postmortem unreadable")
       setPm(n)
+      loadHistory()
     } catch (e) {
       setErr(e instanceof Error ? e.message : "mock submit failed")
     } finally {
@@ -139,9 +166,20 @@ export function SarvamMockTest() {
     }
   }
 
-  useEffect(() => { build() }, [])
+  useEffect(() => { build(); loadHistory() }, [])
+
+  async function loadHistory() {
+    try {
+      const res = await fetch("/api/sarvam/mock-test/history")
+      if (!res.ok) return
+      const n = normalizeMockHistory(await res.json())
+      if (n) setHist(n)
+    } catch { /* history is best-effort */ }
+  }
 
   const shown = p ? p.sections.flatMap((s) => s.questions.map((q) => ({ subject: s.subject, q }))).slice(0, SAMPLE) : []
+
+  const last = hist && hist.tests.length ? hist.tests[hist.tests.length - 1] : null
 
   return (
     <div className="drc">
@@ -157,6 +195,12 @@ export function SarvamMockTest() {
           </button>
         ) : null}
       </div>
+      {hist && hist.count > 0 && last ? (
+        <p className="muted small">
+          Mock history: {hist.count} logged{hist.chronic_weakest ? ", chronic weakest " + hist.chronic_weakest : ""}, trend {hist.trend}
+          {last.score !== null ? ". Last: " + last.score + "/" + (last.max ?? "?") : ""}
+        </p>
+      ) : null}
       {err ? <p className="recall-err" aria-live="polite">{err}</p> : null}
       {p ? (
         <div className="drc-body">
