@@ -1,9 +1,9 @@
-- [READY] [cpu] MT mobile cosmetic: chapters-drawer floating toggle overlaps the "Your chapters" heading at bottom scroll on <=640px (give the list extra bottom padding or lift the FAB)
+- [DONE 1140 Dec 28] [cpu] MT mobile cosmetic: chapters-drawer FAB overlap - ALREADY SHIPPED, stale line: commit 53f8d0d added the .today 88px bottom padding clearing the toggle (verified in source this fire)
 - [DONE 00:05 Dec 28] [cpu] MT exam readiness forecast: per-topic will-you-be-ready-by-exam-day from SRS intervals vs exam date, at-risk flags, route + tests (shipped 42e6479)
 - [DONE 00:05 Dec 28] [cpu] MT cram mode: when exam < 7 days, session_compose front-loads weakest topics + overdue, route + tests (shipped this fire)
 - [READY] [cpu] MT streak mercy: one missed day does not zero the streak (freeze earned per 7-day streak), tests
-- [READY] [cpu] MT demo: judge-first-visit copy on the desk screen (what to click first) - only in a clean-tree window
-- [READY] [cpu] MT docs: docs/FEATURES.md judge one-pager mapping every demo card to what it proves
+- [DONE 1140 Dec 28] [cpu] MT demo: judge-first-visit copy - ALREADY LIVE, stale line: the New here? card on the desk (Today.tsx) explains mock data + points at the Start tour button
+- [DONE 1140 Dec 28] [cpu] MT docs: docs/FEATURES.md judge one-pager shipped this fire (60+ cards mapped to what they prove)
 - [READY] [cpu] MT backend: confusion-pairs detector from mistake-diary note clusters, route + tests
 - [KILL] MT frontend: exam-countdown card - dead code (not imported in Today.tsx, tree-shaken from the bundle); the readiness exam chip already shows days-left with zero input (KILLED 0400 fire Dec 28: polished it before checking it was live; rule: grep the built bundle for the card marker before touching a card)
 - [READY] [cpu] MT demo: refresh demo.gif + docs/demo.mp4 after the next UI ship - needs a dist-rebuild window
