@@ -679,3 +679,28 @@ class WeaknessDelta(unittest.TestCase):
     def test_deterministic(self):
         self.assertEqual(sf.weakness_delta({'x': 60}, {'x': 55}),
                          sf.weakness_delta({'x': 60}, {'x': 55}))
+
+
+class ExamEveTriage(unittest.TestCase):
+    def test_keeps_highest_density_first(self):
+        out = sf.exam_eve_triage([{'topic': 'cheap', 'marks': 40, 'hours': 2},
+                                  {'topic': 'costly', 'marks': 30, 'hours': 6}], 5)
+        self.assertEqual([k['topic'] for k in out['keep']], ['cheap'])
+        self.assertEqual(out['hours_used'], 2.0)
+
+    def test_budget_respected_and_drops_named(self):
+        out = sf.exam_eve_triage([{'topic': 'a', 'marks': 50, 'hours': 2},
+                                  {'topic': 'b', 'marks': 60, 'hours': 3},
+                                  {'topic': 'c', 'marks': 10, 'hours': 4}], 5)
+        self.assertEqual([k['topic'] for k in out['keep']], ['a', 'b'])
+        self.assertEqual(out['dropped'], [{'topic': 'c', 'marks_forgone': 10.0}])
+        self.assertEqual(out['marks_forgone'], 10.0)
+
+    def test_zero_hours_drops_all(self):
+        out = sf.exam_eve_triage([{'topic': 'a', 'marks': 50, 'hours': 2}], 0)
+        self.assertEqual(out['keep'], [])
+        self.assertEqual(out['marks_forgone'], 50.0)
+
+    def test_deterministic(self):
+        t = [{'topic': 'x', 'marks': 20, 'hours': 1}]
+        self.assertEqual(sf.exam_eve_triage(t, 2), sf.exam_eve_triage(t, 2))

@@ -695,3 +695,13 @@ class WeaknessDeltaBody(BaseModel):
 @router.post('/weakness-delta')
 def build_weakness_delta(body: WeaknessDeltaBody):
     return sf.weakness_delta(body.before, body.after, body.threshold)
+
+
+class TriageBody(BaseModel):
+    topics: list = []
+    hours: float
+
+
+@router.post('/triage')
+def build_triage(body: TriageBody):
+    return sf.exam_eve_triage(body.topics, body.hours)

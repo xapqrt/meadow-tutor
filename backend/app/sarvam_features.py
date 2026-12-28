@@ -2092,3 +2092,24 @@ def weakness_delta(before, after, threshold=3.0):
     return {'topics': rows,
             'best': rows[0]['topic'] if rows else None,
             'worst': rows[-1]['topic'] if rows else None}
+
+def exam_eve_triage(topics, hours):
+    """When hours left are fewer than hours needed: keep topics by marks-per-hour density, in order, until the budget fills; name what is dropped and the marks forgone. Pure function, keyless and deterministic."""
+    budget = float(hours)
+    rows = [{'topic': t.get('topic', ''), 'marks': float(t.get('marks', 0)),
+             'hours': float(t.get('hours', 0))} for t in topics or []]
+    rows = [r for r in rows if r['hours'] > 0]
+    for r in rows:
+        r['density'] = round(r['marks'] / r['hours'], 2)
+    rows.sort(key=lambda r: r['density'], reverse=True)
+    keep, dropped, used = [], [], 0.0
+    for r in rows:
+        if used + r['hours'] <= budget + 1e-9:
+            keep.append({'topic': r['topic'], 'marks': r['marks'], 'hours': r['hours'], 'density': r['density']})
+            used = round(used + r['hours'], 2)
+        else:
+            dropped.append({'topic': r['topic'], 'marks_forgone': r['marks']})
+    return {'keep': keep, 'dropped': dropped,
+            'hours_budget': budget, 'hours_used': used,
+            'marks_kept': round(sum(k['marks'] for k in keep), 1),
+            'marks_forgone': round(sum(d['marks_forgone'] for d in dropped), 1)}
