@@ -46,7 +46,7 @@
 - [DONE 2028 Dec 28] [cpu] MT demo: mock MCQ options carry real topic-aware text (commit 7c2e30d); verified live on the desk, pytest+vitest green
 - [READY] [cpu] MT demo: README demo.gif refresh - line 5 still shows frontend/demo.gif; regenerate from the current desk so the header shot matches the shipped cards
 - [DONE 2140 Dec 28] [cpu] MT demo: mock postmortem per-subject split bars - shipped fab8a08 (2120 edits + 2145 work-engine draft merged, weakest row flagged) + 628c2fa dist rebuild, pushed; verified on pushed head after the OOM restart: vitest 355 passed, pytest 421 passed
-- [READY] [cpu] MT demo: streak-grid cells get title tooltips with the day review count
+- [DONE 00:42 IST Tue Dec 29, research-engine 0020 fire, f95abb3] [cpu] MT demo: streak-grid cells get title tooltips with the day review count | shipped: backend cells carry count (study_streak_grid, one grade = +1), frontend title 'date: N review(s)' on active cells, plain date on inactive; tests backend test_grid_counts_reviews_per_day + frontend normalizeStreakGrid count/default test; vitest 359+1skip, pytest 431, vite built in 1.96s on pushed head f95abb3 (first push 2e21e66 was build-broken on a local cells annotation, amended + force-with-lease)
 - [DONE 2015 Dec 28] [cpu] MT demo: tour end-card CTA ships (Try the mock test closes the tour and jump-scrolls to the Mock test card, commit 32a3899, live-verified)
 - [READY] [cpu] MT polish: cheat-head title tooltips name the keyboard shortcut per card, sourced from todayShortcuts.ts
 - [DONE 0040 Dec 29] [cpu] MT demo: confused-topics empty state - ALREADY SHIPPED, stale line: the zero-pairs branch (No cross-topic stumbles yet...) landed with the card itself (96bc4e4); verified in source this fire and pinned with a regression test
