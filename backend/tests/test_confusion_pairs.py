@@ -76,3 +76,15 @@ def test_route_returns_pairs(client):
     body = r.json()
     assert body["total"] == 1
     assert body["pairs"][0]["topics"] == ["Optics", "Waves"]
+
+def test_known_pair_gets_contrast_note():
+    rows = [{"topic": "Optics", "question": "lens formula"},
+            {"topic": "Refraction", "question": "lens formula"}]
+    out = confusion_pairs(diary(rows))
+    assert out["pairs"][0]["contrast"].startswith("Optics")
+
+
+def test_unknown_pair_has_no_contrast_key():
+    rows = [{"topic": "Alpha", "question": "q1"}, {"topic": "Beta", "question": "q1"}]
+    out = confusion_pairs(diary(rows))
+    assert "contrast" not in out["pairs"][0]

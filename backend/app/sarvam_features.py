@@ -231,6 +231,13 @@ class MistakeDiary:
 
 # --- confusion pairs (keyless, Dec 28 1240 fire) -------------------------------------
 
+# One honest contrast line per known pair, so the card teaches the difference
+# instead of just naming it. Unknown pairs stay note-free: no invented physics.
+CONTRAST_NOTES = {
+    ("Optics", "Refraction"): "Optics is the umbrella: mirrors, lenses and waves. Refraction is one slice of it, light bending as it changes medium, ruled by Snell's law.",
+}
+
+
 def confusion_pairs(diary, min_shared=1):
     """Topics that keep tripping on the SAME question. When one question was
     missed under two topics, those topics are confused - revision should
@@ -247,9 +254,15 @@ def confusion_pairs(diary, min_shared=1):
         for i in range(len(ts)):
             for j in range(i + 1, len(ts)):
                 pairs[(ts[i], ts[j])] = pairs.get((ts[i], ts[j]), 0) + 1
-    out = [{"topics": [a, b], "shared_questions": n}
-           for (a, b), n in sorted(pairs.items(), key=lambda kv: (-kv[1], kv[0]))
-           if n >= min_shared]
+    out = []
+    for (a, b), n in sorted(pairs.items(), key=lambda kv: (-kv[1], kv[0])):
+        if n < min_shared:
+            continue
+        row = {"topics": [a, b], "shared_questions": n}
+        note = CONTRAST_NOTES.get((a, b))
+        if note:
+            row["contrast"] = note
+        out.append(row)
     return {"pairs": out, "total": len(out)}
 
 

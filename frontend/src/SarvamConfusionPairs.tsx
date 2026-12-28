@@ -4,7 +4,7 @@ import { Loader2, RefreshCw, Shuffle } from "lucide-react"
 /** Confusion pairs card: topics that keep tripping on the SAME question,
  *  grouped from the mistake diary, so revision can contrast them side by
  *  side. Keyless. */
-export type ConfusionPair = { topics: [string, string]; sharedQuestions: number }
+export type ConfusionPair = { topics: [string, string]; sharedQuestions: number; contrast?: string }
 export type ConfusionData = { pairs: ConfusionPair[]; total: number }
 
 export function normalizeConfusion(data: unknown): ConfusionData | null {
@@ -20,7 +20,8 @@ export function normalizeConfusion(data: unknown): ConfusionData | null {
     const [a, b] = row.topics
     const n = typeof row.shared_questions === "number" && Number.isFinite(row.shared_questions) && row.shared_questions > 0 ? row.shared_questions : null
     if (typeof a !== "string" || !a || typeof b !== "string" || !b || n === null) return null
-    pairs.push({ topics: [a, b], sharedQuestions: n })
+    const contrast = typeof row.contrast === "string" && row.contrast.trim() ? row.contrast : undefined
+    pairs.push({ topics: [a, b], sharedQuestions: n, contrast })
   }
   return { pairs, total }
 }
@@ -64,6 +65,7 @@ export function SarvamConfusionPairs() {
               <div key={p.topics.join("|")} className="streakcard-row">
                 <strong>{p.topics[0]} and {p.topics[1]} keep tripping on the same question</strong>
                 <span>{p.sharedQuestions} shared question{p.sharedQuestions === 1 ? "" : "s"}</span>
+                {p.contrast ? <span className="streakcard-note">{p.contrast}</span> : null}
               </div>
             ))}
           </div>
