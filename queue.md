@@ -4,7 +4,7 @@
 - [DONE 1200 Dec 28] [cpu] MT streak mercy: shipped 3c5438f - every 7 active days earns a freeze, each freeze bridges one missed day (bridged day not counted active); 5 unit tests + route suite green on pushed head
 - [DONE 1140 Dec 28] [cpu] MT demo: judge-first-visit copy - ALREADY LIVE, stale line: the New here? card on the desk (Today.tsx) explains mock data + points at the Start tour button
 - [DONE 1140 Dec 28] [cpu] MT docs: docs/FEATURES.md judge one-pager shipped this fire (60+ cards mapped to what they prove)
-- [READY] [cpu] MT backend: confusion-pairs detector from mistake-diary note clusters, route + tests
+- [DONE 1240 Dec 28] [cpu] MT confusion-pairs detector: shipped this fire - sf.confusion_pairs groups mistakes by normalized question, topics sharing one form a pair, GET /api/sarvam/confusion-pairs route, 6 tests
 - [KILL] MT frontend: exam-countdown card - dead code (not imported in Today.tsx, tree-shaken from the bundle); the readiness exam chip already shows days-left with zero input (KILLED 0400 fire Dec 28: polished it before checking it was live; rule: grep the built bundle for the card marker before touching a card)
 - [READY] [cpu] MT demo: refresh demo.gif + docs/demo.mp4 after the next UI ship - needs a dist-rebuild window
 - [READY] [cpu] MT README: per-feature screenshot section once the demo refresh lands

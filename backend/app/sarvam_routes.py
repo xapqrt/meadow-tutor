@@ -263,6 +263,11 @@ def analyze_mistakes():
 
 
 
+@router.get("/confusion-pairs")
+def confusion_pairs_route():
+    return sf.confusion_pairs(_diary())
+
+
 @router.get("/mistakes/recent")
 def recent_mistakes():
     return {"items": _diary().recent()}

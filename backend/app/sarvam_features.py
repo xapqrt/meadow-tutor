@@ -229,6 +229,30 @@ class MistakeDiary:
         return out
 
 
+# --- confusion pairs (keyless, Dec 28 1240 fire) -------------------------------------
+
+def confusion_pairs(diary, min_shared=1):
+    """Topics that keep tripping on the SAME question. When one question was
+    missed under two topics, those topics are confused - revision should
+    contrast them side by side. Pure store math, no provider."""
+    by_q = {}
+    for r in diary.entries():
+        q = " ".join(str(r.get("question") or "").lower().split())
+        if not q:
+            continue
+        by_q.setdefault(q, set()).add(r["topic"])
+    pairs = {}
+    for topics in by_q.values():
+        ts = sorted(topics)
+        for i in range(len(ts)):
+            for j in range(i + 1, len(ts)):
+                pairs[(ts[i], ts[j])] = pairs.get((ts[i], ts[j]), 0) + 1
+    out = [{"topics": [a, b], "shared_questions": n}
+           for (a, b), n in sorted(pairs.items(), key=lambda kv: (-kv[1], kv[0]))
+           if n >= min_shared]
+    return {"pairs": out, "total": len(out)}
+
+
 # --- mistake heat map (creative, keyless) --------------------------------------------
 
 def build_heatmap(diary, srs, overdue_penalty=2.0):
