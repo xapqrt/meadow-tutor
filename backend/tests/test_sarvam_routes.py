@@ -645,6 +645,7 @@ def test_deck_browse(client):
     body = client.get("/api/sarvam/deckcards").json()
     assert body["total"] >= 3
     assert all("answer" not in r for r in body["cards"])
+    assert all(isinstance(r.get("note"), str) for r in body["cards"])
     assert set(body["topics"]) >= {"Optics", "Thermo"}
     optics = client.get("/api/sarvam/deckcards", params={"topic": "Optics"}).json()
     assert optics["total"] == 2 and all(r["topic"] == "Optics" for r in optics["cards"])

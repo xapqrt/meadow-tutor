@@ -1487,7 +1487,8 @@ def import_cards(srs, payload):
 
 def deck_cards(srs, topic=None, q=None, limit=50):
     """Read-only browse of the deck: topic, question, due, interval, reps and
-    lapse count per card. The answer text is never returned. Optional topic
+    lapse count per card plus a one-line note preview (the card's source
+    note, capped at 80 chars). The answer text is never returned. Optional topic
     filter and question search, deterministic due-then-topic sort, row cap."""
     limit = max(1, min(int(limit), 50))
     topic = (topic or "").strip()
@@ -1504,7 +1505,9 @@ def deck_cards(srs, topic=None, q=None, limit=50):
             continue
         lapses = sum(1 for h in c.get("history", [])
                      if isinstance(h, dict) and h.get("rating") == "again")
+        note = str(c.get("source") or "")
         rows.append({"key": key, "topic": c.get("topic"), "question": question,
+                     "note": note[:80],
                      "due": c.get("due"), "interval_days": c.get("interval_days"),
                      "reps": c.get("reps"), "lapses": lapses})
     rows.sort(key=lambda r: (str(r["due"]), str(r["topic"]), str(r["question"])))

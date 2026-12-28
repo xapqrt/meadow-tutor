@@ -2,6 +2,14 @@ import { describe, expect, it } from "vitest"
 import { normalizeDeckBrowse } from "../src/SarvamDeckBrowser"
 
 describe("normalizeDeckBrowse", () => {
+  it("keeps a non-empty note preview", () => {
+    const n = normalizeDeckBrowse({
+      cards: [{ key: "k", topic: "T", question: "q", note: "from your notes: thin lens", due: "d", interval_days: 0, reps: 0, lapses: 0 }],
+      total: 1, showing: 1, topics: [],
+    })
+    expect(n!.cards[0].note).toBe("from your notes: thin lens")
+  })
+
   it("keeps a well-formed listing", () => {
     const n = normalizeDeckBrowse({
       cards: [{ key: "Optics::lens?", topic: "Optics", question: "lens?", due: "2026-12-27T10:00:00+00:00", interval_days: 0, reps: 1, lapses: 1 }],
@@ -11,6 +19,7 @@ describe("normalizeDeckBrowse", () => {
     })
     expect(n).not.toBeNull()
     expect(n!.cards[0].lapses).toBe(1)
+    expect(n!.cards[0].note).toBe("")
     expect(n!.total).toBe(1)
     expect(n!.topics).toEqual(["Optics"])
   })

@@ -8,6 +8,7 @@ export type DeckRow = {
   key: string
   topic: string
   question: string
+  note: string
   due: string
   interval_days: number
   reps: number
@@ -42,7 +43,8 @@ export function normalizeDeckBrowse(data: unknown): DeckBrowse | null {
     if (typeof topic !== "string" || !topic) return null
     if (typeof due !== "string" || !due) return null
     if (interval < 0 || reps < 0 || lapses < 0) return null
-    cards.push({ key, topic, question, due, interval_days: interval, reps, lapses })
+    const note = typeof r.note === "string" ? r.note : ""
+    cards.push({ key, topic, question, note, due, interval_days: interval, reps, lapses })
   }
   const topics = d.topics.map(t => (typeof t === "string" ? t : "")).filter(Boolean)
   const total = num(d.total)
@@ -121,6 +123,7 @@ export function SarvamDeckBrowser() {
                 <div className="dbrow-line" key={row.key}>
                   <span className="dbrow-q">{row.question}</span>
                   <span className="dbrow-meta">{row.topic} · due {dayPart(row.due)} · {row.interval_days}d · {row.reps} reps{row.lapses > 0 ? ` · ${row.lapses} lapses` : ""}</span>
+                  {row.note ? <span className="dbrow-src">{row.note}</span> : null}
                 </div>
               ))}
             </div>

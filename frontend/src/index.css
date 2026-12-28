@@ -2323,6 +2323,7 @@ body.sheetfull .pane.right { backdrop-filter: none !important; -webkit-backdrop-
 .dbrow-line { display: flex; flex-direction: column; padding: 4px 6px; border-radius: 6px; background: rgba(127, 127, 127, 0.08); }
 .dbrow-q { font-size: 13px; }
 .dbrow-meta { font-size: 11px; color: #94a3b8; }
+.dbrow-src { font-size: 11px; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dbrow-note { margin: 0; font-size: 12px; color: #94a3b8; }
 
 
