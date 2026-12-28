@@ -24,4 +24,5 @@
 - [READY] [cpu] MT demo: docs/demo.mp4 linked from the repo About panel description
 - [READY] [cpu] MT demo: README quickstart trimmed to one command + one URL, install block demoted below the fold
 - [READY] [cpu] MT demo: 4:5 crop of the desk hero card as a social-size preview image for the launch post
-- [READY] [cpu] MT demo: jump-nav active-chip highlight - the chip whose card is on screen lights up while scrolling
+- [DONE 1430 Dec 28] [cpu] MT demo: jump-nav active-chip highlight - ALREADY SHIPPED, stale line: commits 0a4f32e+c8178d6 added the scroll-spy (last anchor above the viewport midline lights its chip, aria-current, honest on click), fresh-clone DOM exactly 1 active chip at load, vitest 347 green
+- [READY] [cpu] MT demo: scroll-spy smooths the chip strip - active chip scrolls into view inside the nav strip on long desks
