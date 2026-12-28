@@ -130,8 +130,10 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
       })
     }
     onScroll()
+    const scroller = document.querySelector('.scroll') as HTMLElement | null
+    scroller?.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('scroll', onScroll, { passive: true })
-    return () => { window.removeEventListener('scroll', onScroll); if (raf) cancelAnimationFrame(raf) }
+    return () => { scroller?.removeEventListener('scroll', onScroll); window.removeEventListener('scroll', onScroll); if (raf) cancelAnimationFrame(raf) }
   }, [])
   useEffect(() => {
     const hash = window.location.hash
