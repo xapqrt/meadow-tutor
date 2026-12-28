@@ -2435,3 +2435,4 @@ body.sheetfull .pane.right { backdrop-filter: none !important; -webkit-backdrop-
 .risk-cool { color: #6B6455; }
 
 .mock-hist-rows { list-style: none; margin: 4px 0 0; padding: 0; }
+.mock-spark { width: 64px; height: 16px; vertical-align: -3px; margin-left: 6px; }

@@ -147,6 +147,32 @@ export function normalizeMockHistory(data: unknown): MTHistory | null {
   }
 }
 
+/** Card 65 (queue row 57): tiny SVG sparkline of the last N mock scores, newest rightmost. */
+export function mockSparkline(tests: MTHistory["tests"], n = 10): string | null {
+  if (!Array.isArray(tests)) return null
+  const pts = tests
+    .filter((t) => t.score !== null && t.max !== null && t.max !== 0)
+    .slice(-n)
+    .map((t, i, arr) => {
+      const x = arr.length === 1 ? 1 : 1 + (i / (arr.length - 1)) * 62
+      const pct = Math.max(0, Math.min(1, (t.score as number) / (t.max as number)))
+      const y = 14 - pct * 12
+      return x.toFixed(1) + "," + y.toFixed(1)
+    })
+  return pts.length >= 2 ? pts.join(" ") : null
+}
+
+/** Inline sparkline for the mock history line; renders nothing under two scoreable tests. */
+export function MockSpark({ tests }: { tests: MTHistory["tests"] }) {
+  const pts = mockSparkline(tests)
+  if (!pts) return null
+  return (
+    <svg className="mock-spark" viewBox="0 0 64 16" aria-hidden="true" focusable="false">
+      <polyline points={pts} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
 const SAMPLE = 6
 
 export function SarvamMockTest() {
@@ -285,6 +311,7 @@ export function SarvamMockTest() {
           {last.score !== null ? ". Last: " + last.score + "/" + (last.max ?? "?") : ""}
           {delta !== null ? (delta >= 0 ? ", up " : ", down ") + Math.abs(delta).toFixed(1) + " from prev" : ""}
           {best !== null ? ", best " + best : ""}
+          <MockSpark tests={hist.tests} />
         </p>
       ) : null}
       {hist && hist.count > 0 && last ? (

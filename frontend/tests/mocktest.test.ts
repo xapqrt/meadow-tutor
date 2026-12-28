@@ -64,7 +64,7 @@ describe("normalizeMockDrill", () => {
   })
 })
 
-import { normalizeMockHistory } from "../src/SarvamMockTest"
+import { normalizeMockHistory, mockSparkline } from "../src/SarvamMockTest"
 
 describe("normalizeMockHistory", () => {
   it("passes the mock date through and drops garbage", () => {
@@ -130,5 +130,26 @@ describe("drill CTA dedupe", () => {
   it("the surviving drill CTA is the drc-actions one with a busy guard", () => {
     expect(src).toContain("disabled={busy} className=\"chip demo\" aria-label=\"Drill ")
     expect(src).not.toContain("Drill your weakest subject")
+  })
+})
+
+describe("mockSparkline (card 65)", () => {
+  it("maps the last 10 valid scores to pct points, newest rightmost", () => {
+    const h = normalizeMockHistory({
+      tests: [
+        { name: "a", score: 0, max: 10 },
+        { name: "b", score: 5, max: 10 },
+        { name: "c", score: 10, max: 10 },
+      ],
+      count: 3,
+    })
+    expect(h).not.toBeNull()
+    expect(mockSparkline(h!.tests)).toBe("1.0,14.0 32.0,8.0 63.0,2.0")
+  })
+  it("needs at least two scoreable tests", () => {
+    const h = normalizeMockHistory({ tests: [{ name: "a", score: 1, max: 2 }], count: 1 })
+    expect(h).not.toBeNull()
+    expect(mockSparkline(h!.tests)).toBeNull()
+    expect(mockSparkline([{ name: null, score: null, max: null, weakest_subject: null, delta_vs_prev: null, date: null }])).toBeNull()
   })
 })
