@@ -55,6 +55,22 @@
    "my": "sin i = sin r",
    "correct": "n1 sin i = n2 sin r",
    "note": "the indices matter"
+  },
+  {
+   "ts": "2026-12-26T09:40:00+00:00",
+   "topic": "Kinematics",
+   "question": "For a body in equilibrium, what is the net force?",
+   "my": "depends on how fast it moves",
+   "correct": "zero: balanced forces cancel",
+   "note": ""
+  },
+  {
+   "ts": "2026-12-26T09:40:00+00:00",
+   "topic": "Laws of motion",
+   "question": "For a body in equilibrium, what is the net force?",
+   "my": "depends on how fast it moves",
+   "correct": "zero: balanced forces cancel",
+   "note": "kept mixing equilibrium into kinematics graphs"
   }
  ]
 }
