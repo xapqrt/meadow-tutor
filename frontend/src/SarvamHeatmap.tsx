@@ -14,6 +14,17 @@ export function normalizeHeatmap(data: unknown): HeatRow[] {
   return rows.sort((a, b) => b.risk - a.risk)
 }
 
+export type HeatBucket = "hot" | "warm" | "cool"
+
+/** Severity band for a risk value against the top risk: hot >= 2/3, warm >= 1/3, else cool. */
+export function heatBucket(risk: number, max: number): HeatBucket {
+  if (!(max > 0) || !Number.isFinite(risk) || risk <= 0) return "cool"
+  const f = risk / max
+  if (f >= 2 / 3) return "hot"
+  if (f >= 1 / 3) return "warm"
+  return "cool"
+}
+
 export function SarvamHeatmap() {
   const [rows, setRows] = useState<HeatRow[] | null>(null)
   const [busy, setBusy] = useState(false)
@@ -53,7 +64,7 @@ export function SarvamHeatmap() {
             <div key={r.topic} className="heat-row">
               <span className="heat-topic">{r.topic}</span>
               <span className="heat-bar">
-                <span className="heat-fill" style={{ width: `${Math.max(8, Math.round((r.risk / max) * 100))}%` }} />
+                <span className={`heat-fill heat-${heatBucket(r.risk, max)}`} style={{ width: `${Math.max(8, Math.round((r.risk / max) * 100))}%` }} />
               </span>
               <span className="cheat-risk">{r.risk}</span>
             </div>

@@ -8,7 +8,7 @@ needs a mic, camera, or files to try.
 
 - **demo.sh** — one command boots the full desk: `./demo.sh`, open the printed URL.
 - **"New here?" card** — explains the mock-data desk in three lines and points at the tour.
-- **60-second Demo tour** — six stops, highlight plus caption, one click through the flashiest path.
+- **60-second Demo tour** — seven stops, highlight plus caption, one click through the flashiest path.
 
 ## Sarvam product cards (deterministic mock fallbacks, never a key)
 

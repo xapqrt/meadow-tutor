@@ -108,7 +108,7 @@ export function SarvamDemoTour() {
         <Clapperboard size={18} aria-hidden="true" />
         <h3>Demo tour</h3>
       </div>
-      <p className="muted">A judge-speed walkthrough of the desk in six stops: highlight plus caption, zero setup.</p>
+      <p className="muted">A judge-speed walkthrough of the desk in seven stops: highlight plus caption, zero setup.</p>
       {!open && (
         <button className="btn" type="button" aria-label="Start the 60-second demo tour" onClick={() => setStep(tourStart())}>
           Start 60-second tour

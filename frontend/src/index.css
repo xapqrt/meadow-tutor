@@ -2424,3 +2424,11 @@ body.sheetfull .pane.right { backdrop-filter: none !important; -webkit-backdrop-
 .lvup-confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; border-radius: inherit; }
 .lvup-confetti span { position: absolute; top: -8px; border-radius: 2px; animation: lvup-fall 1100ms ease-out forwards; }
 @keyframes lvup-fall { to { transform: translateY(190px) rotate(var(--rot, 45deg)); opacity: 0; } }
+
+/* severity bands: hot stays the house orange */
+.heat-fill.heat-hot { background: #C9552E; }
+.heat-fill.heat-warm { background: #D9973B; }
+.heat-fill.heat-cool { background: #7C9A6D; }
+.risk-hot { color: #C9552E; font-weight: 600; }
+.risk-warm { color: #D9973B; }
+.risk-cool { color: #6B6455; }

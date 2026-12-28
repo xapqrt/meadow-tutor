@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import { AlarmClock, Loader2 } from "lucide-react"
+import { heatBucket } from "./SarvamHeatmap"
 
 /** Panic mode card: the night-before button. Worst topics first from the
  *  mistake diary + overdue SRS, one drill line each, plus the audio script.
@@ -94,7 +95,7 @@ export function SarvamPanic() {
           {plan.steps.map((s) => (
             <div key={s.n} className="cheat-sec">
               <div className="cheat-sec-title">
-                {s.n}. {s.topic} <span className="cheat-risk">risk {s.risk}</span>
+                {s.n}. {s.topic} <span className={`cheat-risk risk-${heatBucket(s.risk, Math.max(...plan.steps.map((x) => x.risk), 1))}`}>risk {s.risk}</span>
               </div>
               <div className="myth-why">{s.line}</div>
             </div>
