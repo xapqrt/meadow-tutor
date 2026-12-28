@@ -61,6 +61,22 @@ export function normalizeMockPostmortem(data: unknown): MTPostmortem | null {
 }
 
 
+export type MTSplitRow = { subject: string; score: number; max: number; pct: number; weakest: boolean }
+
+/** Card 48: per-subject split rows for the postmortem card, one bar per subject. */
+export function postmortemSplitRows(pm: MTPostmortem | null): MTSplitRow[] {
+  if (!pm || !pm.per_subject) return []
+  return Object.entries(pm.per_subject)
+    .filter(([subj, v]) => !!subj && !!v && typeof v.score === "number" && typeof v.max === "number" && v.max > 0)
+    .map(([subj, v]) => ({
+      subject: subj,
+      score: v.score,
+      max: v.max,
+      pct: Math.max(0, Math.min(100, Math.round((v.score / v.max) * 100))),
+      weakest: subj === pm.weakest_subject,
+    }))
+}
+
 export type MDMockDrill = { subject: string; reason: string; trend: string; questions: MTQuestion[] }
 
 export function normalizeMockDrill(data: unknown): MDMockDrill | null {
@@ -271,6 +287,18 @@ export function SarvamMockTest() {
           {pm ? (
             <>
             <p className="muted small">Postmortem: score {pm.score}/{pm.max} · weakest: {pm.weakest_subject || "-"}{pm.drill_next ? " · next: " + pm.drill_next : ""}</p>
+            {postmortemSplitRows(pm).length > 0 ? (
+              <div className="pm-splits" role="list" aria-label="Per-subject scores">
+                {postmortemSplitRows(pm).map((r) => (
+                  <div key={r.subject} className="pm-split" role="listitem">
+                    <span className="pm-split-label">{r.subject}</span>
+                    <span className="pm-split-bar" aria-hidden="true"><span className={r.weakest ? "pm-split-fill weak" : "pm-split-fill"} style={{ width: r.pct + "%" }} /></span>
+                    <span className="pm-split-score">{r.score}/{r.max}</span>
+                  </div>
+                ))}
+              </div>
+            ) : null}
+
             {pm.weakest_subject ? (
               <p className="muted small">
                 <button onClick={() => drillWeakest()} disabled={busy} className="chip demo" aria-label="Drill your weakest subject">

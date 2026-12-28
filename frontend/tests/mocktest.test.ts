@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { normalizeMockPaper, normalizeMockPostmortem, normalizeMockDrill } from "../src/SarvamMockTest"
+import { normalizeMockPaper, normalizeMockPostmortem, normalizeMockDrill, postmortemSplitRows } from "../src/SarvamMockTest"
 
 // The mock-test adapter feeds the desk card: build a mixed paper, submit
 // sample answers, show the postmortem. Keyless on the mock provider.
@@ -82,5 +82,19 @@ describe("normalizeMockHistory", () => {
     expect(normalizeMockHistory(null)).toBeNull()
     expect(normalizeMockHistory({ tests: "no", count: -1 })).toBeNull()
     expect(normalizeMockHistory({ tests: [], count: 0 })).not.toBeNull()
+  })
+})
+
+describe("postmortemSplitRows", () => {
+  it("builds one clamped row per subject and flags the weakest", () => {
+    const pm = normalizeMockPostmortem({ score: 14, max: 24, minutes: 45, weakest_subject: "chemistry", drill_next: "", per_subject: { physics: { score: 8, max: 8 }, chemistry: { score: 6, max: 16 } } })
+    const rows = postmortemSplitRows(pm)
+    expect(rows).toHaveLength(2)
+    expect(rows[0]).toEqual({ subject: "physics", score: 8, max: 8, pct: 100, weakest: false })
+    expect(rows[1] && rows[1].pct).toBe(38)
+    expect(rows[1] && rows[1].weakest).toBe(true)
+  })
+  it("returns nothing without a postmortem", () => {
+    expect(postmortemSplitRows(null)).toEqual([])
   })
 })
