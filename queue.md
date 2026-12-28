@@ -1,7 +1,7 @@
 - [DONE 1140 Dec 28] [cpu] MT mobile cosmetic: chapters-drawer FAB overlap - ALREADY SHIPPED, stale line: commit 53f8d0d added the .today 88px bottom padding clearing the toggle (verified in source this fire)
 - [DONE 00:05 Dec 28] [cpu] MT exam readiness forecast: per-topic will-you-be-ready-by-exam-day from SRS intervals vs exam date, at-risk flags, route + tests (shipped 42e6479)
 - [DONE 00:05 Dec 28] [cpu] MT cram mode: when exam < 7 days, session_compose front-loads weakest topics + overdue, route + tests (shipped this fire)
-- [READY] [cpu] MT streak mercy: one missed day does not zero the streak (freeze earned per 7-day streak), tests
+- [DONE 1200 Dec 28] [cpu] MT streak mercy: shipped 3c5438f - every 7 active days earns a freeze, each freeze bridges one missed day (bridged day not counted active); 5 unit tests + route suite green on pushed head
 - [DONE 1140 Dec 28] [cpu] MT demo: judge-first-visit copy - ALREADY LIVE, stale line: the New here? card on the desk (Today.tsx) explains mock data + points at the Start tour button
 - [DONE 1140 Dec 28] [cpu] MT docs: docs/FEATURES.md judge one-pager shipped this fire (60+ cards mapped to what they prove)
 - [READY] [cpu] MT backend: confusion-pairs detector from mistake-diary note clusters, route + tests
