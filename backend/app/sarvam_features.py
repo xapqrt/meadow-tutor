@@ -91,10 +91,41 @@ class Store:
             self.path.write_text("{}")
 
     def read(self):
-        return json.loads(self.path.read_text() or "{}")
+        t = self.path.read_text() or "{}"
+        try:
+            return json.loads(t)
+        except json.JSONDecodeError:
+            # tolerate a torn/corrupt file: parse the first JSON doc, then
+            # salvage any appended "key": {card} fragments instead of 500ing
+            d = json.JSONDecoder()
+            base, i = d.raw_decode(t)
+            extra = t[i:].strip()
+            pos = 0
+            while pos < len(extra):
+                q = extra.find('"', pos)
+                if q < 0:
+                    break
+                q2 = extra.find('":', q)
+                if q2 < 0:
+                    break
+                try:
+                    key = json.loads(extra[q:q2 + 1])
+                    brace = extra.find("{", q2)
+                    if brace < 0:
+                        break
+                    card, j = d.raw_decode(extra, brace)
+                    base.setdefault("cards", {})[key] = card
+                    pos = j
+                    while pos < len(extra) and extra[pos] in " }\n\r,":
+                        pos += 1
+                except Exception:
+                    break
+            return base
 
     def write(self, data):
-        self.path.write_text(json.dumps(data, ensure_ascii=False, indent=1))
+        tmp = self.path.with_suffix(self.path.suffix + ".tmp")
+        tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1))
+        tmp.replace(self.path)
 
 
 def _now():
