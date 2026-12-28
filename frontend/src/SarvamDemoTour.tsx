@@ -8,7 +8,7 @@ export type TourStep = { find: string; title: string; body: string }
 
 export const DEMO_TOUR_STEPS: TourStep[] = [
   {
-    find: "UP NEXT",
+    find: "sel:.thead h1",
     title: "The desk plans your session",
     body: "Review, practice and teach minutes are budgeted before you start, and due cards never wait behind new material.",
   },
@@ -61,6 +61,7 @@ export function tourPrev(step: number | null): number | null {
 }
 
 export function findTarget(text: string): HTMLElement | null {
+  if (text.startsWith("sel:")) return document.querySelector<HTMLElement>(text.slice(4))
   const nodes = document.querySelectorAll<HTMLElement>("h1, h2, h3, h4, strong, .cheat-head, [data-tour]")
   for (const el of Array.from(nodes)) {
     if (el.closest("[data-tour=\"demo-tour\"]")) continue

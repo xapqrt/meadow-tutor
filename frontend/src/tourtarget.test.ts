@@ -27,6 +27,14 @@ describe("findTarget skips the tour own card", () => {
     expect(els[0]).not.toBe(el)
   })
 
+  it("supports sel: selector finds", () => {
+    const q: any = { textContent: "Good evening.", className: "thead" }
+    ;(globalThis as any).document = { querySelectorAll: () => [], querySelector: () => q }
+    const el: any = findTarget("sel:.thead h1")
+    expect(el).not.toBeNull()
+    expect(el.textContent).toBe("Good evening.")
+  })
+
   it("returns null when nothing matches", () => {
     installDoc([{ text: "nothing here", cls: "", isTourCard: false }])
     expect(findTarget("Mock test")).toBeNull()
