@@ -17,7 +17,7 @@
 - [READY] [cpu] MT demo: one-line caption under the README gif naming the three things a judge sees first (10-ideas greeting, live streak, confused-topics card)
 - [DONE 1415 Dec 28] [cpu] MT demo: desk jump-nav - ALREADY SHIPPED, stale line: commit 209cb36 added the chip strip under the desk header (60 chips, one per card, smooth-scroll to stable card-N anchors), fresh-clone DOM verified
 - [READY] [cpu] MT demo: seed a second confusion pair into the demo mistakes seed so the confused-topics card shows 2+ pairs, not one
-- [READY] [cpu] MT demo: desk card order tuned for a judge - greeting, streak, confused-topics before the utility cards
+- [DONE 1500 Dec 28] [cpu] MT demo: desk card order tuned for a judge - ALREADY SHIPPED, stale line: commits 9258932+b8ca1b1 landed tour/photo-quiz/ladder first with streak, confused topics, boss battle, mistake replay, flashcards right behind; fresh-clone first 6 chips match, vitest 347 green
 - [READY] [cpu] MT demo: 60-second stranger test as a CI workflow (.github/workflows) running demo.sh assertions on every push
 - [READY] [cpu] MT perf: desk paints fully under 2s on the seeded demo - measure lazy-chunk waterfall, fix the slowest chunk
 - [READY] [cpu] MT demo: keyboard hints row on the desk (1-9 jump to cards) for the demo video
@@ -26,3 +26,4 @@
 - [READY] [cpu] MT demo: 4:5 crop of the desk hero card as a social-size preview image for the launch post
 - [DONE 1430 Dec 28] [cpu] MT demo: jump-nav active-chip highlight - ALREADY SHIPPED, stale line: commits 0a4f32e+c8178d6 added the scroll-spy (last anchor above the viewport midline lights its chip, aria-current, honest on click), fresh-clone DOM exactly 1 active chip at load, vitest 347 green
 - [READY] [cpu] MT demo: scroll-spy smooths the chip strip - active chip scrolls into view inside the nav strip on long desks
+- [READY] [cpu] MT demo: sticky jump-nav strip - the chip strip stays pinned at the top of the viewport while scrolling
