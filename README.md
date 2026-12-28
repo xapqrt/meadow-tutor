@@ -28,6 +28,23 @@ Hinglish). `backend/app/sarvam_features.py` builds every feature on those five v
 | Voice revision | Saaras STT + sarvam-105b + Bulbul TTS | runs on the mock now |
 | Photo of notes -> quiz | Document AI (sarvam-vision-v1) + sarvam-105b | runs on the mock now |
 | Hinglish ELI5 | sarvam-105b + Mayura translate | runs on the mock now |
+| Spaced repetition | pure logic | fully working, no key |
+| Step-by-step doubt solver | sarvam-105b | runs on the mock now |
+| JEE exam mode | pure logic + 105b question banks | fully working, no key |
+| Chapter question bank | sarvam-105b question banks | reveal-on-tap MCQ + short answers, runs on the mock |
+| Teach-back mode | Saaras STT + sarvam-105b | runs on the mock now |
+| Mistake diary | pure logic | fully working, no key |
+| Daily 5-min revision audio | Bulbul TTS over the SRS due queue | runs on the mock now |
+
+Creative additions shipped in the same layer: mistake heat map, exam countdown with the
+exam-readiness chip on the readiness card, a cram drill that flips overdue cards first
+when the exam is inside 7 days, cheat-sheet generator, panic mode, marking-scheme
+simulator, audio flashcards and the explanation ladder (ELI5 -> ELI15 -> JEE). Scores
+and deferred ideas: `docs/sarvam-plan.md`.
+
+The mock answers deterministic fake Sarvam replies, so the whole product runs with zero
+keys and zero spend. On teacher turns the mock echoes the student question, so chat reads naturally without a key. The day `SARVAM_API_KEY` appears in the environment (Vivaan's owner
+tap), every feature goes live with no code change; the mock never calls the network.
 
 ## Mock test loop
 
@@ -57,24 +74,6 @@ curl -s localhost:8000/api/sarvam/mock-test/drill/history                       
 ```
 
 Take a mock, get graded, watch the trend, drill the weak spot, and the drill itself gets graded and logged. The drill reads the history and aims at the subject that costs the most marks; mocks and drills stay in separate score lanes.
-| Spaced repetition | pure logic | fully working, no key |
-| Step-by-step doubt solver | sarvam-105b | runs on the mock now |
-| JEE exam mode | pure logic + 105b question banks | fully working, no key |
-| Chapter question bank | sarvam-105b question banks | reveal-on-tap MCQ + short answers, runs on the mock |
-| Teach-back mode | Saaras STT + sarvam-105b | runs on the mock now |
-| Mistake diary | pure logic | fully working, no key |
-| Daily 5-min revision audio | Bulbul TTS over the SRS due queue | runs on the mock now |
-
-Creative additions shipped in the same layer: mistake heat map, exam countdown with the
-exam-readiness chip on the readiness card, a cram drill that flips overdue cards first
-when the exam is inside 7 days, cheat-sheet generator, panic mode, marking-scheme
-simulator, audio flashcards and the explanation ladder (ELI5 -> ELI15 -> JEE). Scores
-and deferred ideas: `docs/sarvam-plan.md`.
-
-The mock answers deterministic fake Sarvam replies, so the whole product runs with zero
-keys and zero spend. On teacher turns the mock echoes the student question, so chat reads naturally without a key. The day `SARVAM_API_KEY` appears in the environment (Vivaan's owner
-tap), every feature goes live with no code change; the mock never calls the network.
-
 ## Set up in one command
 
 ```sh
