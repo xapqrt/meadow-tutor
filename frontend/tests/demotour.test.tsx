@@ -6,7 +6,7 @@ import { DEMO_TOUR_STEPS, SarvamDemoTour, tourNext, tourPrev, tourStart } from '
 
 describe('demo tour steps', () => {
   it('has six non-empty stops with searchable anchors', () => {
-    expect(DEMO_TOUR_STEPS).toHaveLength(6)
+    expect(DEMO_TOUR_STEPS).toHaveLength(7)
     for (const s of DEMO_TOUR_STEPS) {
       expect(s.find.trim().length).toBeGreaterThan(0)
       expect(s.title.trim().length).toBeGreaterThan(0)
@@ -14,6 +14,7 @@ describe('demo tour steps', () => {
     }
     expect(DEMO_TOUR_STEPS[0].find).toBe('UP NEXT')
     expect(DEMO_TOUR_STEPS[2].find).toBe('Boss battle')
+    expect(DEMO_TOUR_STEPS.some(s => s.find === 'Mock test')).toBe(true)
   })
 
   it('navigates forward and closes after the last stop', () => {

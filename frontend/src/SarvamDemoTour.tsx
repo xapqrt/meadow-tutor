@@ -23,6 +23,12 @@ export const DEMO_TOUR_STEPS: TourStep[] = [
     body: "A timed quiz run: 8 questions, 3 lives, a combo multiplier that grows with every correct answer, instant feedback.",
   },
   {
+    find: "Mock test",
+    title: "Take a mock test",
+    body: "One tap runs a full mock: questions appear, answers get graded, and your weakest subject shows up with a drill that targets it.",
+  },
+
+  {
     find: "7-day recall",
     title: "The deck has a pulse",
     body: "Streak, 7-day recall and deck readiness update live from the spaced-repetition schedule as you grade cards.",
