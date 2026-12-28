@@ -1954,6 +1954,13 @@ def mock_test_paper(subjects=None, per_subject=3, minutes=45, provider=None):
     p = provider or get_provider()
     sections = [{"subject": s, "questions": generate_question_bank(s, per_subject, provider=p)}
                 for s in subjects]
+    # The section label already names the subject, so a question that repeats it
+    # ("[physics] Mock question on physics: ...") reads duplicated on the card.
+    for sec in sections:
+        subj = sec["subject"]
+        for q in sec["questions"]:
+            if isinstance(q.get("question"), str):
+                q["question"] = q["question"].replace(" on %s:" % subj, ":")
     total = sum(len(sec["questions"]) for sec in sections)
     return {"name": "JEE Mock Test", "minutes": minutes, "sections": sections,
             "total_questions": total, "max_marks": total * 4}

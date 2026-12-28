@@ -170,6 +170,10 @@ def test_mock_test_paper_and_submit(client):
     paper = r.json()
     assert paper["total_questions"] >= 3
     assert {s["subject"] for s in paper["sections"]} == {"physics", "chemistry", "maths"}
+    # section label already names the subject; the question line must not repeat it
+    for s in paper["sections"]:
+        for q in s["questions"]:
+            assert (" on %s:" % s["subject"]) not in str(q.get("question", ""))
     answers = {}
     for s in paper["sections"]:
         for q in s["questions"]:
