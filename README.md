@@ -168,6 +168,8 @@ The first answer of a session takes about 7 seconds while the voice models load.
 | **Esc** | Close the open sheet or source |
 | **?** | Show all shortcuts |
 
+On the study desk the same keys run the day: **r** starts the review of whatever is due, **n** opens a new note, **e** takes a mock exam, and **1-9** jumps straight to card 1-9. The desk shows these as tappable pills too, so they work the same on a touch screen.
+
 Shortcuts never fire while you type in a box.
 
 </details>
