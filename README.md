@@ -4,22 +4,17 @@ A personal JEE tutor that runs as a web app. You give it a chapter's PDFs (modul
 
 ![The study desk, a lesson, mistakes, and review](frontend/demo.gif)
 [Watch the ~27-second walkthrough: study desk, quiz bank, mistake analyzer, voice chat, 3D topic tree](docs/demo.mp4)
+*What a judge sees in the first minute: the guided desk tour, the photo quiz and the explanation ladder lead, with the streak, confused-topics and boss-battle cards right behind them.*
 
 ## Try it in one command
 
 ```bash
-git clone https://github.com/xapqrt/meadow-tutor
-cd meadow-tutor/backend
-python3 -m venv .venv && . .venv/bin/activate
-pip install -r requirements.txt
-python3 -m uvicorn app.main:app --port 8000
+git clone https://github.com/xapqrt/meadow-tutor.git && cd meadow-tutor && ./demo.sh
 ```
 
-On a Mac, `./setup.sh --yes && ./start.sh` does the same plus the launchd app.
+Then open http://127.0.0.1:8000 (demo.sh picks the next free port if 8000 is taken). Mock study data is included, there is no signup and no API key; every Sarvam feature runs keyless on the built-in mock provider until a real key is set.
 
-Then open http://127.0.0.1:8000. Mock study data is included, there is no signup and no API key; every Sarvam feature runs keyless on the built-in mock provider until a real key is set.
-
-Every Sarvam AI feature runs keyless today on a built-in mock provider, and flips to the real Sarvam models with one environment variable when credits land. Backend FastAPI, frontend React. On a Mac, the original voice mode (on-device speech, Gemini as teacher through the Antigravity CLI `agy`) still works alongside it.
+Backend FastAPI, frontend React. On a Mac, the original voice mode (on-device speech, Gemini as teacher through the Antigravity CLI `agy`) still works alongside it.
 
 ## Sarvam edition (Dec 25, 2026)
 
@@ -326,3 +321,15 @@ The code is under the [MIT licence](LICENSE). The voice models and word lists ke
 - [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0) and [Whisper large-v3-turbo](https://github.com/openai/whisper) (MIT), run with [mlx-audio](https://github.com/Blaizzy/mlx-audio).
 - `voice/lexicon/hinglish_*.tsv` derive from Google's [Dakshina dataset](https://github.com/google-research-datasets/dakshina) (CC BY-SA 4.0) and stay under that licence.
 - `voice/lexicon/en_freq.tsv` derives from [wordfreq](https://github.com/rspeer/wordfreq) data (CC BY-SA 4.0).
+
+## Manual setup (no demo script)
+
+```bash
+git clone https://github.com/xapqrt/meadow-tutor
+cd meadow-tutor/backend
+python3 -m venv .venv && . .venv/bin/activate
+pip install -r requirements.txt
+python3 -m uvicorn app.main:app --port 8000
+```
+
+On a Mac, `./setup.sh --yes && ./start.sh` does the same plus the launchd app.
