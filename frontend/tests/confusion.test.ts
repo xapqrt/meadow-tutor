@@ -38,3 +38,14 @@ describe("confused-topics empty state", () => {
     expect(src).toContain("d.pairs.length > 0 ? (")
   })
 })
+
+// Card 63: the empty state links straight to the weakest-topic drill.
+describe("confused-topics empty-state drill link", () => {
+  const src = readFileSync(join("src", "SarvamConfusionPairs.tsx"), "utf8")
+
+  it("links the empty state to the drill card", () => {
+    expect(src).toContain("Open the weakest-topic drill")
+    expect(src).toContain('jumpTo(Math.max(0, JUMP_LABELS.indexOf("Drill")))')
+    expect(src).toContain('from "./jumpnav"')
+  })
+})

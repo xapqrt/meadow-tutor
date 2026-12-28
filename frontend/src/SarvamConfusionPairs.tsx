@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { JUMP_LABELS, jumpTo } from "./jumpnav"
 import { Loader2, RefreshCw, Shuffle } from "lucide-react"
 
 /** Confusion pairs card: topics that keep tripping on the SAME question,
@@ -70,7 +71,10 @@ export function SarvamConfusionPairs() {
             ))}
           </div>
         ) : (
-          <p className="streakcard-note">No cross-topic stumbles yet. Log mistakes in the diary and the pairs show up here.</p>
+          <div>
+            <p className="streakcard-note">No cross-topic stumbles yet. Log mistakes in the diary and the pairs show up here.</p>
+            <button className="chip" onClick={() => jumpTo(Math.max(0, JUMP_LABELS.indexOf("Drill")))}>Open the weakest-topic drill</button>
+          </div>
         )
       ) : null}
     </div>
