@@ -77,6 +77,12 @@ export function postmortemSplitRows(pm: MTPostmortem | null): MTSplitRow[] {
     }))
 }
 
+/** Card 61: screen-reader text for one split row (subject, score/max, percent, weakest flag). */
+export function splitRowAria(r: MTSplitRow): string {
+  const base = r.subject + ": " + r.score + " of " + r.max + ", " + r.pct + " percent"
+  return r.weakest ? base + ", weakest subject" : base
+}
+
 export type MDMockDrill = { subject: string; reason: string; trend: string; questions: MTQuestion[] }
 
 export function normalizeMockDrill(data: unknown): MDMockDrill | null {
@@ -301,7 +307,7 @@ export function SarvamMockTest() {
             {postmortemSplitRows(pm).length > 0 ? (
               <div className="pm-splits" role="list" aria-label="Per-subject scores">
                 {postmortemSplitRows(pm).map((r) => (
-                  <div key={r.subject} className="pm-split" role="listitem">
+                  <div key={r.subject} className="pm-split" role="listitem" aria-label={splitRowAria(r)}>
                     <span className="pm-split-label">{r.subject}</span>
                     <span className="pm-split-bar" aria-hidden="true"><span className={r.weakest ? "pm-split-fill weak" : "pm-split-fill"} style={{ width: r.pct + "%" }} /></span>
                     <span className="pm-split-score">{r.score}/{r.max}</span>

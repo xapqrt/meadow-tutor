@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
-import { normalizeMockPaper, normalizeMockPostmortem, normalizeMockDrill, postmortemSplitRows } from "../src/SarvamMockTest"
+import { normalizeMockPaper, normalizeMockPostmortem, normalizeMockDrill, postmortemSplitRows, splitRowAria } from "../src/SarvamMockTest"
 
 // The mock-test adapter feeds the desk card: build a mixed paper, submit
 // sample answers, show the postmortem. Keyless on the mock provider.
@@ -105,6 +105,15 @@ describe("postmortemSplitRows", () => {
   })
   it("returns nothing without a postmortem", () => {
     expect(postmortemSplitRows(null)).toEqual([])
+  })
+})
+
+describe("splitRowAria", () => {
+  it("reads subject, score and flags the weakest row", () => {
+    const pm = normalizeMockPostmortem({ score: 14, max: 24, minutes: 45, weakest_subject: "chemistry", drill_next: "", per_subject: { physics: { score: 8, max: 8 }, chemistry: { score: 6, max: 16 } } })
+    const rows = postmortemSplitRows(pm)
+    expect(splitRowAria(rows[0])).toBe("physics: 8 of 8, 100 percent")
+    expect(splitRowAria(rows[1])).toBe("chemistry: 6 of 16, 38 percent, weakest subject")
   })
 })
 
