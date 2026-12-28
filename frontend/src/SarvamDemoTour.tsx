@@ -29,7 +29,7 @@ export const DEMO_TOUR_STEPS: TourStep[] = [
   },
 
   {
-    find: "7-day recall",
+    find: "Study streak",
     title: "The deck has a pulse",
     body: "Streak, 7-day recall and deck readiness update live from the spaced-repetition schedule as you grade cards.",
   },

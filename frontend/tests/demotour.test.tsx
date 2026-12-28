@@ -5,16 +5,17 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { DEMO_TOUR_STEPS, SarvamDemoTour, tourNext, tourPrev, tourStart } from '../src/SarvamDemoTour'
 
 describe('demo tour steps', () => {
-  it('has six non-empty stops with searchable anchors', () => {
+  it('has seven non-empty stops with searchable anchors', () => {
     expect(DEMO_TOUR_STEPS).toHaveLength(7)
     for (const s of DEMO_TOUR_STEPS) {
       expect(s.find.trim().length).toBeGreaterThan(0)
       expect(s.title.trim().length).toBeGreaterThan(0)
       expect(s.body.trim().length).toBeGreaterThan(0)
     }
-    expect(DEMO_TOUR_STEPS[0].find).toBe('UP NEXT')
+    expect(DEMO_TOUR_STEPS[0].find).toBe('sel:.thead h1')
     expect(DEMO_TOUR_STEPS[2].find).toBe('Boss battle')
     expect(DEMO_TOUR_STEPS.some(s => s.find === 'Mock test')).toBe(true)
+    expect(DEMO_TOUR_STEPS.some(s => s.find === 'Study streak')).toBe(true)
   })
 
   it('navigates forward and closes after the last stop', () => {
