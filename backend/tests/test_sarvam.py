@@ -654,3 +654,28 @@ def test_readiness_forecast_empty_deck():
     out = sf.readiness_forecast(sf.SRS(_store()), exam_days=30)
     assert out["overall_readiness_pct"] is None
     assert out["topics"] == {} and out["at_risk"] == [] and out["ready_topics"] == []
+
+
+class WeaknessDelta(unittest.TestCase):
+    def test_improved_topic(self):
+        out = sf.weakness_delta({'chem': 80}, {'chem': 60})
+        self.assertEqual(out['topics'][0]['verdict'], 'improved')
+        self.assertEqual(out['best'], 'chem')
+
+    def test_stuck_and_worse(self):
+        out = sf.weakness_delta({'a': 50, 'b': 40, 'c': 30},
+                                {'a': 48, 'b': 52, 'c': 30})
+        v = {r['topic']: r['verdict'] for r in out['topics']}
+        self.assertEqual(v, {'a': 'stuck', 'b': 'worse', 'c': 'stuck'})
+        self.assertEqual(out['worst'], 'b')
+
+    def test_topic_missing_on_one_side_is_ignored(self):
+        out = sf.weakness_delta({'a': 50, 'ghost': 70}, {'a': 40})
+        self.assertEqual([r['topic'] for r in out['topics']], ['a'])
+
+    def test_empty(self):
+        self.assertEqual(sf.weakness_delta({}, {})['topics'], [])
+
+    def test_deterministic(self):
+        self.assertEqual(sf.weakness_delta({'x': 60}, {'x': 55}),
+                         sf.weakness_delta({'x': 60}, {'x': 55}))

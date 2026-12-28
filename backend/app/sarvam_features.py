@@ -2074,3 +2074,21 @@ def mock_test_drill_submit(store, subject, answers=None, n=3, provider=None):
         data.setdefault("exams", []).append(result)
         store.write(data)
     return result
+
+def weakness_delta(before, after, threshold=3.0):
+    """Did the focused drill work? Compares topic weakness before vs after a practice block: improved / stuck / worse per topic, best and worst movers. Pure function, keyless and deterministic."""
+    before = before or {}
+    after = after or {}
+    rows = []
+    for t in set(list(before.keys()) + list(after.keys())):
+        b = before.get(t)
+        a = after.get(t)
+        if b is None or a is None:
+            continue
+        delta = round(float(b) - float(a), 1)
+        verdict = 'improved' if delta >= threshold else ('worse' if delta <= -threshold else 'stuck')
+        rows.append({'topic': t, 'before': float(b), 'after': float(a), 'delta': delta, 'verdict': verdict})
+    rows.sort(key=lambda r: r['delta'], reverse=True)
+    return {'topics': rows,
+            'best': rows[0]['topic'] if rows else None,
+            'worst': rows[-1]['topic'] if rows else None}

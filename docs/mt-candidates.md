@@ -45,3 +45,19 @@ level-up card + confetti (5d91779), or the guided demo tour (163d800).
 3. Mistake autopsy taxonomy - classify diary mistakes into concept-gap, slip
    and time-pressure kinds with per-topic counts and one corrective action.
    reach 3, novelty 3, hook 3, verifiability 5, history fit 3 = 17. PARKED.
+
+# MT next-feature candidates, round 4 (overnight fire 23:30 IST Mon Dec 28, MT-5 standing rule)
+
+Same rubric. None overlap the 37 existing features (incl. the mock-test family),
+rounds 1-3, the focus timer, level-up card, demo tour or confetti.
+
+1. Weakness delta tracker - compares a topic's weakness before and after a
+   focused drill and answers did the practice actually work (improved / stuck
+   / worse per topic, best and worst movers). reach 4, novelty 4, hook 4,
+   verifiability 5, history fit 4 = 21. BUILD.
+2. Exam-eve triage - when hours left are fewer than hours needed, keeps topics
+   by marks-per-hour value density and names what is dropped and what it costs.
+   reach 4, novelty 4, hook 5, verifiability 4, history fit 4 = 21. BUILD.
+3. Time-per-question budget coach - from mock-postmortem timing, a per-question
+   minute budget per section. reach 3, novelty 3, hook 4, verifiability 4,
+   history fit 4 = 18. PARKED.

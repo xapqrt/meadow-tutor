@@ -684,3 +684,14 @@ def mock_test_drill_submit(body: DrillSubmitBody):
 @router.get("/mock-test/drill/history")
 def mock_test_drill_history():
     return sf.mock_test_history(_exam_store(), kind="drill")
+
+
+class WeaknessDeltaBody(BaseModel):
+    before: object = None
+    after: object = None
+    threshold: float = 3.0
+
+
+@router.post('/weakness-delta')
+def build_weakness_delta(body: WeaknessDeltaBody):
+    return sf.weakness_delta(body.before, body.after, body.threshold)
