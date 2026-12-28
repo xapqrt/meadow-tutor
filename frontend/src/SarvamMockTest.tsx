@@ -181,6 +181,11 @@ export function SarvamMockTest() {
 
   const last = hist && hist.tests.length ? hist.tests[hist.tests.length - 1] : null
 
+  const scored = hist ? hist.tests.filter((t) => t.score !== null) : []
+  const prev = scored.length >= 2 ? scored[scored.length - 2] : null
+  const delta = last && last.score !== null && prev && prev.score !== null ? (last.score as number) - (prev.score as number) : null
+  const best = scored.length ? Math.max(...scored.map((t) => t.score as number)) : null
+
   return (
     <div className="drc">
       <div className="cheat-head">
@@ -199,6 +204,8 @@ export function SarvamMockTest() {
         <p className="muted small">
           Mock history: {hist.count} logged{hist.chronic_weakest ? ", chronic weakest " + hist.chronic_weakest : ""}, trend {hist.trend}
           {last.score !== null ? ". Last: " + last.score + "/" + (last.max ?? "?") : ""}
+          {delta !== null ? (delta >= 0 ? ", up " : ", down ") + Math.abs(delta).toFixed(1) + " from prev" : ""}
+          {best !== null ? ", best " + best : ""}
         </p>
       ) : null}
       {err ? <p className="recall-err" aria-live="polite">{err}</p> : null}
