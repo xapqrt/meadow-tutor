@@ -6,7 +6,7 @@
 - [DONE 1140 Dec 28] [cpu] MT docs: docs/FEATURES.md judge one-pager shipped this fire (60+ cards mapped to what they prove)
 - [DONE 1240 Dec 28] [cpu] MT confusion-pairs detector: shipped this fire - sf.confusion_pairs groups mistakes by normalized question, topics sharing one form a pair, GET /api/sarvam/confusion-pairs route, 6 tests
 - [KILL] MT frontend: exam-countdown card - dead code (not imported in Today.tsx, tree-shaken from the bundle); the readiness exam chip already shows days-left with zero input (KILLED 0400 fire Dec 28: polished it before checking it was live; rule: grep the built bundle for the card marker before touching a card)
-- [READY] [cpu] MT demo: refresh demo.gif + docs/demo.mp4 after the next UI ship - needs a dist-rebuild window
+- [DONE 1945 Dec 28] [cpu] MT demo: refresh demo.gif + docs/demo.mp4 after the next UI ship - needs a dist-rebuild window
 - [READY] [cpu] MT README: per-feature screenshot section once the demo refresh lands
 - [DONE 1200 Dec 28] [cpu] MT session plan cram banner - ALREADY SHIPPED, stale line: SarvamSessionComposer renders the cramstrip with days-left and overdue counts when exam < 7 days (verified in source this fire)
 - [DONE 1200 Dec 28] [cpu] MT drill overdue-first when exam < 7 days - ALREADY SHIPPED, stale line: /api/sarvam/drill sets overdue_first=cram (sarvam_routes.py) and SarvamDrill/VoiceAnswer show the cramstrip + Try cram mode preview chip (verified in source this fire)
@@ -36,3 +36,9 @@
 - [DONE 1740 Dec 28] [cpu] MT demo: Open Graph image + meta tags - ALREADY LIVE, verified this fire: served index.html carries og:image + twitter:card (2 matches), /og.png serves 200 at 1200x630; image is a branded title card rather than a desk shot
 
 - MT perf follow-up (1720 fire measurement): headless-chromium CDP on the seeded demo (8125, a151d21): FCP 644ms, DCL 491ms, load 493ms, 140 resources / 2.78MB decoded. Biggest chunks: katex-vendor 781KB dec/227KB transfer, index 616KB/180KB, markdown-vendor 408KB/117KB, react-vendor 385KB/122KB, index CSS 201KB. katex+markdown vendors load at boot because the desk's first screen renders math+markdown through lazy TexKatex/MdMath - lazy split exists, first render just triggers it immediately. Next perf candidate: defer math/markdown hydration past first paint (plain-text first, swap on idle) to cut ~1.2MB decoded from the boot waterfall; needs a no-flash design before shipping. [no-fix-shipped this fire: measurement fire]
+- [KILL] MT frontend: SarvamWeeklyDigest - weekly digest of internal study stats, no judge demo value in 60s (KILLED 1800 fire Dec 28: third internal-card kill; rule: cards that summarize the owners own history dont demo)
+- [ ] MT frontend: tour findTarget matches the tour own card via [data-tour] - step 4 (Mock test) highlights the Demo tour card instead of the mock card; fix: skip elements inside [data-tour=demo-tour], verify step 4 outline lands on the mock card head in CDP
+- [x] MT frontend: tour findTarget matched the tour own card via [data-tour] - FIXED 1830 fire, commit 4645bc6, step 4 outline verified on the mock card cheat-head (CDP, fresh desk :8918)
+- [ ] MT frontend: tour highlight sits below the fold at step 4 - scroll the outlined target into view on each step change (scrollIntoView({block: center})), verify in CDP that the outline is visible in-viewport at 1/7 and 4/7
+- [x] KILL: SarvamWhatIf (1830 fire, Vivaan order full RSI) - SRS-jargon card, no judge-demo value in 60s; stop maintaining
+- [x] MT frontend: tour highlight below the fold - FIXED 1845 fire, commit 9debe01: jumpchip row now scrolls horizontally only; step 1 target sel:.thead h1; verified in-viewport at 1/7 and 4/7 (CDP, fresh desk :8920, screenshot)

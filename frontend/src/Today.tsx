@@ -160,11 +160,20 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
   useEffect(() => {
     const chip = document.querySelectorAll('.jumpchip')[activeChip] as HTMLElement | undefined
     const row = chip?.parentElement as HTMLElement | null
-    if (chip && row) {
+    if (!chip || !row) return
+    const center = () => {
       const cr = chip.getBoundingClientRect()
       const rr = row.getBoundingClientRect()
       row.scrollBy({ left: cr.left + cr.width / 2 - (rr.left + rr.width / 2), behavior: 'smooth' })
     }
+    // A chip click starts a smooth desk scroll in the same tick; a smooth strip
+    // scroll right then cancels it in Chrome and the card never lands. Defer the
+    // strip centering until the desk scroll has finished (1910 fire).
+    if (Date.now() < suppressHide.current) {
+      const t = window.setTimeout(center, 1300)
+      return () => window.clearTimeout(t)
+    }
+    center()
   }, [activeChip])
   if (!data) return <div className="today"><p className="muted">{T.loadingDesk}</p></div>
   const hello = T.hello()

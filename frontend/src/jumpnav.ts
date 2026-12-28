@@ -67,7 +67,14 @@ export function jumpId(i: number): string {
 }
 
 export function jumpTo(i: number): void {
-  document.getElementById(jumpId(i))?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  const el = document.getElementById(jumpId(i))
+  if (!el) return
+  el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  // Smooth scrolls can be cut short by other programmatic scrolls mid-flight;
+  // make sure the clicked card still lands (1910 fire).
+  window.setTimeout(() => {
+    if (Math.abs(el.getBoundingClientRect().top) > 150) el.scrollIntoView({ block: 'start' })
+  }, 1100)
 }
 
 /** The card to light up: the last card whose top sits above the viewport midline. */
