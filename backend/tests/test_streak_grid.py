@@ -1,5 +1,23 @@
 """28-day streak grid: one cell per day, active when graded that day."""
-from app.sarvam_features import study_streak_grid
+import sys
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # backend/
+
+from app import main  # noqa: E402
+from app import sarvam  # noqa: E402
+from app import sarvam_features as sf  # noqa: E402
+from app.sarvam_features import study_streak_grid  # noqa: E402
+
+
+@pytest.fixture
+def client(tmp_path, monkeypatch):
+    monkeypatch.delenv(sarvam.KEY_ENV, raising=False)
+    monkeypatch.setenv("SARVAM_STORE_DIR", str(tmp_path))
+    return TestClient(main.app)
 
 
 class StubSrs:

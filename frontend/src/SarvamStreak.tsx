@@ -42,6 +42,7 @@ export function normalizeStreakGrid(data: unknown): StreakGrid | null {
     if (!c || typeof c !== "object") return null
     const cell = c as Record<string, unknown>
     if (typeof cell.date !== "string" || !cell.date) return null
+    if (typeof cell.active !== "boolean") return null
     cells.push({ date: cell.date, active: cell.active === true })
   }
   return { days, activeCells, cells }
