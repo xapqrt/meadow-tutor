@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { Clapperboard, ChevronLeft, ChevronRight, X } from "lucide-react"
+import { JUMP_LABELS, jumpTo } from "./jumpnav"
 
 /** Guided demo tour: a judge-speed walkthrough of the desk's flashiest stops.
  *  Keyless and client-only: it scrolls to real sections on the live desk and
@@ -68,6 +69,11 @@ export function findTarget(text: string): HTMLElement | null {
     if ((el.textContent || "").toLowerCase().includes(text.toLowerCase())) return el
   }
   return null
+}
+
+/** Index of the Mock test card in the desk jump-nav; the end-card CTA jumps there. */
+export function mockCardIndex(): number {
+  return JUMP_LABELS.findIndex((l) => l === "Mock test")
 }
 
 export function SarvamDemoTour() {
@@ -171,6 +177,20 @@ export function SarvamDemoTour() {
               {step === last ? "Finish" : "Next"}
               <ChevronRight size={16} aria-hidden="true" />
             </button>
+            {step === last && (
+              <button
+                className="btn"
+                type="button"
+                aria-label="Try the mock test"
+                onClick={() => {
+                  setStep(null)
+                  const i = mockCardIndex()
+                  if (i >= 0) window.setTimeout(() => jumpTo(i), 0)
+                }}
+              >
+                Try the mock test
+              </button>
+            )}
             <button className="btn" type="button" aria-label="Close the demo tour" onClick={() => setStep(null)}>
               <X size={16} aria-hidden="true" />
             </button>

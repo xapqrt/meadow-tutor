@@ -2,7 +2,8 @@ import React from 'react'
 ;(globalThis as unknown as { React: typeof React }).React = React
 import { describe, expect, it } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { DEMO_TOUR_STEPS, SarvamDemoTour, tourNext, tourPrev, tourStart } from '../src/SarvamDemoTour'
+import { DEMO_TOUR_STEPS, mockCardIndex, SarvamDemoTour, tourNext, tourPrev, tourStart } from '../src/SarvamDemoTour'
+import { JUMP_LABELS } from '../src/jumpnav'
 
 describe('demo tour steps', () => {
   it('has seven non-empty stops with searchable anchors', () => {
@@ -46,5 +47,13 @@ describe('demo tour card', () => {
   it('starts closed, so the desk is untouched until a judge opts in', () => {
     const html = renderToStaticMarkup(<SarvamDemoTour />)
     expect(html).not.toContain('role="dialog"')
+  })
+})
+
+describe('tour end CTA hands off to the mock test', () => {
+  it('resolves the Mock test card from the desk jump labels', () => {
+    const i = mockCardIndex()
+    expect(i).toBeGreaterThan(-1)
+    expect(JUMP_LABELS[i]).toBe('Mock test')
   })
 })
