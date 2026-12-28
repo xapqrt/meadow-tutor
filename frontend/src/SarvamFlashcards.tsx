@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Layers, Loader2 } from "lucide-react"
 
 /** Flashcard deck builder: one tap turns a chapter into a deck of
@@ -25,13 +25,13 @@ export function normalizeDeck(data: unknown): DeckData | null {
 }
 
 export function SarvamFlashcards() {
-  const [topic, setTopic] = useState("")
+  const [topic, setTopic] = useState("Optics")
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState("")
   const [deck, setDeck] = useState<DeckData | null>(null)
   const [due, setDue] = useState<number | null>(null)
   const [open, setOpen] = useState<number | null>(null)
-
+  useEffect(() => { build() }, [])
   function build() {
     const t = topic.trim()
     if (!t) return
