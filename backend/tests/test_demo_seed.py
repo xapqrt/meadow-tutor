@@ -44,3 +44,22 @@ def test_seed_content_is_real_text():
     finally:
         library.DB_PATH = old_path
         library._LOCAL = old_local
+
+
+def test_seed_review_cards_are_due():
+    import asyncio
+    from app import review
+    old_path, old_local = library.DB_PATH, library._LOCAL
+    tmp = Path(tempfile.mkdtemp(prefix="demo-seed3-"))
+    try:
+        library.DB_PATH = tmp / "fresh3.db"
+        library._LOCAL = threading.local()
+        assert demo_seed.seed_if_empty() is True
+        con = review.db()
+        assert len(review.due_cards(con)) >= 3
+        nxt = asyncio.run(review.next_card())
+        assert nxt["done"] is False
+        assert nxt.get("question")
+    finally:
+        library.DB_PATH = old_path
+        library._LOCAL = old_local

@@ -6,7 +6,7 @@ from __future__ import annotations
 import json
 import time
 
-from . import ledger, library, tutor
+from . import ledger, library, review, tutor
 
 _PAGES = {
     1: "Light travels in straight lines called rays. When a ray hits a smooth surface it bounces back, which is reflection.",
@@ -51,6 +51,28 @@ def _seed(con, doc_id: int) -> None:
                     (doc_id, cgroup, i, name, statement, page, status, 0))
 
 
+def _seed_review_cards(doc_id: int) -> None:
+    """Plant a few overdue review cards (with ready questions cached) so the Review view opens on a real card instead of Nothing due."""
+    con = review.db()
+    due_cards = [
+        ("Physics", "Law of reflection: Angle of incidence equals angle of reflection", 2.0, "Law of reflection",
+         "A ray strikes a plane mirror at 30 degrees to the mirror surface. What angle does the reflected ray make with the normal?",
+         "60 degrees - the angle of incidence equals the angle of reflection, and both are measured from the normal, not the surface."),
+        ("Physics", "Snell's law: n1 sin i = n2 sin r", 1.0, "Snell's law",
+         "Light passes from air into water (n = 1.33) at 45 degrees to the normal. Find the angle of refraction (sin 45 = 0.707).",
+         "About 32 degrees: sin r = 0.707 / 1.33 = 0.53, so r = arcsin(0.53)."),
+        ("Physics", "Thin lens formula: 1/v - 1/u = 1/f", 0.25, "Thin lens formula",
+         "An object sits 30 cm from a converging lens of focal length 10 cm. How far from the lens does the image form?",
+         "15 cm behind the lens: 1/v = 1/10 - 1/30 = 1/15, so v = 15 cm (real image)."),
+    ]
+    for concept, prompt, overdue_days, idea, q, a in due_cards:
+        qcache = json.dumps({"question": q, "answer": a, "hint": "Work from the law in the prompt.",
+                             "solution": a})
+        con.execute("INSERT INTO reviews(doc_id,concept,prompt,interval,due,card,idea,qcache) VALUES(?,?,?,?,?,?,?,?)",
+                    (doc_id, concept, prompt, 1, time.time() - overdue_days * 86400, None, idea, qcache))
+    con.commit()
+
+
 def seed_if_empty() -> bool:
     """Seed the demo chapter only into an empty library, and only once."""
     library.db()
@@ -66,6 +88,7 @@ def seed_if_empty() -> bool:
                       ("demo-seed-optics", "Optics (demo notes)", "demo/optics", "module",
                        "Physics", "Optics", len(_PAGES)))
     _seed(con, cur.lastrowid)
+    _seed_review_cards(cur.lastrowid)
     con.execute("INSERT INTO prefs(k,v) VALUES('demo_seeded','1')")
     con.commit()
     return True
