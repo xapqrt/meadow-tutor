@@ -13,4 +13,4 @@
 - [DONE 1300 Dec 28] [cpu] MT flashcards flip animation: shipped this fire - fdeckflip keyframe + .fdeck-card transition/active-scale in index.css, dist rebuilt, no TSX change
 - [READY] [cpu] MT demo: 15-second screen recording script for the deck-build to review loop
 - [DONE 1220 Dec 28] [cpu] MT deck-build per-card source note: shipped this fire - sf.deck_build takes notes_text, provider source kept, deterministic note-line fallback, DeckBody.notes passthrough, SarvamFlashcards shows the source on flip, 5 tests
-- [READY] [cpu] MT docs: one-paragraph what-is-meadow-tutor blurb for the README top
+- [DONE 1320 Dec 28] [cpu] MT docs: one-paragraph what-is-meadow-tutor blurb for the README top - SHIPPED as the move: existing blurb relocated to directly under the title, before demo.gif
