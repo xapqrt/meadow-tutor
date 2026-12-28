@@ -16,6 +16,16 @@ Then open http://127.0.0.1:8000 (demo.sh picks the next free port if 8000 is tak
 
 Backend FastAPI, frontend React. On a Mac, the original voice mode (on-device speech, Gemini as teacher through the Antigravity CLI `agy`) still works alongside it.
 
+## See the desk in six shots
+
+Fresh-desk screenshots from the mock study deck (one Optics chapter, zero setup, straight off `./demo.sh`):
+
+| | |
+|---|---|
+| ![The study desk](docs/screenshots/desk.png)<br>*The desk right after `./demo.sh`: reviews due today, the session planner, and the jump-nav to every card.* | ![Boss battle](docs/screenshots/boss.png)<br>*Boss battle: answer against the clock, combo multiplier, three hearts, and the mistakes it replays after.* |
+| ![Mock test](docs/screenshots/mock.png)<br>*Mock test: a 6-question JEE mock built from the deck, one-click sample answers, every attempt logged.* | ![Study streak](docs/screenshots/streak.png)<br>*Study streak: 11 days in a row, an 18-day heatmap, and deck readiness at a glance.* |
+| ![Confused topics](docs/screenshots/confused.png)<br>*Confused topics: the two ideas that keep tripping you, with the one-line difference between them.* | ![Deck stats](docs/screenshots/stats.png)<br>*Deck stats: 38 percent exam-ready, the grade mix, and a one-click backup of the whole deck.* |
+
 ## Share a desk card
 
 Every desk card has a stable deep link: append `#card-N` to the app URL and the desk scrolls straight to that card once it renders. Cards are numbered in desk order from 0, matching the jump-nav chips above the desk (click a chip or a link, same target): `#card-0` is the guided tour, `#card-1` the photo quiz, `#card-59` the 3D topic tree. The `1-9` keys land on cards 1-9 the same way, and a shared link works whether or not the chip strip is visible.
