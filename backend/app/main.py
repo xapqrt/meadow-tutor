@@ -44,6 +44,8 @@ def _resume_reading() -> None:
 _resume_reading()
 ledger.db()  # fresh-boot: ensure ledger tables (ideas) exist before the import-time review sync
 review.sync()  # every idea already taught gets a review card
+from . import demo_seed  # noqa: E402
+demo_seed.seed_if_empty()  # fresh clone: the desk opens on demo content
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
                    allow_methods=["*"], allow_headers=["*"])
 class _SafeGZipMiddleware(GZipMiddleware):
