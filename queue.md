@@ -31,5 +31,6 @@
 - [READY] [cpu] MT demo: confused-topics card gains a one-line contrast note per pair (how the two topics differ) for the demo read
 - [READY] [cpu] MT demo: README documents hash deep links - judges share a card link (#card-N) and it lands on that card
 - [DONE 1630 Dec 28] [cpu] MT demo: jump-nav auto-hide - shipped (5550519 + dist rebuild 4983412): strip slides up while scrolling down, returns on scroll up; chips, keys 1-9 and deep links keep it visible via a 1.2s suppress window; fresh-clone real-scroll CDP check: class gains jumpnav-hidden at y=800, back to plain at y=500; demo gif+mp4 rebuilt (944 KB / 190 KB)
-- [READY] [cpu] MT demo: README keyboard-shortcuts section documents r / n / e / 1-9 so judges see the speed run without reading code
+- [DONE 1700 Dec 28] [cpu] MT demo: README keyboard-shortcuts section documents r / n / e / 1-9 - shipped (a61c3a0): the existing Keyboard shortcuts block gains the desk line (r review due, n new note, e mock exam, 1-9 jump to card, same pills tappable on touch), labels sourced verbatim from todayShortcuts.ts; verified on the pushed head by reading both files
 - [READY] [cpu] MT demo: About panel embeds demo.mp4 so the judge sees the loop without leaving the page
+- [READY] [cpu] MT demo: Open Graph image + meta tags so a shared repo link previews the desk instead of a bare title
