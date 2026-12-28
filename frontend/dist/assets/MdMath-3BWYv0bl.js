@@ -1,1 +1,0 @@
-import{c as e,h as t,l as n,n as r,t as i}from"./markdown-vendor-DwtJNIfm.js";import{g as a}from"./index-54mElMrE.js";var o=t();function s({src:t,setZoom:s}){return(0,o.jsx)(n,{remarkPlugins:[r,e],rehypePlugins:[i],components:a(s),children:t})}export{s as MdMath};

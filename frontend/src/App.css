@@ -1592,3 +1592,10 @@
 .streakgrid-cell.active {
   background: #4a4e91;
 }
+
+/* Desk jump-nav: one chip per card, horizontally scrollable strip (see Today.tsx). */
+.jumpnav { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 6px; scrollbar-width: none; }
+.jumpnav::-webkit-scrollbar { display: none; }
+.jumpchip { flex: 0 0 auto; border: 1px solid rgba(0,0,0,.14); background: #fff; border-radius: 999px; padding: 4px 10px; font-size: 12px; cursor: pointer; color: #444; }
+.jumpchip:hover { border-color: rgba(0,0,0,.35); color: #111; }
+.jump-anchor { scroll-margin-top: 12px; }
