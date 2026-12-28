@@ -60,9 +60,10 @@ export function tourPrev(step: number | null): number | null {
   return step - 1
 }
 
-function findTarget(text: string): HTMLElement | null {
+export function findTarget(text: string): HTMLElement | null {
   const nodes = document.querySelectorAll<HTMLElement>("h1, h2, h3, h4, strong, .cheat-head, [data-tour]")
   for (const el of Array.from(nodes)) {
+    if (el.closest("[data-tour=\"demo-tour\"]")) continue
     if ((el.textContent || "").toLowerCase().includes(text.toLowerCase())) return el
   }
   return null
