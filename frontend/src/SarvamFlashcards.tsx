@@ -4,7 +4,7 @@ import { Layers, Loader2 } from "lucide-react"
 /** Flashcard deck builder: one tap turns a chapter into a deck of
  *  question-answer cards; every card lands in the spaced-repetition store
  *  so the existing review schedule takes over from there. */
-export type DeckCard = { question: string; answer: string }
+export type DeckCard = { question: string; answer: string; source?: string }
 export type DeckData = { topic: string; cards: DeckCard[] }
 
 export function normalizeDeck(data: unknown): DeckData | null {
@@ -18,7 +18,8 @@ export function normalizeDeck(data: unknown): DeckData | null {
     const r = c as Record<string, unknown>
     if (typeof r.question !== "string" || !r.question) continue
     if (typeof r.answer !== "string" || !r.answer) continue
-    cards.push({ question: r.question, answer: r.answer })
+    const src = typeof r.source === "string" ? r.source.trim() : ""
+    cards.push(src ? { question: r.question, answer: r.answer, source: src } : { question: r.question, answer: r.answer })
   }
   if (!cards.length) return null
   return { topic: d.topic, cards }
@@ -75,7 +76,7 @@ export function SarvamFlashcards() {
           {deck.cards.slice(0, 3).map((c, i) => (
             <button key={i} className="fdeck-card" aria-expanded={open === i} onClick={() => setOpen(open === i ? null : i)}>
               <div>{c.question}</div>
-              {open === i ? <div className="fdeck-ans">{c.answer}</div> : null}
+              {open === i ? <div className="fdeck-ans">{c.answer}{c.source ? <div className="muted small">{c.source}</div> : null}</div> : null}
             </button>
           ))}
           <div className="myth-why">Tap a card to flip it. Every card went into the review schedule.</div>

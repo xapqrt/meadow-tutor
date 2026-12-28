@@ -306,6 +306,11 @@ def due_forecast_route():
 def study_streak_route():
     return sf.study_streak(_srs())
 
+
+@router.get("/streak_grid")
+def study_streak_grid_route():
+    return sf.study_streak_grid(_srs())
+
 @router.get("/review/stats")
 def review_stats():
     return sf.srs_stats(_srs())
@@ -371,11 +376,12 @@ def speed_round(body: SpeedBody):
 class DeckBody(BaseModel):
     topic: str
     count: int = 10
+    notes: str | None = None  # chapter notes: per-card source notes name the line each card came from
 
 
 @router.post("/deck-build")
 def build_deck(body: DeckBody):
-    built = sf.deck_build(body.topic.strip(), count=max(1, min(body.count, 30)))
+    built = sf.deck_build(body.topic.strip(), count=max(1, min(body.count, 30)), notes_text=body.notes)
     for card in built["cards"]:
         _srs().add(body.topic.strip(), card["question"], card["answer"])
     return {"topic": body.topic.strip(), "added": len(built["cards"]),

@@ -494,14 +494,22 @@ def speed_round(topic, count=12, provider=None):
     return {"topic": topic, "questions": qs[:count]}
 
 
-def deck_build(topic, count=10, provider=None):
+def deck_build(topic, count=10, provider=None, notes_text=None):
     """Deck builder (Dec 25 11:20 fire): one tap turns a chapter into a
     flashcard deck; every card lands in the SRS store so the existing
-    review schedule takes over from there. Keyless in mock."""
+    review schedule takes over from there. Keyless in mock. Per-card source
+    (Dec 28 1220 fire): each card names the note it came from - the provider
+    supplies it when it can, else a deterministic note-line fallback when
+    chapter notes were given."""
     p = provider or get_provider()
-    out = p.chat_json([{"role": "user",
-        "content": "flashcard deck: %d study cards on %s, JSON cards each with front, back" % (count, topic)}])
+    ask = "flashcard deck: %d study cards on %s, JSON cards each with front, back" % (count, topic)
+    if notes_text:
+        ask += (". Ground each card in these notes and give every card a "
+                "source naming the note line it came from: %s" % (notes_text or "")[:4000])
+    out = p.chat_json([{"role": "user", "content": ask}])
     body = out if isinstance(out, dict) else {}
+    note_lines = [ln.strip() for ln in (notes_text or "").splitlines()
+                  if isinstance(ln, str) and len(ln.strip()) > 20]
     cards = []
     for c in body.get("cards") or []:
         if not isinstance(c, dict):
@@ -509,7 +517,13 @@ def deck_build(topic, count=10, provider=None):
         q = c.get("question", c.get("front"))
         a = c.get("answer", c.get("back"))
         if isinstance(q, str) and q and isinstance(a, str) and a:
-            cards.append({"question": q, "answer": a})
+            card = {"question": q, "answer": a}
+            src = c.get("source")
+            if isinstance(src, str) and src.strip():
+                card["source"] = src.strip()
+            elif note_lines:
+                card["source"] = "from your notes: " + note_lines[len(cards) % len(note_lines)][:60]
+            cards.append(card)
     return {"topic": topic, "cards": cards[:count]}
 
 
@@ -869,6 +883,33 @@ def study_streak(srs, now=None):
     return {"current": current, "best": max(best, current), "active_days": len(days),
             "last_active": last, "today_active": today in days,
             "freezes_earned": freezes_earned, "freezes_left": freezes_left}
+
+
+
+def study_streak_grid(srs, now=None, days=28):
+    """One cell per day for the last `days` days (oldest first, IST calendar
+    days): active when at least one SRS card was graded that day. Pure store
+    math, no LLM, no keys. Companion to study_streak for the card grid."""
+    from datetime import timedelta
+    now = now or _now()
+    try:
+        base = datetime.fromisoformat(now) + timedelta(hours=5, minutes=30)
+    except ValueError:
+        base = datetime.now(timezone.utc)
+    today = base.date()
+    graded = set()
+    for c in srs.all_cards().values():
+        for h in c.get("history", []):
+            if isinstance(h, dict) and h.get("at"):
+                try:
+                    graded.add((datetime.fromisoformat(h["at"]) + timedelta(hours=5, minutes=30)).date())
+                except ValueError:
+                    pass
+    cells = []
+    for i in range(days - 1, -1, -1):
+        d = today - timedelta(days=i)
+        cells.append({"date": d.isoformat(), "active": d in graded})
+    return {"days": days, "cells": cells, "active_cells": sum(1 for c in cells if c["active"])}
 
 
 # --- due-load forecast (Dec 27): cards landing due over the next 7 days, keyless ----

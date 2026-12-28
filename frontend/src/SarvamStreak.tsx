@@ -2,13 +2,20 @@ import { useEffect, useState } from "react"
 import { Flame, Loader2, RefreshCw } from "lucide-react"
 
 /** Study streak card: how many days in a row the deck has been worked,
- *  straight from the SRS review history. Keyless. */
+ *  straight from the SRS review history, plus a 28-day activity grid.
+ *  Keyless. */
 export type StudyStreak = {
   current: number
   best: number
   activeDays: number
   lastActive: string | null
   todayActive: boolean
+}
+
+export type StreakGrid = {
+  days: number
+  activeCells: number
+  cells: { date: string; active: boolean }[]
 }
 
 export function normalizeStreak(data: unknown): StudyStreak | null {
@@ -23,8 +30,26 @@ export function normalizeStreak(data: unknown): StudyStreak | null {
   return { current, best, activeDays, lastActive, todayActive: d.today_active === true }
 }
 
+export function normalizeStreakGrid(data: unknown): StreakGrid | null {
+  if (!data || typeof data !== "object") return null
+  const d = data as Record<string, unknown>
+  const days = typeof d.days === "number" && Number.isFinite(d.days) && d.days > 0 ? d.days : null
+  const activeCells = typeof d.active_cells === "number" && Number.isFinite(d.active_cells) && d.active_cells >= 0 ? d.active_cells : null
+  if (days === null || activeCells === null || !Array.isArray(d.cells)) return null
+  if (d.cells.length !== days) return null
+  const cells: { date: string; active: boolean }[] = []
+  for (const c of d.cells) {
+    if (!c || typeof c !== "object") return null
+    const cell = c as Record<string, unknown>
+    if (typeof cell.date !== "string" || !cell.date) return null
+    cells.push({ date: cell.date, active: cell.active === true })
+  }
+  return { days, activeCells, cells }
+}
+
 export function SarvamStreak() {
   const [s, setS] = useState<StudyStreak | null>(null)
+  const [g, setG] = useState<StreakGrid | null>(null)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState("")
 
@@ -36,6 +61,8 @@ export function SarvamStreak() {
       const n = normalizeStreak(await res.json())
       if (!n) throw new Error("streak unreadable")
       setS(n)
+      const gres = await fetch("/api/sarvam/streak_grid")
+      if (gres.ok) setG(normalizeStreakGrid(await gres.json()))
     } catch (e) {
       setErr(e instanceof Error ? e.message : "streak failed")
     } finally {
@@ -65,6 +92,13 @@ export function SarvamStreak() {
         ) : (
           <p className="streakcard-note">No graded reviews yet. Grade a card in Review due and the streak starts.</p>
         )
+      ) : null}
+      {g ? (
+        <div className="streakgrid" role="img" aria-label={"last 28 days, " + g.activeCells + " active"}>
+          {g.cells.map((c) => (
+            <span key={c.date} title={c.date} className={"streakgrid-cell" + (c.active ? " active" : "")} />
+          ))}
+        </div>
       ) : null}
     </div>
   )

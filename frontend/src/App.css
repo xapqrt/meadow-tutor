@@ -1576,3 +1576,19 @@
 
 .cramstrip { border: 1px solid var(--line); border-left: 3px solid #d97706; border-radius: 10px; padding: 10px 12px; margin: 10px 0; }
 .cramstrip p { margin: 3px 0 0; }
+
+/* 28-day streak grid (Dec 28): one cell per day, filled when graded */
+.streakgrid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin-top: 10px;
+}
+.streakgrid-cell {
+  aspect-ratio: 1;
+  border-radius: 4px;
+  background: rgba(74, 78, 145, 0.14);
+}
+.streakgrid-cell.active {
+  background: #4a4e91;
+}
