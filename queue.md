@@ -51,14 +51,25 @@
 - [DONE 0108 Dec 29] [cpu] MT polish: cheat-head title tooltips - SHIPPED card 51: shortcutTitle helper exported from todayShortcuts.ts (cards 1-9 get Press N, later chips none), jumpchip title wired in Today.tsx, dist rebuilt, vitest 361 passed 1 skipped (3 new), full pytest backend+voice running on pushed head with junitxml, verdict this fire
 - [DONE 0040 Dec 29] [cpu] MT demo: confused-topics empty state - ALREADY SHIPPED, stale line: the zero-pairs branch (No cross-topic stumbles yet...) landed with the card itself (96bc4e4); verified in source this fire and pinned with a regression test
 - [DONE 0134 Dec 29] [cpu] MT demo: deck browser shows note previews - SHIPPED card 53: deckcards rows carry a one-line note preview (the card source note, 80-char cap, answer text still never returned), dbrow renders it under the question, dbrow-src CSS ellipsis line, vitest 362 passed 1 skipped, backend test asserts note is str
-- [READY] [llm] MT feature: panic mode UI per docs/sarvam-plan.md backlog - exam under 3 days turns the desk into a one-screen cram plan from weakest topics
-- [READY] [llm] MT feature: Hinglish lexicon hook into voice/ per docs/sarvam-plan.md backlog order
-- [READY] [cpu] MT demo: keyboard-shortcut cheat card lists every shortcut from todayShortcuts.ts in one grid
-- [READY] [cpu] MT demo: mock history line gains a tiny sparkline of the last 10 mock scores
+- [DONE Dec 29 04:42 IST, work-engine 0415 fire, shipped - see rsi.md] [llm] MT feature: panic mode UI per docs/sarvam-plan.md backlog - exam under 3 days turns the desk into a one-screen cram plan from weakest topics
+- [DONE Dec 29 04:42 IST, work-engine 0415 fire, shipped - see rsi.md] [llm] MT feature: Hinglish lexicon hook into voice/ per docs/sarvam-plan.md backlog order
+- [DONE Dec 29 04:42 IST, work-engine 0415 fire, shipped - see rsi.md] [cpu] MT demo: keyboard-shortcut cheat card lists every shortcut from todayShortcuts.ts in one grid
+- [DONE Dec 29 04:42 IST, work-engine 0415 fire, shipped - see rsi.md] [cpu] MT demo: mock history line gains a tiny sparkline of the last 10 mock scores
 - [DONE 0040 Dec 29] MT demo wart (2230 fire find): mock card renders TWO stacked Drill chemistry buttons - ALREADY SHIPPED, commit af083f9 kept the drc-actions busy-guarded CTA, dropped the <p>-wrapped one, no-duplicate fs-source test in mocktest.test.ts, dist rebuilt on merged head
-- [READY] [cpu] MT demo: weakest-topic drill CTA deep-links straight into the drill with that topic preselected
+- [DONE Dec 29 04:42 IST, work-engine 0415 fire, shipped - see rsi.md] [cpu] MT demo: weakest-topic drill CTA deep-links straight into the drill with that topic preselected
 - [DONE 0200 Dec 29 research-engine] [cpu] MT polish: mock history rows show each mock date next to its score | RESULT: saved mocks gain a date stamp (mock_test_postmortem date=_now(), history rows surface date with None fallback for old rows); frontend per-test rows list (last 10) shows name, score/max and date, normalizeMockHistory passes date through, vitest 363 passed 1 skipped, backend pytest green
-- [READY] [cpu] MT demo: split-bars weakest subject row gets an aria-label for screen readers
-- [READY] [cpu] MT demo: README quickstart gains a 15-second desk GIF loop under the one-command line
-- [READY] [cpu] MT polish: confusion-pairs empty state links straight to the weakest-topic drill
-- [READY] [cpu] MT demo: deck browser note previews truncate to one line with an ellipsis at 80 chars
+- [DONE Dec 29 04:42 IST, work-engine 0415 fire, shipped - see rsi.md] [cpu] MT demo: split-bars weakest subject row gets an aria-label for screen readers
+- [DONE Dec 29 04:42 IST, work-engine 0415 fire, shipped - see rsi.md] [cpu] MT demo: README quickstart gains a 15-second desk GIF loop under the one-command line
+- [DONE Dec 29 04:42 IST, work-engine 0415 fire, shipped - see rsi.md] [cpu] MT polish: confusion-pairs empty state links straight to the weakest-topic drill
+- [DONE Dec 29 04:42 IST, work-engine 0415 fire, shipped - see rsi.md] [cpu] MT demo: deck browser note previews truncate to one line with an ellipsis at 80 chars
+
+- [READY] [cpu] MT demo: live pace bar in the mock test (seconds per question vs target pace, red when behind) - verify-first: grep Today.tsx sarvamCards before building
+- [READY] [cpu] MT demo: one-tap copy-result-card after a graded mock (clipboard text summary, local only, nothing posted anywhere) - verify-first: grep Today.tsx sarvamCards before building
+- [READY] [cpu] MT demo: streak garden blooms a flower when a mock crosses 70 percent (visual payoff on the desk) - verify-first: grep Today.tsx sarvamCards before building
+- [READY] [cpu] MT demo: answer-diff view on graded mocks: the wrong answer and the correct one side by side with a one-line why - verify-first: grep Today.tsx sarvamCards before building
+- [READY] [cpu] MT demo: exam-day screen: countdown plus today's panic plan on one card - verify-first: grep Today.tsx sarvamCards before building
+- [READY] [cpu] MT polish: dark-mode toggle with the bright-light brand look, system-preference default - verify-first: grep App.css before building
+- [READY] [cpu] MT demo: voice drill round - speak the answer to a drill question, Saaras STT grades it, keyless mock first - verify-first: grep Today.tsx sarvamCards before building
+- [READY] [cpu] MT demo: cheat-card deep link - the desk help chip jumps straight to the shortcut cheat card via the #card link - verify-first: grep Today.tsx sarvamCards before building
+- [READY] [cpu] MT demo: mock scoreboard podium - top-3 subjects by accuracy with bars on the graded result - verify-first: grep Today.tsx sarvamCards before building
+- [READY] [cpu] MT demo: guided tour autostarts on first visit (the 60-second judge path starts itself, opt-out persisted) - verify-first: grep firstvisit before building
