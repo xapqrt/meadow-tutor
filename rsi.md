@@ -4,3 +4,4 @@
 - 09:43 IST Mon Dec 28: 0930 fire SHIPPED sample chip on teach-back card (c2c80ec), live CDP verified: click -> Marks 6.5/10, coverage 55%, no error; tally 29/29
 
 - 1230 fire VERDICT HIT (tally 36/36 -> 37/37): demo seed carries a real 5-day streak (4bdb2a9); a judge fresh-cloning now opens on a live streak instead of a near-empty card. Mutation of the streak/demo winner. Double-down: demo lane - seeded demo polish on countdown/readiness next. Rule: instabox ssh cert is short-lived (~1h); on publickey denial run instabox ssh-cert fo-work, never diagnose deeper.
+- 13:16 IST Mon Dec 28: 1300 fire VERDICT HIT (tally 38/38): confusion-pairs card demos non-empty on a fresh clone (Optics/Refraction pair, 7-row mistakes seed; landed in the flashcards push after my channel died mid-send - lesson: verify pushed-head contents when a channel dies mid-fire). VM outage 13:05-13:13 handled with a stop/start bounce; /data intact. Double-down: demo lane stays the winner.
