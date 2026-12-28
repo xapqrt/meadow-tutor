@@ -73,6 +73,24 @@ def _seed_review_cards(doc_id: int) -> None:
     con.commit()
 
 
+def backfill_review_cards() -> bool:
+    """Heal demo DBs seeded before review cards existed: plant the cards once when reviews is empty."""
+    library.db()
+    tutor.db()
+    ledger.db()
+    con = library.db()
+    if not con.execute("SELECT v FROM prefs WHERE k='demo_seeded'").fetchone():
+        return False
+    rcon = review.db()
+    if rcon.execute("SELECT COUNT(*) c FROM reviews").fetchone()["c"]:
+        return False
+    doc = con.execute("SELECT id FROM documents WHERE sha='demo-seed-optics'").fetchone()
+    if not doc:
+        return False
+    _seed_review_cards(doc["id"])
+    return True
+
+
 def seed_if_empty() -> bool:
     """Seed the demo chapter only into an empty library, and only once."""
     library.db()
