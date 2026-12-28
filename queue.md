@@ -56,3 +56,9 @@
 - [READY] [cpu] MT demo: keyboard-shortcut cheat card lists every shortcut from todayShortcuts.ts in one grid
 - [READY] [cpu] MT demo: mock history line gains a tiny sparkline of the last 10 mock scores
 - [DONE 0040 Dec 29] MT demo wart (2230 fire find): mock card renders TWO stacked Drill chemistry buttons - ALREADY SHIPPED, commit af083f9 kept the drc-actions busy-guarded CTA, dropped the <p>-wrapped one, no-duplicate fs-source test in mocktest.test.ts, dist rebuilt on merged head
+- [READY] [cpu] MT demo: weakest-topic drill CTA deep-links straight into the drill with that topic preselected
+- [READY] [cpu] MT polish: mock history rows show each mock date next to its score
+- [READY] [cpu] MT demo: split-bars weakest subject row gets an aria-label for screen readers
+- [READY] [cpu] MT demo: README quickstart gains a 15-second desk GIF loop under the one-command line
+- [READY] [cpu] MT polish: confusion-pairs empty state links straight to the weakest-topic drill
+- [READY] [cpu] MT demo: deck browser note previews truncate to one line with an ellipsis at 80 chars
