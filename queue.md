@@ -47,7 +47,7 @@
 - [READY] [cpu] MT demo: README demo.gif refresh - line 5 still shows frontend/demo.gif; regenerate from the current desk so the header shot matches the shipped cards
 - [READY] [cpu] MT demo: mock postmortem card gains per-subject split bars (physics/chemistry/maths scores at a glance)
 - [READY] [cpu] MT demo: streak-grid cells get title tooltips with the day review count
-- [READY] [cpu] MT demo: tour end card offers one tap into the mock test (hand the judge straight into the loop they just watched)
+- [DONE 2015 Dec 28] [cpu] MT demo: tour end-card CTA ships (Try the mock test closes the tour and jump-scrolls to the Mock test card, commit 32a3899, live-verified)
 - [READY] [cpu] MT polish: cheat-head title tooltips name the keyboard shortcut per card, sourced from todayShortcuts.ts
 - [READY] [cpu] MT demo: confused-topics empty state explains what the card shows when no pairs share questions
 - [READY] [cpu] MT demo: deck browser shows note previews so a judge skims content without opening cards
