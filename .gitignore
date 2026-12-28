@@ -10,7 +10,7 @@ data/
 *.pdf
 *.mp4
 *.log
-frontend/dist/
+
 manim/media/
 .pytest_cache/
 *.tsbuildinfo

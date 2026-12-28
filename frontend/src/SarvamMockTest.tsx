@@ -134,6 +134,7 @@ export function SarvamMockTest() {
   const [drill, setDrill] = useState<MDMockDrill | null>(null)
   const [hist, setHist] = useState<MTHistory | null>(null)
   const [drillHist, setDrillHist] = useState<MHDrillHistory | null>(null)
+  const [drillPm, setDrillPm] = useState<MTPostmortem | null>(null)
 
   async function build() {
     setBusy(true); setErr(""); setPm(null); setDrill(null)
@@ -178,9 +179,29 @@ export function SarvamMockTest() {
       const n = normalizeMockDrill(await res.json())
       if (!n) throw new Error("drill unreadable")
       setDrill(n)
+      setDrillPm(null)
       loadDrillHistory()
     } catch (e) {
       setErr(e instanceof Error ? e.message : "drill failed")
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function submitDrillSample() {
+    if (!drill) return
+    setBusy(true); setErr("")
+    try {
+      const answers: Record<string, number> = {}
+      for (const q of drill.questions) if (q.answer_index !== null) answers[q.id] = 0
+      const res = await fetch("/api/sarvam/mock-test/drill/submit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ subject: drill.subject, answers }) })
+      if (!res.ok) throw new Error(res.statusText)
+      const n = normalizeMockPostmortem(await res.json())
+      if (!n) throw new Error("drill result unreadable")
+      setDrillPm(n)
+      loadDrillHistory()
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "drill submit failed")
     } finally {
       setBusy(false)
     }
@@ -264,6 +285,14 @@ export function SarvamMockTest() {
                   <p className="muted small">
                     Drill history: {drillHist.count} attempts{dDelta !== null ? (dDelta >= 0 ? ", up " : ", down ") + Math.abs(dDelta).toFixed(1) + " from prev" : ""}{dBest !== null ? ", best " + dBest : ""}
                   </p>
+                ) : null}
+                <div className="drc-actions">
+                  <button onClick={submitDrillSample} disabled={busy} className="chip" aria-label="Submit sample drill answers">
+                    {busy ? <Loader2 aria-hidden="true" className="spin" size={12} /> : <Send aria-hidden="true" size={12} />} Submit sample answers
+                  </button>
+                </div>
+                {drillPm ? (
+                  <p className="muted small">Drill score: {drillPm.score}/{drillPm.max} &middot; next: {drillPm.drill_next || "-"}</p>
                 ) : null}
                 {drill.questions.slice(0, 3).map((q, i) => (
                   <p key={q.id} className="drc-q">{i + 1}. {q.question}</p>
