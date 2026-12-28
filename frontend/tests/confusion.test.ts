@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs"
+import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 import { normalizeConfusion } from "../src/SarvamConfusionPairs"
 
@@ -22,5 +24,17 @@ describe("normalizeConfusion", () => {
     expect(normalizeConfusion({ pairs: [{ topics: ["A", "B"], shared_questions: 0 }], total: 1 })).toBeNull()
     expect(normalizeConfusion({ pairs: [{ topics: ["A", 5], shared_questions: 1 }], total: 1 })).toBeNull()
     expect(normalizeConfusion({ pairs: [{ topics: ["A", "B"] }], total: 1 })).toBeNull()
+  })
+})
+
+// Card 52: the confused-topics card must explain itself when no pairs share
+// questions. The empty-state branch landed with the card (96bc4e4) unguarded;
+// this pins it so it never goes missing.
+describe("confused-topics empty state", () => {
+  const src = readFileSync(join("src", "SarvamConfusionPairs.tsx"), "utf8")
+
+  it("shows the explain copy when zero pairs share questions", () => {
+    expect(src).toContain("No cross-topic stumbles yet")
+    expect(src).toContain("d.pairs.length > 0 ? (")
   })
 })
