@@ -26,6 +26,14 @@ Fresh-desk screenshots from the mock study deck (one Optics chapter, zero setup,
 | ![Mock test](docs/screenshots/mock.png)<br>*Mock test: a 6-question JEE mock built from the deck, one-click sample answers, every attempt logged.* | ![Study streak](docs/screenshots/streak.png)<br>*Study streak: 11 days in a row, an 18-day heatmap, and deck readiness at a glance.* |
 | ![Confused topics](docs/screenshots/confused.png)<br>*Confused topics: the two ideas that keep tripping you, with the one-line difference between them.* | ![Deck stats](docs/screenshots/stats.png)<br>*Deck stats: 38 percent exam-ready, the grade mix, and a one-click backup of the whole deck.* |
 
+## Desk tour
+
+The study desk is one scroll of cards. The jump chips up top, keys 1-9, or backtick-card links (a desk deep link opens the mock test straight from a chat message) land you on any card.
+
+| **Photo quiz**<br>![Upload a photo of a problem, the tutor reads it and quizzes you on it](docs/screenshots/desk-photo-quiz.png) | **Study streak**<br>![Daily streak with per-day right-answer bars](docs/screenshots/desk-streak.png) |
+| **Confused topics**<br>![Pairs of topics that keep tripping you, with the contrast note](docs/screenshots/desk-confused-topics.png) | **Mock test**<br>![Take a mock, get graded, see your weakest subject](docs/screenshots/desk-mock-test.png) |
+| **Teach back**<br>![Explain a topic in your own words and get checked](docs/screenshots/desk-teach-back.png) | **3D topic tree**<br>![Your chapter as a 3D tree, weak spots highlighted](docs/screenshots/desk-topic-tree.png) |
+
 ## Share a desk card
 
 Every desk card has a stable deep link: append `#card-N` to the app URL and the desk scrolls straight to that card once it renders. Cards are numbered in desk order from 0, matching the jump-nav chips above the desk (click a chip or a link, same target): `#card-0` is the guided tour, `#card-1` the photo quiz, `#card-59` the 3D topic tree. The `1-9` keys land on cards 1-9 the same way, and a shared link works whether or not the chip strip is visible.
