@@ -9,3 +9,9 @@ export function todayShortcuts(dueTotal: number, examable: number): TodayShortcu
     { key: '1-9', label: 'Jump to card', enabled: true },
   ]
 }
+
+/** Jump-nav tooltip for desk card N (0-indexed): cards 1-9 are reachable by number keys, per the 1-9 shortcut above. */
+export function shortcutTitle(cardIndex: number): string | undefined {
+  if (cardIndex < 0 || cardIndex > 8) return undefined
+  return `Press ${cardIndex + 1} to jump here`
+}

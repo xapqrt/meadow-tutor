@@ -70,7 +70,7 @@ const SarvamDemoTour = lazy(() => import("./SarvamDemoTour").then(m => ({ defaul
 const SarvamLevelUp = lazy(() => import("./SarvamLevelUp").then(m => ({ default: m.SarvamLevelUp })))
 
 const sarvamCards = [SarvamDemoTour, SarvamPhotoQuiz, SarvamLadder, SarvamStreak, SarvamConfusionPairs, SarvamBossBattle, SarvamMistakeReplay, SarvamFlashcards, SarvamBrainDump, SarvamFormulaDrill, SarvamMythCheck, SarvamSpeedRound, SarvamFocusTimer, SarvamSessionComposer, SarvamReview, SarvamStartHere, SarvamDeckStats, SarvamReadiness, SarvamDeckExport, SarvamGradeMix, SarvamDeckImport, SarvamDeckBrowser, SarvamCardHistory, SarvamTopicMastery, SarvamReviewClock, SarvamWhatIf, SarvamLevelUp, SarvamDueForecast, SarvamTopicAccuracy, SarvamTrouble, SarvamRetention, SarvamDrill, SarvamMockTest, SarvamVoiceAnswer, SarvamMastery, SarvamQuizMix, SarvamMistakeTypes, SarvamRunRate, SarvamPlan, SarvamLoadBalance, SarvamWeeklyDigest, SarvamSessionLog, SarvamPaceForecast, SarvamNextUp, SarvamCheatSheet, SarvamPanic, SarvamTeachBack, SarvamHeatmap, SarvamExam, SarvamAudio, SarvamAudioFlashcards, SarvamEli5, SarvamProductMap, SarvamDoubt, SarvamMistakes, SarvamQuestionBank, SarvamGrade, SarvamTopic3D, SarvamVideoLesson, TopicTree3D]
-import { todayShortcuts } from './todayShortcuts'
+import { todayShortcuts, shortcutTitle } from './todayShortcuts'
 import { JUMP_LABELS, jumpId, jumpTo, activeCardIndex } from './jumpnav'
 import type { Goal } from './types'
 
@@ -213,7 +213,7 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
       </div>
       <nav className={"jumpnav" + (navHidden ? " jumpnav-hidden" : "")} aria-label="Jump to a desk card">
         {sarvamCards.map((_card, i) => (
-          <button key={i} className={"jumpchip" + (activeChip === i ? " active" : "")} aria-current={activeChip === i ? 'true' : undefined} onClick={() => { suppressHide.current = Date.now() + 1200; jumpTo(i); setActiveChip(i) }}>{JUMP_LABELS[i] ?? 'Card'}</button>
+          <button key={i} className={"jumpchip" + (activeChip === i ? " active" : "")} aria-current={activeChip === i ? 'true' : undefined} onClick={() => { suppressHide.current = Date.now() + 1200; jumpTo(i); setActiveChip(i) }} title={shortcutTitle(i)}>{JUMP_LABELS[i] ?? 'Card'}</button>
         ))}
       </nav>
       {firstVisit && (
