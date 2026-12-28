@@ -208,3 +208,21 @@ def test_mock_test_drill(client):
     assert "chronic weakest" in drill["reason"] or "no mock history" in drill["reason"]
     d2 = client.get("/api/sarvam/mock-test/drill", params={"subject": "maths"})
     assert d2.json()["subject"] == "maths"
+
+
+def test_mock_test_drill_submit_and_history(client):
+    d = client.post("/api/sarvam/mock-test/drill/submit",
+                    json={"subject": "physics", "answers": {}})
+    assert d.status_code == 200
+    res = d.json()
+    assert res["name"] == "Drill: physics" and res["type"] == "drill"
+    assert res["max"] > 0 and res["per_subject"]["physics"]["max"] == res["max"]
+    dh = client.get("/api/sarvam/mock-test/drill/history").json()
+    assert "Drill: physics" in [t["name"] for t in dh["tests"]]
+    mh = client.get("/api/sarvam/mock-test/history").json()
+    assert "Drill: physics" not in [t["name"] for t in mh["tests"]]
+    paper = client.post("/api/sarvam/mock-test", json={}).json()
+    answers = {q["id"]: q["answer_index"] for s in paper["sections"] for q in s["questions"] if "answer_index" in q}
+    client.post("/api/sarvam/mock-test/submit", json={"sections": paper["sections"], "answers": answers})
+    mh2 = client.get("/api/sarvam/mock-test/history").json()
+    assert mh2["count"] >= 1 and mh2["chronic_weakest"] in {"physics", "chemistry", "maths"}

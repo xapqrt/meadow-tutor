@@ -657,3 +657,19 @@ def mock_test_history():
 @router.get("/mock-test/drill")
 def mock_test_drill(subject: str = None):
     return sf.mock_test_drill(_exam_store(), subject)
+
+
+class DrillSubmitBody(BaseModel):
+    subject: str
+    answers: dict = {}
+    n: int = 3
+
+
+@router.post("/mock-test/drill/submit")
+def mock_test_drill_submit(body: DrillSubmitBody):
+    return sf.mock_test_drill_submit(_exam_store(), body.subject, body.answers, n=body.n)
+
+
+@router.get("/mock-test/drill/history")
+def mock_test_drill_history():
+    return sf.mock_test_history(_exam_store(), kind="drill")

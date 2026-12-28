@@ -1895,11 +1895,12 @@ def mock_test_postmortem(sections, answers=None, minutes=45, store=None, name="J
     return result
 
 
-def mock_test_history(store, name_contains="Mock"):
+def mock_test_history(store, name_contains="Mock", kind="mock"):
     """The mock-test lane over time: every logged mock test in log order with the
     score trend (delta vs the previous attempt) and which subject keeps hurting."""
     exams = (store.read().get("exams") or []) if store else []
-    rows = [e for e in exams if isinstance(e, dict) and e.get("per_subject")]
+    rows = [e for e in exams if isinstance(e, dict) and e.get("per_subject")
+            and e.get("type", "mock") == kind]
     out = []
     prev = None
     for e in rows:
@@ -1931,3 +1932,37 @@ def mock_test_drill(store, subject=None, n=3, provider=None):
         reason = "no mock history yet, drilling the named subject"
     return {"subject": target, "reason": reason, "questions": questions,
             "trend": hist.get("trend", "flat")}
+
+
+def mock_test_drill_submit(store, subject, answers=None, n=3, provider=None):
+    """Closes the drill loop too: grade a drill attempt against the same
+    deterministic set mock_test_drill builds, then log it as a drill row so the
+    history lane can show drills apart from mocks (the kind filter)."""
+    answers = answers or {}
+    p = provider or get_provider()
+    questions = generate_question_bank(subject, n, provider=p)
+    detail, scored = [], 0
+    for q in questions:
+        qid = q.get("id")
+        given = answers.get(qid)
+        if "answer_index" in q:
+            right = given is not None and given == q["answer_index"]
+            marks = 4 if right else 0
+        else:
+            grade = grade_with_marking_scheme(q.get("question", ""), given or "", max_marks=4)
+            marks = min(float(grade.get("marks", 0) or 0), 4)
+            right = marks >= 4
+        scored += marks
+        detail.append({"id": qid, "subject": subject, "given": given, "marks": marks, "right": right})
+    max_marks = len(questions) * 4
+    result = {"name": "Drill: %s" % subject, "type": "drill", "subject": subject,
+              "score": round(scored, 1), "max": max_marks, "minutes": 0,
+              "per_subject": {subject: {"score": round(scored, 1), "max": max_marks}},
+              "weakest_subject": subject,
+              "drill_next": "redo the wrong ones tomorrow: spaced repeat on %s" % subject,
+              "detail": detail}
+    if store is not None:
+        data = store.read()
+        data.setdefault("exams", []).append(result)
+        store.write(data)
+    return result
