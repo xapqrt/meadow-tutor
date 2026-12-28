@@ -817,7 +817,10 @@ def srs_stats(srs, now=None):
 
 def study_streak(srs, now=None):
     """A day counts as active when at least one SRS card was graded that day
-    (IST calendar days). Pure store math, no LLM, no keys."""
+    (IST calendar days). Pure store math, no LLM, no keys. Streak mercy
+    (Dec 28): every 7 active days in the running chain earns one freeze and
+    each freeze bridges exactly one missed day, so a single skipped day does
+    not zero the streak. A bridged day is not counted as an active day."""
     from datetime import timedelta
     now = now or _now()
     try:
@@ -833,23 +836,39 @@ def study_streak(srs, now=None):
                     days.add((datetime.fromisoformat(h["at"]) + timedelta(hours=5, minutes=30)).date())
                 except ValueError:
                     pass
-    start = today if today in days else today - timedelta(days=1)
-    current = 0
-    if start in days:
-        d = start
-        while d in days:
-            current += 1
-            d -= timedelta(days=1)
-    best = 0
-    run = 0
-    prev = None
+    blocks = []
     for day in sorted(days):
-        run = run + 1 if (prev is not None and (day - prev).days == 1) else 1
-        best = max(best, run)
-        prev = day
+        if blocks and (day - blocks[-1][1]).days == 1:
+            blocks[-1][1] = day
+        else:
+            blocks.append([day, day])
+    best = max(((e - s).days + 1) for s, e in blocks) if blocks else 0
+    current = 0
+    bridges = 0
+    freezes_earned = 0
+    freezes_left = 0
+    if blocks and blocks[-1][1] in (today, today - timedelta(days=1)):
+        chain_start, chain_end = blocks[-1]
+        current = (chain_end - chain_start).days + 1
+        i = len(blocks) - 2
+        while i >= 0:
+            span = current + bridges
+            freezes_left = max(0, span // 7 - bridges)
+            gap = (chain_start - blocks[i][1]).days
+            if gap == 2 and freezes_left > 0:
+                bridges += 1
+                current += (blocks[i][1] - blocks[i][0]).days + 1
+                chain_start = blocks[i][0]
+                i -= 1
+            else:
+                break
+        span = current + bridges
+        freezes_earned = span // 7
+        freezes_left = max(0, freezes_earned - bridges)
     last = max(days).isoformat() if days else None
     return {"current": current, "best": max(best, current), "active_days": len(days),
-            "last_active": last, "today_active": today in days}
+            "last_active": last, "today_active": today in days,
+            "freezes_earned": freezes_earned, "freezes_left": freezes_left}
 
 
 # --- due-load forecast (Dec 27): cards landing due over the next 7 days, keyless ----

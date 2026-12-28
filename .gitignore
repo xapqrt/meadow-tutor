@@ -28,3 +28,6 @@ voice/sample_*.wav
 # demo venv created by demo.sh
 .venv-demo/
 .venv-demo
+
+# local junit outputs from fire test runs
+mt-*.xml

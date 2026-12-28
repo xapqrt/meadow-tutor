@@ -8,8 +8,8 @@
 - [KILL] MT frontend: exam-countdown card - dead code (not imported in Today.tsx, tree-shaken from the bundle); the readiness exam chip already shows days-left with zero input (KILLED 0400 fire Dec 28: polished it before checking it was live; rule: grep the built bundle for the card marker before touching a card)
 - [READY] [cpu] MT demo: refresh demo.gif + docs/demo.mp4 after the next UI ship - needs a dist-rebuild window
 - [READY] [cpu] MT README: per-feature screenshot section once the demo refresh lands
-- [READY] [cpu] MT frontend: session plan card shows a cram banner when exam < 7 days (rides the new cram flag)
-- [READY] [cpu] MT drill: weakest-topic drill surfaces overdue cards first when exam < 7 days (rides cram mode)
+- [DONE 1200 Dec 28] [cpu] MT session plan cram banner - ALREADY SHIPPED, stale line: SarvamSessionComposer renders the cramstrip with days-left and overdue counts when exam < 7 days (verified in source this fire)
+- [DONE 1200 Dec 28] [cpu] MT drill overdue-first when exam < 7 days - ALREADY SHIPPED, stale line: /api/sarvam/drill sets overdue_first=cram (sarvam_routes.py) and SarvamDrill/VoiceAnswer show the cramstrip + Try cram mode preview chip (verified in source this fire)
 - [READY] [cpu] MT frontend: flashcards deck builder gets a flip animation on card tap (demo polish)
 - [READY] [cpu] MT demo: 15-second screen recording script for the deck-build to review loop
 - [READY] [cpu] MT backend: deck-build route returns per-card source note (which note it came from), tests
