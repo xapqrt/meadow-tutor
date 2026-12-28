@@ -5,8 +5,12 @@
 - [READY] [cpu] MT demo: judge-first-visit copy on the desk screen (what to click first) - only in a clean-tree window
 - [READY] [cpu] MT docs: docs/FEATURES.md judge one-pager mapping every demo card to what it proves
 - [READY] [cpu] MT backend: confusion-pairs detector from mistake-diary note clusters, route + tests
-- [READY] [cpu] MT frontend: exam-countdown card gains a readiness chip when the forecast route lands
+- [KILL] MT frontend: exam-countdown card - dead code (not imported in Today.tsx, tree-shaken from the bundle); the readiness exam chip already shows days-left with zero input (KILLED 0400 fire Dec 28: polished it before checking it was live; rule: grep the built bundle for the card marker before touching a card)
 - [READY] [cpu] MT demo: refresh demo.gif + docs/demo.mp4 after the next UI ship - needs a dist-rebuild window
 - [READY] [cpu] MT README: per-feature screenshot section once the demo refresh lands
 - [READY] [cpu] MT frontend: session plan card shows a cram banner when exam < 7 days (rides the new cram flag)
 - [READY] [cpu] MT drill: weakest-topic drill surfaces overdue cards first when exam < 7 days (rides cram mode)
+- [READY] [cpu] MT frontend: flashcards deck builder gets a flip animation on card tap (demo polish)
+- [READY] [cpu] MT demo: 15-second screen recording script for the deck-build to review loop
+- [READY] [cpu] MT backend: deck-build route returns per-card source note (which note it came from), tests
+- [READY] [cpu] MT docs: one-paragraph what-is-meadow-tutor blurb for the README top
