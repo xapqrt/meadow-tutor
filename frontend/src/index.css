@@ -96,6 +96,13 @@ em { font-style: normal; }
 .side nav { flex: 1; overflow-y: auto; padding: 4px 8px 16px; }
 .side h5 { font-size: 12px; font-weight: 600; color: var(--muted); padding: 16px 10px 6px; }
 .dayname { font-size: 12px; color: var(--muted); padding: 6px 10px 2px; }
+/* flashcards flip (Dec 28 1300 fire): the tap flips the card, the answer
+   eases in with a slight tilt so the flip reads as a flip, not a swap. */
+@keyframes fdeckflip { from { transform: rotateX(-10deg); opacity: .35; } to { transform: none; opacity: 1; } }
+.fdeck-card { transition: transform 140ms var(--ease), border-color 140ms var(--ease); }
+.fdeck-card:active { transform: scale(0.98); }
+.fdeck-card[aria-expanded="true"] .fdeck-ans { animation: fdeckflip 180ms var(--ease); transform-origin: top; }
+
 .entry { display: flex; align-items: center; gap: 9px; width: 100%; padding: 7px 10px; border-radius: 8px; text-align: left; font-size: 13.5px; line-height: 1.3; transition: background 120ms; }
 @media (hover: hover) { .entry:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); } }
 .entry.on { background: var(--accent-soft); }
@@ -812,12 +819,26 @@ body.resizing .app { transition: none; }
 /* sidebar on the desk: your chapters */
 .sidechap { padding: 4px 6px; display: grid; gap: 2px; }
 .sidechap h5 { padding: 10px 6px 4px; }
-.sidechap .entry { display: flex; align-items: center; gap: 10px; text-align: left; }
+.sidechap /* flashcards flip (Dec 28 1300 fire): the tap flips the card, the answer
+   eases in with a slight tilt so the flip reads as a flip, not a swap. */
+@keyframes fdeckflip { from { transform: rotateX(-10deg); opacity: .35; } to { transform: none; opacity: 1; } }
+.fdeck-card { transition: transform 140ms var(--ease), border-color 140ms var(--ease); }
+.fdeck-card:active { transform: scale(0.98); }
+.fdeck-card[aria-expanded="true"] .fdeck-ans { animation: fdeckflip 180ms var(--ease); transform-origin: top; }
+
+.entry { display: flex; align-items: center; gap: 10px; text-align: left; }
 .sidechap .t { display: grid; min-width: 0; }
 .sidechap .t small { color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sideoutline { padding: 4px 6px 10px; display: grid; gap: 2px; }
 .sideoutline h5 { padding: 10px 6px 4px; }
-.sideoutline .entry { display: flex; align-items: center; gap: 10px; text-align: left; }
+.sideoutline /* flashcards flip (Dec 28 1300 fire): the tap flips the card, the answer
+   eases in with a slight tilt so the flip reads as a flip, not a swap. */
+@keyframes fdeckflip { from { transform: rotateX(-10deg); opacity: .35; } to { transform: none; opacity: 1; } }
+.fdeck-card { transition: transform 140ms var(--ease), border-color 140ms var(--ease); }
+.fdeck-card:active { transform: scale(0.98); }
+.fdeck-card[aria-expanded="true"] .fdeck-ans { animation: fdeckflip 180ms var(--ease); transform-origin: top; }
+
+.entry { display: flex; align-items: center; gap: 10px; text-align: left; }
 .sideoutline .t { display: grid; min-width: 0; max-width: 100%; }
 .sideoutline .t small { color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .minring { flex: none; width: 18px; height: 18px; border-radius: 50%; background: conic-gradient(var(--c) calc(var(--p) * 1%), var(--line-strong) 0); -webkit-mask: radial-gradient(circle, transparent 5px, #000 5.5px); mask: radial-gradient(circle, transparent 5px, #000 5.5px); }

@@ -10,7 +10,7 @@
 - [READY] [cpu] MT README: per-feature screenshot section once the demo refresh lands
 - [DONE 1200 Dec 28] [cpu] MT session plan cram banner - ALREADY SHIPPED, stale line: SarvamSessionComposer renders the cramstrip with days-left and overdue counts when exam < 7 days (verified in source this fire)
 - [DONE 1200 Dec 28] [cpu] MT drill overdue-first when exam < 7 days - ALREADY SHIPPED, stale line: /api/sarvam/drill sets overdue_first=cram (sarvam_routes.py) and SarvamDrill/VoiceAnswer show the cramstrip + Try cram mode preview chip (verified in source this fire)
-- [READY] [cpu] MT frontend: flashcards deck builder gets a flip animation on card tap (demo polish)
+- [DONE 1300 Dec 28] [cpu] MT flashcards flip animation: shipped this fire - fdeckflip keyframe + .fdeck-card transition/active-scale in index.css, dist rebuilt, no TSX change
 - [READY] [cpu] MT demo: 15-second screen recording script for the deck-build to review loop
 - [DONE 1220 Dec 28] [cpu] MT deck-build per-card source note: shipped this fire - sf.deck_build takes notes_text, provider source kept, deterministic note-line fallback, DeckBody.notes passthrough, SarvamFlashcards shows the source on flip, 5 tests
 - [READY] [cpu] MT docs: one-paragraph what-is-meadow-tutor blurb for the README top
