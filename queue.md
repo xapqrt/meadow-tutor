@@ -53,3 +53,4 @@
 - [READY] [cpu] MT demo: deck browser shows note previews so a judge skims content without opening cards
 - [READY] [llm] MT feature: panic mode UI per docs/sarvam-plan.md backlog - exam under 3 days turns the desk into a one-screen cram plan from weakest topics
 - [READY] [llm] MT feature: Hinglish lexicon hook into voice/ per docs/sarvam-plan.md backlog order
+- [READY] [cpu] MT demo: keyboard-shortcut cheat card lists every shortcut from todayShortcuts.ts in one grid
