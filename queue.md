@@ -55,4 +55,4 @@
 - [READY] [llm] MT feature: Hinglish lexicon hook into voice/ per docs/sarvam-plan.md backlog order
 - [READY] [cpu] MT demo: keyboard-shortcut cheat card lists every shortcut from todayShortcuts.ts in one grid
 - [READY] [cpu] MT demo: mock history line gains a tiny sparkline of the last 10 mock scores
-- [READY] MT demo wart (2230 fire find): mock card renders TWO stacked Drill chemistry buttons (duplicate drill blocks in SarvamMockTest.tsx postmortem section); keep one, keep the weakest-drill CTA, add a no-duplicate test
+- [DONE 0040 Dec 29] MT demo wart (2230 fire find): mock card renders TWO stacked Drill chemistry buttons - ALREADY SHIPPED, commit af083f9 kept the drc-actions busy-guarded CTA, dropped the <p>-wrapped one, no-duplicate fs-source test in mocktest.test.ts, dist rebuilt on merged head
