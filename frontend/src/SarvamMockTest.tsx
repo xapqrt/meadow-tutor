@@ -74,7 +74,7 @@ export function mockResultText(score: number, max: number, weakest: string, dril
   return parts.join(". ")
 }
 
-/** Card 48: per-subject split rows
+/** Card 48: per-subject split rows for the postmortem card, one bar per subject. */
 export function postmortemSplitRows(pm: MTPostmortem | null): MTSplitRow[] {
   if (!pm || !pm.per_subject) return []
   return Object.entries(pm.per_subject)
