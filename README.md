@@ -3,7 +3,7 @@
 A personal JEE tutor that runs as a web app. You give it a chapter's PDFs (module, CTS sheets, solutions). It plans the chapter, teaches one idea at a time on an interactive study desk, talks with you in English or Hinglish, checks your maths with SymPy, and schedules reviews so you keep what you learned.
 
 ![The study desk, a lesson, mistakes, and review](frontend/demo.gif)
-[Watch the ~27-second walkthrough: study desk, quiz bank, mistake analyzer, voice chat, 3D topic tree](docs/demo.mp4)
+[Watch the ~13-second walkthrough: study desk, quiz bank, mistake analyzer, voice chat, 3D topic tree](docs/demo.mp4)
 *What a judge sees in the first minute: the guided desk tour, the photo quiz and the explanation ladder lead, with the streak, confused-topics and boss-battle cards right behind them.*
 
 ## Try it in one command
@@ -40,7 +40,7 @@ Every desk card has a stable deep link: append `#card-N` to the app URL and the 
 
 ## Sarvam edition (Dec 25, 2026)
 
-A second brain for the tutor: the five Sarvam AI products, behind the same features. Shipped state (Dec 28): 68 routes under `/api/sarvam` and 58 feature cards mounted on the study desk, all keyless on the mock provider.
+A second brain for the tutor: the five Sarvam AI products, behind the same features. Shipped state (Dec 29): 78 routes under `/api/sarvam` and 59 Sarvam components wired into the study desk, all keyless on the mock provider.
 `backend/app/sarvam.py` is the provider layer (Saaras STT hears you, sarvam-105b thinks,
 Bulbul TTS speaks, Document AI/Vision reads photos of notes, Mayura translate bridges
 Hinglish). `backend/app/sarvam_features.py` builds every feature on those five verbs:
