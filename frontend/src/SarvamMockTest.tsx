@@ -372,6 +372,15 @@ export function keyHintAria(target: { id: string; index: number } | null, total:
   return "Keyboard answering: question " + (target.index + 1) + " of " + total + ", press 1 to 4 to pick an option"
 }
 
+/** Card 107 (queue row 43): press S to submit the mock once every question
+ *  answerable by keyboard is answered. Pure decision helper so the keydown
+ *  path stays testable: typing guards and incomplete papers never submit. */
+export function mockKeySubmit(key: string, keyboardDone: boolean, inEditable: boolean): "submit" | null {
+  if (inEditable) return null
+  if (key !== "s" && key !== "S") return null
+  return keyboardDone ? "submit" : null
+}
+
 const SAMPLE = 6
 
 export function SarvamMockTest() {
@@ -520,10 +529,16 @@ export function SarvamMockTest() {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return
       const t = e.target as HTMLElement | null
-      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return
+      const inEditable = !!(t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable))
+      const target = nextMockTarget(qs, ans)
+      if (mockKeySubmit(e.key, target === null, inEditable) === "submit") {
+        e.preventDefault()
+        submitSample()
+        return
+      }
+      if (inEditable) return
       const idx = keyToOptionIndex(e.key)
       if (idx === null) return
-      const target = nextMockTarget(qs, ans)
       if (!target) return
       const q = qs[target.index]
       if (!q.options || idx >= q.options.length) return
@@ -667,7 +682,7 @@ export function SarvamMockTest() {
             </p>
           ) : ans && pm === null && shown.length > 0 ? (
             <p className="mt-keyhint" role="status" aria-label={keyHintAria(null, shown.length)}>
-              All {shown.length} questions answered by keyboard. Submit when ready.
+              All {shown.length} questions answered by keyboard. Press S to submit.
             </p>
           ) : null}
           {pm ? (
