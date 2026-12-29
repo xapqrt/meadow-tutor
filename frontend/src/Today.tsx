@@ -11,6 +11,7 @@ import { GoalPanel } from './Widgets'
 import { Md } from './Md'
 import { normalizeLastMock, lastMockText } from './lastmock'
 import { normalizeMockStreak, mockStreakText } from './mockstreak'
+import { normalizeMockTrend, mockTrendText } from './trendarrow'
 const SarvamPhotoQuiz = lazy(() => import("./SarvamPhotoQuiz").then(m => ({ default: m.SarvamPhotoQuiz })))
 const SarvamLadder = lazy(() => import("./SarvamLadder").then(m => ({ default: m.SarvamLadder })))
 const SarvamBrainDump = lazy(() => import("./SarvamBrainDump").then(m => ({ default: m.SarvamBrainDump })))
@@ -192,10 +193,11 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
   const [theme, setTheme] = useState<Theme>(() => ((document.documentElement.dataset.theme as Theme) ?? "light"))
   const [lastMock, setLastMock] = useState<string | null>(null)
   const [mockStreak, setMockStreak] = useState<string | null>(null)
+  const [mockTrend, setMockTrend] = useState<string | null>(null)
   useEffect(() => {
     let alive = true
     fetch("/api/sarvam/mock-test/history").then((r) => (r.ok ? r.json() : null))
-      .then((d) => { if (alive) { setLastMock(lastMockText(normalizeLastMock(d))); setMockStreak(mockStreakText(normalizeMockStreak(d))) } })
+      .then((d) => { if (alive) { setLastMock(lastMockText(normalizeLastMock(d))); setMockStreak(mockStreakText(normalizeMockStreak(d))); setMockTrend(mockTrendText(normalizeMockTrend(d))) } })
       .catch(() => null)
     return () => { alive = false }
   }, [])
@@ -223,6 +225,7 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
           </button>
           {lastMock ? <span className="mock-last" aria-live="polite" title="Latest mock test result">{lastMock}</span> : null}
           {mockStreak ? <span className="mock-streak" aria-live="polite" title="Consecutive days with a mock test">{mockStreak}</span> : null}
+          {mockTrend ? <span className="mock-trend" aria-live="polite" title="Mock score trend since the first attempt">{mockTrend}</span> : null}
         </div>
         <div className="tactions">
         <button className="theme-btn" aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} title={theme === "dark" ? "Light mode" : "Dark mode"} onClick={() => { const next = toggleTheme(theme); setTheme(next); applyTheme(next) }}>
