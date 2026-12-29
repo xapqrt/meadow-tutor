@@ -204,6 +204,11 @@ export function MockSpark({ tests }: { tests: MTHistory["tests"] }) {
   )
 }
 
+ /** Card 71: the URL hash a drill CTA writes, so a copied URL deep-links the drill card on that topic. */
+export function drillHashFor(topic: string): string {
+  return "#drill-topic=" + encodeURIComponent(topic)
+}
+
 const SAMPLE = 6
 
 export function SarvamMockTest() {
@@ -263,6 +268,7 @@ export function SarvamMockTest() {
       setDrill(n)
       setDrillPm(null)
       loadDrillHistory()
+      history.replaceState(null, "", drillHashFor(pm.weakest_subject))
     } catch (e) {
       setErr(e instanceof Error ? e.message : "drill failed")
     } finally {
