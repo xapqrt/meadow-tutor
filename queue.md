@@ -97,7 +97,7 @@
 - [DONE 1800 Dec 29, research-engine] [cpu] MT demo: voice answer Enter-to-submit for the typed answer - SHIPPED 4e33ec2 (onKeyDown Enter on the typed input, guard busy/empty, same gradeSaid path as the Grade button; tsc clean, build 2.27s, pytest 436/0)
 - [READY] [cpu] MT demo: per-subject accuracy bars on the mock postmortem card - verify-first: read the postmortem render first
 - [DONE 1820 Dec 29] [cpu] MT polish: dark-mode contrast pass on .mock-last/.mock-streak - SHIPPED this fire (border -> --line-strong, streak brightened #9fb3ff in dark scope)
-- [READY] [cpu] MT docs: README voice-answer section gains the Saaras-STT fallback line - verify-first: read the section
+- [DONE 1920 Dec 29, research-engine] [cpu] MT docs: README voice-answer section gains the Saaras-STT fallback line - SHIPPED this commit: Sarvam intro now says hearing is keyless, the voice drill's record-and-transcribe falls back to the deterministic mock; fallback itself shipped earlier in e8fa06e
 - [DONE 19:10 IST Tue Dec 29 work-engine] (was-READY) [cpu] 99 weakest-subject drill CTA shipped (10d8e63): drill chip beside the keeps-hurting chip, deep-links #drill-topic, CDP-verified
 - [DONE 1645 Dec 29] [cpu] MT demo: voice drill round - SHIPPED: browser-SR scorer (SarvamVoiceAnswer) + Saaras-STT fallback e8fa06e (card 101); spin-out line tracks STT polish
 - [DONE 15:17 IST Tue Dec 29, work-engine 1500 fire] [cpu] MT demo: cheat-card deep link - ALREADY SHIPPED via the jump-nav Cheat sheet chip (1415 fire); this fire shipped the mutation on top: a See-all-shortcuts anchor chip on the mock card itself, href=#card-44 (commit 026a19d)
