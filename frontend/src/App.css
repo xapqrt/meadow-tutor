@@ -1670,3 +1670,6 @@
 
 .mock-last { font: 12px/1 var(--mono); color: var(--muted); padding: 4px 8px; border: 1px solid var(--line); border-radius: 999px; white-space: nowrap; }
 .mock-badge:hover { color: var(--ink); border-color: var(--ink); }
+
+/* ---------------- keyboard focus ring catch-all (card: visible focus ring on every interactive chip for judges) ---------------- */
+button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--ed-accent); outline-offset: 2px; border-radius: 5px; }
