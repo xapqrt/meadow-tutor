@@ -2439,3 +2439,7 @@ body.sheetfull .pane.right { backdrop-filter: none !important; -webkit-backdrop-
 
 /* Card 95: picked drill option marker */
 .drill-picked { font-weight: 600; }
+
+/* Card 142: drill topic chips row */
+.drc-topics { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
+.drc-topic-on { border-color: var(--accent); color: var(--accent); }

@@ -94,6 +94,17 @@ export function drillMissFlagNext(got: boolean): boolean {
   return !got
 }
 
+/** Card 142: topic chips for the drill card - the topics a judge can pick to
+ *  drill, read off the heatmap keys (every topic holding cards). Pure: sorted,
+ *  blank or oversized names dropped, capped at 8 so the row stays compact. */
+export function drillTopicChips(heat: unknown): string[] {
+  if (!heat || typeof heat !== "object") return []
+  return Object.keys(heat as Record<string, unknown>)
+    .filter((t) => typeof t === "string" && t.trim().length > 0 && t.length <= 120)
+    .sort((a, b) => a.localeCompare(b))
+    .slice(0, 8)
+}
+
 export function SarvamDrill() {
   const [d, setD] = useState<Drill | null>(null)
   const [busy, setBusy] = useState(false)
@@ -104,6 +115,7 @@ export function SarvamDrill() {
   const [fallback, setFallback] = useState<string | null>(null)
   const [streak, setStreak] = useState(0)
   const [missed, setMissed] = useState(false)
+  const [topics, setTopics] = useState<string[]>([])
 
   async function load(topic?: string | null) {
     setBusy(true); setErr("")
@@ -132,6 +144,15 @@ export function SarvamDrill() {
       setBusy(false)
     }
   }
+
+  useEffect(() => {
+    let alive = true
+    fetch("/api/sarvam/heatmap")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => { if (alive) setTopics(drillTopicChips(j)) })
+      .catch(() => {})
+    return () => { alive = false }
+  }, [])
 
   useEffect(() => {
     const t = drillTopicFromHash(window.location.hash)
@@ -191,6 +212,21 @@ export function SarvamDrill() {
           {busy ? <Loader2 aria-hidden="true" className="spin" size={12} /> : <RefreshCw aria-hidden="true" size={12} />} Reload
         </button>
       </div>
+      {topics.length > 0 ? (
+        <div className="drc-topics" role="group" aria-label="Pick a topic to drill">
+          {topics.map((t) => (
+            <button
+              key={t}
+              onClick={() => load(t)}
+              disabled={busy}
+              className={"chip" + (d && d.topic === t ? " drc-topic-on" : "")}
+              aria-pressed={Boolean(d && d.topic === t)}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
+      ) : null}
       {err ? <p className="recall-err" aria-live="polite">{err}</p> : null}
       {fallback ? <p className="muted small drill-fallback" aria-live="polite">{fallback}</p> : null}
       {d && (d.cram || forced) && d.cards.length > 0 ? (
