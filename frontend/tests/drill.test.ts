@@ -55,6 +55,7 @@ describe("drillLoopReady (card 81)", () => {
     expect(drillLoopReady(1, 3, true)).toBe(false)
     expect(drillLoopReady(2, 3, false)).toBe(false)
     expect(drillLoopReady(0, 0, true)).toBe(false)
-    expect(drillLoopReady(4, 5, true)).toBe(false)
+    expect(drillLoopReady(3, 5, true)).toBe(false)
+    expect(drillLoopReady(4, 5, true)).toBe(true)
   })
 })
