@@ -3,7 +3,7 @@ import { ClipboardList, Loader2, Send } from "lucide-react"
 
 /** Mock test lane on the desk: a mixed multi-subject paper builds on open,
  *  one click submits sample answers and shows the postmortem. Keyless. */
-export type MTQuestion = { id: string; question: string; options: string[] | null; answer_index: number | null }
+export type MTQuestion = { id: string; question: string; options: string[] | null; answer_index: number | null; why?: string | null }
 export type MTSection = { subject: string; questions: MTQuestion[] }
 export type MTPaper = { name: string; minutes: number; sections: MTSection[]; total_questions: number; max_marks: number }
 export type MTPostmortem = { score: number; max: number; minutes: number; weakest_subject: string; drill_next: string; per_subject: Record<string, { score: number; max: number }> }
@@ -26,6 +26,7 @@ export function normalizeMockPaper(data: unknown): MTPaper | null {
         id: r.id, question: r.question,
         options: Array.isArray(r.options) && r.options.every((o) => typeof o === "string") ? (r.options as string[]) : null,
         answer_index: typeof r.answer_index === "number" ? r.answer_index : null,
+        why: typeof r.why === "string" ? r.why : null,
       }]
     })
     sections.push({ subject: sec.subject, questions: qs })
@@ -77,6 +78,35 @@ export function postmortemSplitRows(pm: MTPostmortem | null): MTSplitRow[] {
     }))
 }
 
+export type MTDiffRow = { id: string; subject: string; question: string; chosen: string | null; correct: string | null; why: string | null }
+
+/** Card 70 (queue row 69): answer-diff rows for the graded mock: one row per wrong
+ *  answer, chosen vs correct side by side with the why line the question itself carries.
+ *  Pure: computed from the paper the desk already holds plus the submitted answers. */
+export function answerDiffRows(p: MTPaper | null, answers: Record<string, number> | null): MTDiffRow[] {
+  if (!p || !answers) return []
+  const rows: MTDiffRow[] = []
+  for (const sec of p.sections) {
+    for (const q of sec.questions) {
+      if (q.answer_index === null) continue
+      const chosen = answers[q.id]
+      if (typeof chosen === "number" && chosen === q.answer_index) continue
+      rows.push({
+        id: q.id, subject: sec.subject, question: q.question,
+        chosen: typeof chosen === "number" && q.options && q.options[chosen] !== undefined ? q.options[chosen] : null,
+        correct: q.options && q.options[q.answer_index] !== undefined ? q.options[q.answer_index] : null,
+        why: q.why ?? null,
+      })
+    }
+  }
+  return rows
+}
+
+/** Card 70: screen-reader text for one answer-diff row. */
+export function diffRowAria(r: MTDiffRow): string {
+  return r.subject + ": " + (r.chosen ? "picked " + r.chosen : "left blank") + ", correct is " + (r.correct || "-")
+}
+
 /** Card 61: screen-reader text for one split row (subject, score/max, percent, weakest flag). */
 export function splitRowAria(r: MTSplitRow): string {
   const base = r.subject + ": " + r.score + " of " + r.max + ", " + r.pct + " percent"
@@ -98,6 +128,7 @@ export function normalizeMockDrill(data: unknown): MDMockDrill | null {
       id: r.id, question: r.question,
       options: Array.isArray(r.options) && r.options.every((o) => typeof o === "string") ? (r.options as string[]) : null,
       answer_index: typeof r.answer_index === "number" ? r.answer_index : null,
+        why: typeof r.why === "string" ? r.why : null,
     }]
   })
   return { subject: d.subject, reason: typeof d.reason === "string" ? d.reason : "", trend: typeof d.trend === "string" ? d.trend : "flat", questions: qs }
@@ -184,9 +215,10 @@ export function SarvamMockTest() {
   const [hist, setHist] = useState<MTHistory | null>(null)
   const [drillHist, setDrillHist] = useState<MHDrillHistory | null>(null)
   const [drillPm, setDrillPm] = useState<MTPostmortem | null>(null)
+  const [ans, setAns] = useState<Record<string, number> | null>(null)
 
   async function build() {
-    setBusy(true); setErr(""); setPm(null); setDrill(null)
+    setBusy(true); setErr(""); setPm(null); setDrill(null); setAns(null)
     try {
       const res = await fetch("/api/sarvam/mock-test", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })
       if (!res.ok) throw new Error(res.statusText)
@@ -210,6 +242,7 @@ export function SarvamMockTest() {
       if (!res.ok) throw new Error(res.statusText)
       const n = normalizeMockPostmortem(await res.json())
       if (!n) throw new Error("postmortem unreadable")
+      setAns(answers)
       setPm(n)
       loadHistory()
     } catch (e) {
@@ -343,6 +376,26 @@ export function SarvamMockTest() {
               </div>
             ) : null}
 
+            {ans && p ? (() => {
+              const diff = answerDiffRows(p, ans)
+              return diff.length > 0 ? (
+                <div className="mock-diff" role="list" aria-label="Wrong answers with the correct ones">
+                  {diff.map((r) => (
+                    <div key={r.id} className="mock-diff-row" role="listitem" aria-label={diffRowAria(r)}>
+                      <p className="drc-q">[{r.subject}] {r.question}</p>
+                      <p className="muted small">
+                        <span className="mock-diff-wrong">Picked: {r.chosen || "left blank"}</span>
+                        {" · "}
+                        <span className="mock-diff-right">Correct: {r.correct || "-"}</span>
+                      </p>
+                      {r.why ? <p className="muted small">Why: {r.why}</p> : null}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="muted small" role="list" aria-label="Wrong answers with the correct ones">All answers correct on this paper.</p>
+              )
+            })() : null}
             <div className="drc-actions">
               {!drill && pm.weakest_subject ? (
                 <button onClick={drillWeakest} disabled={busy} className="chip demo" aria-label="Drill the weakest subject">

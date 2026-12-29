@@ -1621,3 +1621,7 @@
 .cheatsheet-grid strong { display: block; font-size: 13px; }
 .cheatsheet p { margin: 8px 0 0; }
 
+
+.mock-diff-row { border-left: 2px solid var(--border, #ddd); padding-left: 8px; margin: 6px 0; }
+.mock-diff-wrong { color: #b3261e; }
+.mock-diff-right { color: #146c2e; }
