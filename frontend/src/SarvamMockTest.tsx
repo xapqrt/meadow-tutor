@@ -94,6 +94,14 @@ export type MTPodiumRow = { rank: number; subject: string; score: number; max: n
  *  mock, strongest first. Pure: derived from the same per-subject splits the desk holds. */
 export function mockPodiumRows(pm: MTPostmortem | null): MTPodiumRow[] {
   return postmortemSplitRows(pm)
+}
+
+/** Card 83: the weakness ask behind the Why? chip - the weakest subject
+ *  drives an ELI5 fetch so the postmortem explains itself. Pure. */
+export function weaknessTopic(pm: MTPostmortem | null): string | null {
+  const t = pm && typeof pm.weakest_subject === "string" ? pm.weakest_subject.trim() : ""
+  return t ? t : null
+}
     .slice()
     .sort((a, b) => b.pct - a.pct || b.max - a.max || a.subject.localeCompare(b.subject))
     .slice(0, 3)
@@ -291,9 +299,30 @@ export function SarvamMockTest() {
   const [ans, setAns] = useState<Record<string, number> | null>(null)
   const [paceStart, setPaceStart] = useState(0)
   const [paceNow, setPaceNow] = useState(0)
+  const [whyBusy, setWhyBusy] = useState(false)
+  const [whyText, setWhyText] = useState<string | null>(null)
+  const [whyErr, setWhyErr] = useState(false)
+
+  async function askWhy() {
+    const t = weaknessTopic(pm)
+    if (!t || whyBusy) return
+    setWhyBusy(true); setWhyErr(false); setWhyText(null)
+    try {
+      const res = await fetch("/api/sarvam/eli5", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ topic: t }) })
+      if (!res.ok) throw new Error(res.statusText)
+      const j = await res.json()
+      const text = j && typeof j.text === "string" ? j.text : ""
+      setWhyText(text ? text : null)
+      if (!text) setWhyErr(true)
+    } catch {
+      setWhyErr(true)
+    } finally {
+      setWhyBusy(false)
+    }
+  }
 
   async function build() {
-    setBusy(true); setErr(""); setPm(null); setDrill(null); setAns({})
+    setBusy(true); setErr(""); setPm(null); setDrill(null); setAns({}); setWhyText(null); setWhyErr(false)
     try {
       const res = await fetch("/api/sarvam/mock-test", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })
       if (!res.ok) throw new Error(res.statusText)
@@ -549,7 +578,14 @@ export function SarvamMockTest() {
                   {busy ? <Loader2 aria-hidden="true" className="spin" size={12} /> : <Send aria-hidden="true" size={12} />} Drill {pm.weakest_subject}
                 </button>
               ) : null}
+              {pm.weakest_subject ? (
+                <button onClick={askWhy} disabled={whyBusy} className="chip pm-why" aria-label="Why am I weak here? Ask the tutor">
+                  {whyBusy ? <Loader2 aria-hidden="true" className="spin" size={12} /> : <Send aria-hidden="true" size={12} />} Why am I weak here?
+                </button>
+              ) : null}
             </div>
+            {whyErr ? <p className="muted small pm-why-err">Could not fetch the explanation. Try again in a moment.</p> : null}
+            {whyText ? <p className="muted small pm-explain" role="note" aria-label="Why you are weak, explained simply">{whyText}</p> : null}
             {drill ? (
               <div>
                 <p className="muted small">Drill: {drill.subject} ({drill.reason}, trend {drill.trend})</p>

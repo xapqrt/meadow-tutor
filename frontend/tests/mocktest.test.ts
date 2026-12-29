@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
-import { normalizeMockPaper, normalizeMockPostmortem, normalizeMockDrill, postmortemSplitRows, splitRowAria } from "../src/SarvamMockTest"
+import { normalizeMockPaper, normalizeMockPostmortem, normalizeMockDrill, postmortemSplitRows, splitRowAria, weaknessTopic } from "../src/SarvamMockTest"
 
 // The mock-test adapter feeds the desk card: build a mixed paper, submit
 // sample answers, show the postmortem. Keyless on the mock provider.
@@ -151,5 +151,15 @@ describe("mockSparkline (card 65)", () => {
     expect(h).not.toBeNull()
     expect(mockSparkline(h!.tests)).toBeNull()
     expect(mockSparkline([{ name: null, score: null, max: null, weakest_subject: null, delta_vs_prev: null, date: null }])).toBeNull()
+  })
+})
+
+describe("weaknessTopic (card 83)", () => {
+  it("hands the ELI5 ask the weakest subject, or nothing", () => {
+    const pm = { score: 3, max: 6, minutes: 9, weakest_subject: "Physics", drill_next: "Optics", per_subject: { Physics: { score: 3, max: 6 } } }
+    expect(weaknessTopic(pm)).toBe("Physics")
+    expect(weaknessTopic({ ...pm, weakest_subject: "  " })).toBeNull()
+    expect(weaknessTopic({ ...pm, weakest_subject: "" })).toBeNull()
+    expect(weaknessTopic(null)).toBeNull()
   })
 })
