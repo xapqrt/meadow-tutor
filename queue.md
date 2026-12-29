@@ -88,6 +88,8 @@
 - [DONE 18:58 IST Tue Dec 29 work-engine] [cpu] MT demo: chronic weakest-subject chip on the Mock test card - 'keeps hurting: X' from the history endpoint's chronic_weakest - verify-first: grep SarvamMockTest for existing weakest render
 - [READY] [cpu] MT demo: streak-break chip on the Mock test card - warn when the mock streak resets to 0 (history-aware), chip with aria-label, vitest tests
 - [READY] [cpu] MT docs: README quickstart gains one curl smoke command a judge can run - verify-first: read the README quickstart block
+- [READY] [cpu] MT demo: mock postmortem per-question timing bars - verify-first: read the MTPostmortem type before adding
+- [READY] [cpu] MT demo: retry-missed chip on the mock card offering a drill of only the questions missed last mock - verify-first: grep the mock card for existing drill CTAs
 - [READY] [cpu] MT demo: guided tour step for the Voice answer card - verify-first: read the tour steps list before adding
 - [READY] [cpu] MT demo: exam countdown chip on the Today greeting - verify-first: grep Today.tsx for any existing countdown render
 - [DONE 1800 Dec 29, research-engine] [cpu] MT demo: voice answer Enter-to-submit for the typed answer - SHIPPED 4e33ec2 (onKeyDown Enter on the typed input, guard busy/empty, same gradeSaid path as the Grade button; tsc clean, build 2.27s, pytest 436/0)
