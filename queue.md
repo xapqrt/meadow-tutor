@@ -79,3 +79,4 @@
 - [READY] [cpu] MT demo: deck-stats updated-at chip - checked HH:MM beside the Refresh button on the deck-stats card
 - [READY] [cpu] MT demo: unanswered chip on the mock submit button - shows N questions with no answer picked before submit
 - [DONE 1010 Dec 29] [cpu] MT demo: drill subject fallback - SHIPPED by the 1000 research-engine fire, commit db17b4c: a named topic with no deck cards (podium mock subjects) falls back to the default weakest-topic drill with a visible note instead of a dead end; drill card gets data-shot=drill. Work-engine 1000 fire stood down on it to avoid a duplicate build
+- [READY] [cpu] MT demo: streak garden blooms a flower when a mock scores over 70 percent - ties the mock loop to the streak visual on the streak card - verify-first: grep Today.tsx sarvamCards before building
