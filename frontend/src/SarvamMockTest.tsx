@@ -547,7 +547,7 @@ export function SarvamMockTest() {
     }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
-  }, [p, pm, ans])
+  }, [p, pm, ans, unarmed])
 
   useEffect(() => {
     if (!drill || drillPm !== null) return
