@@ -52,6 +52,10 @@ export function drillLoopReady(idx: number, total: number, open: boolean): boole
   return open && total > 0 && idx >= total - 1
 }
 
+export function drillStreakNext(current: number, got: boolean): number {
+  return got ? current + 1 : 0
+}
+
 export function SarvamDrill() {
   const [d, setD] = useState<Drill | null>(null)
   const [busy, setBusy] = useState(false)
@@ -60,6 +64,7 @@ export function SarvamDrill() {
   const [open, setOpen] = useState(false)
   const [forced, setForced] = useState(false)
   const [fallback, setFallback] = useState<string | null>(null)
+  const [streak, setStreak] = useState(0)
 
   async function load(topic?: string | null) {
     setBusy(true); setErr("")
@@ -136,6 +141,7 @@ export function SarvamDrill() {
         ) : (
           <div className="drc-body">
             <p className="muted small">Weakest topic: {cur?.topic} ({idx + 1} of {d.cards.length})</p>
+            {streak > 0 ? <p className="drc-streak" aria-live="polite">{streak} in a row</p> : null}
             <p className="drc-q">{cur?.question}</p>
             {open ? <p className="drc-a">{cur?.answer}</p> : null}
             <div className="drc-actions">
@@ -144,9 +150,14 @@ export function SarvamDrill() {
                   <Eye aria-hidden="true" size={12} /> Reveal
                 </button>
               ) : (
-                <button onClick={() => { setIdx((idx + 1) % d.cards.length); setOpen(false) }} className="chip" aria-label="Next card">
-                  Next
-                </button>
+                <>
+                  <button onClick={() => { setStreak(drillStreakNext(streak, true)); setIdx((idx + 1) % d.cards.length); setOpen(false) }} className="chip drc-got" aria-label="Got it: mark correct, next card">
+                    Got it
+                  </button>
+                  <button onClick={() => { setStreak(drillStreakNext(streak, false)); setIdx((idx + 1) % d.cards.length); setOpen(false) }} className="chip drc-miss" aria-label="Missed it: reset streak, next card">
+                    Missed
+                  </button>
+                </>
               )}
             </div>
             {drillLoopReady(idx, d.cards.length, open) ? (
