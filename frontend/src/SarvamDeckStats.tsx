@@ -30,10 +30,64 @@ export function normalizeDeckStats(data: unknown): DeckStats | null {
   return { total, due, learned, fresh, reviews, againRate: rate, nextDue }
 }
 
+export type Chapter = { id: number; subject: string; chapter: string }
+export type CoverageRow = { subject: string; total: number; covered: number; pct: number; weight: number }
+export type CoverageBlock = { rows: CoverageRow[]; weighted: number | null }
+
+/** Card 73 (queue row: syllabus coverage heatmap): chapters covered vs remaining per
+ *  subject, rendered on the deck-stats card. A chapter counts as covered when at least
+ *  one deck card names it as its topic. JEE Main weighs its three subjects equally
+ *  (100 marks each), so the headline averages the subject percentages equally. */
+export const JEE_WEIGHTS: Record<string, number> = { Physics: 1, Chemistry: 1, Maths: 1 }
+
+export function normalizeChapters(data: unknown): Chapter[] {
+  if (!Array.isArray(data)) return []
+  const out: Chapter[] = []
+  for (const item of data) {
+    if (!item || typeof item !== "object") continue
+    const d = item as Record<string, unknown>
+    if (typeof d.id !== "number" || typeof d.subject !== "string" || typeof d.chapter !== "string") continue
+    if (!d.subject || !d.chapter) continue
+    out.push({ id: d.id, subject: d.subject, chapter: d.chapter })
+  }
+  return out
+}
+
+export function syllabusCoverageRows(chapters: Chapter[], deckTopics: string[]): CoverageRow[] {
+  const topics = new Set(deckTopics.map((t) => t.trim().toLowerCase()).filter(Boolean))
+  const order: string[] = []
+  const bySubject = new Map<string, { total: number; covered: number }>()
+  for (const ch of chapters) {
+    const key = ch.subject.trim().toLowerCase()
+    if (!key) continue
+    if (!bySubject.has(key)) { bySubject.set(key, { total: 0, covered: 0 }); order.push(key) }
+    const g = bySubject.get(key)!
+    g.total += 1
+    if (topics.has(ch.chapter.trim().toLowerCase())) g.covered += 1
+  }
+  return order.map((key) => {
+    const g = bySubject.get(key)!
+    const display = chapters.find((ch) => ch.subject.trim().toLowerCase() === key)!.subject
+    const weight = JEE_WEIGHTS[display] ?? 1
+    return { subject: display, total: g.total, covered: g.covered, pct: g.total ? Math.round((g.covered / g.total) * 100) : 0, weight }
+  })
+}
+
+export function weightedCoveragePct(rows: CoverageRow[]): number | null {
+  const wsum = rows.reduce((a, r) => a + r.weight, 0)
+  if (!wsum) return null
+  return Math.round(rows.reduce((a, r) => a + r.pct * r.weight, 0) / wsum)
+}
+
+export function coverageRowAria(r: CoverageRow): string {
+  return r.subject + ": " + r.covered + " of " + r.total + " chapters covered (" + r.pct + "%)" 
+}
+
 export function SarvamDeckStats() {
   const [stats, setStats] = useState<DeckStats | null>(null)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState("")
+  const [cov, setCov] = useState<CoverageBlock | null>(null)
 
   async function refresh() {
     setBusy(true); setErr("")
@@ -43,6 +97,16 @@ export function SarvamDeckStats() {
       const n = normalizeDeckStats(await res.json())
       if (!n) throw new Error("stats unreadable")
       setStats(n)
+      try {
+        const [cRes, dRes] = await Promise.all([fetch("/api/chapters"), fetch("/api/sarvam/deckcards")])
+        if (cRes.ok && dRes.ok) {
+          const ch = normalizeChapters(await cRes.json())
+          const dc = (await dRes.json()) as { cards?: Array<{ topic?: string }> }
+          const topics = Array.isArray(dc.cards) ? dc.cards.map((c) => String(c.topic || "")) : []
+          const rows = syllabusCoverageRows(ch, topics)
+          setCov({ rows, weighted: weightedCoveragePct(rows) })
+        }
+      } catch { /* coverage is best-effort */ }
     } catch (e) {
       setErr(e instanceof Error ? e.message : "deck stats failed")
     } finally {
@@ -75,6 +139,20 @@ export function SarvamDeckStats() {
             ) : null}
           </div>
         )
+      ) : null}
+      {cov && cov.rows.length > 0 ? (
+        <div className="syl-cov" role="list" aria-label="Syllabus coverage">
+          {cov.rows.map((r) => (
+            <div key={r.subject} className="syl-cov-row" role="listitem" aria-label={coverageRowAria(r)}>
+              <span className="syl-cov-label">{r.subject}</span>
+              <span className="syl-cov-bar" aria-hidden="true"><span className="syl-cov-fill" style={{ width: r.pct + "%" }} /></span>
+              <span className="syl-cov-count">{r.covered}/{r.total}</span>
+            </div>
+          ))}
+          {cov.weighted !== null ? (
+            <p className="muted small">weighted syllabus coverage: {cov.weighted}% (JEE Main, equal subject weights)</p>
+          ) : null}
+        </div>
       ) : null}
     </div>
   )

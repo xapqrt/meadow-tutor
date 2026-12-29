@@ -1,0 +1,1 @@
+import{t as e}from"./katex-vendor-Cro0vHRi.js";import{h as t}from"./index-DgvtFFpG.js";import{h as n}from"./markdown-vendor-DwtJNIfm.js";var r=n();function i({children:n,display:i}){let a=``;try{a=e.renderToString(t(n??``),{displayMode:!!i,throwOnError:!1})}catch{a=n}return(0,r.jsx)(`span`,{className:i?`tex display`:`tex`,dangerouslySetInnerHTML:{__html:a}})}export{i as Tex};
