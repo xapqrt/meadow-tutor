@@ -107,6 +107,23 @@ export function weaknessTopic(pm: MTPostmortem | null): string | null {
   return t ? t : null
 }
 
+/** Card 92: how many questions have no answer picked (blank or unanswered).
+ *  Pure: computed from the paper plus the answer map the desk holds. */
+export function unansweredCount(p: MTPaper | null, answers: Record<string, number | undefined> | null): number {
+  if (!p) return 0
+  const ans = answers || {}
+  let n = 0
+  for (const sec of p.sections) for (const q of sec.questions) if (typeof ans[q.id] !== "number") n++
+  return n
+}
+
+/** Card 92: the unanswered nudge - one line shown once before a submit goes out
+ *  with blanks in it. Pure: null means no nudge, submit straight away. */
+export function unansweredNudgeText(count: number, armed: boolean): string | null {
+  if (count === 0 || armed) return null
+  return count + (count === 1 ? " question left blank - click Submit again to send it blank" : " questions left blank - click Submit again to send them blank")
+}
+
 export function podiumRowAria(r: MTPodiumRow): string {
   return "#" + r.rank + " " + r.subject + ": " + r.score + "/" + r.max + " (" + r.pct + "%)" 
 }
@@ -290,6 +307,7 @@ export function SarvamMockTest() {
   const [pm, setPm] = useState<MTPostmortem | null>(null)
   const [copied, setCopied] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [unarmed, setUnarmed] = useState(false)
   const [err, setErr] = useState("")
   const [drill, setDrill] = useState<MDMockDrill | null>(null)
   const [hist, setHist] = useState<MTHistory | null>(null)
@@ -355,6 +373,12 @@ export function SarvamMockTest() {
 
   async function submitSample() {
     if (!p) return
+    const blank = unansweredCount(p, ans)
+    if (blank > 0 && !unarmed) {
+      setUnarmed(true)
+      return
+    }
+    setUnarmed(false)
     setBusy(true); setErr("")
     try {
       const answers: Record<string, number> = {}
@@ -480,6 +504,11 @@ export function SarvamMockTest() {
         <button onClick={build} disabled={busy} className="chip" aria-label="Rebuild mock paper" style={{ marginLeft: "auto" }}>
           {busy ? <Loader2 aria-hidden="true" className="spin" size={12} /> : <ClipboardList aria-hidden="true" size={12} />} Rebuild
         </button>
+        {p && pm === null && unansweredCount(p, ans) > 0 && unarmed ? (
+          <p className="mock-unanswered muted small" role="status" aria-label={unansweredNudgeText(unansweredCount(p, ans), false) || ""}>
+            {unansweredNudgeText(unansweredCount(p, ans), false)}
+          </p>
+        ) : null}
         {p && pm === null ? (
           <button onClick={submitSample} disabled={busy} className="chip" aria-label="Submit sample answers">
             {busy ? <Loader2 aria-hidden="true" className="spin" size={12} /> : <Send aria-hidden="true" size={12} />} Submit sample answers
