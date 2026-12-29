@@ -139,5 +139,7 @@
 - [DONE 0248 Dec 30] [cpu] MT demo: tour end-card CTA updates to 8 steps wording - NO-OP: the end-card CTA reads Try the mock test and carries no step count (verified in source this fire)
 - [READY] [cpu] MT demo: mock submit records per-question seconds (backend timing capture, no UI) - unblocks cards 89 (postmortem timing bars) and 136; verify-first: read the mock submit handler before adding fields
 - [READY] [cpu] MT demo: mock history stores missed question ids (backend list) - unblocks card 91 retry-missed drill chip; verify-first: read the mock history normalize before adding
-- [READY] [cpu] MT demo: voice card drill-size line - muted N cards in drill under the cheat-head so a judge knows the run length; verify-first: grep the voice card for an existing count
+- [DONE 0320 Dec 30] [cpu] MT demo: voice card drill-size line - SHIPPED: card N of M muted line under the voice cheat-head (drillSizeLine pure helper), verify-first held: no existing count render (only the last-card note)
 - [READY] [cpu] MT demo: tour intro copy shot in fresh README screenshot only after the count-aware copy lands - verify-first: read docs/capture list before re-shooting
+- [READY] [cpu] MT demo: drill topic filter chip - pick a topic and the drill only serves cards from it, so a judge can drill one subject; verify-first: grep the drill card for existing filters
+- [READY] [cpu] MT demo: postmortem drill-next chip wording - say which drill it opens (weakest subject named) so the judge knows where the tap lands; verify-first: read the existing drill CTA on the mock card first

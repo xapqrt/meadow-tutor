@@ -1,3 +1,8 @@
+/** Pure so the drill-size line shows a judge-known run length without a DOM. */
+export function drillSizeLine(idx: number, n: number): string {
+  return `card ${idx + 1} of ${n}`
+}
+
 import { useEffect, useRef, useState } from "react"
 import { ChevronRight, Loader2, Mic, RefreshCw } from "lucide-react"
 import { normalizeDrill, type DrillCard } from "./SarvamDrill"
@@ -192,6 +197,9 @@ export function SarvamVoiceAnswer() {
           {busy ? <Loader2 aria-hidden="true" className="spin" size={12} /> : <RefreshCw aria-hidden="true" size={12} />} Reload
         </button>
       </div>
+      {cards && cards.length > 0 ? (
+        <p className="muted small vac-size">{drillSizeLine(idx, cards.length)}</p>
+      ) : null}
       {err ? <p className="recall-err" aria-live="polite">{err}</p> : null}
       {(cram || forced) && card ? (
         <div className="cramstrip">{cram ? "Cram mode: overdue cards first (exam inside 7 days)" : "Cram mode preview: overdue cards first (exam inside 7 days)"}</div>
