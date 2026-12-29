@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { ClipboardList, Loader2, Send } from "lucide-react"
+import { ClipboardList, Copy, Loader2, Send } from "lucide-react"
 
 /** Mock test lane on the desk: a mixed multi-subject paper builds on open,
  *  one click submits sample answers and shows the postmortem. Keyless. */
@@ -64,7 +64,17 @@ export function normalizeMockPostmortem(data: unknown): MTPostmortem | null {
 
 export type MTSplitRow = { subject: string; score: number; max: number; pct: number; weakest: boolean }
 
-/** Card 48: per-subject split rows for the postmortem card, one bar per subject. */
+/** Card 82 (queue row: one-tap copy-result): a local text summary of the graded mock,
+ *  written to the clipboard by the Copy result button. Nothing posted anywhere. */
+export function mockResultText(score: number, max: number, weakest: string, drillNext: string): string {
+  const pct = max > 0 ? Math.round((score / max) * 100) : 0
+  const parts = ["Mock result: " + score + "/" + max + " (" + pct + "%)"]
+  if (weakest) parts.push("Weakest: " + weakest)
+  if (drillNext) parts.push("Next: " + drillNext)
+  return parts.join(". ")
+}
+
+/** Card 48: per-subject split rows
 export function postmortemSplitRows(pm: MTPostmortem | null): MTSplitRow[] {
   if (!pm || !pm.per_subject) return []
   return Object.entries(pm.per_subject)
@@ -271,6 +281,7 @@ const SAMPLE = 6
 export function SarvamMockTest() {
   const [p, setP] = useState<MTPaper | null>(null)
   const [pm, setPm] = useState<MTPostmortem | null>(null)
+  const [copied, setCopied] = useState(false)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState("")
   const [drill, setDrill] = useState<MDMockDrill | null>(null)
@@ -295,6 +306,23 @@ export function SarvamMockTest() {
     } finally {
       setBusy(false)
     }
+  }
+
+  async function copyResult() {
+    if (!pm) return
+    const text = mockResultText(pm.score, pm.max, pm.weakest_subject, pm.drill_next)
+    try {
+      await navigator.clipboard.writeText(text)
+    } catch {
+      const ta = document.createElement("textarea")
+      ta.value = text
+      document.body.appendChild(ta)
+      ta.select()
+      document.execCommand("copy")
+      document.body.removeChild(ta)
+    }
+    setCopied(true)
+    window.setTimeout(() => setCopied(false), 2000)
   }
 
   async function submitSample() {
@@ -468,6 +496,9 @@ export function SarvamMockTest() {
           {pm ? (
             <>
             <p className="muted small">Postmortem: score {pm.score}/{pm.max} · weakest: {pm.weakest_subject || "-"}{pm.drill_next ? " · next: " + pm.drill_next : ""}</p>
+            <button onClick={copyResult} className="chip" aria-label="Copy mock result">
+              {copied ? "Copied!" : (<><Copy aria-hidden="true" size={12} /> Copy result</>)}
+            </button>
             {mockPodiumRows(pm).length > 0 ? (
               <div className="mock-podium" role="list" aria-label="Top 3 subjects">
                 {mockPodiumRows(pm).map((r) => (
