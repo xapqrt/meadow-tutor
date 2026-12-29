@@ -246,6 +246,24 @@ export function paceInfo(startedAt: number, now: number, minutes: number, totalQ
   return { elapsedSec, targetSec, secPerQuestion, behind, label, aria }
 }
 
+/** Card 75 (queue row: keyboard mock answering): keys 1-4 pick an option for the first
+ *  unanswered question, in paper order - a judge can answer the sample paper without
+ *  touching the mouse. Pure helpers so the keydown path stays testable. */
+export function keyToOptionIndex(key: string): number | null {
+  if (key.length !== 1 || key < "1" || key > "4") return null
+  return Number(key) - 1
+}
+
+export function nextMockTarget(shownIds: string[], ans: Record<string, number>): { id: string; index: number } | null {
+  const index = shownIds.findIndex((id) => ans[id] === undefined)
+  return index === -1 ? null : { id: shownIds[index], index }
+}
+
+export function keyHintAria(target: { id: string; index: number } | null, total: number): string {
+  if (!target) return "Keyboard answering: all questions answered"
+  return "Keyboard answering: question " + (target.index + 1) + " of " + total + ", press 1 to 4 to pick an option"
+}
+
 const SAMPLE = 6
 
 export function SarvamMockTest() {
@@ -262,7 +280,7 @@ export function SarvamMockTest() {
   const [paceNow, setPaceNow] = useState(0)
 
   async function build() {
-    setBusy(true); setErr(""); setPm(null); setDrill(null); setAns(null)
+    setBusy(true); setErr(""); setPm(null); setDrill(null); setAns({})
     try {
       const res = await fetch("/api/sarvam/mock-test", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })
       if (!res.ok) throw new Error(res.statusText)
@@ -282,7 +300,7 @@ export function SarvamMockTest() {
     setBusy(true); setErr("")
     try {
       const answers: Record<string, number> = {}
-      for (const sec of p.sections) for (const q of sec.questions) if (q.answer_index !== null) answers[q.id] = 0
+      for (const sec of p.sections) for (const q of sec.questions) if (q.answer_index !== null) answers[q.id] = ans && ans[q.id] !== undefined ? ans[q.id] : 0
       const res = await fetch("/api/sarvam/mock-test/submit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sections: p.sections, answers, minutes: p.minutes }) })
       if (!res.ok) throw new Error(res.statusText)
       const n = normalizeMockPostmortem(await res.json())
@@ -341,6 +359,25 @@ export function SarvamMockTest() {
     const id = setInterval(() => setPaceNow(Date.now()), 1000)
     return () => clearInterval(id)
   }, [p, pm, paceStart])
+  useEffect(() => {
+    if (!p || pm !== null || !ans) return
+    const qs = p.sections.flatMap((sec) => sec.questions).slice(0, SAMPLE)
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return
+      const t = e.target as HTMLElement | null
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return
+      const idx = keyToOptionIndex(e.key)
+      if (idx === null) return
+      const target = nextMockTarget(qs.map((q) => q.id), ans)
+      if (!target) return
+      const q = qs[target.index]
+      if (!q.options || idx >= q.options.length) return
+      e.preventDefault()
+      setAns((prev) => ({ ...(prev || {}), [target.id]: idx }))
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [p, pm, ans])
 
   async function loadHistory() {
     try {
@@ -362,6 +399,8 @@ export function SarvamMockTest() {
 
   const shown = p ? p.sections.flatMap((s) => s.questions.map((q) => ({ subject: s.subject, q }))).slice(0, SAMPLE) : []
   const pace = p && pm === null ? paceInfo(paceStart, paceNow, p.minutes, p.total_questions) : null
+  const shownIds = shown.map((entry) => entry.q.id)
+  const kTarget = ans && p && pm === null ? nextMockTarget(shownIds, ans) : null
 
   const last = hist && hist.tests.length ? hist.tests[hist.tests.length - 1] : null
 
@@ -415,6 +454,15 @@ export function SarvamMockTest() {
           <p className="muted small">{p.name}: {p.total_questions} questions, {p.max_marks} marks, {p.minutes} min. Sample answers go in with one click.</p>
           {pace ? (
             <p className={pace.behind ? "mt-pace behind" : "mt-pace"} role="status" aria-label={pace.aria}>{pace.label}</p>
+          ) : null}
+          {kTarget ? (
+            <p className="mt-keyhint" role="status" aria-label={keyHintAria(kTarget, shown.length)}>
+              Press 1-4 to answer Q{kTarget.index + 1} of {shown.length}
+            </p>
+          ) : ans && pm === null && shown.length > 0 ? (
+            <p className="mt-keyhint" role="status" aria-label={keyHintAria(null, shown.length)}>
+              All {shown.length} questions answered by keyboard. Submit when ready.
+            </p>
           ) : null}
           {pm ? (
             <>

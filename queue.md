@@ -63,7 +63,7 @@
 - [DONE Dec 29 04:42 IST, work-engine 0415 fire, shipped - see rsi.md] [cpu] MT polish: confusion-pairs empty state links straight to the weakest-topic drill
 - [DONE Dec 29 04:42 IST, work-engine 0415 fire, shipped - see rsi.md] [cpu] MT demo: deck browser note previews truncate to one line with an ellipsis at 80 chars
 
-- [READY] [cpu] MT demo: live pace bar in the mock test (seconds per question vs target pace, red when behind) - verify-first: grep Today.tsx sarvamCards before building
+- [DONE 0918 Dec 29] [cpu] MT demo: live pace bar in the mock test - SHIPPED commit 7a3b324: paceInfo pure (elapsed vs minutes*60 target, secPerQuestion, behind flag, m:ss label+aria), 1s tick while paper open and unsubmitted, stops at postmortem; red .mt-pace.behind; 3 vitest; verify-first grep found no prior pace code
 - [READY] [cpu] MT demo: one-tap copy-result-card after a graded mock (clipboard text summary, local only, nothing posted anywhere) - verify-first: grep Today.tsx sarvamCards before building
 - [READY] [cpu] MT demo: streak garden blooms a flower when a mock crosses 70 percent (visual payoff on the desk) - verify-first: grep Today.tsx sarvamCards before building
 - [DONE 0750 Dec 29 work-engine] [cpu] MT demo: answer-diff view on graded mocks: the wrong answer and the correct one side by side with a one-line why - verify-first: grep Today.tsx sarvamCards before building
@@ -74,3 +74,7 @@
 - [READY] [cpu] MT demo: mock scoreboard podium - top-3 subjects by accuracy with bars on the graded result - verify-first: grep Today.tsx sarvamCards before building
 - [DONE] [cpu] MT demo: guided tour autostarts on first visit (the 60-second judge path starts itself, opt-out persisted) - shipped cade684: tourAutoStart pure decision, mt-first-visit opt-out persisted, banner steps aside on mt:tour-autostart; vitest 8/8, live chromium check pass (fresh profile tour-bar 1, reload 0)
 - [READY] [cpu] MT demo: syllabus coverage heatmap on the deck-stats card (chapters covered vs remaining, JEE-weighted bars) - verify-first: grep Today.tsx sarvamCards before building
+- [READY] [cpu] MT demo: keyboard mock answering - press 1-4 on the desktop to pick a mock option, focus-safe, no mobile regression
+- [READY] [cpu] MT demo: podium row deep-link - clicking a podium subject opens that subject drill via #drill-topic= (completes card 71 writer path)
+- [READY] [cpu] MT demo: deck-stats updated-at chip - checked HH:MM beside the Refresh button on the deck-stats card
+- [READY] [cpu] MT demo: unanswered chip on the mock submit button - shows N questions with no answer picked before submit
