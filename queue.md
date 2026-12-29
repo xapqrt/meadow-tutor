@@ -86,5 +86,5 @@
 - [DONE 11:15 Dec 29] [cpu] MT demo: review-due count on the Today header - DUPLICATE of live behavior: Today.tsx already renders T.dueLine(data.due_total) beside the greeting; closed this fire, nothing to build
 - [DONE 11:15 Dec 29] [cpu] MT demo: drill answer streak - shipped 568a760: Got it/Missed self-grade after reveal, consecutive got-its counter on the drill card; drillStreakNext + 2 vitest; tsc+vitest+pytest green, live chunk verified
 - [READY] [cpu] MT polish: visible focus ring on every interactive chip for keyboard judges
-- [READY] [cpu] MT demo: keyboard drill keys - after reveal, G marks got it and M marks missed on the drill card
+- [DONE Dec 29 11:46 IST, work-engine 1130 fire] (was-READY) [cpu] MT demo: keyboard drill keys - after reveal, G marks got it and M marks missed on the drill card | shipped: card 88 a1d9c2d (pushed, ls-remote equal) - window keydown ignored while typing in inputs/TEXTAREA/SELECT/contenteditable, same drillStreakNext handlers as the buttons, G/M hint beside the buttons; pure drillKeyAction + 4 vitest (drillkeys/drill/drillstreak 13 passed), build green, full pytest 416/0/0 on pushed head (/tmp/mt-1130.xml). Next-fire verify candidate: live G/M press on :8929 (READY line added)
 - [READY] [cpu] MT demo: last-mock chip on the Today greeting - shows the last mock score and weakest subject beside the greeting
