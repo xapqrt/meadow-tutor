@@ -254,9 +254,11 @@ export function keyToOptionIndex(key: string): number | null {
   return Number(key) - 1
 }
 
-export function nextMockTarget(shownIds: string[], ans: Record<string, number>): { id: string; index: number } | null {
-  const index = shownIds.findIndex((id) => ans[id] === undefined)
-  return index === -1 ? null : { id: shownIds[index], index }
+export type MockQLite = { id: string; options: string[] | null }
+
+export function nextMockTarget(qs: MockQLite[], ans: Record<string, number>): { id: string; index: number } | null {
+  const index = qs.findIndex((q) => ans[q.id] === undefined && q.options !== null && q.options.length > 0)
+  return index === -1 ? null : { id: qs[index].id, index }
 }
 
 export function keyHintAria(target: { id: string; index: number } | null, total: number): string {
@@ -368,7 +370,7 @@ export function SarvamMockTest() {
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return
       const idx = keyToOptionIndex(e.key)
       if (idx === null) return
-      const target = nextMockTarget(qs.map((q) => q.id), ans)
+      const target = nextMockTarget(qs, ans)
       if (!target) return
       const q = qs[target.index]
       if (!q.options || idx >= q.options.length) return
@@ -399,8 +401,7 @@ export function SarvamMockTest() {
 
   const shown = p ? p.sections.flatMap((s) => s.questions.map((q) => ({ subject: s.subject, q }))).slice(0, SAMPLE) : []
   const pace = p && pm === null ? paceInfo(paceStart, paceNow, p.minutes, p.total_questions) : null
-  const shownIds = shown.map((entry) => entry.q.id)
-  const kTarget = ans && p && pm === null ? nextMockTarget(shownIds, ans) : null
+  const kTarget = ans && p && pm === null ? nextMockTarget(shown.map((entry) => ({ id: entry.q.id, options: entry.q.options })), ans) : null
 
   const last = hist && hist.tests.length ? hist.tests[hist.tests.length - 1] : null
 

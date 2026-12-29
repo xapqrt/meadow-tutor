@@ -10,11 +10,11 @@ describe("keyboard mock answering", () => {
     expect(keyToOptionIndex("a")).toBe(null)
     expect(keyToOptionIndex("F1")).toBe(null)
   })
-  it("targets the first unanswered question in order", () => {
-    const ids = ["a", "b", "c"]
-    expect(nextMockTarget(ids, {})).toEqual({ id: "a", index: 0 })
-    expect(nextMockTarget(ids, { a: 0 })).toEqual({ id: "b", index: 1 })
-    expect(nextMockTarget(ids, { a: 0, b: 2, c: 1 })).toBe(null)
+  it("targets the first unanswered question that has options, skipping option-less ones", () => {
+    const qs = [{ id: "a", options: ["x", "y"] }, { id: "b", options: null }, { id: "c", options: ["p", "q", "r"] }]
+    expect(nextMockTarget(qs, {})).toEqual({ id: "a", index: 0 })
+    expect(nextMockTarget(qs, { a: 0 })).toEqual({ id: "c", index: 2 })
+    expect(nextMockTarget(qs, { a: 0, c: 1 })).toBe(null)
   })
   it("names the progress in the aria hint", () => {
     expect(keyHintAria({ id: "b", index: 1 }, 3)).toContain("question 2 of 3")
