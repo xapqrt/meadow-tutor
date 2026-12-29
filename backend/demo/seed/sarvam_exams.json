@@ -25,6 +25,78 @@
      "right": true
     }
    ]
+  },
+  {
+   "name": "JEE Mock Test",
+   "score": 8.0,
+   "max": 24,
+   "minutes": 45,
+   "date": "2026-12-27T14:05:00+00:00",
+   "per_subject": {
+    "physics": {
+     "score": 3,
+     "max": 8
+    },
+    "chemistry": {
+     "score": 2,
+     "max": 8
+    },
+    "maths": {
+     "score": 3,
+     "max": 8
+    }
+   },
+   "weakest_subject": "chemistry",
+   "drill_next": "weakest subject first: chemistry",
+   "detail": []
+  },
+  {
+   "name": "JEE Mock Test",
+   "score": 9.0,
+   "max": 24,
+   "minutes": 45,
+   "date": "2026-12-28T13:40:00+00:00",
+   "per_subject": {
+    "physics": {
+     "score": 3,
+     "max": 8
+    },
+    "chemistry": {
+     "score": 3,
+     "max": 8
+    },
+    "maths": {
+     "score": 3,
+     "max": 8
+    }
+   },
+   "weakest_subject": "chemistry",
+   "drill_next": "weakest subject first: chemistry",
+   "detail": []
+  },
+  {
+   "name": "JEE Mock Test",
+   "score": 11.0,
+   "max": 24,
+   "minutes": 45,
+   "date": "2026-12-29T09:15:00+00:00",
+   "per_subject": {
+    "physics": {
+     "score": 3,
+     "max": 8
+    },
+    "chemistry": {
+     "score": 3,
+     "max": 8
+    },
+    "maths": {
+     "score": 3,
+     "max": 8
+    }
+   },
+   "weakest_subject": "chemistry",
+   "drill_next": "weakest subject first: chemistry",
+   "detail": []
   }
  ],
  "targets": {
