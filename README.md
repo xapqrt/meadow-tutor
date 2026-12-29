@@ -70,7 +70,9 @@ the drill hands you back to a fresh mock once its last card is revealed, drill c
 self-grade with the G / M keys and count consecutive got-its, a Missed grade offers a
 one-tap jump to the postmortem answer-diff (or to a fresh mock when no diff is up
 yet), the postmortem carries a why-weak ELI5 chip and one-tap result copy, and the
-stats card meters how much of the deck you have graded. Scores
+stats card meters how much of the deck you have graded. The mock
+submit asks once when the answers leave blanks: it shows the count first and sends
+the blanks on a second click. Scores
 and deferred ideas: `docs/sarvam-plan.md`.
 
 The mock answers deterministic fake Sarvam replies, so the whole product runs with zero
