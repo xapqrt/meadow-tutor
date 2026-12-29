@@ -720,3 +720,22 @@ class TriageBody(BaseModel):
 @router.post('/triage')
 def build_triage(body: TriageBody):
     return sf.exam_eve_triage(body.topics, body.hours)
+
+
+class SpacedReviewBody(BaseModel):
+    entries: list = []
+    today: str
+
+
+@router.post('/spaced-review')
+def build_spaced_review(body: SpacedReviewBody):
+    return sf.spaced_review(body.entries, body.today)
+
+
+class VolatilityBody(BaseModel):
+    scores: list = []
+
+
+@router.post('/volatility')
+def build_volatility(body: VolatilityBody):
+    return sf.mock_volatility(body.scores)

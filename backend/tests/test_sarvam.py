@@ -704,3 +704,51 @@ class ExamEveTriage(unittest.TestCase):
     def test_deterministic(self):
         t = [{'topic': 'x', 'marks': 20, 'hours': 1}]
         self.assertEqual(sf.exam_eve_triage(t, 2), sf.exam_eve_triage(t, 2))
+
+
+class SpacedReview(unittest.TestCase):
+    def test_worse_topic_due_next_day(self):
+        out = sf.spaced_review([{'topic': 'chem', 'date': '2026-12-28', 'verdict': 'worse'}], '2026-12-29')
+        self.assertEqual(out['due'][0]['topic'], 'chem')
+        self.assertEqual(out['due'][0]['interval_days'], 1)
+
+    def test_improved_streak_expands_interval(self):
+        out = sf.spaced_review([{'topic': 'a', 'date': '2026-12-20', 'verdict': 'improved'},
+                                {'topic': 'a', 'date': '2026-12-26', 'verdict': 'improved'}], '2026-12-29')
+        row = out['waiting'][0]
+        self.assertEqual(row['interval_days'], 6)
+        self.assertEqual(row['streak'], 2)
+
+    def test_due_ordering_worst_first(self):
+        out = sf.spaced_review([{'topic': 'ok', 'date': '2026-12-25', 'verdict': 'stuck'},
+                                {'topic': 'bad', 'date': '2026-12-25', 'verdict': 'worse'}], '2026-12-29')
+        self.assertEqual([r['topic'] for r in out['due']], ['bad', 'ok'])
+
+    def test_empty(self):
+        self.assertEqual(sf.spaced_review([], '2026-12-29'),
+                         {'today': '2026-12-29', 'due': [], 'waiting': []})
+
+    def test_unknown_verdict_counts_as_stuck(self):
+        out = sf.spaced_review([{'topic': 'x', 'date': '2026-12-26', 'verdict': 'meh'}], '2026-12-29')
+        self.assertEqual(out['due'][0]['last_verdict'], 'stuck')
+
+
+class MockVolatility(unittest.TestCase):
+    def test_steady_scores(self):
+        out = sf.mock_volatility([180, 182, 181, 179])
+        self.assertEqual(out['spread_verdict'], 'steady')
+
+    def test_swingy_scores(self):
+        out = sf.mock_volatility([220, 120, 210, 110])
+        self.assertEqual(out['spread_verdict'], 'swingy')
+
+    def test_trend_up(self):
+        out = sf.mock_volatility([100, 100, 150, 150])
+        self.assertEqual(out['trend'], 'up')
+
+    def test_dict_scores_and_bad_rows_skipped(self):
+        out = sf.mock_volatility([{'score': 180}, {'score': 182}, {'note': 'x'}, 181])
+        self.assertEqual(out['n'], 3)
+
+    def test_empty(self):
+        self.assertEqual(sf.mock_volatility([])['n'], 0)

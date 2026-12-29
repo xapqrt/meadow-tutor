@@ -2119,3 +2119,79 @@ def exam_eve_triage(topics, hours):
             'hours_budget': budget, 'hours_used': used,
             'marks_kept': round(sum(k['marks'] for k in keep), 1),
             'marks_forgone': round(sum(d['marks_forgone'] for d in dropped), 1)}
+
+
+def spaced_review(entries, today):
+    """When should each topic be drilled next? Expanding review intervals from the last drill verdict: improved doubles the gap (3, 6, 12... capped at 30), stuck waits 2 days, worse re-drills the next day. Due-today list is ordered worst-first. Pure function, keyless and deterministic."""
+    from datetime import date, timedelta
+    try:
+        today_d = date.fromisoformat(str(today))
+    except Exception:
+        return {'error': 'bad today', 'due': [], 'waiting': []}
+    hist = {}
+    for e in entries or []:
+        t = str(e.get('topic', ''))
+        try:
+            d = date.fromisoformat(str(e.get('date', '')))
+        except Exception:
+            continue
+        v = e.get('verdict', 'stuck')
+        if v not in ('improved', 'stuck', 'worse'):
+            v = 'stuck'
+        hist.setdefault(t, []).append((d, v))
+    due, waiting = [], []
+    rank = {'worse': 0, 'stuck': 1, 'improved': 2}
+    for t, rows in hist.items():
+        rows.sort(key=lambda r: r[0])
+        last_d, last_v = rows[-1]
+        streak = 0
+        for _, v in reversed(rows):
+            if v == 'improved':
+                streak += 1
+            else:
+                break
+        if last_v == 'improved':
+            interval = min(3 * (2 ** max(streak - 1, 0)), 30)
+        elif last_v == 'stuck':
+            interval = 2
+        else:
+            interval = 1
+        due_d = last_d + timedelta(days=interval)
+        row = {'topic': t, 'last_date': last_d.isoformat(), 'last_verdict': last_v,
+               'streak': streak, 'interval_days': interval, 'due': due_d.isoformat()}
+        (due if due_d <= today_d else waiting).append(row)
+    due.sort(key=lambda r: (rank[r['last_verdict']], r['last_date']))
+    waiting.sort(key=lambda r: r['due'])
+    return {'today': today_d.isoformat(), 'due': due, 'waiting': waiting}
+
+def mock_volatility(scores):
+    """Is the mock-score line steady or swingy? Mean, spread and first-half vs second-half trend over the mock history; a wide spread reads as a shaky level, not one bad day. Pure function, keyless and deterministic."""
+    vals = []
+    for s in scores or []:
+        if isinstance(s, dict):
+            s = s.get('score')
+        try:
+            vals.append(float(s))
+        except (TypeError, ValueError):
+            continue
+    n = len(vals)
+    if n == 0:
+        return {'n': 0, 'mean': None, 'stdev': None, 'cv': None,
+                'spread_verdict': 'unknown', 'trend': 'unknown', 'best': None, 'worst': None}
+    mean = sum(vals) / n
+    stdev = 0.0
+    if n >= 2:
+        stdev = (sum((x - mean) ** 2 for x in vals) / (n - 1)) ** 0.5
+    cv = (stdev / mean) if mean else 0.0
+    spread = 'swingy' if cv >= 0.15 else ('uneven' if cv >= 0.08 else 'steady')
+    if n >= 4:
+        half = n // 2
+        first = sum(vals[:half]) / half
+        rest = vals[half:]
+        second = sum(rest) / len(rest)
+        trend = 'up' if second - first >= 2 else ('down' if first - second >= 2 else 'flat')
+    else:
+        trend = 'unknown'
+    return {'n': n, 'mean': round(mean, 1), 'stdev': round(stdev, 1), 'cv': round(cv, 3),
+            'spread_verdict': spread, 'trend': trend,
+            'best': max(vals), 'worst': min(vals)}

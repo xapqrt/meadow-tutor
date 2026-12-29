@@ -61,3 +61,18 @@ rounds 1-3, the focus timer, level-up card, demo tour or confetti.
 3. Time-per-question budget coach - from mock-postmortem timing, a per-question
    minute budget per section. reach 3, novelty 3, hook 4, verifiability 4,
    history fit 4 = 18. PARKED.
+
+
+# MT next-feature candidates, round 5 (overnight fire 23:30 IST Tue Dec 29, MT-5 standing rule)
+1. Spaced review scheduler - next drill date per topic from the last drill verdict;
+   improved gaps double (3, 6, 12... cap 30), stuck waits 2, worse re-drills the next
+   day; due-today list ordered worst-first. reach 5, novelty 3, hook 4, verifiability 5,
+   history fit 5 = 22.
+2. Mock volatility tracker - mean, spread and first-half vs second-half trend over the
+   mock history; a wide spread reads as shaky level, not one bad day. reach 4,
+   novelty 4, hook 4, verifiability 4, history fit 4 = 20.
+3. Topic dependency unblock order - when a downstream topic keeps failing, name the
+   prerequisite to fix first from a static concept map. reach 3, novelty 3, hook 3,
+   verifiability 3, history fit 4 = 16.
+
+Built: 1 and 2.
