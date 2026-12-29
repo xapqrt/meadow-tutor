@@ -136,6 +136,17 @@ export function unansweredPaceNudge(count: number, armed: boolean, behindSec: nu
   return base + " · " + mins + ":" + String(secs).padStart(2, "0") + " behind the clock"
 }
 
+/** Card 95: the drill answers actually sent - the picks the user made by click or
+ *  keys 1-4 override the one-click sample default (first option) on every
+ *  answerable question, so a fresh drill still submits when nothing was picked.
+ *  Pure. */
+export function drillSubmittedAnswers(questions: { id: string; answer_index: number | null }[], picks: Record<string, number> | null): Record<string, number> {
+  const out: Record<string, number> = {}
+  for (const q of questions) if (q.answer_index !== null) out[q.id] = 0
+  if (picks) for (const [id, v] of Object.entries(picks)) if (out[id] !== undefined) out[id] = v
+  return out
+}
+
 export function podiumRowAria(r: MTPodiumRow): string {
   return "#" + r.rank + " " + r.subject + ": " + r.score + "/" + r.max + " (" + r.pct + "%)" 
 }
@@ -325,6 +336,7 @@ export function SarvamMockTest() {
   const [hist, setHist] = useState<MTHistory | null>(null)
   const [drillHist, setDrillHist] = useState<MHDrillHistory | null>(null)
   const [drillPm, setDrillPm] = useState<MTPostmortem | null>(null)
+  const [drillAns, setDrillAns] = useState<Record<string, number> | null>(null)
   const [ans, setAns] = useState<Record<string, number> | null>(null)
   const [paceStart, setPaceStart] = useState(0)
   const [paceNow, setPaceNow] = useState(0)
@@ -351,7 +363,7 @@ export function SarvamMockTest() {
   }
 
   async function build() {
-    setBusy(true); setErr(""); setPm(null); setDrill(null); setAns({}); setWhyText(null); setWhyErr(false)
+    setBusy(true); setErr(""); setPm(null); setDrill(null); setDrillAns(null); setAns({}); setWhyText(null); setWhyErr(false)
     try {
       const res = await fetch("/api/sarvam/mock-test", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })
       if (!res.ok) throw new Error(res.statusText)
@@ -419,6 +431,7 @@ export function SarvamMockTest() {
       if (!n) throw new Error("drill unreadable")
       setDrill(n)
       setDrillPm(null)
+      setDrillAns({})
       loadDrillHistory()
       history.replaceState(null, "", drillHashFor(pm.weakest_subject))
     } catch (e) {
@@ -432,8 +445,7 @@ export function SarvamMockTest() {
     if (!drill) return
     setBusy(true); setErr("")
     try {
-      const answers: Record<string, number> = {}
-      for (const q of drill.questions) if (q.answer_index !== null) answers[q.id] = 0
+      const answers: Record<string, number> = drillSubmittedAnswers(drill.questions, drillAns)
       const res = await fetch("/api/sarvam/mock-test/drill/submit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ subject: drill.subject, answers }) })
       if (!res.ok) throw new Error(res.statusText)
       const n = normalizeMockPostmortem(await res.json())
@@ -472,6 +484,26 @@ export function SarvamMockTest() {
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
   }, [p, pm, ans])
+
+  useEffect(() => {
+    if (!drill || drillPm !== null) return
+    const qs = drill.questions.slice(0, 3)
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return
+      const t = e.target as HTMLElement | null
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return
+      const idx = keyToOptionIndex(e.key)
+      if (idx === null) return
+      const target = nextMockTarget(qs, drillAns || {})
+      if (!target) return
+      const q = qs[target.index]
+      if (!q.options || idx >= q.options.length) return
+      e.preventDefault()
+      setDrillAns((prev) => ({ ...(prev || {}), [target.id]: idx }))
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [drill, drillPm, drillAns])
 
   async function loadHistory() {
     try {
@@ -642,9 +674,30 @@ export function SarvamMockTest() {
                 {drillPm ? (
                   <p className="muted small">Drill score: {drillPm.score}/{drillPm.max} &middot; next: {drillPm.drill_next || "-"}</p>
                 ) : null}
-                {drill.questions.slice(0, 3).map((q, i) => (
-                  <p key={q.id} className="drc-q">{i + 1}. {q.question}</p>
-                ))}
+                {drill.questions.slice(0, 3).map((q, i) => {
+                  const picked = drillAns ? drillAns[q.id] : undefined
+                  return (
+                    <div key={q.id}>
+                      <p className="drc-q">{i + 1}. {q.question}</p>
+                      {q.options ? (
+                        <ul className="muted small">
+                          {q.options.map((o, oi) => (
+                            <li key={oi} className={picked === oi ? "drill-picked" : undefined}>{picked === oi ? "\u2713 " : ""}{oi + 1}. {o}</li>
+                          ))}
+                        </ul>
+                      ) : null}
+                    </div>
+                  )
+                })}
+                {drillPm === null && drill.questions.some((q) => q.options && q.options.length > 0) ? (() => {
+                  const qs = drill.questions.slice(0, 3)
+                  const target = nextMockTarget(qs, drillAns || {})
+                  return (
+                    <p className="mt-keyhint" role="status" aria-label={keyHintAria(target, qs.length)}>
+                      {target ? "Press 1-4 to answer drill question " + (target.index + 1) + " of " + qs.length : "All drill questions answered. Submit when ready."}
+                    </p>
+                  )
+                })() : null}
               </div>
             ) : null}
             </>

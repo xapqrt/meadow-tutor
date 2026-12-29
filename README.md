@@ -72,7 +72,8 @@ one-tap jump to the postmortem answer-diff (or to a fresh mock when no diff is u
 yet), the postmortem carries a why-weak ELI5 chip and one-tap result copy, and the
 stats card meters how much of the deck you have graded. The mock
 submit asks once when the answers leave blanks: it shows the count first and sends
-the blanks on a second click. Scores
+the blanks on a second click. The drill answers by
+keyboard too: 1 to 4 picks an option on the first unanswered drill question. Scores
 and deferred ideas: `docs/sarvam-plan.md`.
 
 The mock answers deterministic fake Sarvam replies, so the whole product runs with zero

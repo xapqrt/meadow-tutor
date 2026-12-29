@@ -2436,3 +2436,6 @@ body.sheetfull .pane.right { backdrop-filter: none !important; -webkit-backdrop-
 
 .mock-hist-rows { list-style: none; margin: 4px 0 0; padding: 0; }
 .mock-spark { width: 64px; height: 16px; vertical-align: -3px; margin-left: 6px; }
+
+/* Card 95: picked drill option marker */
+.drill-picked { font-weight: 600; }
