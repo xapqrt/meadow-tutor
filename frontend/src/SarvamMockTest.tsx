@@ -282,6 +282,16 @@ export function drillHashFor(topic: string): string {
   return "#drill-topic=" + encodeURIComponent(topic)
 }
 
+/** Card 97 (queue row: tab countdown): while the mock paper is open the browser tab
+ *  shows the clock, so an alt-tabbed judge still sees the time left.
+ *  Pure so the tick path stays testable. */
+export const MOCK_TAB_BASE = "Meadow Tutor"
+
+export function mockTabTitle(remainingSec: number): string {
+  const s = Math.max(0, Math.floor(remainingSec))
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")} left - Meadow Tutor`
+}
+
 /** Card 74 (queue row: live pace bar): elapsed vs target pace for the open mock paper.
  *  Target seconds per question = minutes*60 / total questions; the chip turns red once
  *  elapsed time passes the paper's full target. Pure so the tick path stays testable. */
@@ -525,6 +535,13 @@ export function SarvamMockTest() {
 
   const shown = p ? p.sections.flatMap((s) => s.questions.map((q) => ({ subject: s.subject, q }))).slice(0, SAMPLE) : []
   const pace = p && pm === null ? paceInfo(paceStart, paceNow, p.minutes, p.total_questions) : null
+  const remainingSec = p && pm === null && paceStart && paceNow >= paceStart ? Math.max(0, Math.round(p.minutes * 60) - Math.floor((paceNow - paceStart) / 1000)) : null
+  useEffect(() => {
+    if (remainingSec === null) { document.title = MOCK_TAB_BASE; return }
+    document.title = mockTabTitle(remainingSec)
+    return () => { document.title = MOCK_TAB_BASE }
+  }, [remainingSec])
+
   const kTarget = ans && p && pm === null ? nextMockTarget(shown.map((entry) => ({ id: entry.q.id, options: entry.q.options })), ans) : null
 
   const last = hist && hist.tests.length ? hist.tests[hist.tests.length - 1] : null
