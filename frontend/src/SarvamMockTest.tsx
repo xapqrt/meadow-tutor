@@ -94,6 +94,10 @@ export type MTPodiumRow = { rank: number; subject: string; score: number; max: n
  *  mock, strongest first. Pure: derived from the same per-subject splits the desk holds. */
 export function mockPodiumRows(pm: MTPostmortem | null): MTPodiumRow[] {
   return postmortemSplitRows(pm)
+    .slice()
+    .sort((a, b) => b.pct - a.pct || b.max - a.max || a.subject.localeCompare(b.subject))
+    .slice(0, 3)
+    .map((r, i) => ({ rank: i + 1, subject: r.subject, score: r.score, max: r.max, pct: r.pct }))
 }
 
 /** Card 83: the weakness ask behind the Why? chip - the weakest subject
@@ -101,11 +105,6 @@ export function mockPodiumRows(pm: MTPostmortem | null): MTPodiumRow[] {
 export function weaknessTopic(pm: MTPostmortem | null): string | null {
   const t = pm && typeof pm.weakest_subject === "string" ? pm.weakest_subject.trim() : ""
   return t ? t : null
-}
-    .slice()
-    .sort((a, b) => b.pct - a.pct || b.max - a.max || a.subject.localeCompare(b.subject))
-    .slice(0, 3)
-    .map((r, i) => ({ rank: i + 1, subject: r.subject, score: r.score, max: r.max, pct: r.pct }))
 }
 
 export function podiumRowAria(r: MTPodiumRow): string {
