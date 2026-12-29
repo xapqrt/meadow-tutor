@@ -78,6 +78,22 @@ export function postmortemSplitRows(pm: MTPostmortem | null): MTSplitRow[] {
     }))
 }
 
+export type MTPodiumRow = { rank: number; subject: string; score: number; max: number; pct: number }
+
+/** Card 72 (queue row: scoreboard podium): top-3 subjects by accuracy on the graded
+ *  mock, strongest first. Pure: derived from the same per-subject splits the desk holds. */
+export function mockPodiumRows(pm: MTPostmortem | null): MTPodiumRow[] {
+  return postmortemSplitRows(pm)
+    .slice()
+    .sort((a, b) => b.pct - a.pct || b.max - a.max || a.subject.localeCompare(b.subject))
+    .slice(0, 3)
+    .map((r, i) => ({ rank: i + 1, subject: r.subject, score: r.score, max: r.max, pct: r.pct }))
+}
+
+export function podiumRowAria(r: MTPodiumRow): string {
+  return "#" + r.rank + " " + r.subject + ": " + r.score + "/" + r.max + " (" + r.pct + "%)" 
+}
+
 export type MTDiffRow = { id: string; subject: string; question: string; chosen: string | null; correct: string | null; why: string | null }
 
 /** Card 70 (queue row 69): answer-diff rows for the graded mock: one row per wrong
@@ -370,6 +386,18 @@ export function SarvamMockTest() {
           {pm ? (
             <>
             <p className="muted small">Postmortem: score {pm.score}/{pm.max} · weakest: {pm.weakest_subject || "-"}{pm.drill_next ? " · next: " + pm.drill_next : ""}</p>
+            {mockPodiumRows(pm).length > 0 ? (
+              <div className="mock-podium" role="list" aria-label="Top 3 subjects">
+                {mockPodiumRows(pm).map((r) => (
+                  <div key={r.subject} className={r.rank === 1 ? "mock-podium-row top" : "mock-podium-row"} role="listitem" aria-label={podiumRowAria(r)}>
+                    <span className="mock-podium-rank">{"#" + r.rank}</span>
+                    <span className="mock-podium-label">{r.subject}</span>
+                    <span className="mock-podium-bar" aria-hidden="true"><span className="mock-podium-fill" style={{ width: r.pct + "%" }} /></span>
+                    <span className="mock-podium-score">{r.score}/{r.max}</span>
+                  </div>
+                ))}
+              </div>
+            ) : null}
             {postmortemSplitRows(pm).length > 0 ? (
               <div className="pm-splits" role="list" aria-label="Per-subject scores">
                 {postmortemSplitRows(pm).map((r) => (

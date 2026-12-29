@@ -1625,3 +1625,12 @@
 .mock-diff-row { border-left: 2px solid var(--border, #ddd); padding-left: 8px; margin: 6px 0; }
 .mock-diff-wrong { color: #b3261e; }
 .mock-diff-right { color: #146c2e; }
+
+.mock-podium { margin: 8px 0; }
+.mock-podium-row { display: flex; align-items: center; gap: 6px; margin: 3px 0; }
+.mock-podium-rank { min-width: 22px; font-size: 12px; color: var(--muted, #888); }
+.mock-podium-row.top .mock-podium-rank { font-weight: 700; color: var(--text, #222); }
+.mock-podium-label { min-width: 80px; font-size: 12px; }
+.mock-podium-bar { flex: 1; height: 6px; background: rgba(127,127,127,.15); border-radius: 3px; overflow: hidden; }
+.mock-podium-fill { display: block; height: 100%; background: var(--accent, #4a7dff); border-radius: 3px; }
+.mock-podium-score { font-size: 11px; color: var(--muted, #888); min-width: 42px; text-align: right; }
