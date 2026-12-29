@@ -68,7 +68,8 @@
 - [DONE 1045 Dec 29] [cpu] MT demo: streak garden bloom (duplicate line) - already SHIPPED as card 79, commit 13d00c2; this older wording is the same feature, marked done to stop a zombie duplicate
 - [DONE 0750 Dec 29 work-engine] [cpu] MT demo: answer-diff view on graded mocks: the wrong answer and the correct one side by side with a one-line why - verify-first: grep Today.tsx sarvamCards before building
 - [DONE 12:35 IST Tue Dec 29, work-engine 1230 fire] [cpu] MT README docs: drill notes gain the Missed-grade jump sentence - SHIPPED commit 3876d16 (docs-only, 4+/3- README.md; pytest 416/0/0 on pushed head)
-- [READY] [cpu] MT README docs: one sentence for the unanswered-blank nudge on the mock submit (docs-only)
+- [DONE 13:05 IST Tue Dec 29, work-engine 1300 fire] [cpu] MT README docs: one sentence for the unanswered-blank nudge on the mock submit - SHIPPED commit e1fa7c9 (docs-only, 3+/1- README.md; pytest 416/0/0 on pushed head)
+- [READY] [cpu] MT demo: mock-pace hint on the unanswered nudge (the nudge line carries the clock reading when behind pace) - verify-first: grep pace in SarvamMockTest before building
 - [READY] [cpu] MT polish: mock submit button shows a one-line confirm when N questions were left unanswered (nudge, not a block) - verify-first: grep SarvamMockTest submit before building
 - [READY] [cpu] MT demo: exam-day screen: countdown plus today's panic plan on one card - verify-first: grep Today.tsx sarvamCards before building
 - [READY] [cpu] MT polish: dark-mode toggle with the bright-light brand look, system-preference default - verify-first: grep App.css before building
