@@ -87,16 +87,18 @@
 - [DONE 17:52 IST Tue Dec 29, work-engine 1745 fire] [cpu] MT demo: mock trend chip on the Today greeting - SHIPPED (card 103): trendarrow.ts normalizeMockTrend/mockTrendText pure helpers + 3 vitest (bad shape, up/down/flat, flat hidden); Today.tsx wired in the same merged .then (no new fetch), chip '▲ trend up' beside the last-mock + streak chips; CSS .mock-trend green token; LIVE-verified on :8929 (greeting probe shows the arrow chip; demo rows 8/9/11 give trend up)
 - [DONE 18:58 IST Tue Dec 29 work-engine] [cpu] MT demo: chronic weakest-subject chip on the Mock test card - 'keeps hurting: X' from the history endpoint's chronic_weakest - verify-first: grep SarvamMockTest for existing weakest render
 - [READY] [cpu] MT demo: streak-break chip on the Mock test card - warn when the mock streak resets to 0 (history-aware), chip with aria-label, vitest tests
-- [READY] [cpu] MT docs: README quickstart gains one curl smoke command a judge can run - verify-first: read the README quickstart block
+- [DONE 19:10 IST Tue Dec 29 work-engine] (was-READY) [cpu] 90 STALE: README already ships the curl smoke line (88a5da3, line 15); closing as duplicate
 - [READY] [cpu] MT demo: mock postmortem per-question timing bars - verify-first: read the MTPostmortem type before adding
 - [READY] [cpu] MT demo: retry-missed chip on the mock card offering a drill of only the questions missed last mock - verify-first: grep the mock card for existing drill CTAs
+- [READY] [cpu] MT demo: drill-card fallback note aligned with the mock drill CTA - when the chronic weakest has no deck cards the drill card says so; make the CTA label match that fallback, verify-first: re-read the drill empty-topic branch
+- [READY] [cpu] MT demo: mock history empty-state line for a fresh desk (count 0) - verify-first: grep the history render's null guard
 - [READY] [cpu] MT demo: guided tour step for the Voice answer card - verify-first: read the tour steps list before adding
 - [READY] [cpu] MT demo: exam countdown chip on the Today greeting - verify-first: grep Today.tsx for any existing countdown render
 - [DONE 1800 Dec 29, research-engine] [cpu] MT demo: voice answer Enter-to-submit for the typed answer - SHIPPED 4e33ec2 (onKeyDown Enter on the typed input, guard busy/empty, same gradeSaid path as the Grade button; tsc clean, build 2.27s, pytest 436/0)
 - [READY] [cpu] MT demo: per-subject accuracy bars on the mock postmortem card - verify-first: read the postmortem render first
 - [DONE 1820 Dec 29] [cpu] MT polish: dark-mode contrast pass on .mock-last/.mock-streak - SHIPPED this fire (border -> --line-strong, streak brightened #9fb3ff in dark scope)
 - [READY] [cpu] MT docs: README voice-answer section gains the Saaras-STT fallback line - verify-first: read the section
-- [READY] [cpu] MT demo: weakest-subject drill CTA on the mock card linking to the drill - verify-first: grep for existing drill links on the mock card
+- [DONE 19:10 IST Tue Dec 29 work-engine] (was-READY) [cpu] 99 weakest-subject drill CTA shipped (10d8e63): drill chip beside the keeps-hurting chip, deep-links #drill-topic, CDP-verified
 - [DONE 1645 Dec 29] [cpu] MT demo: voice drill round - SHIPPED: browser-SR scorer (SarvamVoiceAnswer) + Saaras-STT fallback e8fa06e (card 101); spin-out line tracks STT polish
 - [DONE 15:17 IST Tue Dec 29, work-engine 1500 fire] [cpu] MT demo: cheat-card deep link - ALREADY SHIPPED via the jump-nav Cheat sheet chip (1415 fire); this fire shipped the mutation on top: a See-all-shortcuts anchor chip on the mock card itself, href=#card-44 (commit 026a19d)
 - [DONE 0828 Dec 29] [cpu] MT demo: mock scoreboard podium - SHIPPED commit 08e7af6 (card 72): top-3 subjects by accuracy with bars, mockPodiumRows sorts by percent, ties by paper size then name; live-verified 0830 on :8929, learn 5050+5051

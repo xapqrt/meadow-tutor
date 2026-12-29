@@ -47,3 +47,9 @@
 - Commit 2021e31 pushed (ls-remote equal). Queue: chip-wrap line closed as shipped, delta-chip line killed; READY floor 10 held.
 
 - 18:58 IST Tue Dec 29: MT-104 chronic-weakest chip shipped (5cbd106), pred 5220 HIT, live-verified :8929, vitest 462/pytest 436. Rule: chips derived from /api/sarvam/mock-test/history read chronic_weakest + count, never recompute client-side.
+
+## work-engine 1845 fire (fired 18:45, ran 19:03-19:11 IST Tue Dec 29) - pred 5225 HIT
+- Shipped the weakest-subject drill CTA beside the chronic-weakest chip on the mock card: pure helpers drillCtaLabel/drillCtaAria, anchor chip deep-linking #drill-topic=<chronic weakest> via the existing drillHashFor, 3 vitest tests. Commit 10d8e63 pushed (ls-remote equal); vitest 465/1skip, build green, pytest 436 on pushed head (/tmp/mt-1845.xml).
+- Caught in-cycle: the clone-fresh guard test failed on tmpfs-full (/tmp 98%, its own clone scratch filled it); freed /tmp/mt-clone-guard-* (regenerable scratch), re-ran green. RULE: a test failure that smells like "No space left on device" is infra, not code - df before diagnosing, prune the failing run's own scratch.
+- Live verify caught a demo wart: the CTA says Drill chemistry but the drill card's deck-weakest fallback serves Optics when chemistry has no cards (its own note says so). Queue line added to align the CTA label with the fallback; not silently shipped.
+- Double-down: mock card now has badge + history line + sparkline + chronic chip + drill CTA - one glance tells a judge where to act next. No KILL candidate surfaced.
