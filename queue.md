@@ -91,7 +91,7 @@
 - [READY] [cpu] MT demo: mock postmortem per-question timing bars - verify-first: read the MTPostmortem type before adding
 - [READY] [cpu] MT demo: retry-missed chip on the mock card offering a drill of only the questions missed last mock - verify-first: grep the mock card for existing drill CTAs
 - [READY] [cpu] MT demo: drill-card fallback note aligned with the mock drill CTA - when the chronic weakest has no deck cards the drill card says so; make the CTA label match that fallback, verify-first: re-read the drill empty-topic branch
-- [READY] [cpu] MT demo: mock history empty-state line for a fresh desk (count 0) - verify-first: grep the history render's null guard
+- [DONE 1946 Dec 29, work-engine 1915 fire] [cpu] MT demo: mock history empty-state line for a fresh desk (count 0) - SHIPPED 1732c04 (card 106): mockHistoryEmptyState pure helper + empty-state render at the count-0 guard + mockempty.test.ts 3 vitest; tsc clean, build 2.97s, pytest 418/0/0 on pushed head (/tmp/mt-1915.xml); served chunk SarvamMockTest-yKwME1SU.js carries the line, /api/health 200; count>0 desks unchanged
 - [READY] [cpu] MT demo: guided tour step for the Voice answer card - verify-first: read the tour steps list before adding
 - [READY] [cpu] MT demo: exam countdown chip on the Today greeting - verify-first: grep Today.tsx for any existing countdown render
 - [DONE 1800 Dec 29, research-engine] [cpu] MT demo: voice answer Enter-to-submit for the typed answer - SHIPPED 4e33ec2 (onKeyDown Enter on the typed input, guard busy/empty, same gradeSaid path as the Grade button; tsc clean, build 2.27s, pytest 436/0)
@@ -121,6 +121,8 @@
 - [DONE 12:57 IST Tue Dec 29, work-engine 1215 fire] [cpu] MT demo: answer-diff jump from a drill miss - SHIPPED commit fe931ad (chip after Missed grade, drillMissJumpSelector fallback to mock-test card, 3 vitest; live: chip visible, click scrolls inner scroller 0->6618), pytest 416/0/0
 - [SHIPPED 1800 Dec 29] greeting chip row wraps (mockchips flex-wrap container, 2021e31)
 - [KILLED 1800 Dec 29] mock delta chip: redundant with the trend chip; rule = greeting mock lane stays at 4 chips, new mock info goes on the mock card
-- [READY] [cpu] MT demo: mock-history sparkline on the Mock test card - tiny inline SVG of the scored history next to the trend chip's data, verify-first: grep SarvamMockTest for an existing sparkline/svg render
+- [KILLED 1915 Dec 29] mock-history sparkline on the Mock test card: ZOMBIE DUPLICATE - card 65 already ships mockSparkline/MockSpark (e579427), caught by the verify-first grep BEFORE the prediction this time; rule re-earned: grep live source before pre-registering, not after
 - [DONE 1900 Dec 29, research-engine] [cpu] MT docs: README one-line feature list gains the mock chips line (last mock, streak, trend) - SHIPPED this commit: judge-facing line 7 now names the Today greeting mock chips incl. weakest subject; also removed the stale head-a1d9c2d ref in the Sarvam section (docs-accuracy, same commit)
 - [DONE 1820 Dec 29, research-engine] [cpu] MT polish: greeting chips get dark-mode contrast pass - SHIPPED 7d3f151 (mock-last/mock-streak borders -> --line-strong, streak brightened #9fb3ff in dark scope; token check verified against the Midnight Botanical dark vars, build 3.01s, pytest 436/0)
+- [READY] [cpu] MT demo: mock card keyboard submit (press S to submit once every question is answered) - verify-first: read the mock keydown handler before adding
+- [READY] [cpu] MT demo: postmortem weakest-subject jump chip - the weakest-subject line in the postmortem links to that subject's drill, verify-first: grep the postmortem render for existing drill links
