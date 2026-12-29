@@ -2,10 +2,11 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { CardSkeleton } from './CardSkeleton'
 import { CardSlot } from './CardSlot'
 import { motion } from 'motion/react'
-import { ArrowRight, Clock, Flame, Gauge, Mail, Plus, Repeat, Route, Target, Timer, TriangleAlert, Trophy, X } from 'lucide-react'
+import { ArrowRight, Clock, Flame, Gauge, Mail, Plus, Repeat, Route, Target, Timer, TriangleAlert, Moon, Sun, Trophy, X } from 'lucide-react'
 import { api, type Insights, type OvernightSession, type SessionPlan } from './api'
 import { Garden } from './Garden'
 import { T } from './copy'
+import { applyTheme, toggleTheme, type Theme } from './theme'
 import { GoalPanel } from './Widgets'
 import { Md } from './Md'
 const SarvamPhotoQuiz = lazy(() => import("./SarvamPhotoQuiz").then(m => ({ default: m.SarvamPhotoQuiz })))
@@ -184,6 +185,7 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
     }
     center()
   }, [activeChip])
+  const [theme, setTheme] = useState<Theme>(() => ((document.documentElement.dataset.theme as Theme) ?? "light"))
   if (!data) return <div className="today"><p className="muted">{T.loadingDesk}</p></div>
   const hello = T.hello()
   const max = Math.max(1, ...data.week.map((w) => w.right))
@@ -205,6 +207,10 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
           </p>
         </div>
         <div className="tactions">
+        <button className="theme-btn" aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} title={theme === "dark" ? "Light mode" : "Dark mode"} onClick={() => { const next = toggleTheme(theme); setTheme(next); applyTheme(next) }}>
+          {theme === "dark" ? <Sun aria-hidden="true" size={16} /> : <Moon aria-hidden="true" size={16} />}
+        </button>
+
         {data.due_total > 0 && <button className="btn primary" onClick={onReview}><Repeat aria-hidden="true" size={16} /> {T.reviewNow(data.due_total)}</button>}
         {examable.length > 0 && (
           <button className="btn" onClick={() => onExam(examable.map((c) => c.id))}><Timer aria-hidden="true" size={16} /> Start a timed test</button>

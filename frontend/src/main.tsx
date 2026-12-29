@@ -8,6 +8,7 @@ import './index.css'
 import './App.css'  // the Stage, Drill and lab instruments
 import App from './App.tsx'
 import { ErrorBoundary } from './ErrorBoundary'
+import { initTheme } from './theme'
 
 // After a rebuild the old page asks for chunk files that no longer exist ("Failed to fetch dynamically imported
 // module"). Reload once to pick up the new build instead of showing the crash screen.
@@ -17,6 +18,8 @@ window.addEventListener('vite:preloadError', (e) => {
   location.reload()
 })
 setTimeout(() => { try { sessionStorage.removeItem('reloadedForBuild') } catch { /* private mode */ } }, 10000)
+
+initTheme()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

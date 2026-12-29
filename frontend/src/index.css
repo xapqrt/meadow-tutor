@@ -23,7 +23,7 @@
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --paper: #14161b; --panel: #1b1e25; --ink: #eceef3; --muted: #9aa1b0; --line: #2a2e38; --line-strong: #3b4150;
     --accent-soft: color-mix(in srgb, var(--accent) 16%, var(--panel));
     --accent-line: color-mix(in srgb, var(--accent) 45%, var(--panel));

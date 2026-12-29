@@ -1659,3 +1659,8 @@
 .dstats-meter-label { font-size: 12px; color: var(--muted, #888); }
 
 .drc-streak { margin: 4px 0 0; font-size: 12px; font-weight: 600; color: #0a7d33; }
+
+/* ---------------- dark-mode toggle (bright-light brand look stays the default) ---------------- */
+.theme-btn { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--panel); color: var(--muted); cursor: pointer; padding: 0; }
+.theme-btn:hover { color: var(--ink); border-color: var(--ink); }
+.theme-btn svg { display: block; }
