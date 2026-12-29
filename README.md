@@ -63,7 +63,7 @@ Hinglish). `backend/app/sarvam_features.py` builds every feature on those five v
 
 Creative additions shipped in the same layer: mistake heat map, exam countdown with the
 exam-readiness chip on the readiness card, a cram drill that flips overdue cards first
-when the exam is inside 7 days, cheat-sheet generator, panic mode, marking-scheme
+when the exam is inside 7 days, cheat-sheet generator, panic mode, an exam-day screen (countdown and panic plan on one card), marking-scheme
 simulator, audio flashcards and the explanation ladder (ELI5 -> ELI15 -> JEE). The mock
 loop closes itself end to end: podium rows deep-link straight into a weak-subject drill,
 the drill hands you back to a fresh mock once its last card is revealed, drill cards
