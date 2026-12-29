@@ -45,6 +45,13 @@ export function drillFallbackNote(topic: string, n: Drill | null): string | null
   return `No "${topic}" cards in your deck yet. Drilling your weakest topic instead.`
 }
 
+/** Card 81: the drill closes the loop it opened - once the last card of the
+ *  practice set is revealed, offer the fresh mock so the reader can check the
+ *  drill actually moved their weakest topic. Pure visibility decision. */
+export function drillLoopReady(idx: number, total: number, open: boolean): boolean {
+  return open && total > 0 && idx >= total - 1
+}
+
 export function SarvamDrill() {
   const [d, setD] = useState<Drill | null>(null)
   const [busy, setBusy] = useState(false)
@@ -142,6 +149,15 @@ export function SarvamDrill() {
                 </button>
               )}
             </div>
+            {drillLoopReady(idx, d.cards.length, open) ? (
+              <button
+                onClick={() => document.querySelector('[data-shot="mock-test"]')?.scrollIntoView({ block: "start" })}
+                className="chip drill-loop-cta"
+                aria-label="Drilled it? Take a fresh mock"
+              >
+                Drilled it? Take a fresh mock
+              </button>
+            ) : null}
           </div>
         )
       ) : null}

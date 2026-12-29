@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { normalizeDrill, drillTopicFromHash, drillFallbackNote } from "../src/SarvamDrill"
+import { normalizeDrill, drillTopicFromHash, drillFallbackNote, drillLoopReady } from "../src/SarvamDrill"
 
 // The drill adapter feeds the weakest-topic practice card on the desk.
 describe("normalizeDrill", () => {
@@ -46,5 +46,15 @@ describe("drillFallbackNote (card 78)", () => {
     expect(drillFallbackNote("chemistry", d)).toBeNull()
     expect(drillFallbackNote("", d)).toBeNull()
     expect(drillFallbackNote("chemistry", null)).toBeNull()
+  })
+})
+
+describe("drillLoopReady (card 81)", () => {
+  it("fires only once the last card is revealed", () => {
+    expect(drillLoopReady(2, 3, true)).toBe(true)
+    expect(drillLoopReady(1, 3, true)).toBe(false)
+    expect(drillLoopReady(2, 3, false)).toBe(false)
+    expect(drillLoopReady(0, 0, true)).toBe(false)
+    expect(drillLoopReady(4, 5, true)).toBe(false)
   })
 })
