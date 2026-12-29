@@ -282,6 +282,14 @@ export function normalizeMockHistory(data: unknown): MTHistory | null {
   }
 }
 
+/** Card 106 (queue row: mock history empty state): the line a fresh desk sees
+ *  when no mocks are logged yet, so the history block never goes silent.
+ *  Pure so the empty branch stays testable. */
+export function mockHistoryEmptyState(count: number | null | undefined): string | null {
+  if (typeof count !== "number" || !Number.isFinite(count) || count !== 0) return null
+  return "No mocks logged yet - take the demo paper and your history starts here."
+}
+
 /** Card 65 (queue row 57): tiny SVG sparkline of the last N mock scores, newest rightmost. */
 export function mockSparkline(tests: MTHistory["tests"], n = 10): string | null {
   if (!Array.isArray(tests)) return null
@@ -608,7 +616,12 @@ export function SarvamMockTest() {
           </button>
         ) : null}
       </div>
-      {hist && hist.count > 0 && last ? (
+            {hist && mockHistoryEmptyState(hist.count) ? (
+        <p className="muted small" role="status" aria-label={mockHistoryEmptyState(hist.count) || ""}>
+          {mockHistoryEmptyState(hist.count)}
+        </p>
+      ) : null}
+{hist && hist.count > 0 && last ? (
         <p className="muted small">
           Mock history: {hist.count} logged{hist.chronic_weakest ? ", chronic weakest " + hist.chronic_weakest : ""}, trend {hist.trend}
           {last.score !== null ? ". Last: " + last.score + "/" + (last.max ?? "?") : ""}
