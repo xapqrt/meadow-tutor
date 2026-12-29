@@ -203,6 +203,7 @@ export function SarvamVoiceAnswer() {
           {mockNote ? <p className="muted small">{mockNote}</p> : null}
           <div className="vac-typed">
             <input className="vac-input" value={typed} onChange={(e) => setTyped(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter" && !busy && typed.trim()) { gradeSaid(typed); setTyped("") } }}
               placeholder={sr ? "or type what you said" : "type your answer"} aria-label="Your answer" />
             <button onClick={() => { gradeSaid(typed); setTyped("") }} disabled={busy || !typed.trim()} className="chip vac-go">Grade</button>
             <button onClick={() => { if (card) void gradeSaid(sampleFromExpected(card.answer)) }} disabled={busy || !card} className="chip demo" aria-label="Try a sample answer">Try a sample answer</button>
