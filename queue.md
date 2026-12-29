@@ -74,13 +74,17 @@
 - [DONE 14:08 IST Tue Dec 29, work-engine 1400 fire] [cpu] MT demo: README docs line for the drill keyboard - ALREADY SHIPPED inside card 95 (the mock notes gained the drill 1-4 sentence in commit 2e901ff); the fire shipped the real docs gap instead: the keyboard-shortcuts paragraph now covers the mock and drill 1-4 keys
 - [DONE 14:26 IST Tue Dec 29, work-engine 1415 fire] [cpu] MT demo: document.title countdown while a mock is open - SHIPPED, commit 9e0b560: tab reads MM:SS left while the paper is open, base title returns on close (live probed 44:55/44:51/Meadow Tutor)
 - [DONE 14:26 IST Tue Dec 29, work-engine 1415 fire] [cpu] MT polish: mock submit button shows a one-line confirm when N questions were left unanswered - ALREADY SHIPPED inside card 92 (unansweredNudgeText + unansweredCount in SarvamMockTest.tsx, verified by grep this fire)
-- [READY] [cpu] MT demo: weakest-subject chip on each mock history row (grade-line beside the score) - verify-first: grep MTHistory fields before building
+- [DONE 15:17 IST Tue Dec 29, work-engine 1500 fire] [cpu] MT demo: weakest-subject chip on each mock history row - ALREADY SHIPPED, stale line: weakChip() + the .mock-weakest span render inside the SarvamMockTest history rows (verified by grep + live DOM this fire)
 - [DEDUPED 1500 Dec 29] duplicate of the weakest-subject READY line above
 - [DEDUPED 1500 Dec 29] duplicate of the weakest-subject READY line above
 - [DONE 14:44 IST Tue Dec 29, work-engine 1430 fire] [cpu] MT demo: exam-day screen - SHIPPED, commit 98e4e93: SarvamExamDay card = countdown + tonight panic plan on one screen, auto-loads on open (live: 'JEE is in 144 days', 3 steps, night script)
+- [READY] [cpu] MT demo: dark-mode toggle with the bright-light brand look, system-preference default - verify-first: grep App.css color scheme before building
+- [READY] [cpu] MT demo: dark-mode toggle with the bright-light brand look, system-preference default - verify-first: grep App.css color scheme before building
+- [READY] [cpu] MT demo: dark-mode toggle with the bright-light brand look, system-preference default - verify-first: grep App.css color scheme before building
+- [READY] [cpu] MT demo: dark-mode toggle with the bright-light brand look, system-preference default - verify-first: grep App.css color scheme before building
 - [READY] [cpu] MT polish: dark-mode toggle with the bright-light brand look, system-preference default - verify-first: grep App.css before building
 - [READY] [cpu] MT demo: voice drill round - speak the answer to a drill question, Saaras STT grades it, keyless mock first - verify-first: grep Today.tsx sarvamCards before building
-- [READY] [cpu] MT demo: cheat-card deep link - the desk help chip jumps straight to the shortcut cheat card via the #card link - verify-first: grep Today.tsx sarvamCards before building
+- [DONE 15:17 IST Tue Dec 29, work-engine 1500 fire] [cpu] MT demo: cheat-card deep link - ALREADY SHIPPED via the jump-nav Cheat sheet chip (1415 fire); this fire shipped the mutation on top: a See-all-shortcuts anchor chip on the mock card itself, href=#card-44 (commit 026a19d)
 - [DONE 0828 Dec 29] [cpu] MT demo: mock scoreboard podium - SHIPPED commit 08e7af6 (card 72): top-3 subjects by accuracy with bars, mockPodiumRows sorts by percent, ties by paper size then name; live-verified 0830 on :8929, learn 5050+5051
 - [DONE] [cpu] MT demo: guided tour autostarts on first visit (the 60-second judge path starts itself, opt-out persisted) - shipped cade684: tourAutoStart pure decision, mt-first-visit opt-out persisted, banner steps aside on mt:tour-autostart; vitest 8/8, live chromium check pass (fresh profile tour-bar 1, reload 0)
 - [DONE 1045 Dec 29] [cpu] MT demo: syllabus coverage heatmap (duplicate line) - already SHIPPED as card 73 (syllabusCoverageRows + weightedCoveragePct live in SarvamDeckStats); marked done to stop a zombie duplicate
