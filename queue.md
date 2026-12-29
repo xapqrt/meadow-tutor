@@ -116,3 +116,6 @@
 - [DONE 12:57 IST Tue Dec 29, work-engine 1215 fire] [cpu] MT demo: answer-diff jump from a drill miss - SHIPPED commit fe931ad (chip after Missed grade, drillMissJumpSelector fallback to mock-test card, 3 vitest; live: chip visible, click scrolls inner scroller 0->6618), pytest 416/0/0
 - [SHIPPED 1800 Dec 29] greeting chip row wraps (mockchips flex-wrap container, 2021e31)
 - [KILLED 1800 Dec 29] mock delta chip: redundant with the trend chip; rule = greeting mock lane stays at 4 chips, new mock info goes on the mock card
+- [READY] [cpu] MT demo: mock-history sparkline on the Mock test card - tiny inline SVG of the scored history next to the trend chip's data, verify-first: grep SarvamMockTest for an existing sparkline/svg render
+- [READY] [cpu] MT docs: README one-line feature list gains the mock chips line (last mock, streak, trend) so a judge skimming the README sees the greeting lane, verify-first: read the README feature block
+- [READY] [cpu] MT polish: greeting chips get dark-mode contrast pass - check the 4 chip tokens against the dark theme vars, verify-first: screenshot the greeting in dark mode before touching anything
