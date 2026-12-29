@@ -225,6 +225,27 @@ export function drillHashFor(topic: string): string {
   return "#drill-topic=" + encodeURIComponent(topic)
 }
 
+/** Card 74 (queue row: live pace bar): elapsed vs target pace for the open mock paper.
+ *  Target seconds per question = minutes*60 / total questions; the chip turns red once
+ *  elapsed time passes the paper's full target. Pure so the tick path stays testable. */
+export type PaceInfo = { elapsedSec: number; targetSec: number; secPerQuestion: number; behind: boolean; label: string; aria: string }
+
+export function paceInfo(startedAt: number, now: number, minutes: number, totalQuestions: number): PaceInfo | null {
+  if (!startedAt || minutes <= 0 || totalQuestions <= 0 || now < startedAt) return null
+  const elapsedSec = Math.floor((now - startedAt) / 1000)
+  const targetSec = Math.round(minutes * 60)
+  const secPerQuestion = Math.max(1, Math.round(targetSec / totalQuestions))
+  const deltaSec = elapsedSec - targetSec
+  const behind = deltaSec > 0
+  const fmt = (secs: number) => Math.floor(secs / 60) + ":" + String(Math.floor(secs) % 60).padStart(2, "0")
+  const timeStr = fmt(elapsedSec) + " / " + fmt(targetSec)
+  const label = behind
+    ? timeStr + " · " + fmt(deltaSec) + " over target pace (" + secPerQuestion + "s/q)"
+    : timeStr + " · on target pace (" + secPerQuestion + "s/q)"
+  const aria = (behind ? "Pace: behind target, " : "Pace: on target, ") + label
+  return { elapsedSec, targetSec, secPerQuestion, behind, label, aria }
+}
+
 const SAMPLE = 6
 
 export function SarvamMockTest() {
@@ -237,6 +258,8 @@ export function SarvamMockTest() {
   const [drillHist, setDrillHist] = useState<MHDrillHistory | null>(null)
   const [drillPm, setDrillPm] = useState<MTPostmortem | null>(null)
   const [ans, setAns] = useState<Record<string, number> | null>(null)
+  const [paceStart, setPaceStart] = useState(0)
+  const [paceNow, setPaceNow] = useState(0)
 
   async function build() {
     setBusy(true); setErr(""); setPm(null); setDrill(null); setAns(null)
@@ -246,6 +269,7 @@ export function SarvamMockTest() {
       const n = normalizeMockPaper(await res.json())
       if (!n) throw new Error("paper unreadable")
       setP(n)
+      setPaceStart(Date.now()); setPaceNow(Date.now())
     } catch (e) {
       setErr(e instanceof Error ? e.message : "mock test failed")
     } finally {
@@ -312,6 +336,11 @@ export function SarvamMockTest() {
   }
 
   useEffect(() => { build(); loadHistory() }, [])
+  useEffect(() => {
+    if (!p || pm !== null || !paceStart) return
+    const id = setInterval(() => setPaceNow(Date.now()), 1000)
+    return () => clearInterval(id)
+  }, [p, pm, paceStart])
 
   async function loadHistory() {
     try {
@@ -332,6 +361,7 @@ export function SarvamMockTest() {
   }
 
   const shown = p ? p.sections.flatMap((s) => s.questions.map((q) => ({ subject: s.subject, q }))).slice(0, SAMPLE) : []
+  const pace = p && pm === null ? paceInfo(paceStart, paceNow, p.minutes, p.total_questions) : null
 
   const last = hist && hist.tests.length ? hist.tests[hist.tests.length - 1] : null
 
@@ -383,6 +413,9 @@ export function SarvamMockTest() {
       {p ? (
         <div className="drc-body">
           <p className="muted small">{p.name}: {p.total_questions} questions, {p.max_marks} marks, {p.minutes} min. Sample answers go in with one click.</p>
+          {pace ? (
+            <p className={pace.behind ? "mt-pace behind" : "mt-pace"} role="status" aria-label={pace.aria}>{pace.label}</p>
+          ) : null}
           {pm ? (
             <>
             <p className="muted small">Postmortem: score {pm.score}/{pm.max} · weakest: {pm.weakest_subject || "-"}{pm.drill_next ? " · next: " + pm.drill_next : ""}</p>
