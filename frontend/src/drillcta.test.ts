@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { drillCtaLabel, drillCtaAria, drillHashFor, chronicChip } from "./SarvamMockTest"
+import { drillCtaLabel, drillCtaAria, drillHashFor } from "./SarvamMockTest"
 
 describe("drillCtaLabel / drillCtaAria (card 99 weakest-subject drill CTA)", () => {
   it("names the chronic weakest subject", () => {
