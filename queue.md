@@ -75,8 +75,8 @@
 - [DONE 14:26 IST Tue Dec 29, work-engine 1415 fire] [cpu] MT demo: document.title countdown while a mock is open - SHIPPED, commit 9e0b560: tab reads MM:SS left while the paper is open, base title returns on close (live probed 44:55/44:51/Meadow Tutor)
 - [DONE 14:26 IST Tue Dec 29, work-engine 1415 fire] [cpu] MT polish: mock submit button shows a one-line confirm when N questions were left unanswered - ALREADY SHIPPED inside card 92 (unansweredNudgeText + unansweredCount in SarvamMockTest.tsx, verified by grep this fire)
 - [READY] [cpu] MT demo: weakest-subject chip on each mock history row (grade-line beside the score) - verify-first: grep MTHistory fields before building
-- [READY] [cpu] MT demo: weakest-subject chip on each mock history row (grade-line beside the score) - verify-first: grep MTHistory fields before building
-- [READY] [cpu] MT demo: weakest-subject chip on each mock history row (grade-line beside the score) - verify-first: grep MTHistory fields before building
+- [DEDUPED 1500 Dec 29] duplicate of the weakest-subject READY line above
+- [DEDUPED 1500 Dec 29] duplicate of the weakest-subject READY line above
 - [DONE 14:44 IST Tue Dec 29, work-engine 1430 fire] [cpu] MT demo: exam-day screen - SHIPPED, commit 98e4e93: SarvamExamDay card = countdown + tonight panic plan on one screen, auto-loads on open (live: 'JEE is in 144 days', 3 steps, night script)
 - [READY] [cpu] MT polish: dark-mode toggle with the bright-light brand look, system-preference default - verify-first: grep App.css before building
 - [READY] [cpu] MT demo: voice drill round - speak the answer to a drill question, Saaras STT grades it, keyless mock first - verify-first: grep Today.tsx sarvamCards before building

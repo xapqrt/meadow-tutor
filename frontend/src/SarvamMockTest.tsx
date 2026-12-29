@@ -225,6 +225,15 @@ export function normalizeMockDrillHistory(data: unknown): MHDrillHistory | null 
   return { tests, count: tests.length }
 }
 
+
+/** Card 98 (queue row: weakest-subject chip on mock history rows): a small
+ *  grade-line naming the weakest subject beside each history score, so the
+ *  next mock has a target. Pure. */
+export function weakChip(weakest: string | null): string | null {
+  if (!weakest || !weakest.trim()) return null
+  return `weakest: ${weakest.trim()}`
+}
+
 export type MTHistory = { tests: { name: string | null; score: number | null; max: number | null; weakest_subject: string | null; delta_vs_prev: number | null; date: string | null }[]; count: number; chronic_weakest: string | null; trend: string }
 
 export function normalizeMockHistory(data: unknown): MTHistory | null {
@@ -590,6 +599,7 @@ export function SarvamMockTest() {
           {hist.tests.slice(-10).map((t, i) => (
             <li key={t.date || i} className="muted small">
               {t.name || "Mock"}: {t.score !== null ? t.score + "/" + (t.max ?? "?") : "no score"}
+              {weakChip(t.weakest_subject) ? <span className="mock-weakest">{weakChip(t.weakest_subject)}</span> : null}
               {t.date ? " \u00b7 " + t.date.slice(0, 10) : ""}
             </li>
           ))}
