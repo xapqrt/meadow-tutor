@@ -67,7 +67,8 @@
 - [DONE 1045 Dec 29] [cpu] MT demo: one-tap copy-result - SHIPPED, commit 97f8d45: a Copy result button on the postmortem writes a local text summary (score/max, pct, weakest subject, drill next step) to the clipboard with an execCommand fallback, nothing posted anywhere; pure mockResultText + 2 vitest; gates green; live-verified read-only on :8929: rebuilt a mock, submitted sample answers, button reads Copy result, one click flips it to Copied!
 - [DONE 1045 Dec 29] [cpu] MT demo: streak garden bloom (duplicate line) - already SHIPPED as card 79, commit 13d00c2; this older wording is the same feature, marked done to stop a zombie duplicate
 - [DONE 0750 Dec 29 work-engine] [cpu] MT demo: answer-diff view on graded mocks: the wrong answer and the correct one side by side with a one-line why - verify-first: grep Today.tsx sarvamCards before building
-- [READY] [cpu] MT README docs: one sentence in the drill notes for the miss -> answer-diff jump chip (docs-only)
+- [DONE 12:35 IST Tue Dec 29, work-engine 1230 fire] [cpu] MT README docs: drill notes gain the Missed-grade jump sentence - SHIPPED commit 3876d16 (docs-only, 4+/3- README.md; pytest 416/0/0 on pushed head)
+- [READY] [cpu] MT polish: mock submit button shows a one-line confirm when N questions were left unanswered (nudge, not a block) - verify-first: grep SarvamMockTest submit before building
 - [READY] [cpu] MT demo: exam-day screen: countdown plus today's panic plan on one card - verify-first: grep Today.tsx sarvamCards before building
 - [READY] [cpu] MT polish: dark-mode toggle with the bright-light brand look, system-preference default - verify-first: grep App.css before building
 - [READY] [cpu] MT demo: voice drill round - speak the answer to a drill question, Saaras STT grades it, keyless mock first - verify-first: grep Today.tsx sarvamCards before building
