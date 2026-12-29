@@ -83,6 +83,8 @@
 - [READY] [cpu] MT demo: mock badge on the Today greeting - shows the day MockTest link name beside the greeting
 
 - [DONE 1030 Dec 29] [cpu] MT demo: deck progress meter - SHIPPED, commit 34928fd (queue line never existed: the 1015 fire refill was a no-op at the 10 READY floor while its commit note claimed a refill to 12, caught by this fire). The deck-stats card shows a graded X of N bar (graded = total minus fresh, green bar + label + aria), pure deckProgress + 2 vitest; gates green (tsc, vitest 105 files/402 tests, build, pytest); live-verified read-only on :8929: chunk served sha-equal, meter reads 9 of 11 graded (82 percent) matching the live stats read (total 11, fresh 2)
-- [READY] [cpu] MT demo: review-due count on the Today header - shows due cards beside the greeting
-- [READY] [cpu] MT demo: drill answer streak - consecutive correct answers shown on the drill card
+- [DONE 11:15 Dec 29] [cpu] MT demo: review-due count on the Today header - DUPLICATE of live behavior: Today.tsx already renders T.dueLine(data.due_total) beside the greeting; closed this fire, nothing to build
+- [DONE 11:15 Dec 29] [cpu] MT demo: drill answer streak - shipped 568a760: Got it/Missed self-grade after reveal, consecutive got-its counter on the drill card; drillStreakNext + 2 vitest; tsc+vitest+pytest green, live chunk verified
 - [READY] [cpu] MT polish: visible focus ring on every interactive chip for keyboard judges
+- [READY] [cpu] MT demo: keyboard drill keys - after reveal, G marks got it and M marks missed on the drill card
+- [READY] [cpu] MT demo: last-mock chip on the Today greeting - shows the last mock score and weakest subject beside the greeting
