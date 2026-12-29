@@ -10,6 +10,7 @@ export function normalizeCram(data: unknown): Cram | null {
   if (!data || typeof data !== "object") return null
   const d = data as Record<string, unknown>
   const exam = typeof d.exam === "string" && d.exam ? d.exam : null
+  if (typeof d.days_left === "number" && d.days_left < 0) return null
   const days = typeof d.days_left === "number" && d.days_left >= 0 ? d.days_left : null
   if (exam === null && days === null) return null
   return { exam, days_left: days }

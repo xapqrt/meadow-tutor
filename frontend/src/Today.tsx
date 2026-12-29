@@ -220,12 +220,14 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
             {T.dueLine(data.due_total)}
             {data.streak ? ` · ${data.streak}-day streak` : ''}{data.today ? ` · ${data.today} right answers today` : ''}
           </p>
-          <button className="mock-badge" onClick={() => { suppressHide.current = Date.now() + 1200; jumpTo(MOCK_CARD_INDEX); setActiveChip(MOCK_CARD_INDEX) }} title="Jump to the Mock test card">
-            Mock test
-          </button>
-          {lastMock ? <span className="mock-last" aria-live="polite" title="Latest mock test result">{lastMock}</span> : null}
-          {mockStreak ? <span className="mock-streak" aria-live="polite" title="Consecutive days with a mock test">{mockStreak}</span> : null}
-          {mockTrend ? <span className="mock-trend" aria-live="polite" title="Mock score trend since the first attempt">{mockTrend}</span> : null}
+          <div className="mockchips">
+            <button className="mock-badge" onClick={() => { suppressHide.current = Date.now() + 1200; jumpTo(MOCK_CARD_INDEX); setActiveChip(MOCK_CARD_INDEX) }} title="Jump to the Mock test card">
+              Mock test
+            </button>
+            {lastMock ? <span className="mock-last" aria-live="polite" title="Latest mock test result">{lastMock}</span> : null}
+            {mockStreak ? <span className="mock-streak" aria-live="polite" title="Consecutive days with a mock test">{mockStreak}</span> : null}
+            {mockTrend ? <span className="mock-trend" aria-live="polite" title="Mock score trend since the first attempt">{mockTrend}</span> : null}
+          </div>
         </div>
         <div className="tactions">
         <button className="theme-btn" aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} title={theme === "dark" ? "Light mode" : "Dark mode"} onClick={() => { const next = toggleTheme(theme); setTheme(next); applyTheme(next) }}>
