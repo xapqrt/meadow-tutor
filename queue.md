@@ -83,7 +83,8 @@
 - [DONE 1620 Dec 29] [cpu] MT dark-mode toggle - SHIPPED: commit 7cc65c5 (theme.ts + Today Moon/Sun button, system-preference default)
 - [DONE 1620 Dec 29] [cpu] MT dark-mode toggle - SHIPPED: commit 7cc65c5 (theme.ts + Today Moon/Sun button, system-preference default)
 - [DONE 1620 Dec 29] [cpu] MT dark-mode toggle - SHIPPED: commit 7cc65c5 (theme.ts + Today Moon/Sun button, system-preference default)
-- [READY] [cpu] MT demo: voice drill round - speak the answer to a drill question, Saaras STT grades it, keyless mock first - verify-first: grep Today.tsx sarvamCards before building
+- [DONE 16:56 IST Tue Dec 29, work-engine 1645 fire] [cpu] MT demo: voice drill round - ALREADY SHIPPED, stale line: SarvamVoiceAnswer.tsx fetches /api/sarvam/drill and grades the spoken answer with free in-browser SpeechRecognition + a deterministic scorer (VoiceGrade good/close/off, missing/extra); live on the desk. Remaining delta spun into the new line below
+- [READY] [cpu] MT demo: voice drill Saaras-STT path - add a record-and-transcribe fallback (POST /api/sarvam/stt, deterministic keyless mock transcript until Vivaan's key lands) beside the in-browser SpeechRecognition path in SarvamVoiceAnswer, same scorer - verify-first: grep the backend for an existing stt route before building
 - [READY] [cpu] MT demo: voice drill round - speak the answer to a drill question, Saaras STT grades it, keyless mock first - verify-first: grep Today.tsx sarvamCards before building
 - [READY] [cpu] MT demo: voice drill round - speak the answer to a drill question, Saaras STT grades it, keyless mock first - verify-first: grep Today.tsx sarvamCards before building
 - [READY] [cpu] MT demo: voice drill round - speak the answer to a drill question, Saaras STT grades it, keyless mock first - verify-first: grep Today.tsx sarvamCards before building
