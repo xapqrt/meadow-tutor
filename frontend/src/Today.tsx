@@ -201,6 +201,18 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
       .catch(() => null)
     return () => { alive = false }
   }, [])
+  const [cramExam, setCramExam] = useState<string | null>(null)
+  const [cramDays, setCramDays] = useState<number | null>(null)
+  useEffect(() => {
+    let alive = true
+    import("./SarvamExamDay").then((m) =>
+      fetch("/api/sarvam/countdown")
+        .then(async (r) => { if (!r.ok) throw new Error(r.statusText); return m.normalizeCram(await r.json()) })
+        .then((c) => { if (alive && c) { setCramExam(c.exam); setCramDays(c.days_left) } })
+        .catch(() => null)
+    ).catch(() => null)
+    return () => { alive = false }
+  }, [])
   if (!data) return <div className="today"><p className="muted">{T.loadingDesk}</p></div>
   const hello = T.hello()
   const max = Math.max(1, ...data.week.map((w) => w.right))
@@ -220,6 +232,11 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
             {T.dueLine(data.due_total)}
             {data.streak ? ` · ${data.streak}-day streak` : ''}{data.today ? ` · ${data.today} right answers today` : ''}
           </p>
+          {cramDays !== null ? (
+            <span className="mock-badge exam-countdown-chip" title="Days left until your exam" aria-label={"Exam countdown: " + (cramExam ?? "your exam") + (cramDays === 0 ? " is today" : " in " + cramDays + (cramDays === 1 ? " day" : " days"))}>
+              {(cramExam ?? "Exam") + " \u00b7 " + (cramDays === 0 ? "today" : cramDays + (cramDays === 1 ? " day" : " days"))}
+            </span>
+          ) : null}
           <div className="mockchips">
             <button className="mock-badge" onClick={() => { suppressHide.current = Date.now() + 1200; jumpTo(MOCK_CARD_INDEX); setActiveChip(MOCK_CARD_INDEX) }} title="Jump to the Mock test card">
               Mock test
