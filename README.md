@@ -14,6 +14,9 @@ git clone https://github.com/xapqrt/meadow-tutor.git && cd meadow-tutor && ./dem
 
 Then open http://127.0.0.1:8000 (demo.sh picks the next free port if 8000 is taken). Mock study data is included, there is no signup and no API key; every Sarvam feature runs keyless on the built-in mock provider until a real key is set.
 
+![What a fresh visitor sees: the guided desk tour opens on arrival, then the mock-test and formula-drill cards](docs/capture/stranger-tour.gif)
+*Fresh-profile capture (no sign-in, no setup) of a new visitor's first minute: the guided tour opens by itself, then the mock-test and formula-drill cards.*
+
 Backend FastAPI, frontend React. On a Mac, the original voice mode (on-device speech, Gemini as teacher through the Antigravity CLI `agy`) still works alongside it.
 
 ## See the desk in six shots
