@@ -70,7 +70,8 @@
 - [DONE 12:35 IST Tue Dec 29, work-engine 1230 fire] [cpu] MT README docs: drill notes gain the Missed-grade jump sentence - SHIPPED commit 3876d16 (docs-only, 4+/3- README.md; pytest 416/0/0 on pushed head)
 - [DONE 13:05 IST Tue Dec 29, work-engine 1300 fire] [cpu] MT README docs: one sentence for the unanswered-blank nudge on the mock submit - SHIPPED commit e1fa7c9 (docs-only, 3+/1- README.md; pytest 416/0/0 on pushed head)
 - [DONE 13:22 IST Tue Dec 29, work-engine 1315 fire] [cpu] MT demo: mock-pace hint on the unanswered nudge - SHIPPED commit 76c0ea9 (unansweredPaceNudge helper; vitest 3 passed, live PASS not-behind, pytest 416/0/0 on pushed head)
-- [READY] [cpu] MT demo: keyboard answering covers the drill card too (1-4 keys pick drill options when the drill is the focused card) - verify-first: grep keydown listeners before building
+- [DONE 13:54 IST Tue Dec 29, work-engine 1330 fire, ran late on an expired SSH cert] [cpu] MT demo: keyboard answering covers the drill card too - SHIPPED commit 2e901ff (drill options rendered with picked marker, 1-4 keys answer the drill MCQ, drillSubmittedAnswers merges picks over the sample default; vitest 10 passed, live PASS core, pytest 416/0/0 on pushed head)
+- [READY] [cpu] MT demo: README docs line for the drill keyboard (docs-only sentence in the mock notes) - verify-first: grep the mock notes paragraph before editing
 - [READY] [cpu] MT polish: mock submit button shows a one-line confirm when N questions were left unanswered (nudge, not a block) - verify-first: grep SarvamMockTest submit before building
 - [READY] [cpu] MT demo: exam-day screen: countdown plus today's panic plan on one card - verify-first: grep Today.tsx sarvamCards before building
 - [READY] [cpu] MT polish: dark-mode toggle with the bright-light brand look, system-preference default - verify-first: grep App.css before building
