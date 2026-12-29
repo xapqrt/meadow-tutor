@@ -5,10 +5,13 @@ import { unansweredCount, unansweredNudgeText, normalizeMockPaper } from "../src
 // one-line ask before a submit goes out with blanks in it.
 describe("unansweredCount", () => {
   it("counts blanks across every section", () => {
-    const paper = normalizeMockPaper({ sections: [
-      { subject: "Maths", questions: [{ id: "a", answer_index: 0, options: ["x", "y"] }, { id: "b", answer_index: null, options: ["x", "y"] }] },
-      { subject: "Physics", questions: [{ id: "c", answer_index: 1, options: ["x", "y"] }] },
-    ] })
+    const paper = normalizeMockPaper({
+      name: "T", minutes: 5, total_questions: 3, max_marks: 12,
+      sections: [
+        { subject: "Maths", questions: [{ id: "a", question: "Q1", options: ["A", "B"], answer_index: 0 }, { id: "b", question: "Q2", options: ["A", "B"], answer_index: null }] },
+        { subject: "Physics", questions: [{ id: "c", question: "Q3", options: ["A", "B"], answer_index: 1 }] },
+      ],
+    })
     expect(paper).not.toBeNull()
     expect(unansweredCount(paper, { a: 0, c: 1 })).toBe(1)
     expect(unansweredCount(paper, {})).toBe(3)
