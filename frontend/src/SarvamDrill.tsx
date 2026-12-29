@@ -56,6 +56,23 @@ export function drillStreakNext(current: number, got: boolean): number {
   return got ? current + 1 : 0
 }
 
+/** Card 88: keyboard grading - once the answer is revealed, G grades Got it
+ *  and M grades Missed (the same drillStreakNext handlers as the buttons).
+ *  Pure decision; a reader typing in any input never grades by accident. */
+export function drillKeyAction(
+  key: string,
+  open: boolean,
+  tagName: string | null,
+  isContentEditable: boolean
+): "got" | "missed" | null {
+  if (!open) return null
+  const tag = (tagName || "").toUpperCase()
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || isContentEditable) return null
+  if (key === "g" || key === "G") return "got"
+  if (key === "m" || key === "M") return "missed"
+  return null
+}
+
 export function SarvamDrill() {
   const [d, setD] = useState<Drill | null>(null)
   const [busy, setBusy] = useState(false)
@@ -118,6 +135,24 @@ export function SarvamDrill() {
     return () => window.removeEventListener("hashchange", onHash)
   }, [])
 
+  /** Card 88: keyboard listener - G/M grade the revealed card and advance, so
+   *  a reader can run the whole drill from the keyboard. Only live while an
+   *  answer is open, and never while the target is an editable field. */
+  useEffect(() => {
+    if (!open || !d || d.cards.length === 0) return
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null
+      const act = drillKeyAction(e.key, open, t ? t.tagName : null, t ? t.isContentEditable : false)
+      if (!act) return
+      e.preventDefault()
+      setStreak((prev) => drillStreakNext(prev, act === "got"))
+      setIdx((prev) => (prev + 1) % d.cards.length)
+      setOpen(false)
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [open, d])
+
   const cur = d && d.cards.length > 0 ? d.cards[Math.min(idx, d.cards.length - 1)] : null
 
   return (
@@ -157,6 +192,7 @@ export function SarvamDrill() {
                   <button onClick={() => { setStreak(drillStreakNext(streak, false)); setIdx((idx + 1) % d.cards.length); setOpen(false) }} className="chip drc-miss" aria-label="Missed it: reset streak, next card">
                     Missed
                   </button>
+                  <span className="muted small drc-keyhint" aria-hidden="true">G = got, M = missed</span>
                 </>
               )}
             </div>
