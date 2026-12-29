@@ -670,6 +670,7 @@ export function SarvamMockTest() {
               {drillCtaLabel(hist.chronic_weakest)} →
             </a>
           ) : null}
+          <span className="muted small mock-drill-fallback-hint">No deck cards for that subject yet? The drill opens your weakest topic instead.</span>
         </p>
       ) : null}
       {hist && hist.count > 0 && last ? (
