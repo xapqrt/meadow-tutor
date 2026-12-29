@@ -1679,3 +1679,9 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [tabindex]
 .mock-streak { font: 12px/1 var(--mono); color: var(--accent, #3f5efb); padding: 4px 8px; border: 1px solid var(--line); border-radius: 999px; white-space: nowrap; }
 
 .mock-trend { font: 12px/1 var(--mono); color: var(--ok, #1d7a4c); padding: 4px 8px; border: 1px solid var(--line); border-radius: 999px; white-space: nowrap; }
+
+/* ---------------- dark-mode contrast pass on the greeting chips (mock-last + mock-streak) ---------------- */
+/* verified: dark panels are #17201B, --line goes to rgba(235,231,222,.09) (near-invisible border),
+   and the dark scope defines no --accent so .mock-streak keeps its light-theme fallback blue #3f5efb */
+[data-theme="dark"] .mock-last { border-color: var(--line-strong); }
+[data-theme="dark"] .mock-streak { border-color: var(--line-strong); color: #9fb3ff; }
