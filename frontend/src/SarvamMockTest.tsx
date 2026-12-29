@@ -234,6 +234,14 @@ export function weakChip(weakest: string | null): string | null {
   return `weakest: ${weakest.trim()}`
 }
 
+/** Card 88 (queue row: chronic weakest-subject chip on the mock card): the
+ *  subject that keeps hurting across every logged mock, as one badge line.
+ *  Pure. */
+export function chronicChip(chronic: string | null): string | null {
+  if (!chronic || !chronic.trim()) return null
+  return `keeps hurting: ${chronic.trim()}`
+}
+
 export type MTHistory = { tests: { name: string | null; score: number | null; max: number | null; weakest_subject: string | null; delta_vs_prev: number | null; date: string | null }[]; count: number; chronic_weakest: string | null; trend: string }
 
 export function normalizeMockHistory(data: unknown): MTHistory | null {
@@ -593,6 +601,13 @@ export function SarvamMockTest() {
           {delta !== null ? (delta >= 0 ? ", up " : ", down ") + Math.abs(delta).toFixed(1) + " from prev" : ""}
           {best !== null ? ", best " + best : ""}
           <MockSpark tests={hist.tests} />
+        </p>
+      ) : null}
+      {hist && chronicChip(hist.chronic_weakest) ? (
+        <p className="mock-chronic-line">
+          <span className="mock-badge" aria-label={"Chronic weakest subject across " + hist.count + " logged mocks: " + hist.chronic_weakest}>
+            {chronicChip(hist.chronic_weakest)}
+          </span>
         </p>
       ) : null}
       {hist && hist.count > 0 && last ? (

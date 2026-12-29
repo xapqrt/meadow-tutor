@@ -65,6 +65,7 @@ describe("normalizeMockDrill", () => {
 })
 
 import { normalizeMockHistory, mockSparkline } from "../src/SarvamMockTest"
+import { chronicChip } from "../src/SarvamMockTest"
 
 describe("normalizeMockHistory", () => {
   it("passes the mock date through and drops garbage", () => {
@@ -161,5 +162,17 @@ describe("weaknessTopic (card 83)", () => {
     expect(weaknessTopic({ ...pm, weakest_subject: "  " })).toBeNull()
     expect(weaknessTopic({ ...pm, weakest_subject: "" })).toBeNull()
     expect(weaknessTopic(null)).toBeNull()
+  })
+})
+
+describe("chronicChip (card 88: keeps-hurting badge)", () => {
+  it("names the chronic weakest subject", () => {
+    expect(chronicChip("chemistry")).toBe("keeps hurting: chemistry")
+  })
+  it("returns null when no chronic weakest is recorded", () => {
+    expect(chronicChip(null)).toBeNull()
+  })
+  it("returns null for a blank chronic weakest", () => {
+    expect(chronicChip("   ")).toBeNull()
   })
 })
