@@ -89,7 +89,7 @@
 - [READY] [cpu] MT docs: README quickstart gains one curl smoke command a judge can run - verify-first: read the README quickstart block
 - [READY] [cpu] MT demo: guided tour step for the Voice answer card - verify-first: read the tour steps list before adding
 - [READY] [cpu] MT demo: exam countdown chip on the Today greeting - verify-first: grep Today.tsx for any existing countdown render
-- [READY] [cpu] MT demo: voice answer Enter-to-submit for the typed answer - verify-first: grep SarvamVoiceAnswer for keydown handling
+- [DONE 1800 Dec 29, research-engine] [cpu] MT demo: voice answer Enter-to-submit for the typed answer - SHIPPED 4e33ec2 (onKeyDown Enter on the typed input, guard busy/empty, same gradeSaid path as the Grade button; tsc clean, build 2.27s, pytest 436/0)
 - [READY] [cpu] MT demo: per-subject accuracy bars on the mock postmortem card - verify-first: read the postmortem render first
 - [DONE 1820 Dec 29] [cpu] MT polish: dark-mode contrast pass on .mock-last/.mock-streak - SHIPPED this fire (border -> --line-strong, streak brightened #9fb3ff in dark scope)
 - [READY] [cpu] MT docs: README voice-answer section gains the Saaras-STT fallback line - verify-first: read the section
@@ -118,4 +118,4 @@
 - [KILLED 1800 Dec 29] mock delta chip: redundant with the trend chip; rule = greeting mock lane stays at 4 chips, new mock info goes on the mock card
 - [READY] [cpu] MT demo: mock-history sparkline on the Mock test card - tiny inline SVG of the scored history next to the trend chip's data, verify-first: grep SarvamMockTest for an existing sparkline/svg render
 - [READY] [cpu] MT docs: README one-line feature list gains the mock chips line (last mock, streak, trend) so a judge skimming the README sees the greeting lane, verify-first: read the README feature block
-- [READY] [cpu] MT polish: greeting chips get dark-mode contrast pass - check the 4 chip tokens against the dark theme vars, verify-first: screenshot the greeting in dark mode before touching anything
+- [DONE 1820 Dec 29, research-engine] [cpu] MT polish: greeting chips get dark-mode contrast pass - SHIPPED 7d3f151 (mock-last/mock-streak borders -> --line-strong, streak brightened #9fb3ff in dark scope; token check verified against the Midnight Botanical dark vars, build 3.01s, pytest 436/0)
