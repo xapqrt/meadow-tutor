@@ -131,6 +131,6 @@
 - [DONE 2100 Dec 29, research-engine] [cpu] MT demo: restart chip on the drill card too - SHIPPED this commit: 'Restart drill' chip in SarvamDrill resets idx/open/missed with no refetch, beside the Reload drill chip
 - [DONE 23:07 Dec 29, research-engine 2200 fire, verify-first] [cpu] MT demo: mock history logged-count chip beside the trend - ALREADY COVERED: the history line itself renders the logged count inline (Mock history: N logged, line 650), so no duplicate chip ships; card closed
 - [DONE card 133 7bd2338] drill streak milestone chip - at 5 in a row a small accent chip celebrates beside the streak line and the mock CTA, verify-first: read drillStreakNext + the streak render before adding
-- [READY] [cpu] MT demo: drill restart confirmation hint - one-line muted hint under the Restart drill chip (same cards, no refetch), verify-first: re-read the drill card header render
+- [DONE 0024 Dec 30, research-engine 2320 fire] [cpu] MT demo: drill restart confirmation hint - SHIPPED this commit: muted 'same cards, no refetch' hint sits beside the Restart drill chip (title tooltip already carried it, now visible)
 - [READY] [cpu] MT demo: drill milestone chip live-verify in browser - seed a 6-card drill, grade 5 Got-its, the 5-in-a-row accent chip shows beside the streak; reuse the 2115/2215 CDP probe harness
 - [READY] [cpu] MT demo: mock card streak-break chip wording - when the mock streak resets to 0 the chip says what changed instead of silence, verify-first: grep the mock card streak render

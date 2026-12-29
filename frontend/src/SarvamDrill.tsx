@@ -186,6 +186,7 @@ export function SarvamDrill() {
         <span className="cheat-sec-title">Drill</span>
         <button onClick={() => setForced(!forced)} className="chip" aria-pressed={forced} aria-label="Toggle cram mode preview">{forced ? "Cram preview: on" : "Try cram mode"}</button>
         <button onClick={() => { setIdx(0); setOpen(false); setMissed(false) }} disabled={busy} className="chip" aria-label="Restart the drill from the first card without reloading" title="Back to card 1, same drill, no refetch">Restart drill</button>
+        <span className="muted small" style={{ alignSelf: "center" }}>same cards, no refetch</span>
         <button onClick={() => load()} disabled={busy} className="chip" aria-label="Reload drill" style={{ marginLeft: "auto" }}>
           {busy ? <Loader2 aria-hidden="true" className="spin" size={12} /> : <RefreshCw aria-hidden="true" size={12} />} Reload
         </button>
