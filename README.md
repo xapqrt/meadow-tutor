@@ -12,6 +12,8 @@ A personal JEE tutor that runs as a web app. You give it a chapter's PDFs (modul
 git clone https://github.com/xapqrt/meadow-tutor.git && cd meadow-tutor && ./demo.sh
 ```
 
+Smoke check before you open a browser: `curl -s localhost:8000/api/health` answers `ok:true` with SQLite latency once the backend is up.
+
 Then open http://127.0.0.1:8000 (demo.sh picks the next free port if 8000 is taken). Mock study data is included, there is no signup and no API key; every Sarvam feature runs keyless on the built-in mock provider until a real key is set.
 
 ![What a fresh visitor sees: the guided desk tour opens on arrival, then the mock-test and formula-drill cards](docs/capture/stranger-tour.gif)
