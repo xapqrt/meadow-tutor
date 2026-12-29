@@ -64,8 +64,8 @@
 - [DONE Dec 29 04:42 IST, work-engine 0415 fire, shipped - see rsi.md] [cpu] MT demo: deck browser note previews truncate to one line with an ellipsis at 80 chars
 
 - [DONE 0918 Dec 29] [cpu] MT demo: live pace bar in the mock test - SHIPPED commit 7a3b324: paceInfo pure (elapsed vs minutes*60 target, secPerQuestion, behind flag, m:ss label+aria), 1s tick while paper open and unsubmitted, stops at postmortem; red .mt-pace.behind; 3 vitest; verify-first grep found no prior pace code
-- [READY] [cpu] MT demo: one-tap copy-result-card after a graded mock (clipboard text summary, local only, nothing posted anywhere) - verify-first: grep Today.tsx sarvamCards before building
-- [READY] [cpu] MT demo: streak garden blooms a flower when a mock crosses 70 percent (visual payoff on the desk) - verify-first: grep Today.tsx sarvamCards before building
+- [DONE 1045 Dec 29] [cpu] MT demo: one-tap copy-result - SHIPPED, commit 97f8d45: a Copy result button on the postmortem writes a local text summary (score/max, pct, weakest subject, drill next step) to the clipboard with an execCommand fallback, nothing posted anywhere; pure mockResultText + 2 vitest; gates green; live-verified read-only on :8929: rebuilt a mock, submitted sample answers, button reads Copy result, one click flips it to Copied!
+- [DONE 1045 Dec 29] [cpu] MT demo: streak garden bloom (duplicate line) - already SHIPPED as card 79, commit 13d00c2; this older wording is the same feature, marked done to stop a zombie duplicate
 - [DONE 0750 Dec 29 work-engine] [cpu] MT demo: answer-diff view on graded mocks: the wrong answer and the correct one side by side with a one-line why - verify-first: grep Today.tsx sarvamCards before building
 - [READY] [cpu] MT demo: exam-day screen: countdown plus today's panic plan on one card - verify-first: grep Today.tsx sarvamCards before building
 - [READY] [cpu] MT polish: dark-mode toggle with the bright-light brand look, system-preference default - verify-first: grep App.css before building
@@ -73,7 +73,7 @@
 - [READY] [cpu] MT demo: cheat-card deep link - the desk help chip jumps straight to the shortcut cheat card via the #card link - verify-first: grep Today.tsx sarvamCards before building
 - [DONE 0828 Dec 29] [cpu] MT demo: mock scoreboard podium - SHIPPED commit 08e7af6 (card 72): top-3 subjects by accuracy with bars, mockPodiumRows sorts by percent, ties by paper size then name; live-verified 0830 on :8929, learn 5050+5051
 - [DONE] [cpu] MT demo: guided tour autostarts on first visit (the 60-second judge path starts itself, opt-out persisted) - shipped cade684: tourAutoStart pure decision, mt-first-visit opt-out persisted, banner steps aside on mt:tour-autostart; vitest 8/8, live chromium check pass (fresh profile tour-bar 1, reload 0)
-- [READY] [cpu] MT demo: syllabus coverage heatmap on the deck-stats card (chapters covered vs remaining, JEE-weighted bars) - verify-first: grep Today.tsx sarvamCards before building
+- [DONE 1045 Dec 29] [cpu] MT demo: syllabus coverage heatmap (duplicate line) - already SHIPPED as card 73 (syllabusCoverageRows + weightedCoveragePct live in SarvamDeckStats); marked done to stop a zombie duplicate
 - [DONE 0928 Dec 29] [cpu] MT demo: keyboard mock answering - SHIPPED commit 0aafdf5: keys 1-4 answer the first unanswered question in paper order (progressive flow), hint chip Q-n of N, modifier keys + form fields ignored, submit preserves keyboard picks (unanswered default 0); 3 vitest; verify-first: no prior keydown handling in SarvamMockTest
 - [DONE 0956 Dec 29] [cpu] MT demo: podium row deep-link - SHIPPED commit e674af3: podium rows are anchors writing drillHashFor(subject), SarvamDrill hashchange reader loads the topic + strips hash + scrolls into view (completes card 71 writer path); round-trip vitest; live-verified: click -> drill loads maths, hash stripped. GAP: subject-name topics have no deck cards -> empty drill state, fallback queued as new READY
 - [READY] [cpu] MT demo: deck-stats updated-at chip - checked HH:MM beside the Refresh button on the deck-stats card
@@ -83,3 +83,6 @@
 - [READY] [cpu] MT demo: mock badge on the Today greeting - shows the day MockTest link name beside the greeting
 
 - [DONE 1030 Dec 29] [cpu] MT demo: deck progress meter - SHIPPED, commit 34928fd (queue line never existed: the 1015 fire refill was a no-op at the 10 READY floor while its commit note claimed a refill to 12, caught by this fire). The deck-stats card shows a graded X of N bar (graded = total minus fresh, green bar + label + aria), pure deckProgress + 2 vitest; gates green (tsc, vitest 105 files/402 tests, build, pytest); live-verified read-only on :8929: chunk served sha-equal, meter reads 9 of 11 graded (82 percent) matching the live stats read (total 11, fresh 2)
+- [READY] [cpu] MT demo: review-due count on the Today header - shows due cards beside the greeting
+- [READY] [cpu] MT demo: drill answer streak - consecutive correct answers shown on the drill card
+- [READY] [cpu] MT polish: visible focus ring on every interactive chip for keyboard judges
