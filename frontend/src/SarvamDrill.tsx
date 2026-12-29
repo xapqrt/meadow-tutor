@@ -73,6 +73,19 @@ export function drillKeyAction(
   return null
 }
 
+/** Card 90: after a Missed grade the drill hands the reader to the postmortem:
+ *  the answer-diff block when one is rendered, else the mock-test card that
+ *  builds one. Pure target decision. */
+export function drillMissJumpSelector(hasDiff: boolean): string {
+  return hasDiff ? ".mock-diff" : '[data-shot="mock-test"]'
+}
+
+/** Card 90: the miss-jump chip state - a Missed grade arms it, a Got grade or
+ *  a fresh drill clears it. Pure transition. */
+export function drillMissFlagNext(got: boolean): boolean {
+  return !got
+}
+
 export function SarvamDrill() {
   const [d, setD] = useState<Drill | null>(null)
   const [busy, setBusy] = useState(false)
@@ -82,6 +95,7 @@ export function SarvamDrill() {
   const [forced, setForced] = useState(false)
   const [fallback, setFallback] = useState<string | null>(null)
   const [streak, setStreak] = useState(0)
+  const [missed, setMissed] = useState(false)
 
   async function load(topic?: string | null) {
     setBusy(true); setErr("")
@@ -103,7 +117,7 @@ export function SarvamDrill() {
       } else {
         setFallback(null)
       }
-      setD(n); setIdx(0); setOpen(false)
+      setD(n); setIdx(0); setOpen(false); setMissed(false)
     } catch (e) {
       setErr(e instanceof Error ? e.message : "drill failed")
     } finally {
@@ -146,6 +160,7 @@ export function SarvamDrill() {
       if (!act) return
       e.preventDefault()
       setStreak((prev) => drillStreakNext(prev, act === "got"))
+      setMissed(act === "missed")
       setIdx((prev) => (prev + 1) % d.cards.length)
       setOpen(false)
     }
@@ -186,16 +201,28 @@ export function SarvamDrill() {
                 </button>
               ) : (
                 <>
-                  <button onClick={() => { setStreak(drillStreakNext(streak, true)); setIdx((idx + 1) % d.cards.length); setOpen(false) }} className="chip drc-got" aria-label="Got it: mark correct, next card">
+                  <button onClick={() => { setStreak(drillStreakNext(streak, true)); setIdx((idx + 1) % d.cards.length); setOpen(false); setMissed(false) }} className="chip drc-got" aria-label="Got it: mark correct, next card">
                     Got it
                   </button>
-                  <button onClick={() => { setStreak(drillStreakNext(streak, false)); setIdx((idx + 1) % d.cards.length); setOpen(false) }} className="chip drc-miss" aria-label="Missed it: reset streak, next card">
+                  <button onClick={() => { setStreak(drillStreakNext(streak, false)); setIdx((idx + 1) % d.cards.length); setOpen(false); setMissed(true) }} className="chip drc-miss" aria-label="Missed it: reset streak, next card">
                     Missed
                   </button>
                   <span className="muted small drc-keyhint" aria-hidden="true">G = got, M = missed</span>
                 </>
               )}
             </div>
+            {missed ? (
+              <button
+                onClick={() => {
+                  const hasDiff = !!document.querySelector(".mock-diff")
+                  document.querySelector(drillMissJumpSelector(hasDiff))?.scrollIntoView({ block: "start" })
+                }}
+                className="chip drill-miss-jump"
+                aria-label="Missed one? Jump to the answer diff in the mock test"
+              >
+                Missed one? Check the answer diff
+              </button>
+            ) : null}
             {drillLoopReady(idx, d.cards.length, open) ? (
               <button
                 onClick={() => document.querySelector('[data-shot="mock-test"]')?.scrollIntoView({ block: "start" })}
