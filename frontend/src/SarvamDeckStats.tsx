@@ -30,6 +30,14 @@ export function normalizeDeckStats(data: unknown): DeckStats | null {
   return { total, due, learned, fresh, reviews, againRate: rate, nextDue }
 }
 
+/** Card 80 (queue row: deck progress meter): a graded X of N bar on the deck-stats
+ *  card. Graded = cards already seen at least once (total minus fresh). Pure. */
+export function deckProgress(total: number, fresh: number): { graded: number; pct: number } | null {
+  if (total <= 0 || fresh < 0) return null
+  const graded = Math.max(0, total - fresh)
+  return { graded, pct: Math.round((graded / total) * 100) }
+}
+
 export type Chapter = { id: number; subject: string; chapter: string }
 export type CoverageRow = { subject: string; total: number; covered: number; pct: number; weight: number }
 export type CoverageBlock = { rows: CoverageRow[]; weighted: number | null }
@@ -116,6 +124,8 @@ export function SarvamDeckStats() {
 
   useEffect(() => { refresh() }, [])
 
+  const prog = stats ? deckProgress(stats.total, stats.fresh) : null
+
   return (
     <div className="dstats">
       <div className="cheat-head">
@@ -136,6 +146,12 @@ export function SarvamDeckStats() {
             <div className="dstats-row"><span>{stats.reviews} gradings so far</span><span>{stats.againRate}% landed on again</span></div>
             {stats.nextDue ? (
               <div className="dstats-row"><span>Next card returns</span><span>{stats.nextDue.slice(0, 16).replace("T", " ")}</span></div>
+            ) : null}
+            {prog ? (
+              <div className="dstats-meter" role="img" aria-label={"graded " + prog.graded + " of " + stats.total + " cards, " + prog.pct + " percent"}>
+                <div className="dstats-meter-bar"><span style={{ width: prog.pct + "%" }} /></div>
+                <span className="dstats-meter-label">{prog.graded} of {stats.total} graded ({prog.pct}%)</span>
+              </div>
             ) : null}
           </div>
         )

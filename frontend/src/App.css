@@ -1652,3 +1652,8 @@
 
 .streak-bloom { margin: 6px 0 0; font-size: 12px; color: var(--muted, #888); display: flex; align-items: center; gap: 6px; }
 .streak-bloom-flower { color: #e0245e; font-size: 14px; }
+
+.dstats-meter { margin: 8px 0 0; display: flex; flex-direction: column; gap: 4px; }
+.dstats-meter-bar { height: 8px; border-radius: 4px; background: #e5e7eb; overflow: hidden; }
+.dstats-meter-bar span { display: block; height: 100%; background: #16a34a; }
+.dstats-meter-label { font-size: 12px; color: var(--muted, #888); }
