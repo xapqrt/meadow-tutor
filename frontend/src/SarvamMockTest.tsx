@@ -6,7 +6,7 @@ import { ClipboardList, Copy, Loader2, Send } from "lucide-react"
 export type MTQuestion = { id: string; question: string; options: string[] | null; answer_index: number | null; why?: string | null }
 export type MTSection = { subject: string; questions: MTQuestion[] }
 export type MTPaper = { name: string; minutes: number; sections: MTSection[]; total_questions: number; max_marks: number }
-export type MTPostmortem = { score: number; max: number; minutes: number; weakest_subject: string; drill_next: string; per_subject: Record<string, { score: number; max: number }> }
+export type MTPostmortem = { score: number; max: number; minutes: number; weakest_subject: string; drill_next: string; per_subject: Record<string, { score: number; max: number }>; per_question_seconds?: Record<string, number> }
 
 export function normalizeMockPaper(data: unknown): MTPaper | null {
   if (!data || typeof data !== "object") return null
@@ -58,6 +58,9 @@ export function normalizeMockPostmortem(data: unknown): MTPostmortem | null {
     weakest_subject: typeof d.weakest_subject === "string" ? d.weakest_subject : "",
     drill_next: typeof d.drill_next === "string" ? d.drill_next : "",
     per_subject: per,
+    per_question_seconds: d.per_question_seconds && typeof d.per_question_seconds === "object"
+      ? Object.fromEntries(Object.entries(d.per_question_seconds as Record<string, unknown>).filter(([, v]) => typeof v === "number").map(([k, v]) => [k, v as number]))
+      : undefined,
   }
 }
 
@@ -254,6 +257,23 @@ export function mockStreakBreak(tests: { delta_vs_prev: number | null }[]): stri
   for (let i = scored.length - 2; i >= 0 && (scored[i].delta_vs_prev ?? 0) >= 0; i--) ups++
   if (ups < 2) return null
   return "up-streak broken after " + ups + " up mocks: down " + Math.abs(last.delta_vs_prev as number).toFixed(1) + " from prev"
+}
+
+/** Card 91 (queue row: mock postmortem per-question timing bars): the backend
+ *  already captures pick-to-submit seconds (timingSeconds, per_question_seconds
+ *  on the postmortem), so these bars make that data visible. Pure. */
+export type MTTimingRow = { qid: string; seconds: number; pct: number }
+export function timingBarRows(perQ: Record<string, number> | null | undefined): MTTimingRow[] {
+  if (!perQ || typeof perQ !== "object") return []
+  const entries = Object.entries(perQ).filter(([, v]) => typeof v === "number" && v >= 0)
+  if (entries.length === 0) return []
+  const max = Math.max(...entries.map(([, v]) => v as number), 0.1)
+  return entries
+    .sort((a, b) => (Number(a[0]) || 0) - (Number(b[0]) || 0))
+    .map(([qid, v]) => ({ qid, seconds: v as number, pct: Math.max(6, Math.round(((v as number) / max) * 100)) }))
+}
+export function timingBarAria(r: MTTimingRow): string {
+  return "Question " + r.qid + " took " + r.seconds.toFixed(1) + " seconds"
 }
 
 /** Card 129 (queue row: mock streak-best badge): best score across the logged
@@ -733,6 +753,16 @@ export function SarvamMockTest() {
           {pm ? (
             <>
             <p className="muted small">Postmortem: score {pm.score}/{pm.max} · weakest: {pm.weakest_subject || "-"}{pm.drill_next ? " · next: " + pm.drill_next : ""}</p>
+            {timingBarRows(pm.per_question_seconds).length > 0 ? (
+              <div className="mock-timing-rows" role="list" aria-label="Per-question timing bars">
+                {timingBarRows(pm.per_question_seconds).map((r) => (
+                  <span key={r.qid} className="mock-timing-row muted small" role="listitem" aria-label={timingBarAria(r)}>
+                    Q{r.qid}: {r.seconds.toFixed(1)}s
+                    <span className="mock-timing-bar" aria-hidden="true"><span className="mock-timing-fill" style={{ width: r.pct + "%" }} /></span>
+                  </span>
+                ))}
+              </div>
+            ) : null}
             <button onClick={copyResult} className="chip" aria-label="Copy mock result">
               {copied ? "Copied!" : (<><Copy aria-hidden="true" size={12} /> Copy result</>)}
             </button>

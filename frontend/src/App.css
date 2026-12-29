@@ -1691,3 +1691,9 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [tabindex]
 
 /* ---------------- mock-streak-break chip on the history line (card 89) ---------------- */
 .mock-streak-break { font: 12px/1 var(--mono); color: var(--ink); background: color-mix(in srgb, #b3541e 16%, transparent); padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+
+/* ---------------- per-question timing bars on the postmortem (card 91) ---------------- */
+.mock-timing-rows { display: flex; flex-direction: column; gap: 4px; margin: 6px 0; }
+.mock-timing-row { display: flex; align-items: center; gap: 6px; }
+.mock-timing-bar { flex: 1; height: 6px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 10%, transparent); overflow: hidden; }
+.mock-timing-fill { display: block; height: 100%; background: var(--ed-accent); border-radius: 999px; }
