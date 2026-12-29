@@ -38,6 +38,18 @@ export function deckProgress(total: number, fresh: number): { graded: number; pc
   return { graded, pct: Math.round((graded / total) * 100) }
 }
 
+
+/** Card 97 (queue row: deck-stats updated-at chip): a tiny "checked HH:MM" note
+ *  beside Refresh so a judge can see the numbers are live, not a stale screenshot.
+ *  Pure. */
+export function fmtCheckedAt(ts: number | null): string | null {
+  if (ts === null) return null
+  const d = new Date(ts)
+  const hh = String(d.getHours()).padStart(2, "0")
+  const mm = String(d.getMinutes()).padStart(2, "0")
+  return `checked ${hh}:${mm}`
+}
+
 export type Chapter = { id: number; subject: string; chapter: string }
 export type CoverageRow = { subject: string; total: number; covered: number; pct: number; weight: number }
 export type CoverageBlock = { rows: CoverageRow[]; weighted: number | null }
@@ -93,6 +105,7 @@ export function coverageRowAria(r: CoverageRow): string {
 
 export function SarvamDeckStats() {
   const [stats, setStats] = useState<DeckStats | null>(null)
+  const [checkedAt, setCheckedAt] = useState<number | null>(null)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState("")
   const [cov, setCov] = useState<CoverageBlock | null>(null)
@@ -105,6 +118,7 @@ export function SarvamDeckStats() {
       const n = normalizeDeckStats(await res.json())
       if (!n) throw new Error("stats unreadable")
       setStats(n)
+      setCheckedAt(Date.now())
       try {
         const [cRes, dRes] = await Promise.all([fetch("/api/chapters"), fetch("/api/sarvam/deckcards")])
         if (cRes.ok && dRes.ok) {
@@ -131,6 +145,7 @@ export function SarvamDeckStats() {
       <div className="cheat-head">
         <BarChart3 aria-hidden="true" size={16} />
         <span className="cheat-sec-title">Deck stats</span>
+        {fmtCheckedAt(checkedAt) ? <span className="dstats-checked" aria-live="polite">{fmtCheckedAt(checkedAt)}</span> : null}
         <button onClick={refresh} disabled={busy} className="chip" aria-label="Refresh deck stats" style={{ marginLeft: "auto" }}>
           {busy ? <Loader2 aria-hidden="true" className="spin" size={12} /> : <RefreshCw aria-hidden="true" size={12} />} Refresh
         </button>
