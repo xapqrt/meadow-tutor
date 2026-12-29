@@ -46,6 +46,7 @@ export const JUMP_LABELS: string[] = [
   "Next up",
   "Cheat sheet",
   "Panic mode",
+  "Exam day",
   "Teach back",
   "Heatmap",
   "Exam",

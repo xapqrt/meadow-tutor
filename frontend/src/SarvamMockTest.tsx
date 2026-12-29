@@ -571,6 +571,7 @@ export function SarvamMockTest() {
       <div className="cheat-head">
         <ClipboardList aria-hidden="true" size={16} />
         <span className="cheat-sec-title">Mock test</span>
+        <a className="chip" href="#card-44">See all shortcuts</a>{' '}
         <button onClick={build} disabled={busy} className="chip" aria-label="Rebuild mock paper" style={{ marginLeft: "auto" }}>
           {busy ? <Loader2 aria-hidden="true" className="spin" size={12} /> : <ClipboardList aria-hidden="true" size={12} />} Rebuild
         </button>

@@ -346,7 +346,7 @@ Status lines use one pattern: async busy and error text renders inside an `aria-
 
 ## Keyboard shortcuts
 
-On the Today desk: `r` starts a review when something is due, `n` opens the new-chapter upload, and `e` starts a timed test when a question bank has content. On the drill card, `G` marks the card Got it and `M` marks it Missed once the answer is showing, so a full drill runs from the keyboard. On the mock and the drill, `1` to `4` pick an option on the first unanswered multiple-choice question. The shortcuts stay quiet while you type in an input or hold a modifier. Keyboard focus is visible on buttons, chapter cards and sidebar entries (focus-visible outlines).
+On the Today desk: `r` starts a review when something is due, `n` opens the new-chapter upload, and `e` starts a timed test when a question bank has content. On the drill card, `G` marks the card Got it and `M` marks it Missed once the answer is showing, so a full drill runs from the keyboard. On the mock and the drill, `1` to `4` pick an option on the first unanswered multiple-choice question. The mock card carries a See-all-shortcuts chip that jumps straight to the cheat sheet. The shortcuts stay quiet while you type in an input or hold a modifier. Keyboard focus is visible on buttons, chapter cards and sidebar entries (focus-visible outlines).
 
 A fresh account gets pointed, not blank stares: the due line, shelf and chapters sidebar each say what to do next until there is content.
 
