@@ -67,9 +67,10 @@ when the exam is inside 7 days, cheat-sheet generator, panic mode, marking-schem
 simulator, audio flashcards and the explanation ladder (ELI5 -> ELI15 -> JEE). The mock
 loop closes itself end to end: podium rows deep-link straight into a weak-subject drill,
 the drill hands you back to a fresh mock once its last card is revealed, drill cards
-self-grade with the G / M keys and count consecutive got-its, the postmortem carries a
-why-weak ELI5 chip and one-tap result copy, and the stats card meters how much of the
-deck you have graded. Scores
+self-grade with the G / M keys and count consecutive got-its, a Missed grade offers a
+one-tap jump to the postmortem answer-diff (or to a fresh mock when no diff is up
+yet), the postmortem carries a why-weak ELI5 chip and one-tap result copy, and the
+stats card meters how much of the deck you have graded. Scores
 and deferred ideas: `docs/sarvam-plan.md`.
 
 The mock answers deterministic fake Sarvam replies, so the whole product runs with zero
