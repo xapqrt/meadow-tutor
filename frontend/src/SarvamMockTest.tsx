@@ -234,6 +234,21 @@ export function weakChip(weakest: string | null): string | null {
   return `weakest: ${weakest.trim()}`
 }
 
+/** Card 89 (queue row: mock streak-break chip): warn when an improving-mock
+ *  streak just broke, saying what changed instead of silence (card 136's
+ *  wording ask). Needs the last mock down AND at least two up-mocks before it.
+ *  Pure. */
+export function mockStreakBreak(tests: { delta_vs_prev: number | null }[]): string | null {
+  const scored = tests.filter((t) => t.delta_vs_prev !== null)
+  if (scored.length < 2) return null
+  const last = scored[scored.length - 1]
+  if ((last.delta_vs_prev ?? 0) >= 0) return null
+  let ups = 0
+  for (let i = scored.length - 2; i >= 0 && (scored[i].delta_vs_prev ?? 0) >= 0; i--) ups++
+  if (ups < 2) return null
+  return "up-streak broken after " + ups + " up mocks: down " + Math.abs(last.delta_vs_prev as number).toFixed(1) + " from prev"
+}
+
 /** Card 129 (queue row: mock streak-best badge): best score across the logged
  *  mocks, as a percent. Pure so the badge and its test share one source. */
 export function bestMockPct(tests: { score: number | null; max: number | null }[]): number | null {
@@ -655,6 +670,11 @@ export function SarvamMockTest() {
           ) : null}
           {last.score !== null ? ". Last: " + last.score + "/" + (last.max ?? "?") : ""}
           {delta !== null ? (delta >= 0 ? ", up " : ", down ") + Math.abs(delta).toFixed(1) + " from prev" : ""}
+          {hist && mockStreakBreak(hist.tests) ? (
+            <span className="mock-streak-break" title="Your improving-mock streak was just broken" aria-label={mockStreakBreak(hist.tests) || ""}>
+              {mockStreakBreak(hist.tests)}
+            </span>
+          ) : null}
           {best !== null ? ", best " + best : ""}
           <MockSpark tests={hist.tests} />
         </p>

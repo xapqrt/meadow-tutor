@@ -1688,3 +1688,6 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [tabindex]
 
 /* ---------------- mock-best badge on the history line (card: streak-best badge) ---------------- */
 .mock-best { font: 12px/1 var(--mono); color: var(--ink); background: color-mix(in srgb, var(--ed-accent) 14%, transparent); padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+
+/* ---------------- mock-streak-break chip on the history line (card 89) ---------------- */
+.mock-streak-break { font: 12px/1 var(--mono); color: var(--ink); background: color-mix(in srgb, #b3541e 16%, transparent); padding: 3px 8px; border-radius: 999px; white-space: nowrap; }

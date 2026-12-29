@@ -1,30 +1,26 @@
 import { describe, expect, it } from "vitest"
-import { normalizeMockStreak, mockStreakText } from "./mockstreak"
+import { mockStreakBreak } from "./SarvamMockTest"
 
-const h = (dates: (string | undefined)[]) => ({ tests: dates.map((date) => ({ date, score: 5 })) })
+const t = (d: number | null) => ({ delta_vs_prev: d })
 
-describe("normalizeMockStreak", () => {
-  it("is null on empty or shapeless history", () => {
-    expect(normalizeMockStreak(null)).toBeNull()
-    expect(normalizeMockStreak({})).toBeNull()
-    expect(normalizeMockStreak({ tests: [] })).toBeNull()
-    expect(normalizeMockStreak(h([undefined, undefined]))).toBeNull()
+describe("mockStreakBreak", () => {
+  it("stays silent while the improving streak holds", () => {
+    expect(mockStreakBreak([t(0), t(1.5), t(0.2)])).toBeNull()
   })
-  it("counts a single day once", () => {
-    const s = normalizeMockStreak(h(["2026-12-29T10:00:00"]))
-    expect(s).toEqual({ days: 1 })
-    expect(mockStreakText(s)).toBe("1-day mock streak")
+  it("stays silent with fewer than two scored mocks", () => {
+    expect(mockStreakBreak([t(2)])).toBeNull()
+    expect(mockStreakBreak([t(null), t(-1)])).toBeNull()
   })
-  it("counts consecutive days and ignores same-day dupes", () => {
-    const s = normalizeMockStreak(h(["2026-12-27", "2026-12-28T09:00", "2026-12-28T18:00", "2026-12-29"]))
-    expect(s).toEqual({ days: 3 })
-    expect(mockStreakText(s)).toBe("3-day mock streak")
+  it("stays silent when the break ends fewer than two up mocks", () => {
+    expect(mockStreakBreak([t(0), t(-1)])).toBeNull()
+    expect(mockStreakBreak([t(-1), t(-2)])).toBeNull()
   })
-  it("a gap breaks the streak and keeps the tail", () => {
-    const s = normalizeMockStreak(h(["2026-12-25", "2026-12-26", "2026-12-28", "2026-12-29"]))
-    expect(s).toEqual({ days: 2 })
+  it("names what changed when a real up-streak breaks", () => {
+    expect(mockStreakBreak([t(0), t(1), t(-2)])).toContain("up-streak broken after 2 up mocks")
+    expect(mockStreakBreak([t(0), t(1), t(-2)])).toContain("down 2.0 from prev")
   })
-  it("hides the chip at zero streak", () => {
-    expect(mockStreakText(null)).toBeNull()
+  it("counts longer streaks", () => {
+    expect(mockStreakBreak([t(0.5), t(1), t(1), t(-3.4)])).toContain("after 3 up mocks")
+    expect(mockStreakBreak([t(0.5), t(1), t(1), t(-3.4)])).toContain("down 3.4 from prev")
   })
 })
