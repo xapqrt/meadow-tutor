@@ -53,6 +53,13 @@ export function sampleFromExpected(answer: string): string {
   return head.join(" ") + ", and something about " + tail.slice(0, 2).join(" and ")
 }
 
+// Card 130: rerun the same drill without a refetch - progress resets, the deck stays.
+export type VoiceRestart = { idx: number; grade: null; typed: string }
+export function restartDrill(cards: DrillCard[] | null): VoiceRestart | null {
+  if (!cards || cards.length === 0) return null
+  return { idx: 0, grade: null, typed: "" }
+}
+
 export function SarvamVoiceAnswer() {
   const [cards, setCards] = useState<DrillCard[] | null>(null)
   const [idx, setIdx] = useState(0)
@@ -83,6 +90,11 @@ export function SarvamVoiceAnswer() {
     } finally {
       setBusy(false)
     }
+  }
+  function restart() {
+    const next = restartDrill(cards)
+    if (!next) return
+    setIdx(next.idx); setGrade(next.grade); setTyped(next.typed); setErr(""); setMockNote("")
   }
   useEffect(() => { load() }, [])
 
@@ -218,6 +230,9 @@ export function SarvamVoiceAnswer() {
                 Next <ChevronRight aria-hidden="true" size={12} />
               </button>
             </div>
+          ) : null}
+          {cards && cards.length > 0 && (idx > 0 || grade) ? (
+            <button onClick={restart} className="chip vac-restart" aria-label="Restart the same drill from the first card">Restart drill</button>
           ) : null}
           {card && cards && idx + 1 >= cards.length && grade ? <p className="muted small vac-done">that was the last card</p> : null}
         </>
