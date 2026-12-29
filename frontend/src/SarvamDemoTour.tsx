@@ -30,6 +30,12 @@ export const DEMO_TOUR_STEPS: TourStep[] = [
   },
 
   {
+    find: "Voice answer",
+    title: "Answer out loud",
+    body: "The voice card runs the same drill without a keyboard: speak the answer, it transcribes what you said and grades it like any other card.",
+  },
+
+  {
     find: "Study streak",
     title: "The deck has a pulse",
     body: "Streak, 7-day recall and deck readiness update live from the spaced-repetition schedule as you grade cards.",
