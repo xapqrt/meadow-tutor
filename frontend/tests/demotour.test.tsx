@@ -2,7 +2,7 @@ import React from 'react'
 ;(globalThis as unknown as { React: typeof React }).React = React
 import { describe, expect, it } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { DEMO_TOUR_STEPS, mockCardIndex, SarvamDemoTour, tourNext, tourPrev, tourStart } from '../src/SarvamDemoTour'
+import { DEMO_TOUR_STEPS, mockCardIndex, SarvamDemoTour, tourAutoStart, tourNext, tourPrev, tourStart } from '../src/SarvamDemoTour'
 import { JUMP_LABELS } from '../src/jumpnav'
 
 describe('demo tour steps', () => {
@@ -47,6 +47,17 @@ describe('demo tour card', () => {
   it('starts closed, so the desk is untouched until a judge opts in', () => {
     const html = renderToStaticMarkup(<SarvamDemoTour />)
     expect(html).not.toContain('role="dialog"')
+  })
+})
+
+describe('guided tour autostart on first visit', () => {
+  it('opens itself on a first visit (no stored opt-out value)', () => {
+    expect(tourAutoStart(null)).toBe(true)
+  })
+
+  it('stays closed once the first-visit key exists, and when storage throws (private mode)', () => {
+    expect(tourAutoStart('1')).toBe(false)
+    expect(tourAutoStart(null, false)).toBe(false)
   })
 })
 

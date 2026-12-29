@@ -105,6 +105,13 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
   const [firstVisit, setFirstVisit] = useState(() => {
     try { return !localStorage.getItem('mt-first-visit') } catch { return false }
   })
+  // The demo tour autostarts on a first visit; when it does, the start banner steps aside.
+  const [tourAuto, setTourAuto] = useState(false)
+  useEffect(() => {
+    const onAuto = () => setTourAuto(true)
+    window.addEventListener("mt:tour-autostart", onAuto)
+    return () => window.removeEventListener("mt:tour-autostart", onAuto)
+  }, [])
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return
@@ -217,7 +224,7 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
           <button key={i} className={"jumpchip" + (activeChip === i ? " active" : "")} aria-current={activeChip === i ? 'true' : undefined} onClick={() => { suppressHide.current = Date.now() + 1200; jumpTo(i); setActiveChip(i) }} title={shortcutTitle(i)}>{JUMP_LABELS[i] ?? 'Card'}</button>
         ))}
       </nav>
-      {firstVisit && (
+      {firstVisit && !tourAuto && (
         <div className="firstvisit">
           <div>
             <strong>New here?</strong>

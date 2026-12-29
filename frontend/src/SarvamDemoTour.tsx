@@ -61,6 +61,13 @@ export function tourPrev(step: number | null): number | null {
   return step - 1
 }
 
+/** Autostart decision for the guided tour: a first visit (no stored opt-out value) opens the
+ *  tour by itself; a stored value, or storage that throws (private mode), keeps it closed.
+ *  Pure so the decision tests without a DOM. */
+export function tourAutoStart(seenValue: string | null, storageOk = true): boolean {
+  return storageOk && seenValue === null
+}
+
 export function findTarget(text: string): HTMLElement | null {
   if (text.startsWith("sel:")) return document.querySelector<HTMLElement>(text.slice(4))
   const nodes = document.querySelectorAll<HTMLElement>("h1, h2, h3, h4, strong, .cheat-head, [data-tour]")
@@ -84,6 +91,23 @@ export function SarvamDemoTour() {
     const onStart = () => setStep(tourStart())
     window.addEventListener("mt:tour-start", onStart)
     return () => window.removeEventListener("mt:tour-start", onStart)
+  }, [])
+  // Autostart: the 60-second judge path opens itself on a first visit. Any stored
+  // mt-first-visit value (start banner used, tour closed before) keeps it shut; the
+  // marker is written the moment the autostart fires, so returning visitors never see it.
+  useEffect(() => {
+    let openIt = false
+    try { openIt = tourAutoStart(localStorage.getItem("mt-first-visit")) } catch { openIt = false }
+    if (!openIt) return
+    const t = window.setTimeout(() => {
+      let stillFirst = false
+      try { stillFirst = tourAutoStart(localStorage.getItem("mt-first-visit")) } catch { stillFirst = false }
+      if (!stillFirst) return
+      try { localStorage.setItem("mt-first-visit", "1") } catch { /* private mode */ }
+      window.dispatchEvent(new CustomEvent("mt:tour-autostart"))
+      setStep(tourStart())
+    }, 700)
+    return () => window.clearTimeout(t)
   }, [])
 
   const clearMark = () => {
