@@ -234,6 +234,15 @@ export function weakChip(weakest: string | null): string | null {
   return `weakest: ${weakest.trim()}`
 }
 
+/** Card 129 (queue row: mock streak-best badge): best score across the logged
+ *  mocks, as a percent. Pure so the badge and its test share one source. */
+export function bestMockPct(tests: { score: number | null; max: number | null }[]): number | null {
+  const pcts = tests
+    .map((t) => (typeof t.score === "number" && typeof t.max === "number" && t.max > 0 ? (t.score / t.max) * 100 : null))
+    .filter((v): v is number => v !== null)
+  return pcts.length ? Math.round(Math.max(...pcts)) : null
+}
+
 /** Card 88 (queue row: chronic weakest-subject chip on the mock card): the
  *  subject that keeps hurting across every logged mock, as one badge line.
  *  Pure. */
@@ -639,6 +648,11 @@ export function SarvamMockTest() {
 {hist && hist.count > 0 && last ? (
         <p className="muted small">
           Mock history: {hist.count} logged{hist.chronic_weakest ? ", chronic weakest " + hist.chronic_weakest : ""}, trend {hist.trend}
+          {bestMockPct(hist.tests) !== null ? (
+            <span className="mock-best" title="Best mock score across every logged attempt">
+              best {bestMockPct(hist.tests)}%
+            </span>
+          ) : null}
           {last.score !== null ? ". Last: " + last.score + "/" + (last.max ?? "?") : ""}
           {delta !== null ? (delta >= 0 ? ", up " : ", down ") + Math.abs(delta).toFixed(1) + " from prev" : ""}
           {best !== null ? ", best " + best : ""}

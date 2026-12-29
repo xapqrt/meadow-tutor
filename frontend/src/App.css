@@ -1685,3 +1685,6 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [tabindex]
    and the dark scope defines no --accent so .mock-streak keeps its light-theme fallback blue #3f5efb */
 [data-theme="dark"] .mock-last { border-color: var(--line-strong); }
 [data-theme="dark"] .mock-streak { border-color: var(--line-strong); color: #9fb3ff; }
+
+/* ---------------- mock-best badge on the history line (card: streak-best badge) ---------------- */
+.mock-best { font: 12px/1 var(--mono); color: var(--ink); background: color-mix(in srgb, var(--ed-accent) 14%, transparent); padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
