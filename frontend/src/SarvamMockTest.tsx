@@ -417,7 +417,7 @@ export function SarvamMockTest() {
   const dBest = dScored.length ? Math.max(...dScored.map((t) => t.score as number)) : null
 
   return (
-    <div className="drc">
+    <div className="drc" data-shot="mock-test">
       <div className="cheat-head">
         <ClipboardList aria-hidden="true" size={16} />
         <span className="cheat-sec-title">Mock test</span>
