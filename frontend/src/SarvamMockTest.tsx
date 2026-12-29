@@ -471,12 +471,12 @@ export function SarvamMockTest() {
             {mockPodiumRows(pm).length > 0 ? (
               <div className="mock-podium" role="list" aria-label="Top 3 subjects">
                 {mockPodiumRows(pm).map((r) => (
-                  <div key={r.subject} className={r.rank === 1 ? "mock-podium-row top" : "mock-podium-row"} role="listitem" aria-label={podiumRowAria(r)}>
+                  <a key={r.subject} href={drillHashFor(r.subject)} className={r.rank === 1 ? "mock-podium-row top" : "mock-podium-row"} role="listitem" aria-label={podiumRowAria(r)}>
                     <span className="mock-podium-rank">{"#" + r.rank}</span>
                     <span className="mock-podium-label">{r.subject}</span>
                     <span className="mock-podium-bar" aria-hidden="true"><span className="mock-podium-fill" style={{ width: r.pct + "%" }} /></span>
                     <span className="mock-podium-score">{r.score}/{r.max}</span>
-                  </div>
+                  </a>
                 ))}
               </div>
             ) : null}

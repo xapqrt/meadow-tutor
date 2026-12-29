@@ -1646,3 +1646,6 @@
 .mt-pace.behind { color: #e5484d; font-weight: 600; }
 
 .mt-keyhint { margin: 4px 0 0; font-size: 12px; color: var(--muted, #888); }
+
+.mock-podium-row { text-decoration: none; color: inherit; cursor: pointer; }
+.mock-podium-row:hover { filter: brightness(1.08); }

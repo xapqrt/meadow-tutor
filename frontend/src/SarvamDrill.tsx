@@ -68,6 +68,20 @@ export function SarvamDrill() {
       load()
     }
   }, [])
+  /** Card 76 (queue row: podium row deep-link): the writer (drillHashFor, card 71) sets the
+   *  hash from the mock postmortem podium; this listener is the reader for in-page clicks,
+   *  so a podium row click drills that topic without a page reload. */
+  useEffect(() => {
+    const onHash = () => {
+      const t = drillTopicFromHash(window.location.hash)
+      if (!t) return
+      load(t)
+      history.replaceState(null, "", window.location.pathname + window.location.search)
+      document.querySelector(".drc")?.scrollIntoView({ block: "start" })
+    }
+    window.addEventListener("hashchange", onHash)
+    return () => window.removeEventListener("hashchange", onHash)
+  }, [])
 
   const cur = d && d.cards.length > 0 ? d.cards[Math.min(idx, d.cards.length - 1)] : null
 
