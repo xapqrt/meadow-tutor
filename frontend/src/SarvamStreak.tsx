@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { normalizeMockHistory } from "./SarvamMockTest"
 import { Flame, Loader2, RefreshCw } from "lucide-react"
 
 /** Study streak card: how many days in a row the deck has been worked,
@@ -49,11 +50,33 @@ export function normalizeStreakGrid(data: unknown): StreakGrid | null {
   return { days, activeCells, cells }
 }
 
+/** Card 79 (queue row: streak garden bloom): the garden blooms when the last scored
+ *  mock lands above the 70 percent bar, tying the mock loop to the streak visual.
+ *  Pure so the fetch-optional path stays testable. */
+export function lastScoredMock(tests: { score: number | null; max: number | null }[]): { score: number; max: number } | null {
+  for (let i = tests.length - 1; i >= 0; i--) {
+    const t = tests[i]
+    if (t && t.score !== null && t.max !== null && t.max > 0) return { score: t.score, max: t.max }
+  }
+  return null
+}
+
+export function mockBloomPct(score: number, max: number): number | null {
+  if (max <= 0) return null
+  return Math.round((score / max) * 100)
+}
+
+export function bloomAria(pct: number | null): string | null {
+  if (pct === null || pct <= 70) return null
+  return "Garden in bloom, last mock scored " + pct + " percent"
+}
+
 export function SarvamStreak() {
   const [s, setS] = useState<StudyStreak | null>(null)
   const [g, setG] = useState<StreakGrid | null>(null)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState("")
+  const [lastMock, setLastMock] = useState<{ score: number; max: number } | null>(null)
 
   async function refresh() {
     setBusy(true); setErr("")
@@ -65,6 +88,13 @@ export function SarvamStreak() {
       setS(n)
       const gres = await fetch("/api/sarvam/streak_grid")
       if (gres.ok) setG(normalizeStreakGrid(await gres.json()))
+      try {
+        const mres = await fetch("/api/sarvam/mock-test/history")
+        if (mres.ok) {
+          const mh = normalizeMockHistory(await mres.json())
+          setLastMock(mh ? lastScoredMock(mh.tests) : null)
+        }
+      } catch { /* bloom is best-effort: history unreadable leaves the garden as-is */ }
     } catch (e) {
       setErr(e instanceof Error ? e.message : "streak failed")
     } finally {
@@ -73,6 +103,9 @@ export function SarvamStreak() {
   }
 
   useEffect(() => { refresh() }, [])
+
+  const bloomPct = lastMock ? mockBloomPct(lastMock.score, lastMock.max) : null
+  const bloomAriaStr = bloomAria(bloomPct)
 
   return (
     <div className="streakcard">
@@ -101,6 +134,11 @@ export function SarvamStreak() {
             <span key={c.date} title={c.active ? c.date + ": " + c.count + (c.count === 1 ? " review" : " reviews") : c.date} className={"streakgrid-cell" + (c.active ? " active" : "")} />
           ))}
         </div>
+      ) : null}
+      {bloomAriaStr && lastMock ? (
+        <p className="streak-bloom" role="status" aria-label={bloomAriaStr}>
+          <span aria-hidden="true" className="streak-bloom-flower">✿</span> Garden in bloom: last mock {lastMock.score}/{lastMock.max} ({bloomPct}%)
+        </p>
       ) : null}
     </div>
   )
