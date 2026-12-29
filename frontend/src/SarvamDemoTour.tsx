@@ -52,6 +52,11 @@ export const DEMO_TOUR_STEPS: TourStep[] = [
   },
 ]
 
+/** Pure so the intro copy tracks the step count when the tour grows (card 95 made it 8). */
+export function tourStopCopy(n: number): string {
+  return `A judge-speed walkthrough of the desk in ${n} stops: highlight plus caption, zero setup.`
+}
+
 /** Pure step navigation so the tour logic is testable without a DOM. */
 export function tourStart(): number {
   return 0
@@ -152,7 +157,7 @@ export function SarvamDemoTour() {
         <Clapperboard size={18} aria-hidden="true" />
         <h3>Demo tour</h3>
       </div>
-      <p className="muted">A judge-speed walkthrough of the desk in seven stops: highlight plus caption, zero setup.</p>
+      <p className="muted">{tourStopCopy(DEMO_TOUR_STEPS.length)}</p>
       {!open && (
         <button className="btn" type="button" aria-label="Start the 60-second demo tour" onClick={() => setStep(tourStart())}>
           Start 60-second tour

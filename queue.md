@@ -95,7 +95,7 @@
 - [DONE 0200 Dec 30] [cpu] MT demo: guided tour step for the Voice answer card - SHIPPED this fire: DEMO_TOUR_STEPS step 4 "Answer out loud" (find: Voice answer, jumpnav label match), tourvoice.test.ts 3/3, build 2.70s, served chunk SarvamDemoTour-Me7SycfX.js greps it
 - [READY] [cpu] MT demo: exam countdown chip on the Today greeting - verify-first: grep Today.tsx for any existing countdown render [verify-first 23:07 Dec 29: no clean exam-date import found in SarvamExamDay.tsx by name scan - date source still unverified, card stays READY until the source is confirmed]
 - [DONE 1800 Dec 29, research-engine] [cpu] MT demo: voice answer Enter-to-submit for the typed answer - SHIPPED 4e33ec2 (onKeyDown Enter on the typed input, guard busy/empty, same gradeSaid path as the Grade button; tsc clean, build 2.27s, pytest 436/0)
-- [READY] [cpu] MT demo: per-subject accuracy bars on the mock postmortem card - verify-first: read the postmortem render first
+- [DONE 0248 Dec 30] [cpu] MT demo: per-subject accuracy bars on the mock postmortem card - ALREADY SHIPPED, stale line: card 48 postmortemSplitRows (SarvamMockTest.tsx 77-80) renders one bar per subject from pm.per_subject; closed verify-first this fire
 - [DONE 1820 Dec 29] [cpu] MT polish: dark-mode contrast pass on .mock-last/.mock-streak - SHIPPED this fire (border -> --line-strong, streak brightened #9fb3ff in dark scope)
 - [DONE 1920 Dec 29, research-engine] [cpu] MT docs: README voice-answer section gains the Saaras-STT fallback line - SHIPPED this commit: Sarvam intro now says hearing is keyless, the voice drill's record-and-transcribe falls back to the deterministic mock; fallback itself shipped earlier in e8fa06e
 - [DONE 19:10 IST Tue Dec 29 work-engine] (was-READY) [cpu] 99 weakest-subject drill CTA shipped (10d8e63): drill chip beside the keeps-hurting chip, deep-links #drill-topic, CDP-verified
@@ -134,6 +134,10 @@
 - [DONE 0024 Dec 30, research-engine 2320 fire] [cpu] MT demo: drill restart confirmation hint - SHIPPED this commit: muted 'same cards, no refetch' hint sits beside the Restart drill chip (title tooltip already carried it, now visible)
 - [DONE 0100 Dec 30] [cpu] MT demo: drill milestone chip live-verify in browser - DONE in the 2345 fire (0:54-0:59 IST): streak-5 chip renders beside the streak line and is gone at streak 6, hint beside Restart chip, screenshot viewed; drill caps at 5 cards
 - [READY] [cpu] MT demo: mock card streak-break chip wording - when the mock streak resets to 0 the chip says what changed instead of silence, verify-first: grep the mock card streak render [verify-first 0135 Dec 30: premature - depends on card 89's chip, which is not built yet]
-- [READY] [cpu] MT demo: tour step count badge - the tour pill shows step x of N with N now 8, verify-first: grep the tour render for the existing counter
+- [DONE 0248 Dec 30] [cpu] MT demo: tour step count badge - ALREADY SHIPPED, stale line: the tour bar strong already renders {step + 1}/{DEMO_TOUR_STEPS.length} - title (verified in source this fire); closed verify-first
 - [READY] [cpu] MT demo: voice card mock transcript seed - a pre-seeded sample transcript so a judge sees a graded voice answer without speaking, verify-first: read the voice card empty state first
-- [READY] [cpu] MT demo: tour end-card CTA updates to 8 steps wording - verify-first: read the end-card copy before touching
+- [DONE 0248 Dec 30] [cpu] MT demo: tour end-card CTA updates to 8 steps wording - NO-OP: the end-card CTA reads Try the mock test and carries no step count (verified in source this fire)
+- [READY] [cpu] MT demo: mock submit records per-question seconds (backend timing capture, no UI) - unblocks cards 89 (postmortem timing bars) and 136; verify-first: read the mock submit handler before adding fields
+- [READY] [cpu] MT demo: mock history stores missed question ids (backend list) - unblocks card 91 retry-missed drill chip; verify-first: read the mock history normalize before adding
+- [READY] [cpu] MT demo: voice card drill-size line - muted N cards in drill under the cheat-head so a judge knows the run length; verify-first: grep the voice card for an existing count
+- [READY] [cpu] MT demo: tour intro copy shot in fresh README screenshot only after the count-aware copy lands - verify-first: read docs/capture list before re-shooting
