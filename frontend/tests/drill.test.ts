@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { normalizeDrill, drillTopicFromHash } from "../src/SarvamDrill"
+import { normalizeDrill, drillTopicFromHash, drillFallbackNote } from "../src/SarvamDrill"
 
 // The drill adapter feeds the weakest-topic practice card on the desk.
 describe("normalizeDrill", () => {
@@ -32,5 +32,19 @@ describe("drillTopicFromHash (card 66)", () => {
     expect(drillTopicFromHash("#drill-topic=")).toBeNull()
     expect(drillTopicFromHash("#drill-topic=" + "x".repeat(121))).toBeNull()
     expect(drillTopicFromHash("")).toBeNull()
+  })
+})
+
+describe("drillFallbackNote (card 78)", () => {
+  it("names the missed topic and hands the reader a real drill", () => {
+    expect(drillFallbackNote("chemistry", { topic: "chemistry", cards: [], total: 0 })).toBe(
+      'No "chemistry" cards in your deck yet. Drilling your weakest topic instead.'
+    )
+  })
+  it("stays null when the topic has cards or none was named", () => {
+    const d = { topic: "Optics", cards: [{ id: "1", topic: "Optics", question: "q", answer: "a" }], total: 1 }
+    expect(drillFallbackNote("chemistry", d)).toBeNull()
+    expect(drillFallbackNote("", d)).toBeNull()
+    expect(drillFallbackNote("chemistry", null)).toBeNull()
   })
 })

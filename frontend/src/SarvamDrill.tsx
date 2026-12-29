@@ -36,6 +36,15 @@ export function drillTopicFromHash(hash: string): string | null {
   return topic.length > 0 && topic.length <= 120 ? topic : null
 }
 
+/** Card 78: a deep-linked topic the deck has no cards for (podium subjects like
+ *  chemistry are mock subjects, not deck topics) used to land on a bare empty
+ *  state. The component falls back to the default weakest-topic drill and says
+ *  so, keeping the reader in a real drill instead of a dead end. */
+export function drillFallbackNote(topic: string, n: Drill | null): string | null {
+  if (!topic || !n || n.cards.length > 0) return null
+  return `No "${topic}" cards in your deck yet. Drilling your weakest topic instead.`
+}
+
 export function SarvamDrill() {
   const [d, setD] = useState<Drill | null>(null)
   const [busy, setBusy] = useState(false)
@@ -43,14 +52,28 @@ export function SarvamDrill() {
   const [idx, setIdx] = useState(0)
   const [open, setOpen] = useState(false)
   const [forced, setForced] = useState(false)
+  const [fallback, setFallback] = useState<string | null>(null)
 
   async function load(topic?: string | null) {
     setBusy(true); setErr("")
     try {
       const res = await fetch(topic ? "/api/sarvam/drill?topic=" + encodeURIComponent(topic) : "/api/sarvam/drill")
       if (!res.ok) throw new Error(res.statusText)
-      const n = normalizeDrill(await res.json())
+      let n = normalizeDrill(await res.json())
       if (!n) throw new Error("drill unreadable")
+      const note = drillFallbackNote(topic || "", n)
+      if (note) {
+        // Card 78: the named topic has no cards (e.g. a mock-subject deep-link);
+        // fall back to the default weakest-topic drill instead of a dead end.
+        setFallback(note)
+        const res2 = await fetch("/api/sarvam/drill")
+        if (!res2.ok) throw new Error(res2.statusText)
+        const n2 = normalizeDrill(await res2.json())
+        if (!n2) throw new Error("drill unreadable")
+        n = n2
+      } else {
+        setFallback(null)
+      }
       setD(n); setIdx(0); setOpen(false)
     } catch (e) {
       setErr(e instanceof Error ? e.message : "drill failed")
@@ -86,7 +109,7 @@ export function SarvamDrill() {
   const cur = d && d.cards.length > 0 ? d.cards[Math.min(idx, d.cards.length - 1)] : null
 
   return (
-    <div className="drc">
+    <div className="drc" data-shot="drill">
       <div className="cheat-head">
         <Crosshair aria-hidden="true" size={16} />
         <span className="cheat-sec-title">Drill</span>
@@ -96,6 +119,7 @@ export function SarvamDrill() {
         </button>
       </div>
       {err ? <p className="recall-err" aria-live="polite">{err}</p> : null}
+      {fallback ? <p className="muted small drill-fallback" aria-live="polite">{fallback}</p> : null}
       {d && (d.cram || forced) && d.cards.length > 0 ? (
         <div className="cramstrip">{d.cram ? "Cram mode: overdue cards first (exam inside 7 days)" : "Cram mode preview: overdue cards first (exam inside 7 days)"}</div>
       ) : null}
