@@ -201,6 +201,18 @@ def test_mock_test_history(client):
     assert isinstance(hist["tests"][-1].get("date"), str) and hist["tests"][-1]["date"]
 
 
+def test_mock_test_history_missed_ids(client):
+    paper = client.post("/api/sarvam/mock-test", json={}).json()
+    wrong = {q["id"]: (q["answer_index"] + 1) % 4 for s in paper["sections"] for q in s["questions"] if "answer_index" in q}
+    client.post("/api/sarvam/mock-test/submit", json={"sections": paper["sections"], "answers": wrong})
+    hist = client.get("/api/sarvam/mock-test/history").json()
+    last = hist["tests"][-1]
+    assert isinstance(last["missed_ids"], list) and len(last["missed_ids"]) >= 1
+    m = last["missed"][0]
+    assert m["id"] in last["missed_ids"]
+    assert isinstance(m["subject"], str)
+
+
 def test_mock_test_drill(client):
     paper = client.post("/api/sarvam/mock-test", json={}).json()
     answers = {q["id"]: q["answer_index"] for s in paper["sections"] for q in s["questions"] if "answer_index" in q}

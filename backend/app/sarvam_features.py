@@ -1993,7 +1993,8 @@ def mock_test_postmortem(sections, answers=None, minutes=45, store=None, name="J
                 right = marks >= 4
             scored += marks
             possible += 4
-            row = {"id": qid, "subject": subj, "given": given, "marks": marks, "right": right}
+            row = {"id": qid, "subject": subj, "given": given, "marks": marks, "right": right,
+                     "question": (q.get("question") or "")[:200]}
             if timings and (qid in timings or str(qid) in timings):
                 row["seconds"] = round(float(timings.get(qid, timings.get(str(qid)))), 1)
             detail.append(row)
@@ -2022,8 +2023,14 @@ def mock_test_history(store, name_contains="Mock", kind="mock"):
     out = []
     prev = None
     for e in rows:
+        detail = e.get("detail") or []
+        missed = [{"id": str(r.get("id")), "subject": r.get("subject", ""),
+                   "question": (r.get("question") or "")[:160]}
+                  for r in detail if isinstance(r, dict) and r.get("right") is False
+                  and r.get("id") is not None]
         row = {"name": e.get("name"), "score": e.get("score"), "max": e.get("max"),
                "minutes": e.get("minutes"), "date": e.get("date"), "weakest_subject": e.get("weakest_subject"),
+               "missed_ids": [m["id"] for m in missed], "missed": missed,
                "delta_vs_prev": (round(e["score"] - prev, 1) if prev is not None and isinstance(e.get("score"), (int, float)) else None)}
         prev = e.get("score") if isinstance(e.get("score"), (int, float)) else prev
         out.append(row)

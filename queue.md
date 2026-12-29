@@ -138,7 +138,7 @@
 - [READY] [cpu] MT demo: voice card mock transcript seed - a pre-seeded sample transcript so a judge sees a graded voice answer without speaking, verify-first: read the voice card empty state first
 - [DONE 0248 Dec 30] [cpu] MT demo: tour end-card CTA updates to 8 steps wording - NO-OP: the end-card CTA reads Try the mock test and carries no step count (verified in source this fire)
 - [DONE 0410 Dec 30] [cpu] MT demo: mock submit records per-question seconds - SHIPPED: timings flow pick->submit->postmortem (per_question_seconds + seconds on detail rows), backend unittest 2/2, mocktiming vitest 2/2; cards 89/136 now buildable
-- [READY] [cpu] MT demo: mock history stores missed question ids (backend list) - unblocks card 91 retry-missed drill chip; verify-first: read the mock history normalize before adding
+- [DONE 0505 Dec 30, research-engine 0440 fire] [cpu] MT demo: mock history stores missed question ids (backend list) - SHIPPED this commit: history rows carry missed_ids + missed [{id, subject, question}] sourced from the exam detail rows, detail rows now persist question text for future rows; unblocks the retry-missed chip (card 92)
 - [DONE 0320 Dec 30] [cpu] MT demo: voice card drill-size line - SHIPPED: card N of M muted line under the voice cheat-head (drillSizeLine pure helper), verify-first held: no existing count render (only the last-card note)
 - [READY] [cpu] MT demo: tour intro copy shot in fresh README screenshot only after the count-aware copy lands - verify-first: read docs/capture list before re-shooting
 - [READY] [cpu] MT demo: drill topic filter chip - pick a topic and the drill only serves cards from it, so a judge can drill one subject; verify-first: grep the drill card for existing filters
