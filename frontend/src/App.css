@@ -1664,3 +1664,7 @@
 .theme-btn { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--panel); color: var(--muted); cursor: pointer; padding: 0; }
 .theme-btn:hover { color: var(--ink); border-color: var(--ink); }
 .theme-btn svg { display: block; }
+
+/* ---------------- mock badge on the Today greeting (jumps to the MockTest desk card) ---------------- */
+.mock-badge { display: inline-flex; align-items: center; gap: 4px; margin-top: 8px; padding: 3px 10px; border-radius: 99px; border: 1px solid var(--line-strong); background: var(--panel); color: var(--muted); font-size: 12px; cursor: pointer; }
+.mock-badge:hover { color: var(--ink); border-color: var(--ink); }

@@ -72,6 +72,8 @@ const SarvamDemoTour = lazy(() => import("./SarvamDemoTour").then(m => ({ defaul
 const SarvamLevelUp = lazy(() => import("./SarvamLevelUp").then(m => ({ default: m.SarvamLevelUp })))
 
 const sarvamCards = [SarvamDemoTour, SarvamPhotoQuiz, SarvamLadder, SarvamStreak, SarvamConfusionPairs, SarvamBossBattle, SarvamMistakeReplay, SarvamFlashcards, SarvamBrainDump, SarvamFormulaDrill, SarvamMythCheck, SarvamSpeedRound, SarvamFocusTimer, SarvamSessionComposer, SarvamReview, SarvamStartHere, SarvamDeckStats, SarvamReadiness, SarvamDeckExport, SarvamGradeMix, SarvamDeckImport, SarvamDeckBrowser, SarvamCardHistory, SarvamTopicMastery, SarvamReviewClock, SarvamWhatIf, SarvamLevelUp, SarvamDueForecast, SarvamTopicAccuracy, SarvamTrouble, SarvamRetention, SarvamDrill, SarvamMockTest, SarvamVoiceAnswer, SarvamMastery, SarvamQuizMix, SarvamMistakeTypes, SarvamRunRate, SarvamPlan, SarvamLoadBalance, SarvamWeeklyDigest, SarvamSessionLog, SarvamPaceForecast, SarvamNextUp, SarvamCheatSheet, SarvamPanic, SarvamExamDay, SarvamTeachBack, SarvamHeatmap, SarvamExam, SarvamAudio, SarvamAudioFlashcards, SarvamEli5, SarvamProductMap, SarvamDoubt, SarvamMistakes, SarvamQuestionBank, SarvamGrade, SarvamTopic3D, SarvamVideoLesson, TopicTree3D]
+const MOCK_CARD_INDEX = sarvamCards.indexOf(SarvamMockTest)
+
 import { todayShortcuts, shortcutTitle } from './todayShortcuts'
 import { ShortcutSheet } from './ShortcutSheet'
 import { JUMP_LABELS, jumpId, jumpTo, activeCardIndex } from './jumpnav'
@@ -205,6 +207,9 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
             {T.dueLine(data.due_total)}
             {data.streak ? ` · ${data.streak}-day streak` : ''}{data.today ? ` · ${data.today} right answers today` : ''}
           </p>
+          <button className="mock-badge" onClick={() => { suppressHide.current = Date.now() + 1200; jumpTo(MOCK_CARD_INDEX); setActiveChip(MOCK_CARD_INDEX) }} title="Jump to the Mock test card">
+            Mock test
+          </button>
         </div>
         <div className="tactions">
         <button className="theme-btn" aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} title={theme === "dark" ? "Light mode" : "Dark mode"} onClick={() => { const next = toggleTheme(theme); setTheme(next); applyTheme(next) }}>

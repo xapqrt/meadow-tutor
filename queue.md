@@ -78,11 +78,11 @@
 - [DEDUPED 1500 Dec 29] duplicate of the weakest-subject READY line above
 - [DEDUPED 1500 Dec 29] duplicate of the weakest-subject READY line above
 - [DONE 14:44 IST Tue Dec 29, work-engine 1430 fire] [cpu] MT demo: exam-day screen - SHIPPED, commit 98e4e93: SarvamExamDay card = countdown + tonight panic plan on one screen, auto-loads on open (live: 'JEE is in 144 days', 3 steps, night script)
-- [READY] [cpu] MT demo: dark-mode toggle with the bright-light brand look, system-preference default - verify-first: grep App.css color scheme before building
-- [READY] [cpu] MT demo: dark-mode toggle with the bright-light brand look, system-preference default - verify-first: grep App.css color scheme before building
-- [READY] [cpu] MT demo: dark-mode toggle with the bright-light brand look, system-preference default - verify-first: grep App.css color scheme before building
-- [READY] [cpu] MT demo: dark-mode toggle with the bright-light brand look, system-preference default - verify-first: grep App.css color scheme before building
-- [READY] [cpu] MT polish: dark-mode toggle with the bright-light brand look, system-preference default - verify-first: grep App.css before building
+- [DONE 1620 Dec 29] [cpu] MT dark-mode toggle - SHIPPED: commit 7cc65c5 (theme.ts + Today Moon/Sun button, system-preference default)
+- [DONE 1620 Dec 29] [cpu] MT dark-mode toggle - SHIPPED: commit 7cc65c5 (theme.ts + Today Moon/Sun button, system-preference default)
+- [DONE 1620 Dec 29] [cpu] MT dark-mode toggle - SHIPPED: commit 7cc65c5 (theme.ts + Today Moon/Sun button, system-preference default)
+- [DONE 1620 Dec 29] [cpu] MT dark-mode toggle - SHIPPED: commit 7cc65c5 (theme.ts + Today Moon/Sun button, system-preference default)
+- [DONE 1620 Dec 29] [cpu] MT dark-mode toggle - SHIPPED: commit 7cc65c5 (theme.ts + Today Moon/Sun button, system-preference default)
 - [READY] [cpu] MT demo: voice drill round - speak the answer to a drill question, Saaras STT grades it, keyless mock first - verify-first: grep Today.tsx sarvamCards before building
 - [DONE 15:17 IST Tue Dec 29, work-engine 1500 fire] [cpu] MT demo: cheat-card deep link - ALREADY SHIPPED via the jump-nav Cheat sheet chip (1415 fire); this fire shipped the mutation on top: a See-all-shortcuts anchor chip on the mock card itself, href=#card-44 (commit 026a19d)
 - [DONE 0828 Dec 29] [cpu] MT demo: mock scoreboard podium - SHIPPED commit 08e7af6 (card 72): top-3 subjects by accuracy with bars, mockPodiumRows sorts by percent, ties by paper size then name; live-verified 0830 on :8929, learn 5050+5051
@@ -90,7 +90,7 @@
 - [DONE 1045 Dec 29] [cpu] MT demo: syllabus coverage heatmap (duplicate line) - already SHIPPED as card 73 (syllabusCoverageRows + weightedCoveragePct live in SarvamDeckStats); marked done to stop a zombie duplicate
 - [DONE 0928 Dec 29] [cpu] MT demo: keyboard mock answering - SHIPPED commit 0aafdf5: keys 1-4 answer the first unanswered question in paper order (progressive flow), hint chip Q-n of N, modifier keys + form fields ignored, submit preserves keyboard picks (unanswered default 0); 3 vitest; verify-first: no prior keydown handling in SarvamMockTest
 - [DONE 0956 Dec 29] [cpu] MT demo: podium row deep-link - SHIPPED commit e674af3: podium rows are anchors writing drillHashFor(subject), SarvamDrill hashchange reader loads the topic + strips hash + scrolls into view (completes card 71 writer path); round-trip vitest; live-verified: click -> drill loads maths, hash stripped. GAP: subject-name topics have no deck cards -> empty drill state, fallback queued as new READY
-- [READY] [cpu] MT demo: deck-stats updated-at chip - checked HH:MM beside the Refresh button on the deck-stats card
+- [DONE 1440 Dec 29] [cpu] MT demo: deck-stats updated-at chip - SHIPPED: commit 91ef38f (fmtCheckedAt + checked HH:MM chip)
 - [DONE 12:51 IST Tue Dec 29, work-engine 1245 fire] [cpu] MT demo: unanswered chip on the mock submit button - SHIPPED commits 40eab8e + c9c0f60 (unansweredCount + unansweredNudgeText helpers, one-line nudge above Submit, second click sends blanks; live: nudge names 6 blanks, second click submits; pytest 416/0/0)
 - [DONE 1010 Dec 29] [cpu] MT demo: drill subject fallback - SHIPPED by the 1000 research-engine fire, commit db17b4c: a named topic with no deck cards (podium mock subjects) falls back to the default weakest-topic drill with a visible note instead of a dead end; drill card gets data-shot=drill. Work-engine 1000 fire stood down on it to avoid a duplicate build
 - [DONE 1015 Dec 29] [cpu] MT demo: streak garden bloom - SHIPPED, commit 13d00c2: the streak card fetches mock history best-effort and when the last scored mock is over 70 percent it blooms a flower row (Garden in bloom: last mock S/M, pct) tying the mock loop to the streak visual; pure lastScoredMock/mockBloomPct/bloomAria + 3 vitest; live-verified read-only on :8929 (new SarvamStreak chunk served byte-identical, bloom correctly off with 14 mocks in history, last scored 8/24=33 percent under the 70 bar; bloom-on state covered by vitest, not live-provable without a 70-percent mock) - verify-first: grep Today.tsx sarvamCards before building
