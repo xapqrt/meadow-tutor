@@ -66,7 +66,7 @@
 - [READY] [cpu] MT demo: live pace bar in the mock test (seconds per question vs target pace, red when behind) - verify-first: grep Today.tsx sarvamCards before building
 - [READY] [cpu] MT demo: one-tap copy-result-card after a graded mock (clipboard text summary, local only, nothing posted anywhere) - verify-first: grep Today.tsx sarvamCards before building
 - [READY] [cpu] MT demo: streak garden blooms a flower when a mock crosses 70 percent (visual payoff on the desk) - verify-first: grep Today.tsx sarvamCards before building
-- [READY] [cpu] MT demo: answer-diff view on graded mocks: the wrong answer and the correct one side by side with a one-line why - verify-first: grep Today.tsx sarvamCards before building
+- [DONE 0750 Dec 29 work-engine] [cpu] MT demo: answer-diff view on graded mocks: the wrong answer and the correct one side by side with a one-line why - verify-first: grep Today.tsx sarvamCards before building
 - [READY] [cpu] MT demo: exam-day screen: countdown plus today's panic plan on one card - verify-first: grep Today.tsx sarvamCards before building
 - [READY] [cpu] MT polish: dark-mode toggle with the bright-light brand look, system-preference default - verify-first: grep App.css before building
 - [READY] [cpu] MT demo: voice drill round - speak the answer to a drill question, Saaras STT grades it, keyless mock first - verify-first: grep Today.tsx sarvamCards before building
