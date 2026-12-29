@@ -72,4 +72,5 @@
 - [READY] [cpu] MT demo: voice drill round - speak the answer to a drill question, Saaras STT grades it, keyless mock first - verify-first: grep Today.tsx sarvamCards before building
 - [READY] [cpu] MT demo: cheat-card deep link - the desk help chip jumps straight to the shortcut cheat card via the #card link - verify-first: grep Today.tsx sarvamCards before building
 - [READY] [cpu] MT demo: mock scoreboard podium - top-3 subjects by accuracy with bars on the graded result - verify-first: grep Today.tsx sarvamCards before building
-- [READY] [cpu] MT demo: guided tour autostarts on first visit (the 60-second judge path starts itself, opt-out persisted) - verify-first: grep firstvisit before building
+- [DONE] [cpu] MT demo: guided tour autostarts on first visit (the 60-second judge path starts itself, opt-out persisted) - shipped cade684: tourAutoStart pure decision, mt-first-visit opt-out persisted, banner steps aside on mt:tour-autostart; vitest 8/8, live chromium check pass (fresh profile tour-bar 1, reload 0)
+- [READY] [cpu] MT demo: syllabus coverage heatmap on the deck-stats card (chapters covered vs remaining, JEE-weighted bars) - verify-first: grep Today.tsx sarvamCards before building
