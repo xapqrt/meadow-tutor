@@ -1667,4 +1667,6 @@
 
 /* ---------------- mock badge on the Today greeting (jumps to the MockTest desk card) ---------------- */
 .mock-badge { display: inline-flex; align-items: center; gap: 4px; margin-top: 8px; padding: 3px 10px; border-radius: 99px; border: 1px solid var(--line-strong); background: var(--panel); color: var(--muted); font-size: 12px; cursor: pointer; }
+
+.mock-last { font: 12px/1 var(--mono); color: var(--muted); padding: 4px 8px; border: 1px solid var(--line); border-radius: 999px; white-space: nowrap; }
 .mock-badge:hover { color: var(--ink); border-color: var(--ink); }

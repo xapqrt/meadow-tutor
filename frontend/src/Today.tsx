@@ -9,6 +9,7 @@ import { T } from './copy'
 import { applyTheme, toggleTheme, type Theme } from './theme'
 import { GoalPanel } from './Widgets'
 import { Md } from './Md'
+import { normalizeLastMock, lastMockText } from './lastmock'
 const SarvamPhotoQuiz = lazy(() => import("./SarvamPhotoQuiz").then(m => ({ default: m.SarvamPhotoQuiz })))
 const SarvamLadder = lazy(() => import("./SarvamLadder").then(m => ({ default: m.SarvamLadder })))
 const SarvamBrainDump = lazy(() => import("./SarvamBrainDump").then(m => ({ default: m.SarvamBrainDump })))
@@ -188,6 +189,14 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
     center()
   }, [activeChip])
   const [theme, setTheme] = useState<Theme>(() => ((document.documentElement.dataset.theme as Theme) ?? "light"))
+  const [lastMock, setLastMock] = useState<string | null>(null)
+  useEffect(() => {
+    let alive = true
+    fetch("/api/sarvam/mock-test/history").then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (alive) setLastMock(lastMockText(normalizeLastMock(d))) })
+      .catch(() => null)
+    return () => { alive = false }
+  }, [])
   if (!data) return <div className="today"><p className="muted">{T.loadingDesk}</p></div>
   const hello = T.hello()
   const max = Math.max(1, ...data.week.map((w) => w.right))
@@ -210,6 +219,7 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
           <button className="mock-badge" onClick={() => { suppressHide.current = Date.now() + 1200; jumpTo(MOCK_CARD_INDEX); setActiveChip(MOCK_CARD_INDEX) }} title="Jump to the Mock test card">
             Mock test
           </button>
+          {lastMock ? <span className="mock-last" aria-live="polite" title="Latest mock test result">{lastMock}</span> : null}
         </div>
         <div className="tactions">
         <button className="theme-btn" aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} title={theme === "dark" ? "Light mode" : "Dark mode"} onClick={() => { const next = toggleTheme(theme); setTheme(next); applyTheme(next) }}>
