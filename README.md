@@ -43,7 +43,7 @@ Every desk card has a stable deep link: append `#card-N` to the app URL and the 
 
 ## Sarvam edition (Dec 25, 2026)
 
-A second brain for the tutor: the five Sarvam AI products, behind the same features. Shipped state (Dec 29): 78 routes under `/api/sarvam` and 59 Sarvam components wired into the study desk, all keyless on the mock provider.
+A second brain for the tutor: the five Sarvam AI products, behind the same features. Shipped state (Dec 29, head a1d9c2d): 78 routes under `/api/sarvam` and 60 Sarvam components wired into the study desk, all keyless on the mock provider.
 `backend/app/sarvam.py` is the provider layer (Saaras STT hears you, sarvam-105b thinks,
 Bulbul TTS speaks, Document AI/Vision reads photos of notes, Mayura translate bridges
 Hinglish). `backend/app/sarvam_features.py` builds every feature on those five verbs:
@@ -64,7 +64,12 @@ Hinglish). `backend/app/sarvam_features.py` builds every feature on those five v
 Creative additions shipped in the same layer: mistake heat map, exam countdown with the
 exam-readiness chip on the readiness card, a cram drill that flips overdue cards first
 when the exam is inside 7 days, cheat-sheet generator, panic mode, marking-scheme
-simulator, audio flashcards and the explanation ladder (ELI5 -> ELI15 -> JEE). Scores
+simulator, audio flashcards and the explanation ladder (ELI5 -> ELI15 -> JEE). The mock
+loop closes itself end to end: podium rows deep-link straight into a weak-subject drill,
+the drill hands you back to a fresh mock once its last card is revealed, drill cards
+self-grade with the G / M keys and count consecutive got-its, the postmortem carries a
+why-weak ELI5 chip and one-tap result copy, and the stats card meters how much of the
+deck you have graded. Scores
 and deferred ideas: `docs/sarvam-plan.md`.
 
 The mock answers deterministic fake Sarvam replies, so the whole product runs with zero
