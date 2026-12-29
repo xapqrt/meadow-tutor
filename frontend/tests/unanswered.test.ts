@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { unansweredCount, unansweredNudgeText, normalizeMockPaper } from "../src/SarvamMockTest"
+import { unansweredCount, unansweredNudgeText, unansweredPaceNudge, normalizeMockPaper } from "../src/SarvamMockTest"
 
 // Card 92: the mock submit nudge - how many questions were left blank, and the
 // one-line ask before a submit goes out with blanks in it.
@@ -26,5 +26,17 @@ describe("unansweredNudgeText", () => {
     expect(unansweredNudgeText(1, false)).toBe("1 question left blank - click Submit again to send it blank")
     expect(unansweredNudgeText(0, false)).toBeNull()
     expect(unansweredNudgeText(3, true)).toBeNull()
+  })
+})
+
+
+describe("unansweredPaceNudge", () => {
+  it("keeps the card 92 line and appends the behind-clock reading only when behind", () => {
+    expect(unansweredPaceNudge(0, false, 90)).toBeNull()
+    expect(unansweredPaceNudge(3, true, 90)).toBeNull()
+    expect(unansweredPaceNudge(2, false, null)).toBe("2 questions left blank - click Submit again to send them blank")
+    expect(unansweredPaceNudge(2, false, 0)).toBe("2 questions left blank - click Submit again to send them blank")
+    expect(unansweredPaceNudge(2, false, 83)).toBe("2 questions left blank - click Submit again to send them blank · 1:23 behind the clock")
+    expect(unansweredPaceNudge(1, false, 5)).toBe("1 question left blank - click Submit again to send it blank · 0:05 behind the clock")
   })
 })

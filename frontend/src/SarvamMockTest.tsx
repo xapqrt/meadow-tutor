@@ -124,6 +124,18 @@ export function unansweredNudgeText(count: number, armed: boolean): string | nul
   return count + (count === 1 ? " question left blank - click Submit again to send it blank" : " questions left blank - click Submit again to send them blank")
 }
 
+/** Card 94: the unanswered nudge with pace context - the same one-line ask as card
+ *  92, plus the behind-clock reading when the mock clock is running over target, so
+ *  the blank count and the time pressure land in one glance at the submit button.
+ *  Pure: null means no nudge, submit straight away. */
+export function unansweredPaceNudge(count: number, armed: boolean, behindSec: number | null): string | null {
+  const base = unansweredNudgeText(count, armed)
+  if (base === null || behindSec === null || behindSec <= 0) return base
+  const mins = Math.floor(behindSec / 60)
+  const secs = behindSec % 60
+  return base + " · " + mins + ":" + String(secs).padStart(2, "0") + " behind the clock"
+}
+
 export function podiumRowAria(r: MTPodiumRow): string {
   return "#" + r.rank + " " + r.subject + ": " + r.score + "/" + r.max + " (" + r.pct + "%)" 
 }
@@ -505,8 +517,8 @@ export function SarvamMockTest() {
           {busy ? <Loader2 aria-hidden="true" className="spin" size={12} /> : <ClipboardList aria-hidden="true" size={12} />} Rebuild
         </button>
         {p && pm === null && unansweredCount(p, ans) > 0 && unarmed ? (
-          <p className="mock-unanswered muted small" role="status" aria-label={unansweredNudgeText(unansweredCount(p, ans), false) || ""}>
-            {unansweredNudgeText(unansweredCount(p, ans), false)}
+          <p className="mock-unanswered muted small" role="status" aria-label={unansweredPaceNudge(unansweredCount(p, ans), false, pace && pace.behind ? pace.elapsedSec - pace.targetSec : null) || ""}>
+            {unansweredPaceNudge(unansweredCount(p, ans), false, pace && pace.behind ? pace.elapsedSec - pace.targetSec : null)}
           </p>
         ) : null}
         {p && pm === null ? (
