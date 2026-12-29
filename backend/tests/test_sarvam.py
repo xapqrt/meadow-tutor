@@ -752,3 +752,17 @@ class MockVolatility(unittest.TestCase):
 
     def test_empty(self):
         self.assertEqual(sf.mock_volatility([])['n'], 0)
+
+
+class MockTimings(unittest.TestCase):
+    SECTIONS = [{"subject": "physics", "questions": [{"id": "q1", "question": "What is 2+2?", "answer_index": 1, "options": ["3", "4"]}]}]
+
+    def test_postmortem_records_per_question_seconds(self):
+        r = sf.mock_test_postmortem(self.SECTIONS, {"q1": 1}, timings={"q1": 12.4})
+        self.assertEqual(r["per_question_seconds"], {"q1": 12.4})
+        self.assertEqual(r["detail"][0]["seconds"], 12.4)
+
+    def test_no_timings_stays_deterministic(self):
+        r = sf.mock_test_postmortem(self.SECTIONS, {"q1": 1})
+        self.assertNotIn("per_question_seconds", r)
+        self.assertNotIn("seconds", r["detail"][0])

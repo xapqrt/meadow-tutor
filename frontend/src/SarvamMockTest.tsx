@@ -109,6 +109,13 @@ export function weaknessTopic(pm: MTPostmortem | null): string | null {
 
 /** Card 92: how many questions have no answer picked (blank or unanswered).
  *  Pure: computed from the paper plus the answer map the desk holds. */
+/** Card: per-question seconds capture - first pick to submit, whole seconds. Pure. */
+export function timingSeconds(starts: Record<string, number> | null, submitAt: number): Record<string, number> {
+  const out: Record<string, number> = {}
+  for (const [id, t] of Object.entries(starts || {})) if (t > 0) out[id] = Math.max(0, Math.round((submitAt - t) / 1000))
+  return out
+}
+
 export function unansweredCount(p: MTPaper | null, answers: Record<string, number | undefined> | null): number {
   if (!p) return 0
   const ans = answers || {}
@@ -420,6 +427,7 @@ export function SarvamMockTest() {
   const [drillPm, setDrillPm] = useState<MTPostmortem | null>(null)
   const [drillAns, setDrillAns] = useState<Record<string, number> | null>(null)
   const [ans, setAns] = useState<Record<string, number> | null>(null)
+  const [qStarts, setQStarts] = useState<Record<string, number> | null>(null)
   const [paceStart, setPaceStart] = useState(0)
   const [paceNow, setPaceNow] = useState(0)
   const [whyBusy, setWhyBusy] = useState(false)
@@ -445,7 +453,7 @@ export function SarvamMockTest() {
   }
 
   async function build() {
-    setBusy(true); setErr(""); setPm(null); setDrill(null); setDrillAns(null); setAns({}); setWhyText(null); setWhyErr(false)
+    setBusy(true); setErr(""); setPm(null); setDrill(null); setDrillAns(null); setAns({}); setQStarts(null); setWhyText(null); setWhyErr(false)
     try {
       const res = await fetch("/api/sarvam/mock-test", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })
       if (!res.ok) throw new Error(res.statusText)
@@ -489,7 +497,8 @@ export function SarvamMockTest() {
     try {
       const answers: Record<string, number> = {}
       for (const sec of p.sections) for (const q of sec.questions) if (q.answer_index !== null) answers[q.id] = ans && ans[q.id] !== undefined ? ans[q.id] : 0
-      const res = await fetch("/api/sarvam/mock-test/submit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sections: p.sections, answers, minutes: p.minutes }) })
+      const timings = timingSeconds(qStarts, Date.now())
+      const res = await fetch("/api/sarvam/mock-test/submit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sections: p.sections, answers, minutes: p.minutes, timings }) })
       if (!res.ok) throw new Error(res.statusText)
       const n = normalizeMockPostmortem(await res.json())
       if (!n) throw new Error("postmortem unreadable")
@@ -568,6 +577,7 @@ export function SarvamMockTest() {
       if (!q.options || idx >= q.options.length) return
       e.preventDefault()
       setAns((prev) => ({ ...(prev || {}), [target.id]: idx }))
+      setQStarts((prev) => ({ ...(prev || {}), [target.id]: prev && prev[target.id] ? prev[target.id] : Date.now() }))
     }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)

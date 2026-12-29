@@ -1972,7 +1972,7 @@ def mock_test_paper(subjects=None, per_subject=3, minutes=45, provider=None):
             "total_questions": total, "max_marks": total * 4}
 
 
-def mock_test_postmortem(sections, answers=None, minutes=45, store=None, name="JEE Mock Test"):
+def mock_test_postmortem(sections, answers=None, minutes=45, store=None, name="JEE Mock Test", timings=None):
     """Grade a submitted mock paper: objective questions mark straight, written
     ones go through the marking scheme; then the post-mortem (per-subject split,
     weakest subject, and where the next drill should go). Logs like run_exam."""
@@ -1993,8 +1993,10 @@ def mock_test_postmortem(sections, answers=None, minutes=45, store=None, name="J
                 right = marks >= 4
             scored += marks
             possible += 4
-            detail.append({"id": qid, "subject": subj, "given": given, "marks": marks,
-                           "right": right})
+            row = {"id": qid, "subject": subj, "given": given, "marks": marks, "right": right}
+            if timings and (qid in timings or str(qid) in timings):
+                row["seconds"] = round(float(timings.get(qid, timings.get(str(qid)))), 1)
+            detail.append(row)
         per_subject[subj] = {"score": scored, "max": possible}
     result = {"name": name, "score": round(sum(v["score"] for v in per_subject.values()), 1),
               "max": sum(v["max"] for v in per_subject.values()), "minutes": minutes, "date": _now(),
@@ -2002,6 +2004,8 @@ def mock_test_postmortem(sections, answers=None, minutes=45, store=None, name="J
               "weakest_subject": min(per_subject, key=lambda s: per_subject[s]["score"] / max(per_subject[s]["max"], 1)),
               "drill_next": "weakest subject first: %s" % min(per_subject, key=lambda s: per_subject[s]["score"] / max(per_subject[s]["max"], 1)),
               "detail": detail}
+    if timings:
+        result["per_question_seconds"] = {str(k): round(float(v), 1) for k, v in timings.items()}
     if store is not None:
         data = store.read()
         data.setdefault("exams", []).append(result)

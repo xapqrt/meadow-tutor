@@ -137,7 +137,7 @@
 - [DONE 0248 Dec 30] [cpu] MT demo: tour step count badge - ALREADY SHIPPED, stale line: the tour bar strong already renders {step + 1}/{DEMO_TOUR_STEPS.length} - title (verified in source this fire); closed verify-first
 - [READY] [cpu] MT demo: voice card mock transcript seed - a pre-seeded sample transcript so a judge sees a graded voice answer without speaking, verify-first: read the voice card empty state first
 - [DONE 0248 Dec 30] [cpu] MT demo: tour end-card CTA updates to 8 steps wording - NO-OP: the end-card CTA reads Try the mock test and carries no step count (verified in source this fire)
-- [READY] [cpu] MT demo: mock submit records per-question seconds (backend timing capture, no UI) - unblocks cards 89 (postmortem timing bars) and 136; verify-first: read the mock submit handler before adding fields
+- [DONE 0410 Dec 30] [cpu] MT demo: mock submit records per-question seconds - SHIPPED: timings flow pick->submit->postmortem (per_question_seconds + seconds on detail rows), backend unittest 2/2, mocktiming vitest 2/2; cards 89/136 now buildable
 - [READY] [cpu] MT demo: mock history stores missed question ids (backend list) - unblocks card 91 retry-missed drill chip; verify-first: read the mock history normalize before adding
 - [DONE 0320 Dec 30] [cpu] MT demo: voice card drill-size line - SHIPPED: card N of M muted line under the voice cheat-head (drillSizeLine pure helper), verify-first held: no existing count render (only the last-card note)
 - [READY] [cpu] MT demo: tour intro copy shot in fresh README screenshot only after the count-aware copy lands - verify-first: read docs/capture list before re-shooting
