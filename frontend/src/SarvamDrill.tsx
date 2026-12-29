@@ -56,6 +56,14 @@ export function drillStreakNext(current: number, got: boolean): number {
   return got ? current + 1 : 0
 }
 
+/** Card 133: streak milestone - at 5 and 10 in a row the drill celebrates
+ *  with a small accent chip beside the streak line. Pure label decision. */
+export function drillStreakMilestone(streak: number): string | null {
+  if (streak === 5) return "5 in a row \u00b7 strong run"
+  if (streak === 10) return "10 in a row \u00b7 locked in"
+  return null
+}
+
 /** Card 88: keyboard grading - once the answer is revealed, G grades Got it
  *  and M grades Missed (the same drillStreakNext handlers as the buttons).
  *  Pure decision; a reader typing in any input never grades by accident. */
@@ -169,6 +177,7 @@ export function SarvamDrill() {
   }, [open, d])
 
   const cur = d && d.cards.length > 0 ? d.cards[Math.min(idx, d.cards.length - 1)] : null
+  const milestone = streak > 0 ? drillStreakMilestone(streak) : null
 
   return (
     <div className="drc" data-shot="drill">
@@ -193,6 +202,9 @@ export function SarvamDrill() {
           <div className="drc-body">
             <p className="muted small">Weakest topic: {cur?.topic} ({idx + 1} of {d.cards.length})</p>
             {streak > 0 ? <p className="drc-streak" aria-live="polite">{streak} in a row</p> : null}
+            {milestone ? (
+              <span className="chip drc-milestone" role="status">{milestone}</span>
+            ) : null}
             <p className="drc-q">{cur?.question}</p>
             {open ? <p className="drc-a">{cur?.answer}</p> : null}
             <div className="drc-actions">
