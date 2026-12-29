@@ -242,6 +242,20 @@ export function chronicChip(chronic: string | null): string | null {
   return `keeps hurting: ${chronic.trim()}`
 }
 
+/** Card 99 (queue row: weakest-subject drill CTA): the mock card's drill chip
+ *  text + aria, pointing at the chronic weakest's drill. Pure so both stay testable. */
+export function drillCtaLabel(chronic: string | null): string | null {
+  const c = chronic && chronic.trim() ? chronic.trim() : null
+  if (!c) return null
+  return "Drill " + c
+}
+
+export function drillCtaAria(chronic: string | null, count: number): string | null {
+  const c = chronic && chronic.trim() ? chronic.trim() : null
+  if (!c) return null
+  return "Start the drill for " + c + ", the weakest subject across " + count + " logged mocks"
+}
+
 export type MTHistory = { tests: { name: string | null; score: number | null; max: number | null; weakest_subject: string | null; delta_vs_prev: number | null; date: string | null }[]; count: number; chronic_weakest: string | null; trend: string }
 
 export function normalizeMockHistory(data: unknown): MTHistory | null {
@@ -608,6 +622,12 @@ export function SarvamMockTest() {
           <span className="mock-badge" aria-label={"Chronic weakest subject across " + hist.count + " logged mocks: " + hist.chronic_weakest}>
             {chronicChip(hist.chronic_weakest)}
           </span>
+          {drillCtaLabel(hist.chronic_weakest) ? (
+            <a href={drillHashFor(hist.chronic_weakest || "")} className="chip" role="button"
+               aria-label={drillCtaAria(hist.chronic_weakest, hist.count) || ""}>
+              {drillCtaLabel(hist.chronic_weakest)} →
+            </a>
+          ) : null}
         </p>
       ) : null}
       {hist && hist.count > 0 && last ? (
