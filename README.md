@@ -195,6 +195,7 @@ The first answer of a session takes about 7 seconds while the voice models load.
 | **⌘1** to **⌘0** | Open a lab directly |
 | **⌘K** | Search every chat, start a chapter, or give the agent a job |
 | **Esc** | Close the open sheet or source |
+| **G** / **M** | On the drill card: once the answer is showing, mark it **G**ot it or **M**issed |
 | **?** | Show all shortcuts |
 
 On the study desk the same keys run the day: **r** starts the review of whatever is due, **n** opens a new note, **e** takes a mock exam, and **1-9** jumps straight to card 1-9. The desk shows these as tappable pills too, so they work the same on a touch screen.
@@ -341,7 +342,7 @@ Status lines use one pattern: async busy and error text renders inside an `aria-
 
 ## Keyboard shortcuts
 
-On the Today desk: `r` starts a review when something is due, `n` opens the new-chapter upload, and `e` starts a timed test when a question bank has content. The shortcuts stay quiet while you type in an input or hold a modifier. Keyboard focus is visible on buttons, chapter cards and sidebar entries (focus-visible outlines).
+On the Today desk: `r` starts a review when something is due, `n` opens the new-chapter upload, and `e` starts a timed test when a question bank has content. On the drill card, `G` marks the card Got it and `M` marks it Missed once the answer is showing, so a full drill runs from the keyboard. The shortcuts stay quiet while you type in an input or hold a modifier. Keyboard focus is visible on buttons, chapter cards and sidebar entries (focus-visible outlines).
 
 A fresh account gets pointed, not blank stares: the due line, shelf and chapters sidebar each say what to do next until there is content.
 
