@@ -1,5 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 // Source guard: every form control in the Sarvam cards carries an accessible
@@ -17,13 +18,15 @@ function tagBlock(src: string, start: number): string {
   return block.join('\n')
 }
 
-const files = readdirSync('src').filter((f) => /^Sarvam.*\.tsx$/.test(f))
+const SRC = fileURLToPath(new URL('../src', import.meta.url))
+
+const files = readdirSync(SRC).filter((f) => /^Sarvam.*\.tsx$/.test(f))
 
 describe('accessible names on Sarvam form controls', () => {
   it('every input/textarea/select has aria-label, aria-labelledby, or a wrapping label', () => {
     const missing: string[] = []
     for (const f of files) {
-      const src = readFileSync(join('src', f), 'utf8')
+      const src = readFileSync(join(SRC, f), 'utf8')
       const lineStarts = src.split('\n').map((l) => l.includes('<label'))
       const raw = src.split('\n')
       for (const m of src.matchAll(TAG)) {
@@ -48,7 +51,7 @@ describe("aria-live status on async busy cards", () => {
   it("every Sarvam card with setBusy + an async call carries aria-live", () => {
     const missing: string[] = []
     for (const f of files) {
-      const src = readFileSync(join("src", f), "utf8")
+      const src = readFileSync(join(SRC, f), "utf8")
       if (!/setBusy\(/.test(src)) continue
       if (!/(await\s|fetch\()/.test(src)) continue
       if (!/aria-live/.test(src)) missing.push(f)
@@ -86,7 +89,7 @@ describe("accessible names on every button", () => {
   it("every button has aria-label/aria-labelledby/title or visible text", () => {
     const missing: string[] = []
     for (const f of files) {
-      const src = readFileSync(join("src", f), "utf8")
+      const src = readFileSync(join(SRC, f), "utf8")
       for (const m of src.matchAll(BUTTON)) {
         const line = src.slice(0, m.index).split("\n").length
         const end = openTagEnd(src, m.index)

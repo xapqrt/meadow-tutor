@@ -1,6 +1,9 @@
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from "vitest"
+
+const SRC = fileURLToPath(new URL('../src', import.meta.url))
 import { normalizeConfusion } from "../src/SarvamConfusionPairs"
 
 describe("normalizeConfusion", () => {
@@ -31,7 +34,7 @@ describe("normalizeConfusion", () => {
 // questions. The empty-state branch landed with the card (96bc4e4) unguarded;
 // this pins it so it never goes missing.
 describe("confused-topics empty state", () => {
-  const src = readFileSync(join("src", "SarvamConfusionPairs.tsx"), "utf8")
+  const src = readFileSync(join(SRC, "SarvamConfusionPairs.tsx"), "utf8")
 
   it("shows the explain copy when zero pairs share questions", () => {
     expect(src).toContain("No cross-topic stumbles yet")
@@ -41,7 +44,7 @@ describe("confused-topics empty state", () => {
 
 // Card 63: the empty state links straight to the weakest-topic drill.
 describe("confused-topics empty-state drill link", () => {
-  const src = readFileSync(join("src", "SarvamConfusionPairs.tsx"), "utf8")
+  const src = readFileSync(join(SRC, "SarvamConfusionPairs.tsx"), "utf8")
 
   it("links the empty state to the drill card", () => {
     expect(src).toContain("Open the weakest-topic drill")

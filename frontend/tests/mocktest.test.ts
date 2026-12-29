@@ -1,6 +1,9 @@
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from "vitest"
+
+const SRC = fileURLToPath(new URL('../src', import.meta.url))
 import { normalizeMockPaper, normalizeMockPostmortem, normalizeMockDrill, postmortemSplitRows, splitRowAria, weaknessTopic } from "../src/SarvamMockTest"
 
 // The mock-test adapter feeds the desk card: build a mixed paper, submit
@@ -122,7 +125,7 @@ describe("splitRowAria", () => {
 // weakest-drill CTAs (a <p>-wrapped one plus the drc-actions one). Guard:
 // exactly one drill CTA, and it is the drc-actions one with the busy guard.
 describe("drill CTA dedupe", () => {
-  const src = readFileSync(join("src", "SarvamMockTest.tsx"), "utf8")
+  const src = readFileSync(join(SRC, "SarvamMockTest.tsx"), "utf8")
 
   it("renders exactly one weakest-subject drill CTA", () => {
     expect((src.match(/aria-label="Drill /g) ?? []).length).toBe(1)

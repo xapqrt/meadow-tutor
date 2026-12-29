@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
-const html = readFileSync(join(process.cwd(), 'index.html'), 'utf8')
+const html = readFileSync(fileURLToPath(new URL('../index.html', import.meta.url)), 'utf8')
 
 describe('link meta', () => {
   it('carries title, description, social and theme meta', () => {
