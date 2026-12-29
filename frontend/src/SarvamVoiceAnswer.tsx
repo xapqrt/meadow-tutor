@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { ChevronRight, Loader2, Mic, RefreshCw } from "lucide-react"
 import { normalizeDrill, type DrillCard } from "./SarvamDrill"
+import { transcribeSaaras } from "./sttfallback"
 
 /** Voice answer: say the answer to a drill card, free in-browser speech
  *  recognition grades it against the expected answer (deterministic scorer). */
@@ -63,6 +64,9 @@ export function SarvamVoiceAnswer() {
   const [cram, setCram] = useState(false)
   const [forced, setForced] = useState(false)
   const recRef = useRef<SRType | null>(null)
+  const [recording, setRecording] = useState(false)
+  const [mockNote, setMockNote] = useState("")
+  const recRef2 = useRef<MediaRecorder | null>(null)
   const sr = getSR()
 
   async function load() {
@@ -102,6 +106,49 @@ export function SarvamVoiceAnswer() {
     } finally {
       setBusy(false)
     }
+  }
+
+  async function recordAndTranscribe() {
+    if (!card) return
+    if (!navigator.mediaDevices || typeof MediaRecorder === "undefined") {
+      setErr("recording unavailable in this browser, type the answer instead")
+      return
+    }
+    setErr(""); setGrade(null); setMockNote("")
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      const rec = new MediaRecorder(stream)
+      recRef2.current = rec
+      const chunks: Blob[] = []
+      rec.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data) }
+      rec.onstop = () => {
+        stream.getTracks().forEach((t) => t.stop())
+        setRecording(false)
+        void (async () => {
+          try {
+            const blob = new Blob(chunks, { type: rec.mimeType || "audio/webm" })
+            const res = await transcribeSaaras(blob)
+            if (!res.text.trim()) {
+              setErr(res.mock ? "Saaras mock returned no transcript (key not set yet)" : "no transcript came back")
+              return
+            }
+            if (res.mock) setMockNote("Saaras is in mock mode (no key yet), the transcript is canned")
+            gradeSaid(res.text)
+          } catch (e) {
+            setErr(e instanceof Error ? e.message : "transcription failed")
+          }
+        })()
+      }
+      rec.start()
+      setRecording(true)
+      window.setTimeout(() => { if (rec.state !== "inactive") rec.stop() }, 6000)
+    } catch {
+      setErr("microphone unavailable, type the answer instead")
+    }
+  }
+
+  function stopRec() {
+    recRef2.current?.stop()
   }
 
   function listen() {
@@ -148,6 +195,12 @@ export function SarvamVoiceAnswer() {
               <Mic aria-hidden="true" size={14} /> {listening ? "Listening… stop" : "Say your answer"}
             </button>
           ) : null}
+          {!sr && card ? (
+            <button onClick={recording ? stopRec : recordAndTranscribe} disabled={busy} className="vac-mic" aria-label={recording ? "Stop recording" : "Record with Saaras STT"}>
+              <Mic aria-hidden="true" size={14} /> {recording ? "Recording… stop" : "Record with Saaras STT"}
+            </button>
+          ) : null}
+          {mockNote ? <p className="muted small">{mockNote}</p> : null}
           <div className="vac-typed">
             <input className="vac-input" value={typed} onChange={(e) => setTyped(e.target.value)}
               placeholder={sr ? "or type what you said" : "type your answer"} aria-label="Your answer" />

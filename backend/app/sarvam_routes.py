@@ -14,7 +14,7 @@ import shutil
 from pathlib import Path
 from typing import Optional
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, File, HTTPException, Request, UploadFile
 from pydantic import BaseModel
 
 from . import sarvam_features as sf
@@ -602,6 +602,21 @@ def voice_grade_route(body: VoiceGradeBody):
         return sf.voice_grade(body.expected, body.said)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.post("/stt")
+async def stt_route(audio: UploadFile = File(...)):
+    """Saaras STT: one audio upload in, one transcript out.
+
+    Keyless mock until SARVAM_API_KEY lands; the mock transcript is deterministic
+    so screenshots and regression tests stay stable."""
+    data = await audio.read()
+    if not data:
+        raise HTTPException(status_code=400, detail="empty audio upload")
+    p = sf.get_provider()
+    res = p.transcribe(data)
+    return {"text": res.get("text", ""), "language_code": res.get("language_code"),
+            "mock": p.name == "mock", "provider": p.name}
 
 
 @router.get("/level-xp")

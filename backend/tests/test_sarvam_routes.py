@@ -788,3 +788,19 @@ def test_session_no_cram_without_target(client):
     body = client.post("/api/sarvam/session", json={"minutes": 45}).json()
     assert "cram" not in body
     assert body["total"] == 45
+
+
+def test_stt_route_mock(client):
+    r = client.post("/api/sarvam/stt",
+                    files={"audio": ("a.webm", b"RIFFfakedata", "audio/webm")})
+    assert r.status_code == 200
+    d = r.json()
+    assert d["mock"] is True
+    assert d["provider"] == "mock"
+    assert "Mock transcript" in d["text"]
+
+
+def test_stt_route_empty(client):
+    r = client.post("/api/sarvam/stt",
+                    files={"audio": ("a.webm", b"", "audio/webm")})
+    assert r.status_code == 400
