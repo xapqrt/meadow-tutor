@@ -35,3 +35,5 @@
 - [READY] [cpu] MT demo: chronic-weakest drill CTA names the exact weak topic - drillCtaLabel exists; verify-first: read the chronic-weakest CTA render before editing
 - [DONE 1410 Dec 30, work-engine 1400 fire] [cpu] MT docs: FEATURES.md share-text line gains the fastest tag next to the slowest one - SHIPPED this fire: line 21 share clause now names the weakest subject, slowest and fastest question tags, next-drill pointer and goal gap (read back in the doc)
 - [READY] [cpu] MT demo: mock-history rows carry the fastest tag too (Fastest now in share text; history row shows the slowest-bound info; verify-first: read the history row render before adding a min-seconds span)
+- [READY] [cpu] MT demo: accuracy line orders subjects weakest-first (by missing points, not alphabet) - subjectAccuracyLine sorts localeCompare (frontend/src/SarvamMockTest.tsx:136); verify-first: read the accuracy tests before changing the sort
+- [READY] [cpu] MT docs: DEMO_SCRIPT.md 5-shot storyboard gains the mock-history stop (pacing tag + delta arrow + share copy) - the 1340 shipped script covers desk/deck-build/flip/review/close; read the shot list first
