@@ -1058,7 +1058,11 @@ export function SarvamMockTest() {
               {costliestMiss(t.missed) ? <span className="mock-costliest">{costliestMiss(t.missed)}</span> : null}
               {mockHistoryPaceText(t) ? <span className="mock-pace">{mockHistoryPaceText(t)}</span> : null}
               {mockDeltaArrowText(t) ? <span className="mock-delta">{mockDeltaArrowText(t)}</span> : null}
-              {t.date ? " \u00b7 " + t.date.slice(0, 10) : ""}
+              {t.date
+                ? t.date.slice(0, 10) === new Date().toLocaleDateString("en-CA")
+                  ? <span title={t.date.slice(0, 10)}> \u00b7 today</span>
+                  : "\u00b7" + t.date.slice(0, 10)
+                : ""}
             </li>
           ))}
         </ul>
