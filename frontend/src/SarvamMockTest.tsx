@@ -1095,6 +1095,11 @@ export function SarvamMockTest() {
                 <span aria-label={scoreGoalText(pm.score, goalNum) || ""}> · {scoreGoalText(pm.score, goalNum)}</span>
               ) : null}
             </p>
+            {missedSubjectsText(pm) ? (
+              <a href="#/review" className="chip" aria-label={reviewMissedAria(pm) || ""}>
+                <Repeat aria-hidden="true" size={12} /> Review misses: {missedSubjectsText(pm)}
+              </a>
+            ) : null}
             {timingBarRows(pm.per_question_seconds, pm.missed_ids).length > 0 ? (
               <div className="mock-timing-rows" role="list" aria-label="Per-question timing bars">
                 {timingBarRows(pm.per_question_seconds, pm.missed_ids).map((r) => (
@@ -1108,11 +1113,6 @@ export function SarvamMockTest() {
             <button onClick={copyResult} className="chip" aria-label="Copy mock result">
               {copied ? "Copied!" : (<><Copy aria-hidden="true" size={12} /> Copy result</>)}
             </button>
-            {missedSubjectsText(pm) ? (
-              <a href="#/review" className="chip" aria-label={reviewMissedAria(pm) || ""}>
-                <Repeat aria-hidden="true" size={12} /> Review misses: {missedSubjectsText(pm)}
-              </a>
-            ) : null}
             {mockPodiumRows(pm).length > 0 ? (
               <div className="mock-podium" role="list" aria-label="Top 3 subjects">
                 {mockPodiumRows(pm).map((r) => (
