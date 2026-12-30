@@ -18,7 +18,7 @@ needs a mic, camera, or files to try.
 - **Grade** — paste a written answer, get marks plus a graded rubric (chat path).
 - **Teach-back** — explain a concept, get scored on coverage (chat path).
 - **Mock drill x3 / Drill weakest** — graded drill with score line, chains from the postmortem line in one click.
-- **Mock test history** — every attempt logged with its score, a pacing tag ("finished in 10 of 45 min" when the timer ran), the per-subject accuracy line across logged mocks, and the up-or-down arrow vs your previous attempt; the copied share text carries the pacing line too.
+- **Mock test history** — every attempt logged with its score, a pacing tag ("finished in 10 of 45 min" when the timer ran), the per-subject accuracy line across logged mocks, and the up-or-down arrow vs your previous attempt; the copied share text carries the pacing line, the weakest subject, the slowest and fastest question tags, the next-drill pointer and the goal gap too.
 - **Cheat sheet, formula drill, question bank, speed round, myth check, exam** — per-chapter study generators.
 
 ## Study engine
