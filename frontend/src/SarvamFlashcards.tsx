@@ -25,6 +25,16 @@ export function normalizeDeck(data: unknown): DeckData | null {
   return { topic: d.topic, cards }
 }
 
+
+/** Card (1840 fire, queue row: flashcards desktop keyboard hints): the deck
+ *  cards are native buttons (Enter/Space toggle via the browser), so the
+ *  hint line names that plus the arrow keys, which move the open card.
+ *  Pure. */
+export function flashcardsKeyHint(count: number): string {
+  if (count <= 1) return "Enter or Space flips the card."
+  return "Enter or Space flips the card. Arrow keys move the open card."
+}
+
 export function SarvamFlashcards() {
   const [topic, setTopic] = useState("Optics")
   const [busy, setBusy] = useState(false)
@@ -33,6 +43,22 @@ export function SarvamFlashcards() {
   const [due, setDue] = useState<number | null>(null)
   const [open, setOpen] = useState<number | null>(null)
   useEffect(() => { build() }, [])
+  useEffect(() => {
+    if (!deck) return
+    function onKey(e: KeyboardEvent) {
+      if (e.key !== "ArrowDown" && e.key !== "ArrowUp" && e.key !== "ArrowRight" && e.key !== "ArrowLeft") return
+      const target = e.target as HTMLElement | null
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) return
+      e.preventDefault()
+      const n = deck!.cards.length
+      setOpen((cur) => {
+        if (cur === null) return e.key === "ArrowUp" || e.key === "ArrowLeft" ? n - 1 : 0
+        return e.key === "ArrowUp" || e.key === "ArrowLeft" ? (cur - 1 + n) % n : (cur + 1) % n
+      })
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [deck])
   function build() {
     const t = topic.trim()
     if (!t) return
@@ -80,6 +106,7 @@ export function SarvamFlashcards() {
             </button>
           ))}
           <div className="myth-why">Tap a card to flip it. Every card went into the review schedule.</div>
+          <div className="myth-why muted small" role="note" aria-label={flashcardsKeyHint(deck.cards.length)}>{flashcardsKeyHint(deck.cards.length)}</div>
         </div>
       ) : null}
     </div>
