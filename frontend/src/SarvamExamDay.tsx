@@ -4,9 +4,9 @@ import { normalizePanicPlan, type PanicPlan } from "./SarvamPanic"
 import { subjectAccuracy, type MTSubjectAcc } from "./SarvamMockTest"
 
 /** Card 98 (queue row: exam-day screen): the countdown and today's panic plan on
- *  one card, auto-loaded on open so a judge sees it with no clicks. Keyless in mock. */
+ *  one card, auto-loaded on open so a judge sees it with no clicks. Keyless in mock.
  *  Round-6 #3 (0640 fire): also pulls mock-test history so the weakest subject by
- *  accuracy shows right on the exam screen. History failure degrades to no chip.
+ *  accuracy shows right on the exam screen. History failure degrades to no chip. */
 export type Cram = { exam: string | null; days_left: number | null }
 
 export function normalizeCram(data: unknown): Cram | null {
@@ -63,7 +63,7 @@ export function SarvamExamDay() {
         return normalizePanicPlan(await r.json())
       }),
     ])
-      .then(([c, p, a]) => { setCram(c); setPlan(p); setAcc(a) })
+      .then(([c, a, p]) => { setCram(c); setPlan(p); setAcc(a) })
       .catch((e) => setErr(e instanceof Error ? e.message : "exam-day failed"))
   }, [])
 

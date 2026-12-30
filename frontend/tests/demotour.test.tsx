@@ -6,8 +6,8 @@ import { DEMO_TOUR_STEPS, mockCardIndex, SarvamDemoTour, tourAutoStart, tourNext
 import { JUMP_LABELS } from '../src/jumpnav'
 
 describe('demo tour steps', () => {
-  it('has seven non-empty stops with searchable anchors', () => {
-    expect(DEMO_TOUR_STEPS).toHaveLength(7)
+  it('has eight non-empty stops with searchable anchors', () => {
+    expect(DEMO_TOUR_STEPS).toHaveLength(8)
     for (const s of DEMO_TOUR_STEPS) {
       expect(s.find.trim().length).toBeGreaterThan(0)
       expect(s.title.trim().length).toBeGreaterThan(0)

@@ -70,10 +70,10 @@ export function lastScoredMock(tests: { score: number | null; max: number | null
  *  backend that does not send the freeze fields. Pure, no fetch. */
 export function streakFreezeLine(s: StudyStreak): string | null {
   if (s.current === 0 || s.nextFreezeIn === null) return null
-  const days = s.nextFreezeIn === 1 ? 1 active day : s.nextFreezeIn +  active days
+  const days = s.nextFreezeIn === 1 ? '1 active day' : s.nextFreezeIn + ' active days'
   const left = s.freezesLeft ?? 0
-  if (left > 0) return (left === 1 ? 1 freeze in hand, next in  : left +  freezes in hand, next in ) + days
-  return Next freeze in  + days
+  if (left > 0) return (left === 1 ? '1 freeze in hand, next in ' : left + ' freezes in hand, next in ') + days
+  return 'Next freeze in ' + days
 }
 
 export function mockBloomPct(score: number, max: number): number | null {
@@ -139,7 +139,7 @@ export function SarvamStreak() {
             <div className="streakcard-row"><strong>{s.current} day{s.current === 1 ? "" : "s"} in a row</strong><span>{s.todayActive ? "studied today" : "today not yet"}</span></div>
             <div className="streakcard-row"><span>best run {s.best} day{s.best === 1 ? "" : "s"}</span><span>{s.activeDays} active day{s.activeDays === 1 ? "" : "s"} total</span></div>
             {s.lastActive ? <div className="streakcard-row"><span>last graded</span><span>{s.lastActive}</span></div> : null}
-            {freezeLine ? <div className=streakcard-row><span>freeze forecast</span><span>{freezeLine}</span></div> : null}
+            {freezeLine ? <div className='streakcard-row'><span>freeze forecast</span><span>{freezeLine}</span></div> : null}
           </div>
         ) : (
           <p className="streakcard-note">No graded reviews yet. Grade a card in Review due and the streak starts.</p>

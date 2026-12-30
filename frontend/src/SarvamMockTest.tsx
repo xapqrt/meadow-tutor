@@ -275,7 +275,7 @@ export function timingBarRows(perQ: Record<string, number> | null | undefined): 
   const entries = Object.entries(perQ).filter(([, v]) => typeof v === "number" && v >= 0)
   if (entries.length === 0) return []
   const max = Math.max(...entries.map(([, v]) => v as number), 0.1)
-  const rows = entries
+  const rows: MTTimingRow[] = entries
     .sort((a, b) => (Number(a[0]) || 0) - (Number(b[0]) || 0))
     .map(([qid, v]) => ({ qid, seconds: v as number, pct: Math.max(6, Math.round(((v as number) / max) * 100)) }))
   if (rows.length >= 3) {

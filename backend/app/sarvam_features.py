@@ -918,9 +918,12 @@ def study_streak(srs, now=None):
         freezes_earned = span // 7
         freezes_left = max(0, freezes_earned - bridges)
     last = max(days).isoformat() if days else None
+    span_total = current + bridges
+    next_freeze_in = 7 - (span_total % 7) if span_total % 7 else 7
     return {"current": current, "best": max(best, current), "active_days": len(days),
             "last_active": last, "today_active": today in days,
-            "freezes_earned": freezes_earned, "freezes_left": freezes_left}
+            "freezes_earned": freezes_earned, "freezes_left": freezes_left,
+            "next_freeze_in": next_freeze_in}
 
 
 

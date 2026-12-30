@@ -57,3 +57,18 @@ def test_streak_dead_when_the_tail_is_old():
     srs = StubSrs([_day(d) for d in range(10, 17)] + [_day(19), _day(20)])
     st = study_streak(srs, now=NOW)
     assert st["current"] == 0  # last active Dec 20, nothing since: dead
+
+
+def test_next_freeze_in_counts_active_days_to_the_next_earned_freeze():
+    srs = StubSrs([_day(d) for d in range(10, 17)] + [_day(d) for d in range(18, 29)])
+    st = study_streak(srs, now=NOW)
+    # span = 18 active + 1 bridge = 19, the next freeze lands at span 21
+    assert st["next_freeze_in"] == 2
+
+
+def test_next_freeze_in_starts_at_seven_from_zero():
+    st = study_streak(StubSrs([]), now=NOW)
+    assert st["next_freeze_in"] == 7
+    srs2 = StubSrs([_day(d) for d in range(20, 26)] + [_day(27), _day(28)])
+    st2 = study_streak(srs2, now=NOW)
+    assert st2["next_freeze_in"] == 5  # span 2, five more active days reach 7
