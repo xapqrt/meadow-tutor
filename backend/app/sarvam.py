@@ -173,10 +173,26 @@ class MockSarvam(BaseSarvam):
                 ]
             })
         if "flashcard" in kind or "study cards" in kind:
+            fronts = [
+                "state the core definition in one line",
+                "give the key formula and name each symbol",
+                "show one worked example step",
+                "name the common mistake to avoid",
+                "state the conditions the formula assumes",
+                "explain the idea simply in two lines",
+            ]
+            backs = [
+                "the definition, then one worked example",
+                "the formula with each symbol named",
+                "the worked example, step by step",
+                "the mistake, and the check that catches it",
+                "the assumptions, stated plainly",
+                "the two-line simple explanation",
+            ]
             return json.dumps({
                 "cards": [
-                    {"front": "Mock card %d: state the core definition in one line." % (a % 7 + 1),
-                     "back": "Mock answer %d: the definition, then one worked example." % (i + 1)}
+                    {"front": "Mock card %d: %s." % (i + 1, fronts[i % len(fronts)]),
+                     "back": "Mock answer %d: %s." % (i + 1, backs[i % len(backs)])}
                     for i in range(6)
                 ]
             })

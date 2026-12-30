@@ -60,6 +60,14 @@ class MockProvider(unittest.TestCase):
         m = [{"role": "user", "content": "eli5 photosynthesis"}]
         self.assertEqual(self.p.chat(m), self.p.chat(m))
 
+    def test_flashcard_fronts_are_distinct(self):
+        out = self.p.chat_json([{"role": "user", "content": "make flashcards on optics"}])
+        fronts = [c["front"] for c in out["cards"]]
+        self.assertGreaterEqual(len(fronts), 6)
+        self.assertEqual(len(fronts), len(set(fronts)))
+        backs = [c["back"] for c in out["cards"]]
+        self.assertEqual(len(backs), len(set(backs)))
+
     def test_chat_json_quiz_shape(self):
         out = self.p.chat_json([{"role": "user", "content": "make a quiz on optics"}])
         self.assertIn("questions", out)
