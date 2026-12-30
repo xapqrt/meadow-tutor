@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest"
 import { bestWeekdayLine } from "./SarvamMockTest"
 
-type Row = { name: string | null; score: number | null; max: number | null; weakest_subject: string | null; delta_vs_prev: number | null; date: string | null; missed: never[] }
-const row = (score: number, max: number, date: string): Row => ({ name: "JEE Mock Test", score, max, weakest_subject: null, delta_vs_prev: null, date, missed: [] })
+type Row = { name: string | null; score: number | null; max: number | null; weakest_subject: string | null; delta_vs_prev: number | null; date: string | null; minutes: number | null; elapsed_seconds: number | null; missed: never[] }
+const row = (score: number, max: number, date: string): Row => ({ name: "JEE Mock Test", score, max, weakest_subject: null, delta_vs_prev: null, date, minutes: null, elapsed_seconds: null, missed: [] })
 
 describe("bestWeekdayLine (queue row: best-weekday line)", () => {
   it("names the worst weekday when it has two mocks and sits well below the mean", () => {

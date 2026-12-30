@@ -849,3 +849,28 @@ class StreakFreezeMercy(unittest.TestCase):
                             now="2026-12-30T06:00:00+00:00")
         self.assertEqual(r["freezes_used"], 0)
         self.assertEqual(r["freezes_earned"] - r["freezes_left"], r["freezes_used"])
+
+
+class MockElapsed(unittest.TestCase):
+    SECTIONS = [{"subject": "physics", "questions": [{"id": "q1", "question": "What is 2+2?", "answer_index": 1, "options": ["3", "4"]}]}]
+
+    class _Store:
+        def __init__(self):
+            self.data = {}
+        def read(self):
+            return self.data
+        def write(self, d):
+            self.data = d
+
+    def test_elapsed_seconds_stored_and_in_history(self):
+        st = self._Store()
+        r = sf.mock_test_postmortem(self.SECTIONS, {"q1": 1}, 45, store=st, elapsed_seconds=600)
+        self.assertEqual(r["elapsed_seconds"], 600)
+        h = sf.mock_test_history(st)
+        self.assertEqual(h["tests"][0]["elapsed_seconds"], 600)
+
+    def test_no_elapsed_stays_absent(self):
+        st = self._Store()
+        r = sf.mock_test_postmortem(self.SECTIONS, {"q1": 1}, 45, store=st)
+        self.assertNotIn("elapsed_seconds", r)
+        self.assertIsNone(sf.mock_test_history(st)["tests"][0]["elapsed_seconds"])

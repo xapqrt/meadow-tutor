@@ -110,6 +110,14 @@ export function minutesUsedText(
   return "finished in " + used + " of " + budgetMin + " min"
 }
 
+/** Card 120 (queue row: minutes-used tag on mock history rows): past mocks
+ *  show pacing too - "finished in X of Y min" from the stored submit-time
+ *  elapsed capture; older rows without it stay blank. Pure. */
+export function mockHistoryPaceText(t: { elapsed_seconds: number | null; minutes: number | null }): string | null {
+  if (!t.elapsed_seconds || !t.minutes) return null
+  return minutesUsedText(t.elapsed_seconds, t.minutes)
+}
+
 /** Card (queue row: postmortem share text accuracy line). Subject split from
  *  the postmortem's per_subject rows as "Subj 4/5", skipped when empty. Pure. */
 export function subjectAccuracyLine(
@@ -454,7 +462,7 @@ export function accuracyLine(h: { subject_accuracy?: MTSubjectAcc[] | null } | n
 }
 
 export type MTMissedRow = { id: string; subject: string; question: string; marks: number | null }
-export type MTHistory = { tests: { name: string | null; score: number | null; max: number | null; weakest_subject: string | null; delta_vs_prev: number | null; date: string | null; missed: MTMissedRow[] }[]; count: number; chronic_weakest: string | null; trend: string ; subject_accuracy: MTSubjectAcc[] }
+export type MTHistory = { tests: { name: string | null; score: number | null; max: number | null; weakest_subject: string | null; delta_vs_prev: number | null; date: string | null; minutes: number | null; elapsed_seconds: number | null; missed: MTMissedRow[] }[]; count: number; chronic_weakest: string | null; trend: string ; subject_accuracy: MTSubjectAcc[] }
 
 export function normalizeMockHistory(data: unknown): MTHistory | null {
   if (!data || typeof data !== "object") return null
@@ -471,6 +479,8 @@ export function normalizeMockHistory(data: unknown): MTHistory | null {
       weakest_subject: typeof r.weakest_subject === "string" ? r.weakest_subject : null,
       delta_vs_prev: typeof r.delta_vs_prev === "number" && Number.isFinite(r.delta_vs_prev) ? r.delta_vs_prev : null,
       date: typeof r.date === "string" ? r.date : null,
+      minutes: typeof r.minutes === "number" && Number.isFinite(r.minutes) && r.minutes > 0 ? r.minutes : null,
+      elapsed_seconds: typeof r.elapsed_seconds === "number" && Number.isFinite(r.elapsed_seconds) && r.elapsed_seconds > 0 ? r.elapsed_seconds : null,
       missed: Array.isArray(r.missed)
         ? (r.missed as unknown[]).flatMap((m: unknown) => {
             if (!m || typeof m !== "object") return []
@@ -725,8 +735,9 @@ export function SarvamMockTest() {
       const answers: Record<string, number> = {}
       for (const sec of p.sections) for (const q of sec.questions) if (q.answer_index !== null) answers[q.id] = ans && ans[q.id] !== undefined ? ans[q.id] : 0
       const timings = timingSeconds(qStarts, Date.now())
-      setPmElapsedSec(paceStart ? Math.round((Date.now() - paceStart) / 1000) : null)
-      const res = await fetch("/api/sarvam/mock-test/submit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sections: p.sections, answers, minutes: p.minutes, timings }) })
+      const elapsedSec = paceStart ? Math.round((Date.now() - paceStart) / 1000) : 0
+      setPmElapsedSec(elapsedSec || null)
+      const res = await fetch("/api/sarvam/mock-test/submit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sections: p.sections, answers, minutes: p.minutes, timings, elapsed_seconds: elapsedSec }) })
       if (!res.ok) throw new Error(res.statusText)
       const n = normalizeMockPostmortem(await res.json())
       if (!n) throw new Error("postmortem unreadable")
@@ -980,6 +991,7 @@ export function SarvamMockTest() {
               {t.name || "Mock"}: {t.score !== null ? t.score + "/" + (t.max ?? "?") : "no score"}
               {weakChip(t.weakest_subject) ? <span className="mock-weakest">{weakChip(t.weakest_subject)}</span> : null}
               {costliestMiss(t.missed) ? <span className="mock-costliest">{costliestMiss(t.missed)}</span> : null}
+              {mockHistoryPaceText(t) ? <span className="mock-pace">{mockHistoryPaceText(t)}</span> : null}
               {t.date ? " \u00b7 " + t.date.slice(0, 10) : ""}
             </li>
           ))}

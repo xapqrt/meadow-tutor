@@ -1975,7 +1975,7 @@ def mock_test_paper(subjects=None, per_subject=3, minutes=45, provider=None):
             "total_questions": total, "max_marks": total * 4}
 
 
-def mock_test_postmortem(sections, answers=None, minutes=45, store=None, name="JEE Mock Test", timings=None):
+def mock_test_postmortem(sections, answers=None, minutes=45, store=None, name="JEE Mock Test", timings=None, elapsed_seconds=None):
     """Grade a submitted mock paper: objective questions mark straight, written
     ones go through the marking scheme; then the post-mortem (per-subject split,
     weakest subject, and where the next drill should go). Logs like run_exam."""
@@ -2018,6 +2018,8 @@ def mock_test_postmortem(sections, answers=None, minutes=45, store=None, name="J
     result["missed_subjects"] = missed_subjects
     if timings:
         result["per_question_seconds"] = {str(k): round(float(v), 1) for k, v in timings.items()}
+    if elapsed_seconds and float(elapsed_seconds) > 0:
+        result["elapsed_seconds"] = round(float(elapsed_seconds), 1)
     if store is not None:
         data = store.read()
         data.setdefault("exams", []).append(result)
@@ -2042,6 +2044,7 @@ def mock_test_history(store, name_contains="Mock", kind="mock"):
         row = {"name": e.get("name"), "score": e.get("score"), "max": e.get("max"),
                "minutes": e.get("minutes"), "date": e.get("date"), "weakest_subject": e.get("weakest_subject"),
                "missed_ids": [m["id"] for m in missed], "missed": missed,
+               "elapsed_seconds": e.get("elapsed_seconds"),
                "delta_vs_prev": (round(e["score"] - prev, 1) if prev is not None and isinstance(e.get("score"), (int, float)) else None)}
         prev = e.get("score") if isinstance(e.get("score"), (int, float)) else prev
         out.append(row)

@@ -666,6 +666,7 @@ class MockSubmitBody(BaseModel):
     minutes: int = 45
     name: str = "JEE Mock Test"
     timings: dict = {}
+    elapsed_seconds: float = 0
 
 
 @router.post("/mock-test/submit")
@@ -674,7 +675,8 @@ def mock_test_submit(body: MockSubmitBody):
         raise HTTPException(400, "sections must not be empty")
     return sf.mock_test_postmortem(body.sections, body.answers, body.minutes,
                                    store=_exam_store(), name=body.name,
-                                   timings=body.timings or None)
+                                   timings=body.timings or None,
+                                   elapsed_seconds=body.elapsed_seconds or None)
 
 
 @router.get("/mock-test/history")
