@@ -18,3 +18,10 @@ export function upNextTitle(total: number, flow: number, deck: number, next?: { 
   }
   return `Continue ${next?.chapter ?? ""}${next?.next ? `: ${next.next}` : ""}${deck > 0 ? ` · ${deck} deck reviews due` : ""}`
 }
+
+/** UP NEXT deck entry (0515): deck dues on the desk get one actionable tap
+ *  into the deck review surface (Flashcards card); null when none are due. Pure. */
+export function deckReviewCta(deck: number): string | null {
+  if (deck <= 0) return null
+  return `Review ${deck} deck ${deck === 1 ? "card" : "cards"}`
+}

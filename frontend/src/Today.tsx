@@ -76,9 +76,10 @@ const SarvamLevelUp = lazy(() => import("./SarvamLevelUp").then(m => ({ default:
 
 const sarvamCards = [SarvamDemoTour, SarvamPhotoQuiz, SarvamLadder, SarvamStreak, SarvamConfusionPairs, SarvamBossBattle, SarvamMistakeReplay, SarvamFlashcards, SarvamBrainDump, SarvamFormulaDrill, SarvamMythCheck, SarvamSpeedRound, SarvamFocusTimer, SarvamSessionComposer, SarvamReview, SarvamStartHere, SarvamDeckStats, SarvamReadiness, SarvamDeckExport, SarvamGradeMix, SarvamDeckImport, SarvamDeckBrowser, SarvamCardHistory, SarvamTopicMastery, SarvamReviewClock, SarvamWhatIf, SarvamLevelUp, SarvamDueForecast, SarvamTopicAccuracy, SarvamTrouble, SarvamRetention, SarvamDrill, SarvamMockTest, SarvamVoiceAnswer, SarvamMastery, SarvamQuizMix, SarvamMistakeTypes, SarvamRunRate, SarvamPlan, SarvamLoadBalance, SarvamWeeklyDigest, SarvamSessionLog, SarvamPaceForecast, SarvamNextUp, SarvamCheatSheet, SarvamPanic, SarvamExamDay, SarvamTeachBack, SarvamHeatmap, SarvamExam, SarvamAudio, SarvamAudioFlashcards, SarvamEli5, SarvamProductMap, SarvamDoubt, SarvamMistakes, SarvamQuestionBank, SarvamGrade, SarvamTopic3D, SarvamVideoLesson, TopicTree3D]
 const MOCK_CARD_INDEX = sarvamCards.indexOf(SarvamMockTest)
+const FLASHCARDS_CARD_INDEX = sarvamCards.indexOf(SarvamFlashcards)
 
 import { todayShortcuts, shortcutTitle } from './todayShortcuts'
-import { flowDues, upNextTitle } from './todaydues'
+import { deckReviewCta, flowDues, upNextTitle } from './todaydues'
 import { ShortcutSheet } from './ShortcutSheet'
 import { JUMP_LABELS, jumpId, jumpTo, activeCardIndex } from './jumpnav'
 import type { Goal } from './types'
@@ -325,6 +326,12 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
             <button className="btn primary" onClick={() => (upFlow > 0 ? onReview() : onOpen(nextChap.id))}>
               {upFlow > 0 ? <><Repeat aria-hidden="true" size={15} /> {T.startNow}</> : <>{T.openChapter} <ArrowRight aria-hidden="true" size={15} /></>}
             </button>
+
+            {upDeck > 0 && (
+              <button className="btn" onClick={() => { suppressHide.current = Date.now() + 1200; jumpTo(FLASHCARDS_CARD_INDEX); setActiveChip(FLASHCARDS_CARD_INDEX) }}>
+                <Repeat aria-hidden="true" size={15} /> {deckReviewCta(upDeck)}
+              </button>
+            )}
           </section>
         )
       })()}
