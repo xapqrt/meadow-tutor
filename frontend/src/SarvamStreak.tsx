@@ -11,6 +11,8 @@ export type StudyStreak = {
   activeDays: number
   lastActive: string | null
   todayActive: boolean
+  freezesLeft: number | null
+  nextFreezeIn: number | null
 }
 
 export type StreakGrid = {
@@ -28,7 +30,9 @@ export function normalizeStreak(data: unknown): StudyStreak | null {
   const activeDays = num(d.active_days)
   if (current === null || best === null || activeDays === null) return null
   const lastActive = typeof d.last_active === "string" && d.last_active ? d.last_active : null
-  return { current, best, activeDays, lastActive, todayActive: d.today_active === true }
+  const freezesLeft = num(d.freezes_left)
+  const nextFreezeIn = num(d.next_freeze_in)
+  return { current, best, activeDays, lastActive, todayActive: d.today_active === true, freezesLeft, nextFreezeIn }
 }
 
 export function normalizeStreakGrid(data: unknown): StreakGrid | null {
@@ -59,6 +63,17 @@ export function lastScoredMock(tests: { score: number | null; max: number | null
     if (t && t.score !== null && t.max !== null && t.max > 0) return { score: t.score, max: t.max }
   }
   return null
+}
+
+/** Streak-freeze forecast chip: names when the next 7-day streak freeze lands
+ *  and how many are already in hand. Hidden on a dead streak and on an older
+ *  backend that does not send the freeze fields. Pure, no fetch. */
+export function streakFreezeLine(s: StudyStreak): string | null {
+  if (s.current === 0 || s.nextFreezeIn === null) return null
+  const days = s.nextFreezeIn === 1 ? 1 active day : s.nextFreezeIn +  active days
+  const left = s.freezesLeft ?? 0
+  if (left > 0) return (left === 1 ? 1 freeze in hand, next in  : left +  freezes in hand, next in ) + days
+  return Next freeze in  + days
 }
 
 export function mockBloomPct(score: number, max: number): number | null {
@@ -106,6 +121,7 @@ export function SarvamStreak() {
 
   const bloomPct = lastMock ? mockBloomPct(lastMock.score, lastMock.max) : null
   const bloomAriaStr = bloomAria(bloomPct)
+  const freezeLine = s ? streakFreezeLine(s) : null
 
   return (
     <div className="streakcard">
@@ -123,6 +139,7 @@ export function SarvamStreak() {
             <div className="streakcard-row"><strong>{s.current} day{s.current === 1 ? "" : "s"} in a row</strong><span>{s.todayActive ? "studied today" : "today not yet"}</span></div>
             <div className="streakcard-row"><span>best run {s.best} day{s.best === 1 ? "" : "s"}</span><span>{s.activeDays} active day{s.activeDays === 1 ? "" : "s"} total</span></div>
             {s.lastActive ? <div className="streakcard-row"><span>last graded</span><span>{s.lastActive}</span></div> : null}
+            {freezeLine ? <div className=streakcard-row><span>freeze forecast</span><span>{freezeLine}</span></div> : null}
           </div>
         ) : (
           <p className="streakcard-note">No graded reviews yet. Grade a card in Review due and the streak starts.</p>

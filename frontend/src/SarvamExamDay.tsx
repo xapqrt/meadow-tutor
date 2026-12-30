@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react"
 import { AlarmClock } from "lucide-react"
 import { normalizePanicPlan, type PanicPlan } from "./SarvamPanic"
+import { subjectAccuracy, type MTSubjectAcc } from "./SarvamMockTest"
 
 /** Card 98 (queue row: exam-day screen): the countdown and today's panic plan on
  *  one card, auto-loaded on open so a judge sees it with no clicks. Keyless in mock. */
+ *  Round-6 #3 (0640 fire): also pulls mock-test history so the weakest subject by
+ *  accuracy shows right on the exam screen. History failure degrades to no chip.
 export type Cram = { exam: string | null; days_left: number | null }
 
 export function normalizeCram(data: unknown): Cram | null {
@@ -16,6 +19,15 @@ export function normalizeCram(data: unknown): Cram | null {
   return { exam, days_left: days }
 }
 
+/** Weakest subject by accuracy across logged mocks, for the exam-day chip.
+ *  Pure; picks the lowest pct regardless of row order. */
+export function weakestSubjectLine(rows: MTSubjectAcc[]): string | null {
+  if (rows.length === 0) return null
+  let w = rows[0]
+  for (const r of rows) if (r.pct < w.pct) w = r
+  return "Weakest: " + w.subject + " " + w.pct.toFixed(0) + "%"
+}
+
 export function examDayHeadline(c: Cram): string {
   const name = c.exam ?? "Your exam"
   if (c.days_left === null) return `${name}: no date set yet`
@@ -26,6 +38,7 @@ export function examDayHeadline(c: Cram): string {
 export function SarvamExamDay() {
   const [cram, setCram] = useState<Cram | null>(null)
   const [plan, setPlan] = useState<PanicPlan | null>(null)
+  const [acc, setAcc] = useState<MTSubjectAcc[] | null>(null)
   const [err, setErr] = useState("")
 
   useEffect(() => {
@@ -34,6 +47,13 @@ export function SarvamExamDay() {
         if (!r.ok) throw new Error(r.statusText)
         return normalizeCram(await r.json())
       }),
+      fetch("/api/sarvam/mock-test/history")
+        .then(async (r) => {
+          if (!r.ok) throw new Error(r.statusText)
+          const d = (await r.json()) as Record<string, unknown> | null
+          return subjectAccuracy(d == null ? null : d.subject_accuracy)
+        })
+        .catch(() => [] as MTSubjectAcc[]),
       fetch("/api/sarvam/panic", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -43,7 +63,7 @@ export function SarvamExamDay() {
         return normalizePanicPlan(await r.json())
       }),
     ])
-      .then(([c, p]) => { setCram(c); setPlan(p) })
+      .then(([c, p, a]) => { setCram(c); setPlan(p); setAcc(a) })
       .catch((e) => setErr(e instanceof Error ? e.message : "exam-day failed"))
   }, [])
 
@@ -60,6 +80,11 @@ export function SarvamExamDay() {
       ) : (
         <p className="examday-count" role="heading" aria-level={4}>{examDayHeadline(cram)}</p>
       )}
+      {acc !== null && weakestSubjectLine(acc) ? (
+        <p className="muted small" role="note" aria-label="Weakest subject by accuracy">
+          {weakestSubjectLine(acc)}; drill it first.
+        </p>
+      ) : null}
       {plan === null ? <p className="muted small">Plan loading…</p> : (
         <ol role="list" aria-label="Panic plan steps" className="muted small">
           {plan.steps.map((s) => (
