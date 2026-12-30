@@ -9,7 +9,9 @@
 - [DONE 0748 Dec 30] [cpu] MT demo: score-goal line on the postmortem - shipped f5ae627: scoreGoalText helper (points-to-goal / goal hit / past goal by), no-persistence number input in the postmortem block, css .mock-goal-input, 3 tests; vitest 22 passed in mocktest.test.ts, build ok, pytest 438/0/0/0 on pushed head /tmp/mt-0730.xml
 - [READY] [cpu] MT demo: accuracy-over-time line chart on the mock card - last 10 mocks as a tiny svg polyline next to the trend chip; verify-first: mockSparkline (card 65) already draws a sparkline, extend rather than duplicate
 - [READY] [cpu] MT demo: share text gains the score-goal line - Copy result also names the gap to goal via scoreGoalText when a goal is set; verify-first: check where the goal input lives before wiring it into the copy path
-- [READY] [cpu] MT demo: postmortem header gains a minutes-used line - 'finished in 8 of 12 min' from pm.minutes so the pacing story is visible on the card; verify-first: read the postmortem header JSX before editing
+- [READY] [cpu] MT demo: mock history rows carry the minutes-used tag - reuse minutesUsedText on logged mocks so past mocks show pacing too; verify-first: check what the history row carries for elapsed before promising a value
+
+- [DONE] [cpu] MT demo: postmortem header gains a minutes-used line (0945 fire, 0e49665: minutesUsedText helper + submit-time paceStart capture, omitted when absent; mockshare.test.ts 11 tests; pytest 438/0/0/0 /tmp/mt-0945.xml)
 - [DONE] [cpu] MT demo: postmortem share text gains accuracy + timing lines (0915 fire, 6dea163: mockResultText gains optional per-subject accuracy line + slowest-question line reusing timingBarRows; call site passes pm.per_subject/pm.per_question_seconds; mockshare.test.ts 8 tests; pytest 438/0/0/0 /tmp/mt-0915.xml)
 - [READY] [cpu] MT demo: weakest-question tag in history rows - each logged mock names the question that cost the most; verify-first: missed_ids + detail rows already persist question text
 - [READY] [cpu] MT docs: FEATURES.md gains the streak-freeze forecast line so the judge one-pager matches the shipped card; verify-first: read the streak section before editing
