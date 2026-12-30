@@ -52,7 +52,7 @@
 - [READY] [cpu] MT demo: session composer length preset chips 10/20/30 min (verify-first: read composer duration controls)
 - [READY] [cpu] MT demo: exam-day chip shows hours-to-start when the exam is today (verify-first: read examday countdown fields first)
 - [READY] [cpu] MT demo: accuracy line bolds the weakest subject row (verify-first: read accuracyLine render styling before editing)
-- [READY] [cpu] MT demo: streak grid header shows the active-days count inline (verify-first: read the grid aria label first)
+- [SHIPPED 2354 Dec 30, work-engine 2245 fire] streak grid header shows the active-days count inline - 5152379: visible muted caption "Last 28 days: N active" above the 28-cell grid (count was aria-label-only before; all-time activeDays row unchanged), gate exit 0 (pytest 443/0/0/0)
 - [READY] [cpu] MT demo: voice answer offers a Try-again button after mic-denied (verify-first: read the VoiceAnswer error state UI first)
 - [SHIPPED 1946 Dec 30] share text names the top missed question - reuse landed: mockResultText pushes topMissedQuestion(missedRows) (Top miss: <snippet> (Subject)), 2 tests in mocksharetopmiss.test.ts (src commit this fire)
 - [READY] [cpu] MT demo: session composer shows where the spare minutes went (spare already in ComposerPlan; verify-first: read the plan render first)
@@ -60,3 +60,4 @@
 - [READY] [cpu] MT demo: postmortem header names the mocks-logged-today count (verify-first: read the result header fields first)
 - [DONE-STATE 2037 Dec 30, work-engine 2030 fire] MT demo: share text names the slowest question's subject alongside its seconds - premise FALSE: per_question_seconds is a qid->seconds map with no subject info and timingBarRows carries question text only, so the subject cannot be joined frontend-side; folded into re-scoped row 44 (backend-first fastest/slowest qid summary, where the subject join can live)
 \n- [READY] [cpu] MT demo: streak grid tooltip names the longest streak alongside the current one (verify-first: read the streak grid title/aria first)\n
+- [READY] [cpu] MT demo: exam chip shows hours-to-start when the exam is today (verify-first: read examday countdown fields first)
