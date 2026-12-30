@@ -6,7 +6,7 @@
 - [READY] [cpu] MT demo: timing-vs-outcome flag - mark timing bars that are BOTH slow and wrong, so 'time sink' becomes 'time sink and missed'; verify-first: read timingBarRows signature before extending
 - [READY] [cpu] MT demo: freeze history on the streak card - freezes_used beside freezes_earned so the mercy math is legible to a judge; verify-first: backend already returns freezes_earned/left, check what a 'used' count needs
 - [READY] [cpu] MT demo: best-weekday line - accuracy by weekday across logged mocks ('your Sundays hurt'); verify-first: confirm history rows carry dates end-to-end
-- [READY] [cpu] MT demo: score-goal line on the postmortem - a small target input shows the gap to goal in points, no persistence needed for demo; verify-first: grep for an existing goal/target concept
+- [DONE 0748 Dec 30] [cpu] MT demo: score-goal line on the postmortem - shipped f5ae627: scoreGoalText helper (points-to-goal / goal hit / past goal by), no-persistence number input in the postmortem block, css .mock-goal-input, 3 tests; vitest 22 passed in mocktest.test.ts, build ok, pytest 438/0/0/0 on pushed head /tmp/mt-0730.xml
 - [READY] [cpu] MT demo: accuracy-over-time line chart on the mock card - last 10 mocks as a tiny svg polyline next to the trend chip; verify-first: mockSparkline (card 65) already draws a sparkline, extend rather than duplicate
 - [READY] [cpu] MT demo: postmortem share text gains accuracy + timing lines - extend mockResultText so Copy result reads the full story; verify-first: read mockResultText before editing
 - [READY] [cpu] MT demo: weakest-question tag in history rows - each logged mock names the question that cost the most; verify-first: missed_ids + detail rows already persist question text
