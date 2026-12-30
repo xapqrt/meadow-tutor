@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import {
+  minutesUsedText,
   mockResultText,
   slowestQuestionText,
   subjectAccuracyLine,
@@ -55,5 +56,21 @@ describe("slowestQuestionText", () => {
 
   it("names the slowest question", () => {
     expect(slowestQuestionText({ "1": 5, "2": 30 })).toBe("Q2 (30s)")
+  })
+})
+
+describe("minutesUsedText", () => {
+  it("is null without elapsed or budget data", () => {
+    expect(minutesUsedText(null, 45)).toBe(null)
+    expect(minutesUsedText(0, 45)).toBe(null)
+    expect(minutesUsedText(480, 0)).toBe(null)
+  })
+
+  it("formats the finished-in line", () => {
+    expect(minutesUsedText(480, 12)).toBe("finished in 8 of 12 min")
+  })
+
+  it("rounds sub-minute usage up to at least 1", () => {
+    expect(minutesUsedText(20, 45)).toBe("finished in 1 of 45 min")
   })
 })

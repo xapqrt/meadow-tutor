@@ -89,6 +89,18 @@ export function mockResultText(
   return parts.join(". ")
 }
 
+/\*\* Card (queue row: postmortem header minutes-used line). Pacing story on the
+ \*  card: "finished in X of Y min" from the submit-time elapsed capture. Pure. */
+export function minutesUsedText(
+  elapsedSec: number | null | undefined,
+  budgetMin: number,
+): string | null {
+  if (!elapsedSec || !Number.isFinite(elapsedSec) || elapsedSec <= 0) return null
+  if (!budgetMin || !Number.isFinite(budgetMin) || budgetMin <= 0) return null
+  const used = Math.max(1, Math.round(elapsedSec / 60))
+  return "finished in " + used + " of " + budgetMin + " min"
+}
+
 /** Card (queue row: postmortem share text accuracy line). Subject split from
  *  the postmortem's per_subject rows as "Subj 4/5", skipped when empty. Pure. */
 export function subjectAccuracyLine(
@@ -545,6 +557,7 @@ export function SarvamMockTest() {
   const [ans, setAns] = useState<Record<string, number> | null>(null)
   const [qStarts, setQStarts] = useState<Record<string, number> | null>(null)
   const [paceStart, setPaceStart] = useState(0)
+  const [pmElapsedSec, setPmElapsedSec] = useState<number | null>(null)
   const [paceNow, setPaceNow] = useState(0)
   const [whyBusy, setWhyBusy] = useState(false)
   const [whyText, setWhyText] = useState<string | null>(null)
@@ -614,6 +627,7 @@ export function SarvamMockTest() {
       const answers: Record<string, number> = {}
       for (const sec of p.sections) for (const q of sec.questions) if (q.answer_index !== null) answers[q.id] = ans && ans[q.id] !== undefined ? ans[q.id] : 0
       const timings = timingSeconds(qStarts, Date.now())
+      setPmElapsedSec(paceStart ? Math.round((Date.now() - paceStart) / 1000) : null)
       const res = await fetch("/api/sarvam/mock-test/submit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sections: p.sections, answers, minutes: p.minutes, timings }) })
       if (!res.ok) throw new Error(res.statusText)
       const n = normalizeMockPostmortem(await res.json())
@@ -884,6 +898,9 @@ export function SarvamMockTest() {
           {pm ? (
             <>
             <p className="muted small">Postmortem: score {pm.score}/{pm.max} · weakest: {pm.weakest_subject || "-"}{pm.drill_next ? " · next: " + pm.drill_next : ""}</p>
+            {minutesUsedText(pmElapsedSec, pm.minutes) ? (
+              <p className="muted small" aria-label={minutesUsedText(pmElapsedSec, pm.minutes) || ""}>{minutesUsedText(pmElapsedSec, pm.minutes)}</p>
+            ) : null}
             <p className="mock-goal-line muted small">
               <label htmlFor="mt-goal-input">Score goal:</label>{" "}
               <input id="mt-goal-input" type="number" min="0" step="any" inputMode="decimal" value={goalText}
