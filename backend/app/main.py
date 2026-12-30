@@ -356,7 +356,7 @@ _running: set = set()
 
 @app.get("/api/doc/{doc_id}/covered")
 def covered(doc_id: int):
-    return {"topics": teacher.covered(doc_id), "due": teacher.due_count()}
+    return {"topics": teacher.covered(doc_id), "due": teacher.due_count(doc_id)}
 
 
 def _need_doc(doc_id: int) -> None:

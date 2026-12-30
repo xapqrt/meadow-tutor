@@ -262,3 +262,19 @@ def test_mock_test_drill_submit_and_history(client):
     client.post("/api/sarvam/mock-test/submit", json={"sections": paper["sections"], "answers": answers})
     mh2 = client.get("/api/sarvam/mock-test/history").json()
     assert mh2["count"] >= 1 and mh2["chronic_weakest"] in {"physics", "chemistry", "maths"}
+
+def test_covered_due_counts_only_this_doc(client):
+    """The desk header's due count is doc-scoped: a stale review row on another
+    chapter must not inflate this chapter's 'Ideas due for review' (the covered
+    endpoint returned the global count, disagreeing with the chapter badge)."""
+    import time as _t
+    from app import review as _review
+
+    con = _review.db()
+    now = _t.time()
+    before = client.get("/api/doc/1/covered").json()["due"]
+    con.execute("INSERT INTO reviews(doc_id,concept,prompt,due,card) VALUES(1,'Physics','covered-scope-a',?,NULL)", (now - 60,))
+    con.execute("INSERT INTO reviews(doc_id,concept,prompt,due,card) VALUES(3,'Physics','covered-scope-b',?,NULL)", (now - 60,))
+    con.commit()
+    after = client.get("/api/doc/1/covered").json()["due"]
+    assert after == before + 1

@@ -879,5 +879,7 @@ def covered(doc_id: int) -> list[dict]:
     return out
 
 
-def due_count() -> int:
-    return db().execute("SELECT COUNT(*) FROM reviews WHERE due<=?", (time.time(),)).fetchone()[0]
+def due_count(doc_id: int | None = None) -> int:
+    if doc_id is None:
+        return db().execute("SELECT COUNT(*) FROM reviews WHERE due<=?", (time.time(),)).fetchone()[0]
+    return db().execute("SELECT COUNT(*) FROM reviews WHERE doc_id=? AND due<=?", (doc_id, time.time())).fetchone()[0]
