@@ -401,6 +401,18 @@ export function postmortemMissRows(
   return rows
 }
 
+/** Queue card (1815 fire): the review-misses chip names the top missed
+ *  question text - the first joined missed row (first logged miss), snippet
+ *  truncated like the share text, so the postmortem points at WHAT to fix,
+ *  not just the subject. Pure. */
+export function topMissedQuestion(rows: MTMissedRow[] | null | undefined): string | null {
+  if (!Array.isArray(rows) || rows.length === 0) return null
+  const q = (rows[0].question || "").trim()
+  if (!q) return null
+  const snippet = q.length > 80 ? q.slice(0, 77) + "..." : q
+  return "Top miss: " + snippet + (rows[0].subject ? " (" + rows[0].subject + ")" : "")
+}
+
 /** Card 89 (queue row: mock streak-break chip): warn when an improving-mock
  *  streak just broke, saying what changed instead of silence (card 136's
  *  wording ask). Needs the last mock down AND at least two up-mocks before it.
@@ -1115,6 +1127,9 @@ export function SarvamMockTest() {
               <a href="#/review" className="chip" aria-label={reviewMissedAria(pm) || ""}>
                 <Repeat aria-hidden="true" size={12} /> Review misses: {missedSubjectsText(pm)}
               </a>
+            ) : null}
+            {topMissedQuestion(postmortemMissRows(pm, hist)) ? (
+              <p className="muted small">{topMissedQuestion(postmortemMissRows(pm, hist))}</p>
             ) : null}
             {timingBarRows(pm.per_question_seconds, pm.missed_ids).length > 0 ? (
               <div className="mock-timing-rows" role="list" aria-label={"Per-question timing bars: " + timingListSummary(timingBarRows(pm.per_question_seconds, pm.missed_ids))}>

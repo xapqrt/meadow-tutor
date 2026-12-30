@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { postmortemMissRows, mockResultText, type MTHistory, type MTMissedRow } from "./SarvamMockTest"
+import { postmortemMissRows, mockResultText, topMissedQuestion, type MTHistory, type MTMissedRow } from "./SarvamMockTest"
 
 const rows: MTMissedRow[] = [
   { id: "q1", subject: "chemistry", question: "why is the sky blue during the day", marks: 2 },
@@ -44,5 +44,23 @@ describe("mockResultText costliest-miss line", () => {
 
   it("stays off the share without rows", () => {
     expect(mockResultText(12, 24, "chemistry", "")).not.toContain("costliest miss")
+  })
+})
+
+describe("topMissedQuestion", () => {
+  it("returns null on empty and null input", () => {
+    expect(topMissedQuestion([])).toBeNull()
+    expect(topMissedQuestion(null)).toBeNull()
+    expect(topMissedQuestion(undefined)).toBeNull()
+  })
+
+  it("names the first missed row question with its subject", () => {
+    expect(topMissedQuestion(rows)).toBe("Top miss: why is the sky blue during the day (chemistry)")
+  })
+
+  it("truncates long questions at 80 chars and skips blank questions", () => {
+    const long: MTMissedRow = { id: "q3", subject: "maths", question: "x".repeat(120), marks: 1 }
+    expect(topMissedQuestion([long])).toBe("Top miss: " + "x".repeat(77) + "... (maths)")
+    expect(topMissedQuestion([{ id: "q4", subject: "bio", question: "   ", marks: 1 }])).toBeNull()
   })
 })
