@@ -58,4 +58,4 @@
 - [READY] [cpu] MT demo: session composer shows where the spare minutes went (spare already in ComposerPlan; verify-first: read the plan render first)
 - [READY] [cpu] MT demo: exam-day panic plan names the weakest-subject drill first (verify-first: read the panic plan render first)
 - [READY] [cpu] MT demo: postmortem header names the mocks-logged-today count (verify-first: read the result header fields first)
-- [READY] [cpu] MT demo: share text names the slowest question's subject alongside its seconds (slowestQuestionText exists; verify-first: read its output format first)
+- [DONE-STATE 2037 Dec 30, work-engine 2030 fire] MT demo: share text names the slowest question's subject alongside its seconds - premise FALSE: per_question_seconds is a qid->seconds map with no subject info and timingBarRows carries question text only, so the subject cannot be joined frontend-side; folded into re-scoped row 44 (backend-first fastest/slowest qid summary, where the subject join can live)
