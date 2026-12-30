@@ -386,11 +386,11 @@ class DeckBody(BaseModel):
 
 @router.post("/deck-build")
 def build_deck(body: DeckBody):
+    srs = _srs()
     built = sf.deck_build(body.topic.strip(), count=max(1, min(body.count, 30)), notes_text=body.notes)
-    for card in built["cards"]:
-        _srs().add(body.topic.strip(), card["question"], card["answer"])
+    keys = [srs.add(body.topic.strip(), card["question"], card["answer"]) for card in built["cards"]]
     return {"topic": body.topic.strip(), "added": len(built["cards"]),
-            "due": len(_srs().due()), "cards": built["cards"]}
+            "due": len(srs.due_of(keys)), "cards": built["cards"]}
 
 
 @router.get("/review/due")

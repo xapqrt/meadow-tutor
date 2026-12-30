@@ -159,6 +159,14 @@ class SRS:
         cards = self.store.read()["cards"]
         return [k for k, c in cards.items() if c["due"] <= now]
 
+    def due_of(self, keys, now=None):
+        """Due count for EXACTLY these cards (0300 fire): the deck card on the
+        desk must never show a store-wide count beside its own deck size, so
+        deck-build reports only the cards the build just added."""
+        now = now or _now()
+        cards = self.store.read()["cards"]
+        return [k for k in keys if k in cards and cards[k].get("due", "") <= now]
+
     def all_cards(self):
         return self.store.read()["cards"]
 

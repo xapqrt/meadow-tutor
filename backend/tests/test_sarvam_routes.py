@@ -561,6 +561,18 @@ def test_readiness(client):
     assert body["avg_interval"] > 0
 
 
+def test_deck_due_counts_only_this_topic(client):
+    other = "Thermodynamics"
+    for i in range(4):
+        assert client.post("/api/sarvam/cards",
+                           json={"topic": other, "question": "q%d" % i, "answer": "a%d" % i},
+                       ).status_code == 200
+    r = client.post("/api/sarvam/deck-build", json={"topic": "Optics", "count": 3})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["added"] >= 1
+    assert body["due"] == body["added"], "deck due must be scoped to the deck own topic, not the store"
+
 def test_deck_export(client):
     r = client.get("/api/sarvam/exportinfo")
     assert r.status_code == 200
