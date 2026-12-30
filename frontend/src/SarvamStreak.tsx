@@ -164,11 +164,14 @@ export function SarvamStreak() {
         )
       ) : null}
       {g ? (
+        <>
+        <p className="muted small streakgrid-cap">Last 28 days: {g.activeCells} active</p>
         <div className="streakgrid" role="img" aria-label={"last 28 days, " + g.activeCells + " active"}>
           {g.cells.map((c) => (
             <span key={c.date} title={c.active ? c.date + ": " + c.count + (c.count === 1 ? " review" : " reviews") : c.date} className={"streakgrid-cell" + (c.active ? " active" : "")} />
           ))}
         </div>
+        </>
       ) : null}
       {bloomAriaStr && lastMock ? (
         <p className="streak-bloom" role="status" aria-label={bloomAriaStr}>
