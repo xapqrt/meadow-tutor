@@ -47,6 +47,7 @@ review.sync()  # every idea already taught gets a review card
 from . import demo_seed  # noqa: E402
 demo_seed.seed_if_empty()  # fresh clone: the desk opens on demo content
 demo_seed.backfill_review_cards()  # heal demo DBs seeded before review cards existed
+demo_seed.seed_mock_history()  # fresh demo store keeps the mock-history chips alive (0330)
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
                    allow_methods=["*"], allow_headers=["*"])
 class _SafeGZipMiddleware(GZipMiddleware):

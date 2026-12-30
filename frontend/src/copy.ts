@@ -21,7 +21,11 @@ export const T = {
   desk: 'Study desk',
   hello: () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening' },
   loadingDesk: 'Loading your desk…',
-  dueLine: (n: number) => (n ? `${n} idea${n > 1 ? 's' : ''} due for review` : 'Nothing due for review · add a PDF or ask for a quiz to get going'),
+  dueLine: (n: number, deckDue?: number) => {
+    const base = n ? `${n} idea${n > 1 ? 's' : ''} due for review` : 'Nothing due for review · add a PDF or ask for a quiz to get going'
+    if (n && deckDue && deckDue > 0) return deckDue < n ? `${base} (${deckDue} on your deck)` : `${base} (all on your deck)`
+    return base
+  },
   reviewNow: (n: number) => `Review now · ${n}`,
   exportDeck: 'Export to Anki',
   pickChapter: 'Your chapters',

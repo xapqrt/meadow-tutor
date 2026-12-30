@@ -52,6 +52,11 @@ if [ -n "$FREE_PORT" ]; then
   fi
   PORT="$FREE_PORT"
 fi
+# A fresh SRS store per boot (0330 fire): deck builds mint new cards every run,
+# so a shared store accumulates stale due cards from old boots that inflate the
+# desk headline. demo_seed re-plants the mock-history rows the chips need.
+find /tmp -maxdepth 1 -type d -name 'mt-demo-store.*' -mmin +120 -exec rm -rf {} + 2>/dev/null || true
+export SARVAM_STORE_DIR="$(mktemp -d /tmp/mt-demo-store.XXXXXX)"
 echo "starting Meadow Tutor demo (mock data included): http://127.0.0.1:$PORT"
 cd backend
 exec .venv-demo/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port "$PORT"

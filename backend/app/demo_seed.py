@@ -110,3 +110,34 @@ def seed_if_empty() -> bool:
     con.execute("INSERT INTO prefs(k,v) VALUES('demo_seeded','1')")
     con.commit()
     return True
+
+
+def seed_mock_history() -> bool:
+    """Fresh stranger demo: when the exam store has no mock rows, plant three
+    dated mock tests (streak ends today, trend up) so the greeting chips show
+    on a fresh boot; demo boots start a fresh store (0330 fire). Skipped when
+    JEE_DB is set, so a real user's store is never planted."""
+    import os
+    if os.environ.get("JEE_DB"):
+        return False
+    from .sarvam_routes import _exam_store
+    store = _exam_store()
+    data = store.read()
+    exams = data.get("exams") or []
+    if any(isinstance(e, dict) and e.get("per_subject") for e in exams):
+        return False
+    from datetime import datetime, timedelta, timezone
+    now = datetime.now(timezone.utc)
+    rows = []
+    for days_back, phy, chem, maths in ((2, 3, 1, 4), (1, 4, 2, 4), (0, 5, 2, 5)):
+        rows.append({"name": "JEE Mock Test",
+                     "date": (now - timedelta(days=days_back)).isoformat(),
+                     "score": phy + chem + maths, "max": 24, "minutes": 45,
+                     "per_subject": {"physics": {"score": phy, "max": 8},
+                                     "chemistry": {"score": chem, "max": 8},
+                                     "maths": {"score": maths, "max": 8}}})
+    data["exams"] = exams + rows
+    if not data.get("targets"):
+        data["targets"] = {"JEE": {"date": (now + timedelta(days=60)).date().isoformat()}}
+    store.write(data)
+    return True

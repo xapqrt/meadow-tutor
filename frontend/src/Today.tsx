@@ -78,6 +78,7 @@ const sarvamCards = [SarvamDemoTour, SarvamPhotoQuiz, SarvamLadder, SarvamStreak
 const MOCK_CARD_INDEX = sarvamCards.indexOf(SarvamMockTest)
 
 import { todayShortcuts, shortcutTitle } from './todayShortcuts'
+import { flowDues } from './todaydues'
 import { ShortcutSheet } from './ShortcutSheet'
 import { JUMP_LABELS, jumpId, jumpTo, activeCardIndex } from './jumpnav'
 import type { Goal } from './types'
@@ -125,7 +126,7 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
       const tgt = e.target as HTMLElement | null
       if (tgt && (tgt.tagName === 'INPUT' || tgt.tagName === 'TEXTAREA' || tgt.isContentEditable)) return
       const k = e.key.toLowerCase()
-      if (k === 'r' && data && data.due_total > 0) { e.preventDefault(); onReview() }
+      if (k === 'r' && flowDues(data).flow > 0) { e.preventDefault(); onReview() }
       else if (k === 'n') { e.preventDefault(); input.current?.click() }
       else if (/^[1-9]$/.test(k) && data) { e.preventDefault(); const i = parseInt(k, 10) - 1; suppressHide.current = Date.now() + 1200; jumpTo(i); setActiveChip(i) }
       else if (k === 'e' && data) {
@@ -224,13 +225,14 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
     for (const f of Array.from(files).filter((f) => f.name.toLowerCase().endsWith('.pdf'))) await api.upload(f).catch(() => null)
     setBusy(false); onUploaded()
   }
+  const { flow: flowDue, deck: deckDue } = flowDues(data)
   return (
     <div className="today">
       <header className="thead">
         <div>
           <h1>{hello}.</h1>
           <p className="muted">
-            {T.dueLine(data.due_total)}
+            {T.dueLine(data.due_total, deckDue)}
             {data.streak ? ` · ${data.streak}-day streak` : ''}{data.today ? ` · ${data.today} right answers today` : ''}
           </p>
           {cramDays !== null ? (
@@ -252,7 +254,7 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
           {theme === "dark" ? <Sun aria-hidden="true" size={16} /> : <Moon aria-hidden="true" size={16} />}
         </button>
 
-        {data.due_total > 0 && <button className="btn primary" onClick={onReview}><Repeat aria-hidden="true" size={16} /> {T.reviewNow(data.due_total)}</button>}
+        {flowDue > 0 && <button className="btn primary" onClick={onReview}><Repeat aria-hidden="true" size={16} /> {T.reviewNow(flowDue)}</button>}
         {examable.length > 0 && (
           <button className="btn" onClick={() => onExam(examable.map((c) => c.id))}><Timer aria-hidden="true" size={16} /> Start a timed test</button>
         )}
