@@ -64,3 +64,4 @@
 - [READY] [cpu] MT demo: cram strip shows days-left wording for 1 day vs many (verify-first: read the cramstrip render first)
 - [READY] [cpu] MT demo: heatmap weakest row gets an aria-label naming its score (verify-first: read the heatmap row render first)
 - [READY] [cpu] MT demo: today goal empty state offers a tap-to-fill sample goal (verify-first: read the goal form render first)
+- [READY] [cpu] MT demo: composer footer names where folded spare went (N min total: M spare lands on the weakest topic) so spare is judge-visible even when folded (mutation of 2345 card: spare line invisible in demo state, logged 00:52)
