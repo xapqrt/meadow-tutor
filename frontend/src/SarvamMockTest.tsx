@@ -94,6 +94,8 @@ export function mockResultText(
   if (acc) parts.push("Accuracy: " + acc)
   const slow = slowestQuestionText(perQuestionSeconds)
   if (slow) parts.push("Slowest: " + slow)
+  const fast = fastestQuestionText(perQuestionSeconds)
+  if (fast) parts.push("Fastest: " + fast)
   if (drillNext) parts.push("Next: " + drillNext)
   const pace = budgetMin ? minutesUsedText(elapsedSec ?? null, budgetMin) : null
   if (pace) parts.push(pace)
@@ -146,6 +148,18 @@ export function slowestQuestionText(perQ: Record<string, number> | null | undefi
   return "Q" + top.qid + " (" + secs + "s)"
 }
 
+
+/** Queue card (1345 fire): postmortem share text gains the fastest-question
+ *  tag - the mirror of the slowest line, so the share also shows the question
+ *  answered quickest (a confidence signal next to the struggle). Pure. */
+export function fastestQuestionText(perQ: Record<string, number> | null | undefined): string | null {
+  const rows = timingBarRows(perQ)
+  if (rows.length === 0) return null
+  const top = rows.reduce((a, b) => (b.seconds < a.seconds ? b : a))
+  if (top.seconds <= 0) return null
+  const secs = top.seconds >= 10 ? String(Math.round(top.seconds)) : top.seconds.toFixed(1)
+  return "Q" + top.qid + " (" + secs + "s)"
+}
 
 /** Card 133 (queue row: postmortem score-goal line): the gap to the user's
  *  target score in points, from a small no-persistence input. Pure. */

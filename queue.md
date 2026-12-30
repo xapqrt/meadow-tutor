@@ -30,6 +30,6 @@
 - [READY] [cpu] MT demo: streak card names the mercy-freeze countdown - freezes earned vs held are already in the streak ledger; verify-first: read the streak card freeze fields before editing
 - [READY] [cpu] MT docs: README desk-tour table gains the mock-history row - the history block is a judge-visible shipped card; verify-first: read the desk-tour table before editing
 - [DONE 1350 Dec 30, work-engine 1330 fire] [cpu] MT demo: best-weekday line - ALREADY WIRED, stale line: bestWeekdayLine(hist.tests) renders in the history header mock-weekday span (verified in the 1330-fire render read) - bestWeekdayLine is already exported and tested (SarvamMockTest.tsx:518); verify-first: read where the history block header renders before wiring it
-- [READY] [cpu] MT demo: postmortem gains the fastest-question tag - mirror of the slowest line, min of per_question_seconds; verify-first: read slowestQuestionText before writing the twin
+- [DONE 1355 Dec 30, work-engine 1345 fire] [cpu] MT demo: postmortem fastest-question tag - SHIPPED: fastestQuestionText mirror of slowestQuestionText (timingBarRows min-seconds row, same zero/empty guards) pushed into mockResultText after the Slowest line, 4 new vitest tests
 - [READY] [cpu] MT docs: FEATURES.md gains the accuracy-line mention - accuracyLine already renders on the history block; verify-first: read the FEATURES mock section before editing
 - [READY] [cpu] MT demo: chronic-weakest drill CTA names the exact weak topic - drillCtaLabel exists; verify-first: read the chronic-weakest CTA render before editing
