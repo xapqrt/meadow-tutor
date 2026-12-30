@@ -607,9 +607,22 @@ export function nextMockTarget(qs: MockQLite[], ans: Record<string, number>): { 
   return index === -1 ? null : { id: qs[index].id, index }
 }
 
-export function keyHintAria(target: { id: string; index: number } | null, total: number): string {
-  if (!target) return "Keyboard answering: all questions answered"
+export function keyHintAria(target: { id: string; index: number } | null, total: number, shortCount?: number): string {
+  if (!target) {
+    if (shortCount !== undefined && shortCount > 0) return "Keyboard answering: all option questions answered, " + shortCount + " short-answer question" + (shortCount === 1 ? "" : "s") + " submit blank"
+    return "Keyboard answering: all questions answered"
+  }
   return "Keyboard answering: question " + (target.index + 1) + " of " + total + ", press 1 to 4 to pick an option"
+}
+
+/** Card (queue row: keyboard-complete hint wording, 0600 fire CDP find): the
+ *  all-answered hint is only true for option questions - short-answer questions
+ *  cannot be keyboard-answered and go in blank on the second S. Pure. */
+export function mockKeyboardCompleteHint(optionCount: number, totalCount: number): string | null {
+  if (totalCount <= 0) return null
+  if (optionCount >= totalCount) return "All " + totalCount + " questions answered by keyboard. Press S to submit."
+  if (optionCount === 0) return "No option questions to answer by keyboard. Blanks go in on the second S."
+  return optionCount + " option question" + (optionCount === 1 ? "" : "s") + " answered by keyboard. Short-answer blanks go in on the second S."
 }
 
 /** Card 107 (queue row 43): press S to submit the mock once every question
@@ -876,6 +889,8 @@ export function SarvamMockTest() {
   }, [remainingSec])
 
   const kTarget = ans && p && pm === null ? nextMockTarget(shown.map((entry) => ({ id: entry.q.id, options: entry.q.options })), ans) : null
+  const optionCount = shown.filter((entry) => entry.q.options && entry.q.options.length > 0).length
+  const shortCount = shown.length - optionCount
 
   const last = hist && hist.tests.length ? hist.tests[hist.tests.length - 1] : null
 
@@ -982,8 +997,8 @@ export function SarvamMockTest() {
               Press 1-4 to answer Q{kTarget.index + 1} of {shown.length}
             </p>
           ) : ans && pm === null && shown.length > 0 ? (
-            <p className="mt-keyhint" role="status" aria-label={keyHintAria(null, shown.length)}>
-              All {shown.length} questions answered by keyboard. Press S to submit.
+            <p className="mt-keyhint" role="status" aria-label={keyHintAria(null, shown.length, shortCount)}>
+              {mockKeyboardCompleteHint(optionCount, shown.length)}
             </p>
           ) : null}
           {pm ? (
