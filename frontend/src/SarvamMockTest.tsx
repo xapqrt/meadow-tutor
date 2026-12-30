@@ -84,6 +84,8 @@ export function mockResultText(
   perSubject?: Record<string, { score: number; max: number }> | null,
   perQuestionSeconds?: Record<string, number> | null,
   goal?: number | null,
+  elapsedSec?: number | null,
+  budgetMin?: number | null,
 ): string {
   const pct = max > 0 ? Math.round((score / max) * 100) : 0
   const parts = ["Mock result: " + score + "/" + max + " (" + pct + "%)"]
@@ -93,6 +95,8 @@ export function mockResultText(
   const slow = slowestQuestionText(perQuestionSeconds)
   if (slow) parts.push("Slowest: " + slow)
   if (drillNext) parts.push("Next: " + drillNext)
+  const pace = budgetMin ? minutesUsedText(elapsedSec ?? null, budgetMin) : null
+  if (pace) parts.push(pace)
   const goalLine = scoreGoalText(score, goal ?? null)
   if (goalLine) parts.push("Goal: " + goalLine)
   return parts.join(". ")
@@ -707,7 +711,7 @@ export function SarvamMockTest() {
 
   async function copyResult() {
     if (!pm) return
-    const text = mockResultText(pm.score, pm.max, pm.weakest_subject, pm.drill_next, pm.per_subject, pm.per_question_seconds, goalNum)
+    const text = mockResultText(pm.score, pm.max, pm.weakest_subject, pm.drill_next, pm.per_subject, pm.per_question_seconds, goalNum, pmElapsedSec, pm.minutes)
     try {
       await navigator.clipboard.writeText(text)
     } catch {
