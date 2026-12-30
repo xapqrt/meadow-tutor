@@ -449,6 +449,16 @@ export function timingBarAria(r: MTTimingRow): string {
   return "Question " + r.qid + " took " + r.seconds.toFixed(1) + " seconds" + tag
 }
 
+/** Card (queue row: postmortem timing list aria summary). One line for the
+ *  list region: "N time sinks across M questions". Must NOT duplicate the
+ *  per-row timingBarAria strings. Pure. */
+export function timingListSummary(rows: MTTimingRow[]): string {
+  if (rows.length === 0) return ""
+  const sinks = rows.filter((r) => r.timeSink).length
+  const q = rows.length + " question" + (rows.length === 1 ? "" : "s")
+  return sinks > 0 ? sinks + " time sink" + (sinks === 1 ? "" : "s") + " across " + q : q + " timed"
+}
+
 /** Card 129 (queue row: mock streak-best badge): best score across the logged
  *  mocks, as a percent. Pure so the badge and its test share one source. */
 export function bestMockPct(tests: { score: number | null; max: number | null }[]): number | null {
@@ -1107,7 +1117,7 @@ export function SarvamMockTest() {
               </a>
             ) : null}
             {timingBarRows(pm.per_question_seconds, pm.missed_ids).length > 0 ? (
-              <div className="mock-timing-rows" role="list" aria-label="Per-question timing bars">
+              <div className="mock-timing-rows" role="list" aria-label={"Per-question timing bars: " + timingListSummary(timingBarRows(pm.per_question_seconds, pm.missed_ids))}>
                 {timingBarRows(pm.per_question_seconds, pm.missed_ids).map((r) => (
                   <span key={r.qid} className="mock-timing-row muted small" role="listitem" aria-label={timingBarAria(r)}>
                     Q{r.qid}: {r.seconds.toFixed(1)}s{r.timeSink && r.missed ? <span className="mock-time-sink"> · time sink + missed</span> : r.timeSink ? <span className="mock-time-sink"> · time sink</span> : null}
