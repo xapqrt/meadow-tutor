@@ -468,6 +468,40 @@ export function mockHistoryEmptyState(count: number | null | undefined): string 
 }
 
 /** Card 65 (queue row 57): tiny SVG sparkline of the last N mock scores, newest rightmost. */
+/** Card (queue row: best-weekday line): accuracy by weekday across logged
+ *  mocks - when one weekday reliably hurts (at least two mocks on it, at
+ *  least 5 pct points below the overall mean), the history line names it.
+ *  Pure. */
+export function bestWeekdayLine(tests: MTHistory["tests"]): string | null {
+  if (!Array.isArray(tests)) return null
+  const byDay = new Map<string, { sum: number; n: number }>()
+  let sum = 0
+  let n = 0
+  for (const t of tests) {
+    if (t.score === null || t.max === null || t.max === 0 || !t.date) continue
+    const d = new Date(t.date)
+    if (isNaN(d.getTime())) continue
+    const day = d.toLocaleDateString("en-US", { weekday: "long" })
+    const pct = Math.max(0, Math.min(1, (t.score as number) / (t.max as number))) * 100
+    const rec = byDay.get(day) ?? { sum: 0, n: 0 }
+    rec.sum += pct
+    rec.n += 1
+    byDay.set(day, rec)
+    sum += pct
+    n += 1
+  }
+  if (n < 4) return null
+  const mean = sum / n
+  let worst: { day: string; pct: number } | null = null
+  for (const [day, rec] of byDay) {
+    if (rec.n < 2) continue
+    const pct = rec.sum / rec.n
+    if (!worst || pct < worst.pct) worst = { day, pct }
+  }
+  if (!worst || mean - worst.pct < 5) return null
+  return "worst on " + worst.day + "s: " + Math.round(worst.pct) + "% vs " + Math.round(mean) + "% average"
+}
+
 export function mockSparkline(tests: MTHistory["tests"], n = 10): string | null {
   if (!Array.isArray(tests)) return null
   const pts = tests
@@ -865,6 +899,11 @@ export function SarvamMockTest() {
           {hist && mockStreakBreak(hist.tests) ? (
             <span className="mock-streak-break" title="Your improving-mock streak was just broken" aria-label={mockStreakBreak(hist.tests) || ""}>
               {mockStreakBreak(hist.tests)}
+            </span>
+          ) : null}
+          {bestWeekdayLine(hist.tests) ? (
+            <span className="mock-weekday" title="Accuracy by weekday across logged mocks">
+              {bestWeekdayLine(hist.tests)}
             </span>
           ) : null}
           {best !== null ? ", best " + best : ""}
