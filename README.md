@@ -75,7 +75,8 @@ loop closes itself end to end: podium rows deep-link straight into a weak-subjec
 the drill hands you back to a fresh mock once its last card is revealed, drill cards
 self-grade with the G / M keys and count consecutive got-its, a Missed grade offers a
 one-tap jump to the postmortem answer-diff (or to a fresh mock when no diff is up
-yet), the postmortem carries a why-weak ELI5 chip and one-tap result copy, and the
+yet), the postmortem carries a why-weak ELI5 chip and one-tap result copy (the copy
+falls back to naming the missed subjects when no history row matches the result), and the
 stats card meters how much of the deck you have graded. The mock
 submit asks once when the answers leave blanks: it shows the count first and sends
 the blanks on a second click. The browser tab counts the paper down too (MM:SS left) while it is open. The drill answers by
