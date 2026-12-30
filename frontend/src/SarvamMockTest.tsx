@@ -89,8 +89,8 @@ export function mockResultText(
   return parts.join(". ")
 }
 
-/\*\* Card (queue row: postmortem header minutes-used line). Pacing story on the
- \*  card: "finished in X of Y min" from the submit-time elapsed capture. Pure. */
+/** Card (queue row: postmortem header minutes-used line). Pacing story on the
+ *  card: "finished in X of Y min" from the submit-time elapsed capture. Pure. */
 export function minutesUsedText(
   elapsedSec: number | null | undefined,
   budgetMin: number,
