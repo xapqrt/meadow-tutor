@@ -790,6 +790,7 @@ class MockMissed(unittest.TestCase):
             provider=self._P())
         self.assertEqual(res["type"], "drill")
         self.assertEqual(res["score"], 8.0)
+        self.assertIn("cleared", res["drill_next"])
         self.assertEqual(sf.mock_test_history(st, kind="drill")["count"], 1)
 
     def test_submit_blank_scores_zero(self):
@@ -797,6 +798,7 @@ class MockMissed(unittest.TestCase):
         sf.mock_test_postmortem(self.SECTIONS, {}, store=st)
         res = sf.mock_test_missed_drill_submit(st, {"q1": ""}, provider=self._P())
         self.assertEqual(res["score"], 0.0)
+        self.assertIn("still missed after the retry", res["drill_next"])
 
 
 class MockTimings(unittest.TestCase):

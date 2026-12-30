@@ -2114,12 +2114,18 @@ def mock_test_missed_drill_submit(store, answers=None, n=5, provider=None):
     max_marks = len(rows[:n]) * 4
     subjects = [r.get("subject", "") for r in rows[:n] if r.get("subject")]
     weakest = max(set(subjects), key=subjects.count) if subjects else "missed"
+    if rows and detail:
+        still_wrong = sum(1 for d_ in detail if not d_["right"])
+        drill_next = ("missed ones cleared: keep them in tomorrow's drill" if still_wrong == 0
+                      else "%d still missed after the retry: redo those tomorrow" % still_wrong)
+    else:
+        drill_next = "redo the wrong ones tomorrow: spaced repeat"
     result = {"name": "Drill: missed retry (%s)" % (name or "your last mock"), "type": "drill",
               "subject": "Missed from %s" % (name or "your last mock"),
               "score": round(scored, 1), "max": max_marks, "minutes": 0,
               "per_subject": {weakest or "missed": {"score": round(scored, 1), "max": max_marks}},
               "weakest_subject": weakest or "missed",
-              "drill_next": "redo the wrong ones tomorrow: spaced repeat",
+              "drill_next": drill_next,
               "detail": detail}
     if store is not None and rows:
         data = store.read()
