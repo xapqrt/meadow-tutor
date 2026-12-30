@@ -10,17 +10,17 @@ describe("streak freeze forecast", () => {
   })
 
   it("names the next freeze when one is already in hand", () => {
-    const line = streakFreezeLine({ current: 18, best: 18, activeDays: 18, lastActive: "2026-12-28", todayActive: true, freezesLeft: 1, nextFreezeIn: 2 })
+    const line = streakFreezeLine({ current: 18, best: 18, activeDays: 18, lastActive: "2026-12-28", todayActive: true, freezesLeft: 1, freezesEarned: null, freezesUsed: null, nextFreezeIn: 2 })
     expect(line).toBe("1 freeze in hand, next in 2 active days")
   })
 
   it("stays plain when nothing is in hand", () => {
-    const line = streakFreezeLine({ current: 2, best: 2, activeDays: 2, lastActive: null, todayActive: false, freezesLeft: 0, nextFreezeIn: 5 })
+    const line = streakFreezeLine({ current: 2, best: 2, activeDays: 2, lastActive: null, todayActive: false, freezesLeft: 0, freezesEarned: null, freezesUsed: null, nextFreezeIn: 5 })
     expect(line).toBe("Next freeze in 5 active days")
   })
 
   it("hides on a dead streak and on an older backend", () => {
-    expect(streakFreezeLine({ current: 0, best: 0, activeDays: 0, lastActive: null, todayActive: false, freezesLeft: 0, nextFreezeIn: 7 })).toBeNull()
-    expect(streakFreezeLine({ current: 4, best: 9, activeDays: 4, lastActive: null, todayActive: false, freezesLeft: null, nextFreezeIn: null })).toBeNull()
+    expect(streakFreezeLine({ current: 0, best: 0, activeDays: 0, lastActive: null, todayActive: false, freezesLeft: 0, freezesEarned: null, freezesUsed: null, nextFreezeIn: 7 })).toBeNull()
+    expect(streakFreezeLine({ current: 4, best: 9, activeDays: 4, lastActive: null, todayActive: false, freezesLeft: null, freezesEarned: null, freezesUsed: null, nextFreezeIn: null })).toBeNull()
   })
 })

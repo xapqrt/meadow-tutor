@@ -12,6 +12,8 @@ export type StudyStreak = {
   lastActive: string | null
   todayActive: boolean
   freezesLeft: number | null
+  freezesEarned: number | null
+  freezesUsed: number | null
   nextFreezeIn: number | null
 }
 
@@ -31,8 +33,10 @@ export function normalizeStreak(data: unknown): StudyStreak | null {
   if (current === null || best === null || activeDays === null) return null
   const lastActive = typeof d.last_active === "string" && d.last_active ? d.last_active : null
   const freezesLeft = num(d.freezes_left)
+  const freezesEarned = num(d.freezes_earned)
+  const freezesUsed = num(d.freezes_used)
   const nextFreezeIn = num(d.next_freeze_in)
-  return { current, best, activeDays, lastActive, todayActive: d.today_active === true, freezesLeft, nextFreezeIn }
+  return { current, best, activeDays, lastActive, todayActive: d.today_active === true, freezesLeft, freezesEarned, freezesUsed, nextFreezeIn }
 }
 
 export function normalizeStreakGrid(data: unknown): StreakGrid | null {
@@ -74,6 +78,18 @@ export function streakFreezeLine(s: StudyStreak): string | null {
   const left = s.freezesLeft ?? 0
   if (left > 0) return (left === 1 ? '1 freeze in hand, next in ' : left + ' freezes in hand, next in ') + days
   return 'Next freeze in ' + days
+}
+
+/** Card 94 (queue row 7: mercy math legible): the freeze ledger on one line -
+ *  how many of the freezes the chain earned have actually bridged a missed day.
+ *  Hidden on a dead streak and when the backend sends no earned count. Pure. */
+export function freezeMercyLine(s: StudyStreak): string | null {
+  const earned = s.freezesEarned
+  if (earned === null || earned <= 0) return null
+  const used = s.freezesUsed ?? 0
+  const left = s.freezesLeft
+  const base = used + ' used of ' + earned + ' earned'
+  return left === null ? base : base + ', ' + left + ' left'
 }
 
 export function mockBloomPct(score: number, max: number): number | null {
@@ -122,6 +138,7 @@ export function SarvamStreak() {
   const bloomPct = lastMock ? mockBloomPct(lastMock.score, lastMock.max) : null
   const bloomAriaStr = bloomAria(bloomPct)
   const freezeLine = s ? streakFreezeLine(s) : null
+  const mercyLine = s ? freezeMercyLine(s) : null
 
   return (
     <div className="streakcard">
@@ -140,6 +157,7 @@ export function SarvamStreak() {
             <div className="streakcard-row"><span>best run {s.best} day{s.best === 1 ? "" : "s"}</span><span>{s.activeDays} active day{s.activeDays === 1 ? "" : "s"} total</span></div>
             {s.lastActive ? <div className="streakcard-row"><span>last graded</span><span>{s.lastActive}</span></div> : null}
             {freezeLine ? <div className='streakcard-row'><span>freeze forecast</span><span>{freezeLine}</span></div> : null}
+            {mercyLine ? <div className='streakcard-row'><span>mercy math</span><span>{mercyLine}</span></div> : null}
           </div>
         ) : (
           <p className="streakcard-note">No graded reviews yet. Grade a card in Review due and the streak starts.</p>

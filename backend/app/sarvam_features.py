@@ -923,7 +923,7 @@ def study_streak(srs, now=None):
     return {"current": current, "best": max(best, current), "active_days": len(days),
             "last_active": last, "today_active": today in days,
             "freezes_earned": freezes_earned, "freezes_left": freezes_left,
-            "next_freeze_in": next_freeze_in}
+            "freezes_used": bridges, "next_freeze_in": next_freeze_in}
 
 
 

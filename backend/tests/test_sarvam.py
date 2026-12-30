@@ -821,3 +821,31 @@ class MockTimings(unittest.TestCase):
         r = sf.mock_test_postmortem(self.SECTIONS, {"q1": 1})
         self.assertNotIn("per_question_seconds", r)
         self.assertNotIn("seconds", r["detail"][0])
+
+
+class StreakFreezeMercy(unittest.TestCase):
+    class _Srs:
+        def __init__(self, cards):
+            self._c = cards
+        def all_cards(self):
+            return self._c
+
+    def test_freezes_used_reported(self):
+        # 7 active days, a 2-day gap the mercy rule bridges, then 8 more:
+        # earned 2, one bridged, one left.
+        ats = [f"2026-12-{d}T10:00:00+00:00" for d in
+               ["15", "16", "17", "18", "19", "20", "21", "23", "24", "25", "26", "27", "28", "29", "30"]]
+        r = sf.study_streak(self._Srs({"k": {"history": [{"at": a} for a in ats]}}),
+                            now="2026-12-30T06:00:00+00:00")
+        self.assertEqual(r["freezes_used"], 1)
+        self.assertEqual(r["freezes_earned"], 2)
+        self.assertEqual(r["freezes_left"], 1)
+
+    def test_no_bridge_zero_used(self):
+        ats = ["2026-12-24T10:00:00+00:00", "2026-12-25T10:00:00+00:00",
+               "2026-12-27T10:00:00+00:00", "2026-12-28T10:00:00+00:00",
+               "2026-12-29T10:00:00+00:00", "2026-12-30T10:00:00+00:00"]
+        r = sf.study_streak(self._Srs({"k": {"history": [{"at": a} for a in ats]}}),
+                            now="2026-12-30T06:00:00+00:00")
+        self.assertEqual(r["freezes_used"], 0)
+        self.assertEqual(r["freezes_earned"] - r["freezes_left"], r["freezes_used"])
