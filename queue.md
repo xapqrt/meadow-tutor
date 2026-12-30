@@ -15,5 +15,14 @@
 - [DONE] [cpu] MT demo: postmortem share text gains accuracy + timing lines (0915 fire, 6dea163: mockResultText gains optional per-subject accuracy line + slowest-question line reusing timingBarRows; call site passes pm.per_subject/pm.per_question_seconds; mockshare.test.ts 8 tests; pytest 438/0/0/0 /tmp/mt-0915.xml)
 - [DONE 1049 Dec 30, work-engine 1030 fire] [cpu] MT demo: weakest-question tag in history rows - each logged mock names the question that cost the most; verify-first: missed_ids + detail rows already persist question text
 - [READY] [cpu] MT docs: FEATURES.md gains the streak-freeze forecast line so the judge one-pager matches the shipped card; verify-first: read the streak section before editing
+- [READY] [cpu] MT demo: share text gains the minutes-used tag - the Copy result shows pacing too once elapsed_seconds is in the payload; verify-first: read mockResultText params before wiring
+- [READY] [cpu] MT demo: weekly digest gains the freeze mercy-math line - same ledger the streak card shows, so the Sunday view matches; verify-first: read weekly_digest fields before editing
+- [READY] [cpu] MT demo: review misses chip names the top missed question text - backend already stores question[:160] on missed rows; verify-first: check what the chip renders now
+- [READY] [cpu] MT demo: streak card names the chronically weakest subject - subject_accuracy already computed in mock_test_history; verify-first: check the streak fetch path before cross-wiring
+- [READY] [cpu] MT demo: mock history rows show the delta_vs_prev arrow - the backend computes it, the normalizer parses it, rows ignore it; verify-first: read the history row render
+- [READY] [cpu] MT demo: postmortem share text gains the minutes-used tag - pmElapsedSec is already captured at submit; verify-first: read mockResultText before extending
+- [READY] [cpu] MT demo: costliest-miss tag joins the share text - one readable story of the worst miss; verify-first: read costliestMiss export and the copy path
+- [READY] [cpu] MT docs: README quickstart mentions the mock-test drill path - judges see the drill loop without opening FEATURES.md; verify-first: read the quickstart block first
+- [READY] [cpu] MT docs: FEATURES.md gains the minutes-used history pacing line - the judge one-pager matches the shipped history tag; verify-first: read the mock section before editing
 - [DONE 0925 Dec 30] [cpu] MT README quickstart block - ALREADY SHIPPED, stale line: the 'Try it in one command' section (git clone + ./demo.sh, health smoke check, mock-data/no-signup line) was already on the README when this card was written (verified this fire)
 - [DONE 0925 Dec 30] [cpu] MT deck-picker accuracy chip - shipped this fire, rewritten per verify-first: no DeckPicker exists, so the chip went on the desk's chapter cards (Today.tsx pmeta) instead; subjectAccuracyChip helper in lastmock.ts matched case-insensitively off the mock-history subject_accuracy rows, 3 new vitest tests

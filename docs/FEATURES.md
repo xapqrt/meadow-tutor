@@ -23,6 +23,7 @@ needs a mic, camera, or files to try.
 ## Study engine
 
 - **Streaks, level up, heatmap, retention, run rate, grade mix** — progress surfaces from real attempt history.
+- **Streak freeze forecast + mercy math** — every 7 active days earns a freeze that bridges one missed day; the streak card shows what is in hand, when the next lands, and how many were already used.
 - **Mistakes, mistake replay, mistake types, weak spots** — every wrong answer becomes a one-tap fix.
 - **Readiness + exam countdown** — will-you-be-ready-by-exam-day forecast from SRS intervals, at-risk flags.
 - **7-day plan, load balance, session composer/log, next up, review clock** — planning surfaces that rebalance the day.
