@@ -34,4 +34,18 @@ describe("time-sink tags", () => {
     expect(medianSeconds([{ seconds: 3 }, { seconds: 1 }, { seconds: 2 }])).toBe(2)
     expect(medianSeconds([{ seconds: 1 }, { seconds: 3 }])).toBe(2)
   })
+  it("marks slow-and-wrong bars when missed ids are passed", () => {
+    const rows = timingBarRows({ "1": 10, "2": 11, "3": 12, "4": 60 }, ["4"])
+    expect(rows[3].timeSink).toBe(true)
+    expect(rows[3].missed).toBe(true)
+    expect(timingBarAria(rows[3])).toContain(", a time sink you missed")
+    expect(rows[0].missed).toBeUndefined()
+    expect(timingBarAria(rows[0])).not.toContain("missed")
+  })
+  it("missed-but-fast and slow-but-right stay unflagged", () => {
+    const rows = timingBarRows({ "1": 10, "2": 11, "3": 12, "4": 60 }, ["1", "3"])
+    expect(rows.filter((r) => r.timeSink && r.missed)).toEqual([])
+    expect(timingBarRows({ "1": 10, "2": 20 }, ["1"])[0].missed).toBe(true)
+    expect(timingBarRows({ "1": 10, "2": 20 }).every((r) => !r.missed)).toBe(true)
+  })
 })
