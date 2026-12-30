@@ -783,6 +783,8 @@ class MockMissed(unittest.TestCase):
         r = sf.mock_test_postmortem(self.SECTIONS, {"q1": 0}, store=st)
         self.assertEqual(sorted(r["missed_ids"]), ["q1", "q2"])
         self.assertEqual(r["missed_count"], len(r["missed_ids"]))
+        subs = [d["subject"] for d in r["detail"] if d.get("right") is False]
+        self.assertEqual(r["missed_subjects"], {s: subs.count(s) for s in set(subs)})
 
     def test_no_mocks_empty(self):
         d = sf.mock_test_missed_drill(self._Store())

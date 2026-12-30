@@ -2010,6 +2010,12 @@ def mock_test_postmortem(sections, answers=None, minutes=45, store=None, name="J
               "detail": detail}
     result["missed_count"] = sum(1 for r in detail if r.get("right") is False)
     result["missed_ids"] = [str(r["id"]) for r in detail if r.get("right") is False]
+    missed_subjects = {}
+    for r in detail:
+        if r.get("right") is False:
+            s = str(r.get("subject") or "general")
+            missed_subjects[s] = missed_subjects.get(s, 0) + 1
+    result["missed_subjects"] = missed_subjects
     if timings:
         result["per_question_seconds"] = {str(k): round(float(v), 1) for k, v in timings.items()}
     if store is not None:

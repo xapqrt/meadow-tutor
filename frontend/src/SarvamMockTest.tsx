@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react"
-import { ClipboardList, Copy, Loader2, RefreshCw, Send } from "lucide-react"
+import { ClipboardList, Copy, Loader2, RefreshCw, Repeat, Send } from "lucide-react"
 
 /** Mock test lane on the desk: a mixed multi-subject paper builds on open,
  *  one click submits sample answers and shows the postmortem. Keyless. */
 export type MTQuestion = { id: string; question: string; options: string[] | null; answer_index: number | null; why?: string | null }
 export type MTSection = { subject: string; questions: MTQuestion[] }
 export type MTPaper = { name: string; minutes: number; sections: MTSection[]; total_questions: number; max_marks: number }
-export type MTPostmortem = { score: number; max: number; minutes: number; weakest_subject: string; drill_next: string; per_subject: Record<string, { score: number; max: number }>; per_question_seconds?: Record<string, number>; missed_count?: number; missed_ids?: string[] }
+export type MTPostmortem = { score: number; max: number; minutes: number; weakest_subject: string; drill_next: string; per_subject: Record<string, { score: number; max: number }>; per_question_seconds?: Record<string, number>; missed_count?: number; missed_ids?: string[]; missed_subjects?: Record<string, number> }
 
 export function normalizeMockPaper(data: unknown): MTPaper | null {
   if (!data || typeof data !== "object") return null
@@ -61,6 +61,9 @@ export function normalizeMockPostmortem(data: unknown): MTPostmortem | null {
     missed_count: typeof d.missed_count === "number" ? d.missed_count : undefined,
     missed_ids: Array.isArray(d.missed_ids)
       ? (d.missed_ids as unknown[]).filter((x): x is string => typeof x === "string")
+      : undefined,
+    missed_subjects: d.missed_subjects && typeof d.missed_subjects === "object"
+      ? Object.fromEntries(Object.entries(d.missed_subjects as Record<string, unknown>).filter(([k, v]) => k !== "" && typeof v === "number").map(([k, v]) => [k, v as number]))
       : undefined,
     per_question_seconds: d.per_question_seconds && typeof d.per_question_seconds === "object"
       ? Object.fromEntries(Object.entries(d.per_question_seconds as Record<string, unknown>).filter(([, v]) => typeof v === "number").map(([k, v]) => [k, v as number]))
@@ -408,6 +411,21 @@ export function drillCtaAria(chronic: string | null, count: number): string | nu
 export function retryMissedLabel(count: number | undefined | null): string | null {
   if (typeof count !== "number" || !Number.isFinite(count) || count <= 0) return null
   return "Retry the " + count + " you missed"
+}
+
+/** Card 93: the review-misses deep link, so a postmortem walks the misses
+ *  straight into the SRS review queue. Subject-level honesty: mock questions
+ *  are generated per subject, not per card, so the chip names the subjects. */
+export function missedSubjectsText(pm: { missed_subjects?: Record<string, number> } | null | undefined): string | null {
+  const rows = Object.entries(pm?.missed_subjects ?? {})
+    .filter(([k, v]) => k !== "" && typeof v === "number" && v > 0)
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+  return rows.length ? rows.map(([k, v]) => k + " (" + v + ")").join(", ") : null
+}
+
+export function reviewMissedAria(pm: { missed_subjects?: Record<string, number> } | null | undefined): string | null {
+  const t = missedSubjectsText(pm)
+  return t ? "Open the review queue, misses by subject: " + t : null
 }
 
 export function retryMissedAria(count: number | undefined | null): string | null {
@@ -997,6 +1015,11 @@ export function SarvamMockTest() {
             <button onClick={copyResult} className="chip" aria-label="Copy mock result">
               {copied ? "Copied!" : (<><Copy aria-hidden="true" size={12} /> Copy result</>)}
             </button>
+            {missedSubjectsText(pm) ? (
+              <a href="#/review" className="chip" aria-label={reviewMissedAria(pm) || ""}>
+                <Repeat aria-hidden="true" size={12} /> Review misses: {missedSubjectsText(pm)}
+              </a>
+            ) : null}
             {mockPodiumRows(pm).length > 0 ? (
               <div className="mock-podium" role="list" aria-label="Top 3 subjects">
                 {mockPodiumRows(pm).map((r) => (
