@@ -6,6 +6,11 @@
 set -e
 cd "$(dirname "$0")"
 
+# set the expectation a stranger actually has: the first run installs deps
+if [ -z "$MEADOW_QUIET" ]; then
+  echo "Meadow Tutor demo: first run installs dependencies (a minute or two), later runs start in seconds."
+fi
+
 if ! command -v uv >/dev/null 2>&1; then
   echo "one-time: installing uv (a fast Python package manager)..."
   curl -LsSf https://astral.sh/uv/install.sh | sh
