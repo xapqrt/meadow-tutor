@@ -10,9 +10,13 @@ describe("mockDeltaArrowText", () => {
     expect(mockDeltaArrowText({ delta_vs_prev: -2 })).toBe("-2.0 vs prev")
   })
 
+  it("reads a dead-even zero as no change, not a fake +/-", () => {
+    expect(mockDeltaArrowText({ delta_vs_prev: 0 })).toBe("no change vs prev")
+  })
+
   it("stays blank on rows without a comparable prev", () => {
     expect(mockDeltaArrowText({ delta_vs_prev: null })).toBeNull()
-    expect(mockDeltaArrowText({ delta_vs_prev: 0 })).toBeNull()
+    expect(mockDeltaArrowText({ delta_vs_prev: 0 })).toBe("no change vs prev")
     expect(mockDeltaArrowText({ delta_vs_prev: Number.NaN })).toBeNull()
   })
 })

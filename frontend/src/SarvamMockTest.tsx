@@ -342,10 +342,12 @@ export function normalizeMockDrillHistory(data: unknown): MHDrillHistory | null 
 /** Queue card (1315 fire): mock history rows show the delta_vs_prev arrow -
  *  the backend computes it and the normalizer parses it, but the rows ignored
  *  it. Pure so the arrow text stays testable; blank on rows without a
- *  comparable previous attempt (null, zero, non-finite). */
+ *  comparable previous attempt (null, non-finite); a dead-even zero reads
+ *  "no change vs prev" instead of a fake +/- (1530 fire card). */
 export function mockDeltaArrowText(t: { delta_vs_prev: number | null }): string | null {
   const d = t && typeof t.delta_vs_prev === "number" && Number.isFinite(t.delta_vs_prev) ? t.delta_vs_prev : null
-  if (d === null || d === 0) return null
+  if (d === null) return null
+  if (d === 0) return "no change vs prev"
   return (d > 0 ? "+" : "-") + Math.abs(d).toFixed(1) + " vs prev"
 }
 
