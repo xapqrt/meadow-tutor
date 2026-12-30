@@ -9,7 +9,7 @@ import { T } from './copy'
 import { applyTheme, toggleTheme, type Theme } from './theme'
 import { GoalPanel } from './Widgets'
 import { Md } from './Md'
-import { normalizeLastMock, lastMockText } from './lastmock'
+import { normalizeLastMock, lastMockText, subjectAccuracyChip } from './lastmock'
 import { normalizeMockStreak, mockStreakText } from './mockstreak'
 import { normalizeMockTrend, mockTrendText } from './trendarrow'
 const SarvamPhotoQuiz = lazy(() => import("./SarvamPhotoQuiz").then(m => ({ default: m.SarvamPhotoQuiz })))
@@ -192,12 +192,13 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
   }, [activeChip])
   const [theme, setTheme] = useState<Theme>(() => ((document.documentElement.dataset.theme as Theme) ?? "light"))
   const [lastMock, setLastMock] = useState<string | null>(null)
+  const [mockHist, setMockHist] = useState<unknown>(null)
   const [mockStreak, setMockStreak] = useState<string | null>(null)
   const [mockTrend, setMockTrend] = useState<string | null>(null)
   useEffect(() => {
     let alive = true
     fetch("/api/sarvam/mock-test/history").then((r) => (r.ok ? r.json() : null))
-      .then((d) => { if (alive) { setLastMock(lastMockText(normalizeLastMock(d))); setMockStreak(mockStreakText(normalizeMockStreak(d))); setMockTrend(mockTrendText(normalizeMockTrend(d))) } })
+      .then((d) => { if (alive) { setLastMock(lastMockText(normalizeLastMock(d))); setMockStreak(mockStreakText(normalizeMockStreak(d))); setMockTrend(mockTrendText(normalizeMockTrend(d))); setMockHist(d) } })
       .catch(() => null)
     return () => { alive = false }
   }, [])
@@ -353,6 +354,7 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
               <span className="pmeta">
                 {c.due > 0 && <em><Repeat aria-hidden="true" size={12} /> {c.due} due</em>}
                 {c.mistakes > 0 && <em className="bad"><TriangleAlert aria-hidden="true" size={12} /> {c.mistakes}</em>}
+                {(() => { const chip = subjectAccuracyChip(mockHist, c.subject); return chip ? <em title="Mock accuracy in this subject">{chip}</em> : null })()}
                 <ArrowRight aria-hidden="true" size={16} />
               </span>
             </motion.button>

@@ -26,3 +26,20 @@ describe("last-mock greeting chip", () => {
     expect(lastMockText(null)).toBeNull()
   })
 })
+
+import { subjectAccuracyChip } from "./lastmock"
+
+describe("subjectAccuracyChip", () => {
+  it("matches a chapter subject case-insensitively from mock-history subject_accuracy", () => {
+    expect(subjectAccuracyChip({ subject_accuracy: [{ subject: "Physics", total: 5, right: 4, pct: 80 }] }, "physics")).toBe("80%")
+  })
+  it("rounds fractional pct", () => {
+    expect(subjectAccuracyChip({ subject_accuracy: [{ subject: "maths", pct: 61.7 }] }, "Maths")).toBe("62%")
+  })
+  it("returns null with no history or no matching subject", () => {
+    expect(subjectAccuracyChip(null, "physics")).toBeNull()
+    expect(subjectAccuracyChip({ subject_accuracy: [] }, "physics")).toBeNull()
+    expect(subjectAccuracyChip({ subject_accuracy: [{ subject: "maths", pct: 62 }] }, "chemistry")).toBeNull()
+    expect(subjectAccuracyChip({ subject_accuracy: [{ subject: "maths", pct: 62 }] }, null)).toBeNull()
+  })
+})

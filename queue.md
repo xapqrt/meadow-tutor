@@ -11,5 +11,5 @@
 - [READY] [cpu] MT demo: postmortem share text gains accuracy + timing lines - extend mockResultText so Copy result reads the full story; verify-first: read mockResultText before editing
 - [READY] [cpu] MT demo: weakest-question tag in history rows - each logged mock names the question that cost the most; verify-first: missed_ids + detail rows already persist question text
 - [READY] [cpu] MT docs: FEATURES.md gains the streak-freeze forecast line so the judge one-pager matches the shipped card; verify-first: read the streak section before editing
-- [READY] README quickstart block for judges: one code block pointing at ./demo.sh + a 60-second "what this does" blurb (verify-first: read README head before writing, keep the block under 20 lines)
-- [READY] Deck picker polish: show mock accuracy chip on subject cards in the picker (verify-first: confirm the DeckPicker component and accuracy helper exist in src before touching anything)
+- [DONE 0925 Dec 30] [cpu] MT README quickstart block - ALREADY SHIPPED, stale line: the 'Try it in one command' section (git clone + ./demo.sh, health smoke check, mock-data/no-signup line) was already on the README when this card was written (verified this fire)
+- [DONE 0925 Dec 30] [cpu] MT deck-picker accuracy chip - shipped this fire, rewritten per verify-first: no DeckPicker exists, so the chip went on the desk's chapter cards (Today.tsx pmeta) instead; subjectAccuracyChip helper in lastmock.ts matched case-insensitively off the mock-history subject_accuracy rows, 3 new vitest tests
