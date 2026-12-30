@@ -107,7 +107,7 @@ export function mockResultText(
   if (cm) {
     parts.push(cm)
   } else {
-    const fb = missedSubjectsText({ missed_subjects: missedSubjects ?? null })
+    const fb = missedSubjectsText({ missed_subjects: missedSubjects ?? undefined })
     if (fb) parts.push("misses: " + fb)
   }
   return parts.join(". ")
