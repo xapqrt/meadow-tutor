@@ -42,6 +42,7 @@ The study desk is one scroll of cards. The jump chips up top, keys 1-9, or backt
 | **Photo quiz**<br>![Upload a photo of a problem, the tutor reads it and quizzes you on it](docs/screenshots/desk-photo-quiz.png) | **Study streak**<br>![Daily streak with per-day right-answer bars](docs/screenshots/desk-streak.png) |
 | **Confused topics**<br>![Pairs of topics that keep tripping you, with the contrast note](docs/screenshots/desk-confused-topics.png) | **Mock test**<br>![Take a mock, get graded, see your weakest subject](docs/screenshots/desk-mock-test.png) |
 | **Teach back**<br>![Explain a topic in your own words and get checked](docs/screenshots/desk-teach-back.png) | **3D topic tree**<br>![Your chapter as a 3D tree, weak spots highlighted](docs/screenshots/desk-topic-tree.png) |
+| **Mock history**<br>Every logged attempt on the mock card: score, pacing tag (finished in X of Y min), the up-or-down arrow vs the previous attempt, and the weakest-first accuracy line. | |
 
 ## Share a desk card
 
