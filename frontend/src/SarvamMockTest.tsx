@@ -70,12 +70,47 @@ export type MTSplitRow = { subject: string; score: number; max: number; pct: num
 
 /** Card 82 (queue row: one-tap copy-result): a local text summary of the graded mock,
  *  written to the clipboard by the Copy result button. Nothing posted anywhere. */
-export function mockResultText(score: number, max: number, weakest: string, drillNext: string): string {
+export function mockResultText(
+  score: number,
+  max: number,
+  weakest: string,
+  drillNext: string,
+  perSubject?: Record<string, { score: number; max: number }> | null,
+  perQuestionSeconds?: Record<string, number> | null,
+): string {
   const pct = max > 0 ? Math.round((score / max) * 100) : 0
   const parts = ["Mock result: " + score + "/" + max + " (" + pct + "%)"]
   if (weakest) parts.push("Weakest: " + weakest)
+  const acc = subjectAccuracyLine(perSubject)
+  if (acc) parts.push("Accuracy: " + acc)
+  const slow = slowestQuestionText(perQuestionSeconds)
+  if (slow) parts.push("Slowest: " + slow)
   if (drillNext) parts.push("Next: " + drillNext)
   return parts.join(". ")
+}
+
+/** Card (queue row: postmortem share text accuracy line). Subject split from
+ *  the postmortem's per_subject rows as "Subj 4/5", skipped when empty. Pure. */
+export function subjectAccuracyLine(
+  perSubject: Record<string, { score: number; max: number }> | null | undefined,
+): string | null {
+  if (!perSubject || typeof perSubject !== "object") return null
+  const bits = Object.entries(perSubject)
+    .filter(([, v]) => v && typeof v === "object" && Number.isFinite(v.score) && Number.isFinite(v.max) && v.max > 0)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([k, v]) => k + " " + v.score + "/" + v.max)
+  return bits.length > 0 ? bits.join(", ") : null
+}
+
+/** Card (queue row: postmortem share text slowest line). Reuses timingBarRows
+ *  so the share text and the timing bars can never disagree. Pure. */
+export function slowestQuestionText(perQ: Record<string, number> | null | undefined): string | null {
+  const rows = timingBarRows(perQ)
+  if (rows.length === 0) return null
+  const top = rows.reduce((a, b) => (b.seconds > a.seconds ? b : a))
+  if (top.seconds <= 0) return null
+  const secs = top.seconds >= 10 ? String(Math.round(top.seconds)) : top.seconds.toFixed(1)
+  return "Q" + top.qid + " (" + secs + "s)"
 }
 
 
@@ -551,7 +586,7 @@ export function SarvamMockTest() {
 
   async function copyResult() {
     if (!pm) return
-    const text = mockResultText(pm.score, pm.max, pm.weakest_subject, pm.drill_next)
+    const text = mockResultText(pm.score, pm.max, pm.weakest_subject, pm.drill_next, pm.per_subject, pm.per_question_seconds)
     try {
       await navigator.clipboard.writeText(text)
     } catch {
