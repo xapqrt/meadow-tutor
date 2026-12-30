@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react"
-import { ClipboardList, Copy, Loader2, Send } from "lucide-react"
+import { ClipboardList, Copy, Loader2, RefreshCw, Send } from "lucide-react"
 
 /** Mock test lane on the desk: a mixed multi-subject paper builds on open,
  *  one click submits sample answers and shows the postmortem. Keyless. */
 export type MTQuestion = { id: string; question: string; options: string[] | null; answer_index: number | null; why?: string | null }
 export type MTSection = { subject: string; questions: MTQuestion[] }
 export type MTPaper = { name: string; minutes: number; sections: MTSection[]; total_questions: number; max_marks: number }
-export type MTPostmortem = { score: number; max: number; minutes: number; weakest_subject: string; drill_next: string; per_subject: Record<string, { score: number; max: number }>; per_question_seconds?: Record<string, number> }
+export type MTPostmortem = { score: number; max: number; minutes: number; weakest_subject: string; drill_next: string; per_subject: Record<string, { score: number; max: number }>; per_question_seconds?: Record<string, number>; missed_count?: number }
 
 export function normalizeMockPaper(data: unknown): MTPaper | null {
   if (!data || typeof data !== "object") return null
@@ -58,6 +58,7 @@ export function normalizeMockPostmortem(data: unknown): MTPostmortem | null {
     weakest_subject: typeof d.weakest_subject === "string" ? d.weakest_subject : "",
     drill_next: typeof d.drill_next === "string" ? d.drill_next : "",
     per_subject: per,
+    missed_count: typeof d.missed_count === "number" ? d.missed_count : undefined,
     per_question_seconds: d.per_question_seconds && typeof d.per_question_seconds === "object"
       ? Object.fromEntries(Object.entries(d.per_question_seconds as Record<string, unknown>).filter(([, v]) => typeof v === "number").map(([k, v]) => [k, v as number]))
       : undefined,
@@ -307,6 +308,19 @@ export function drillCtaAria(chronic: string | null, count: number): string | nu
   return "Start the drill for " + c + ", the weakest subject across " + count + " logged mocks"
 }
 
+/** Card 92: the retry-missed chip + its screen-reader line, so a judge knows
+ *  the tap re-opens exactly the questions they missed on the last mock, with
+ *  typed answers graded by the marking scheme. Pure so both stay testable. */
+export function retryMissedLabel(count: number | undefined | null): string | null {
+  if (typeof count !== "number" || !Number.isFinite(count) || count <= 0) return null
+  return "Retry the " + count + " you missed"
+}
+
+export function retryMissedAria(count: number | undefined | null): string | null {
+  if (typeof count !== "number" || !Number.isFinite(count) || count <= 0) return null
+  return "Retry the " + count + " questions you missed on your last mock, typed answers graded by the marking scheme"
+}
+
 export type MTHistory = { tests: { name: string | null; score: number | null; max: number | null; weakest_subject: string | null; delta_vs_prev: number | null; date: string | null }[]; count: number; chronic_weakest: string | null; trend: string }
 
 export function normalizeMockHistory(data: unknown): MTHistory | null {
@@ -445,6 +459,8 @@ export function SarvamMockTest() {
   const [hist, setHist] = useState<MTHistory | null>(null)
   const [drillHist, setDrillHist] = useState<MHDrillHistory | null>(null)
   const [drillPm, setDrillPm] = useState<MTPostmortem | null>(null)
+  const [missedMode, setMissedMode] = useState(false)
+  const [missedText, setMissedText] = useState<Record<string, string>>({})
   const [drillAns, setDrillAns] = useState<Record<string, number> | null>(null)
   const [ans, setAns] = useState<Record<string, number> | null>(null)
   const [qStarts, setQStarts] = useState<Record<string, number> | null>(null)
@@ -473,7 +489,7 @@ export function SarvamMockTest() {
   }
 
   async function build() {
-    setBusy(true); setErr(""); setPm(null); setDrill(null); setDrillAns(null); setAns({}); setQStarts(null); setWhyText(null); setWhyErr(false)
+    setBusy(true); setErr(""); setPm(null); setDrill(null); setDrillAns(null); setAns({}); setQStarts(null); setWhyText(null); setWhyErr(false); setMissedMode(false); setMissedText({})
     try {
       const res = await fetch("/api/sarvam/mock-test", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })
       if (!res.ok) throw new Error(res.statusText)
@@ -543,6 +559,7 @@ export function SarvamMockTest() {
       setDrill(n)
       setDrillPm(null)
       setDrillAns({})
+      setMissedMode(false)
       loadDrillHistory()
       history.replaceState(null, "", drillHashFor(pm.weakest_subject))
     } catch (e) {
@@ -552,10 +569,39 @@ export function SarvamMockTest() {
     }
   }
 
+  async function drillMissed() {
+    setBusy(true); setErr("")
+    try {
+      const res = await fetch("/api/sarvam/mock-test/drill/missed")
+      if (!res.ok) throw new Error(res.statusText)
+      const n = normalizeMockDrill(await res.json())
+      if (!n || !n.questions.length) throw new Error("nothing missed to retry")
+      setDrill(n)
+      setDrillPm(null)
+      setMissedMode(true)
+      setMissedText({})
+      setDrillAns({})
+      loadDrillHistory()
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "missed drill failed")
+    } finally {
+      setBusy(false)
+    }
+  }
+
   async function submitDrillSample() {
     if (!drill) return
     setBusy(true); setErr("")
     try {
+      if (missedMode) {
+        const res = await fetch("/api/sarvam/mock-test/drill/missed/submit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ answers: missedText }) })
+        if (!res.ok) throw new Error(res.statusText)
+        const n = normalizeMockPostmortem(await res.json())
+        if (!n) throw new Error("missed drill result unreadable")
+        setDrillPm(n)
+        loadDrillHistory()
+        return
+      }
       const answers: Record<string, number> = drillSubmittedAnswers(drill.questions, drillAns)
       const res = await fetch("/api/sarvam/mock-test/drill/submit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ subject: drill.subject, answers }) })
       if (!res.ok) throw new Error(res.statusText)
@@ -816,6 +862,11 @@ export function SarvamMockTest() {
                   {busy ? <Loader2 aria-hidden="true" className="spin" size={12} /> : <Send aria-hidden="true" size={12} />} Drill {pm.weakest_subject}
                 </button>
               ) : null}
+              {pm.missed_count && drill === null && retryMissedLabel(pm.missed_count) ? (
+                <button onClick={drillMissed} disabled={busy} className="chip pm-missed" aria-label={retryMissedAria(pm.missed_count) || ""}>
+                  {busy ? <Loader2 aria-hidden="true" className="spin" size={12} /> : <RefreshCw aria-hidden="true" size={12} />} {retryMissedLabel(pm.missed_count)}
+                </button>
+              ) : null}
               {pm.weakest_subject ? (
                 <button onClick={askWhy} disabled={whyBusy} className="chip pm-why" aria-label="Why am I weak here? Ask the tutor">
                   {whyBusy ? <Loader2 aria-hidden="true" className="spin" size={12} /> : <Send aria-hidden="true" size={12} />} Why am I weak here?
@@ -845,6 +896,15 @@ export function SarvamMockTest() {
                   return (
                     <div key={q.id}>
                       <p className="drc-q">{i + 1}. {q.question}</p>
+                      {missedMode && !q.options ? (
+                        <input
+                          className="mock-missed-input"
+                          value={missedText[q.id] || ""}
+                          onChange={(e) => setMissedText((prev) => ({ ...(prev || {}), [q.id]: e.target.value }))}
+                          placeholder="Type your answer, graded by the marking scheme"
+                          aria-label={"Your answer for missed question " + (i + 1)}
+                        />
+                      ) : null}
                       {q.options ? (
                         <ul className="muted small">
                           {q.options.map((o, oi) => (
@@ -855,6 +915,9 @@ export function SarvamMockTest() {
                     </div>
                   )
                 })}
+                {missedMode && drillPm === null ? (
+                  <p className="muted small" role="status">Typed answers only: the marking scheme grades what you write.</p>
+                ) : null}
                 {drillPm === null && drill.questions.some((q) => q.options && q.options.length > 0) ? (() => {
                   const qs = drill.questions.slice(0, 3)
                   const target = nextMockTarget(qs, drillAns || {})

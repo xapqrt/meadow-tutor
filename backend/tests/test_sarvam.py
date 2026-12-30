@@ -754,6 +754,51 @@ class MockVolatility(unittest.TestCase):
         self.assertEqual(sf.mock_volatility([])['n'], 0)
 
 
+class MockMissed(unittest.TestCase):
+    SECTIONS = [{"subject": "physics", "questions": [{"id": "q1", "question": "What is Newton's second law?", "answer_index": 1, "options": ["a", "b"]}, {"id": "q2", "question": "State Hooke's law.", "answer_index": 0, "options": ["x", "y"]}]}]
+
+    class _Store:
+        def __init__(self):
+            self.d = {}
+        def read(self):
+            return self.d
+        def write(self, d):
+            self.d = d
+
+    class _P:
+        def chat_json(self, messages):
+            return {"marks": 4, "notes": "ok"}
+
+    def test_missed_count_and_drill(self):
+        st = self._Store()
+        r = sf.mock_test_postmortem(self.SECTIONS, {"q1": 0}, store=st)
+        self.assertEqual(r["missed_count"], 2)
+        d = sf.mock_test_missed_drill(st)
+        self.assertEqual([q["id"] for q in d["questions"]], ["q1", "q2"])
+        self.assertIsNone(d["questions"][0]["options"])
+        self.assertIn("missed", d["reason"])
+
+    def test_no_mocks_empty(self):
+        d = sf.mock_test_missed_drill(self._Store())
+        self.assertEqual(d["questions"], [])
+
+    def test_submit_grades_and_logs_drill_row(self):
+        st = self._Store()
+        sf.mock_test_postmortem(self.SECTIONS, {}, store=st)
+        res = sf.mock_test_missed_drill_submit(
+            st, {"q1": "force equals mass times acceleration", "q2": "F equals kx"},
+            provider=self._P())
+        self.assertEqual(res["type"], "drill")
+        self.assertEqual(res["score"], 8.0)
+        self.assertEqual(sf.mock_test_history(st, kind="drill")["count"], 1)
+
+    def test_submit_blank_scores_zero(self):
+        st = self._Store()
+        sf.mock_test_postmortem(self.SECTIONS, {}, store=st)
+        res = sf.mock_test_missed_drill_submit(st, {"q1": ""}, provider=self._P())
+        self.assertEqual(res["score"], 0.0)
+
+
 class MockTimings(unittest.TestCase):
     SECTIONS = [{"subject": "physics", "questions": [{"id": "q1", "question": "What is 2+2?", "answer_index": 1, "options": ["3", "4"]}]}]
 

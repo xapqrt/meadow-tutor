@@ -2443,3 +2443,6 @@ body.sheetfull .pane.right { backdrop-filter: none !important; -webkit-backdrop-
 /* Card 142: drill topic chips row */
 .drc-topics { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
 .drc-topic-on { border-color: var(--accent); color: var(--accent); }
+
+/* Card 92: retry-missed typed answers */
+.mock-missed-input { width: 100%; margin-top: 4px; padding: 6px 8px; border-radius: 8px; border: 1px solid rgba(148,163,184,.35); background: rgba(148,163,184,.08); color: inherit; font-size: 14px; }

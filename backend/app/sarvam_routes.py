@@ -703,6 +703,21 @@ def mock_test_drill_history():
     return sf.mock_test_history(_exam_store(), kind="drill")
 
 
+@router.get("/mock-test/drill/missed")
+def mock_test_drill_missed():
+    return sf.mock_test_missed_drill(_exam_store())
+
+
+class MissedDrillSubmitBody(BaseModel):
+    answers: dict = {}
+    n: int = 5
+
+
+@router.post("/mock-test/drill/missed/submit")
+def mock_test_drill_missed_submit(body: MissedDrillSubmitBody):
+    return sf.mock_test_missed_drill_submit(_exam_store(), body.answers, n=body.n)
+
+
 class WeaknessDeltaBody(BaseModel):
     before: object = None
     after: object = None

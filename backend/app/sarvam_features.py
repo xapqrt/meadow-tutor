@@ -2005,6 +2005,7 @@ def mock_test_postmortem(sections, answers=None, minutes=45, store=None, name="J
               "weakest_subject": min(per_subject, key=lambda s: per_subject[s]["score"] / max(per_subject[s]["max"], 1)),
               "drill_next": "weakest subject first: %s" % min(per_subject, key=lambda s: per_subject[s]["score"] / max(per_subject[s]["max"], 1)),
               "detail": detail}
+    result["missed_count"] = sum(1 for r in detail if r.get("right") is False)
     if timings:
         result["per_question_seconds"] = {str(k): round(float(v), 1) for k, v in timings.items()}
     if store is not None:
@@ -2057,6 +2058,74 @@ def mock_test_drill(store, subject=None, n=3, provider=None):
         reason = "no mock history yet, drilling the named subject"
     return {"subject": target, "reason": reason, "questions": questions,
             "trend": hist.get("trend", "flat")}
+
+
+def _latest_mock_missed(store):
+    """Card 92 source: the latest logged mock's missed detail rows (right=False).
+    Returns (name, rows); empty when no mock is logged or the store is None."""
+    if store is None:
+        return None, []
+    exams = (store.read().get("exams") or [])
+    mocks = [e for e in exams if isinstance(e, dict) and e.get("per_subject")
+             and e.get("type", "mock") == "mock"]
+    if not mocks:
+        return None, []
+    latest = mocks[-1]
+    rows = [r for r in (latest.get("detail") or [])
+            if isinstance(r, dict) and r.get("right") is False and r.get("id") is not None]
+    return latest.get("name") or "your last mock", rows
+
+
+def mock_test_missed_drill(store, n=5):
+    """Card 92: serve EXACTLY the questions missed on the latest mock, so a
+    retry drill is the same paper's wounds, not a fresh generated bank.
+    Questions carry question text only (options None): typed answers, graded
+    by the marking scheme on submit. Pure store read, no LLM here."""
+    name, rows = _latest_mock_missed(store)
+    hist = mock_test_history(store) if store else {"trend": "flat"}
+    qs = [{"id": str(r["id"]), "question": r.get("question", ""),
+           "options": None, "answer_index": None, "why": None} for r in rows[:n]]
+    if rows:
+        reason = "exactly the %d questions you missed on %s" % (len(rows), name)
+    else:
+        reason = "nothing missed on the last mock"
+    return {"subject": "Missed from %s" % (name or "your last mock"),
+            "reason": reason, "trend": hist.get("trend", "flat"),
+            "questions": qs, "missed_total": len(rows)}
+
+
+def mock_test_missed_drill_submit(store, answers=None, n=5, provider=None):
+    """Card 92 closes the loop: grade typed answers on exactly the latest
+    mock's missed questions with the marking scheme, then log one drill row
+    so mock history's kind=drill lane keeps showing the retry attempts."""
+    answers = answers or {}
+    name, rows = _latest_mock_missed(store)
+    p = provider or get_provider()
+    detail, scored = [], 0.0
+    for r in rows[:n]:
+        qid = str(r["id"])
+        given = answers.get(qid)
+        grade = grade_with_marking_scheme(r.get("question", ""), given or "", max_marks=4, provider=p)
+        marks = min(float(grade.get("marks", 0) or 0), 4)
+        right = marks >= 4
+        scored += marks
+        detail.append({"id": qid, "subject": r.get("subject", ""), "given": given,
+                       "marks": marks, "right": right})
+    max_marks = len(rows[:n]) * 4
+    subjects = [r.get("subject", "") for r in rows[:n] if r.get("subject")]
+    weakest = max(set(subjects), key=subjects.count) if subjects else "missed"
+    result = {"name": "Drill: missed retry (%s)" % (name or "your last mock"), "type": "drill",
+              "subject": "Missed from %s" % (name or "your last mock"),
+              "score": round(scored, 1), "max": max_marks, "minutes": 0,
+              "per_subject": {weakest or "missed": {"score": round(scored, 1), "max": max_marks}},
+              "weakest_subject": weakest or "missed",
+              "drill_next": "redo the wrong ones tomorrow: spaced repeat",
+              "detail": detail}
+    if store is not None and rows:
+        data = store.read()
+        data.setdefault("exams", []).append(result)
+        store.write(data)
+    return result
 
 
 def mock_test_drill_submit(store, subject, answers=None, n=3, provider=None):
