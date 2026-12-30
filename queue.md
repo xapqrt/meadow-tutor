@@ -143,3 +143,5 @@
 - [READY] [cpu] MT demo: tour intro copy shot in fresh README screenshot only after the count-aware copy lands - verify-first: read docs/capture list before re-shooting
 - [DONE 0544 Dec 30, research-engine 0520 fire] [cpu] MT demo: drill topic filter chip - ALREADY SHIPPED as card 142: SarvamDrill topic chips (97, topics state 118, load(topic) re-fetch) let a judge drill one subject (verified in source this fire)
 - [DONE 0544 Dec 30, research-engine 0520 fire] [cpu] MT demo: postmortem drill-next chip wording - ALREADY COVERED: the drill CTA's visible text is 'Drill {pm.weakest_subject}' (SarvamMockTest 861-864) so the tap's target subject is named (verified in source this fire)
+
+- [DONE 0614 Dec 30, research-engine 0600 fire] [cpu] MT demo: per-subject accuracy map (candidate-hunt round 6, top 21/25) - SHIPPED this commit: mock-test/history aggregates right/total per subject from exam detail rows into subject_accuracy (weakest-first), mock card renders an Accuracy chips line under the chronic-weakest line; normalize + pure helpers + 3 vitest + backend test

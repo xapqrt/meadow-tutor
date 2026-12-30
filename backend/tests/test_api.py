@@ -213,6 +213,18 @@ def test_mock_test_history_missed_ids(client):
     assert isinstance(m["subject"], str)
 
 
+def test_mock_test_history_subject_accuracy(client):
+    paper = client.post("/api/sarvam/mock-test", json={}).json()
+    answers = {q["id"]: q["answer_index"] for s in paper["sections"] for q in s["questions"] if "answer_index" in q}
+    client.post("/api/sarvam/mock-test/submit", json={"sections": paper["sections"], "answers": answers})
+    hist = client.get("/api/sarvam/mock-test/history").json()
+    acc = hist["subject_accuracy"]
+    assert isinstance(acc, list) and len(acc) >= 1
+    for row in acc:
+        assert 0.0 <= row["pct"] <= 100.0
+        assert row["total"] >= row["right"] >= 0
+
+
 def test_mock_test_drill(client):
     paper = client.post("/api/sarvam/mock-test", json={}).json()
     answers = {q["id"]: q["answer_index"] for s in paper["sections"] for q in s["questions"] if "answer_index" in q}

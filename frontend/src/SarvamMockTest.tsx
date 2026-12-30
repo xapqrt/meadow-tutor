@@ -321,7 +321,27 @@ export function retryMissedAria(count: number | undefined | null): string | null
   return "Retry the " + count + " questions you missed on your last mock, typed answers graded by the marking scheme"
 }
 
-export type MTHistory = { tests: { name: string | null; score: number | null; max: number | null; weakest_subject: string | null; delta_vs_prev: number | null; date: string | null }[]; count: number; chronic_weakest: string | null; trend: string }
+/** Candidate-hunt round 6 (0600 fire): per-subject accuracy across logged
+ *  exams, weakest first, so a judge sees where marks actually leak. Pure. */
+export type MTSubjectAcc = { subject: string; total: number; right: number; pct: number }
+export function subjectAccuracy(v: unknown): MTSubjectAcc[] {
+  if (!Array.isArray(v)) return []
+  const out: MTSubjectAcc[] = []
+  for (const x of v) {
+    if (!x || typeof x !== "object") continue
+    const r = x as Record<string, unknown>
+    if (typeof r.subject === "string" && typeof r.pct === "number")
+      out.push({ subject: r.subject, total: typeof r.total === "number" ? r.total : 0, right: typeof r.right === "number" ? r.right : 0, pct: r.pct })
+  }
+  return out
+}
+export function accuracyLine(h: { subject_accuracy?: MTSubjectAcc[] | null } | null): string | null {
+  const rows = h?.subject_accuracy ?? []
+  if (rows.length === 0) return null
+  return rows.map((r) => r.subject + " " + r.pct.toFixed(0) + "%").join(" \u00b7 ")
+}
+
+export type MTHistory = { tests: { name: string | null; score: number | null; max: number | null; weakest_subject: string | null; delta_vs_prev: number | null; date: string | null }[]; count: number; chronic_weakest: string | null; trend: string ; subject_accuracy: MTSubjectAcc[] }
 
 export function normalizeMockHistory(data: unknown): MTHistory | null {
   if (!data || typeof data !== "object") return null
@@ -343,6 +363,7 @@ export function normalizeMockHistory(data: unknown): MTHistory | null {
   return {
     tests, count: Math.round(d.count),
     chronic_weakest: typeof d.chronic_weakest === "string" ? d.chronic_weakest : null,
+    subject_accuracy: subjectAccuracy(d.subject_accuracy),
     trend: typeof d.trend === "string" ? d.trend : "flat",
   }
 }
@@ -753,6 +774,11 @@ export function SarvamMockTest() {
           ) : null}
           {best !== null ? ", best " + best : ""}
           <MockSpark tests={hist.tests} />
+        </p>
+      ) : null}
+      {hist && accuracyLine(hist) ? (
+        <p className="muted small mock-acc-line" aria-label={"Per-subject accuracy across " + hist.count + " logged mocks: " + accuracyLine(hist)}>
+          Accuracy: {accuracyLine(hist)}
         </p>
       ) : null}
       {hist && chronicChip(hist.chronic_weakest) ? (

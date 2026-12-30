@@ -76,3 +76,13 @@ rounds 1-3, the focus timer, level-up card, demo tour or confetti.
    verifiability 3, history fit 4 = 16.
 
 Built: 1 and 2.
+
+# MT next-feature candidates, round 6 (candidate-hunt standing rule, 0600 fire Wed Dec 30 2026)
+1. Per-subject accuracy map - right/total aggregation across logged exams in
+   mock-test/history, weakest-first accuracy chips on the mock card. reach 4,
+   novelty 3, hook 4, verifiability 5, history fit 5 = 21. BUILT this fire.
+2. Time-sink tags on the postmortem - questions taking over 2x the median
+   seconds get a time-sink tag beside the timing bars. reach 3, novelty 4,
+   hook 4, verifiability 4, history fit 4 = 19.
+3. Streak-freeze forecast - names when the next 7-day freeze lands from the
+   streak math. reach 3, novelty 3, hook 3, verifiability 4, history fit 4 = 17.
