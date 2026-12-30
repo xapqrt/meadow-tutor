@@ -13,12 +13,12 @@ describe("mockResultText", () => {
     )
   })
 
-  it("adds an accuracy line from per_subject", () => {
+  it("adds an accuracy line from per_subject, weakest subject first", () => {
     const out = mockResultText(9, 10, "maths", "revisit ch5", {
       maths: { score: 5, max: 5 },
       physics: { score: 4, max: 5 },
     })
-    expect(out).toContain("Accuracy: maths 5/5, physics 4/5")
+    expect(out).toContain("Accuracy: physics 4/5, maths 5/5")
     expect(out.indexOf("Weakest")).toBeLessThan(out.indexOf("Accuracy"))
     expect(out.indexOf("Accuracy")).toBeLessThan(out.indexOf("Next"))
   })
@@ -45,6 +45,20 @@ describe("subjectAccuracyLine", () => {
       maths: { score: 5, max: 5 },
     })
     expect(out).toBe("maths 5/5")
+  })
+
+  it("orders subjects weakest-first by missing points, alphabetical on ties", () => {
+    const out = subjectAccuracyLine({
+      chemistry: { score: 1, max: 5 },
+      maths: { score: 5, max: 5 },
+      physics: { score: 2, max: 5 },
+    })
+    expect(out).toBe("chemistry 1/5, physics 2/5, maths 5/5")
+    const ties = subjectAccuracyLine({
+      physics: { score: 3, max: 5 },
+      chemistry: { score: 3, max: 5 },
+    })
+    expect(ties).toBe("chemistry 3/5, physics 3/5")
   })
 })
 

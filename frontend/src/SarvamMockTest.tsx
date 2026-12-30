@@ -135,7 +135,7 @@ export function subjectAccuracyLine(
   if (!perSubject || typeof perSubject !== "object") return null
   const bits = Object.entries(perSubject)
     .filter(([, v]) => v && typeof v === "object" && Number.isFinite(v.score) && Number.isFinite(v.max) && v.max > 0)
-    .sort(([a], [b]) => a.localeCompare(b))
+    .sort(([a, va], [b, vb]) => (vb.max - vb.score) - (va.max - va.score) || a.localeCompare(b))
     .map(([k, v]) => k + " " + v.score + "/" + v.max)
   return bits.length > 0 ? bits.join(", ") : null
 }
