@@ -6,7 +6,7 @@ import { ClipboardList, Copy, Loader2, RefreshCw, Send } from "lucide-react"
 export type MTQuestion = { id: string; question: string; options: string[] | null; answer_index: number | null; why?: string | null }
 export type MTSection = { subject: string; questions: MTQuestion[] }
 export type MTPaper = { name: string; minutes: number; sections: MTSection[]; total_questions: number; max_marks: number }
-export type MTPostmortem = { score: number; max: number; minutes: number; weakest_subject: string; drill_next: string; per_subject: Record<string, { score: number; max: number }>; per_question_seconds?: Record<string, number>; missed_count?: number }
+export type MTPostmortem = { score: number; max: number; minutes: number; weakest_subject: string; drill_next: string; per_subject: Record<string, { score: number; max: number }>; per_question_seconds?: Record<string, number>; missed_count?: number; missed_ids?: string[] }
 
 export function normalizeMockPaper(data: unknown): MTPaper | null {
   if (!data || typeof data !== "object") return null
@@ -59,6 +59,9 @@ export function normalizeMockPostmortem(data: unknown): MTPostmortem | null {
     drill_next: typeof d.drill_next === "string" ? d.drill_next : "",
     per_subject: per,
     missed_count: typeof d.missed_count === "number" ? d.missed_count : undefined,
+    missed_ids: Array.isArray(d.missed_ids)
+      ? (d.missed_ids as unknown[]).filter((x): x is string => typeof x === "string")
+      : undefined,
     per_question_seconds: d.per_question_seconds && typeof d.per_question_seconds === "object"
       ? Object.fromEntries(Object.entries(d.per_question_seconds as Record<string, unknown>).filter(([, v]) => typeof v === "number").map(([k, v]) => [k, v as number]))
       : undefined,
@@ -335,14 +338,14 @@ export function mockStreakBreak(tests: { delta_vs_prev: number | null }[]): stri
 /** Card 91 (queue row: mock postmortem per-question timing bars): the backend
  *  already captures pick-to-submit seconds (timingSeconds, per_question_seconds
  *  on the postmortem), so these bars make that data visible. Pure. */
-export type MTTimingRow = { qid: string; seconds: number; pct: number; timeSink?: boolean }
+export type MTTimingRow = { qid: string; seconds: number; pct: number; timeSink?: boolean; missed?: boolean }
 export function medianSeconds(rows: { seconds: number }[]): number {
   const v = rows.map((r) => r.seconds).sort((a, b) => a - b)
   if (v.length === 0) return 0
   const mid = Math.floor(v.length / 2)
   return v.length % 2 ? v[mid] : (v[mid - 1] + v[mid]) / 2
 }
-export function timingBarRows(perQ: Record<string, number> | null | undefined): MTTimingRow[] {
+export function timingBarRows(perQ: Record<string, number> | null | undefined, missedIds?: string[] | Set<string> | null): MTTimingRow[] {
   if (!perQ || typeof perQ !== "object") return []
   const entries = Object.entries(perQ).filter(([, v]) => typeof v === "number" && v >= 0)
   if (entries.length === 0) return []
@@ -354,10 +357,15 @@ export function timingBarRows(perQ: Record<string, number> | null | undefined): 
     const med = medianSeconds(rows)
     for (const r of rows) if (r.seconds > 2 * med) r.timeSink = true
   }
+  if (missedIds) {
+    const missedSet = missedIds instanceof Set ? missedIds : new Set(missedIds)
+    for (const r of rows) if (missedSet.has(r.qid)) r.missed = true
+  }
   return rows
 }
 export function timingBarAria(r: MTTimingRow): string {
-  return "Question " + r.qid + " took " + r.seconds.toFixed(1) + " seconds" + (r.timeSink ? ", a time sink" : "")
+  const tag = r.timeSink && r.missed ? ", a time sink you missed" : r.timeSink ? ", a time sink" : ""
+  return "Question " + r.qid + " took " + r.seconds.toFixed(1) + " seconds" + tag
 }
 
 /** Card 129 (queue row: mock streak-best badge): best score across the logged
@@ -973,11 +981,11 @@ export function SarvamMockTest() {
                 <span aria-label={scoreGoalText(pm.score, goalNum) || ""}> · {scoreGoalText(pm.score, goalNum)}</span>
               ) : null}
             </p>
-            {timingBarRows(pm.per_question_seconds).length > 0 ? (
+            {timingBarRows(pm.per_question_seconds, pm.missed_ids).length > 0 ? (
               <div className="mock-timing-rows" role="list" aria-label="Per-question timing bars">
-                {timingBarRows(pm.per_question_seconds).map((r) => (
+                {timingBarRows(pm.per_question_seconds, pm.missed_ids).map((r) => (
                   <span key={r.qid} className="mock-timing-row muted small" role="listitem" aria-label={timingBarAria(r)}>
-                    Q{r.qid}: {r.seconds.toFixed(1)}s{r.timeSink ? <span className="mock-time-sink"> \u00b7 time sink</span> : null}
+                    Q{r.qid}: {r.seconds.toFixed(1)}s{r.timeSink && r.missed ? <span className="mock-time-sink"> · time sink + missed</span> : r.timeSink ? <span className="mock-time-sink"> · time sink</span> : null}
                     <span className="mock-timing-bar" aria-hidden="true"><span className="mock-timing-fill" style={{ width: r.pct + "%" }} /></span>
                   </span>
                 ))}

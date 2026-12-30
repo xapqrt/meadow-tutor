@@ -2009,6 +2009,7 @@ def mock_test_postmortem(sections, answers=None, minutes=45, store=None, name="J
               "drill_next": "weakest subject first: %s" % min(per_subject, key=lambda s: per_subject[s]["score"] / max(per_subject[s]["max"], 1)),
               "detail": detail}
     result["missed_count"] = sum(1 for r in detail if r.get("right") is False)
+    result["missed_ids"] = [str(r["id"]) for r in detail if r.get("right") is False]
     if timings:
         result["per_question_seconds"] = {str(k): round(float(v), 1) for k, v in timings.items()}
     if store is not None:
