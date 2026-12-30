@@ -1162,7 +1162,7 @@ export function SarvamMockTest() {
               <div className="pm-splits" role="list" aria-label="Per-subject scores">
                 {postmortemSplitRows(pm).map((r) => (
                   <div key={r.subject} className="pm-split" role="listitem" aria-label={splitRowAria(r)}>
-                    <span className="pm-split-label">{r.subject}</span>
+                    <span className={r.weakest ? "pm-split-label weak" : "pm-split-label"}>{r.subject}</span>
                     <span className="pm-split-bar" aria-hidden="true"><span className={r.weakest ? "pm-split-fill weak" : "pm-split-fill"} style={{ width: r.pct + "%" }} /></span>
                     <span className="pm-split-score">{r.score}/{r.max}</span>
                   </div>

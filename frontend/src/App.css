@@ -1607,6 +1607,7 @@
 .pm-splits { display: grid; gap: 5px; margin: 8px 0 2px; }
 .pm-split { display: grid; grid-template-columns: 92px 1fr 52px; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
 .pm-split-label { text-transform: capitalize; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pm-split-label.weak { font-weight: 700; }
 .pm-split-bar { display: block; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
 .pm-split-fill.weak { background: #b91c1c; }
 .pm-split-fill { display: block; height: 100%; border-radius: 3px; background: #2D6A4F; transition: width .15s linear; }
