@@ -2307,3 +2307,59 @@ def mock_volatility(scores):
     return {'n': n, 'mean': round(mean, 1), 'stdev': round(stdev, 1), 'cv': round(cv, 3),
             'spread_verdict': spread, 'trend': trend,
             'best': max(vals), 'worst': min(vals)}
+
+
+def card_leeches(reviews, threshold=3):
+    """Which flashcards keep failing? A card failed on threshold of its last five reviews is a leech: rewrite it or demote it. Pure function, keyless and deterministic."""
+    hist = {}
+    for r in reviews or []:
+        card = r.get('card') if isinstance(r, dict) else None
+        ok = r.get('ok') if isinstance(r, dict) else None
+        if card is None or ok is None:
+            continue
+        hist.setdefault(str(card), []).append(bool(ok))
+    leeches = []
+    for card, oks in hist.items():
+        last5 = oks[-5:]
+        fails = sum(1 for o in last5 if not o)
+        if fails >= threshold:
+            leeches.append({'card': card, 'attempts': len(oks), 'fails': sum(1 for o in oks if not o),
+                            'last5_fails': fails, 'fail_rate': round(fails / len(oks), 2)})
+    leeches.sort(key=lambda l: (-l['last5_fails'], l['fail_rate']))
+    return {'leeches': leeches, 'checked': len(hist), 'clean': len(hist) - len(leeches)}
+
+def mistake_recurrence(mistakes, window_days=7, today=None):
+    """Which mistakes are coming back? A topic with two or more diary entries inside the window means the fix did not stick: per-topic counts, worst first. Pure function, keyless and deterministic."""
+    from datetime import date, timedelta
+    try:
+        today_d = date.fromisoformat(str(today))
+    except Exception:
+        return {'error': 'bad today', 'topics': [], 'repeating': []}
+    try:
+        window = max(int(window_days), 1)
+    except Exception:
+        window = 7
+    topics = {}
+    for m in mistakes or []:
+        t = str(m.get('topic', '')) if isinstance(m, dict) else ''
+        try:
+            d = date.fromisoformat(str(m.get('date', ''))) if isinstance(m, dict) else None
+        except Exception:
+            d = None
+        if not t or d is None:
+            continue
+        topics.setdefault(t, []).append(d)
+    rows, repeating = [], []
+    for t, dates in topics.items():
+        dates.sort()
+        cutoff = today_d - timedelta(days=window - 1)
+        in_window = sum(1 for d in dates if d >= cutoff)
+        verdict = 'repeating' if in_window >= 2 else 'clear'
+        row = {'topic': t, 'total': len(dates), 'in_window': in_window,
+               'last_date': dates[-1].isoformat(), 'verdict': verdict}
+        rows.append(row)
+        if verdict == 'repeating':
+            repeating.append(t)
+    rows.sort(key=lambda r: (-r['in_window'], r['last_date']))
+    return {'today': today_d.isoformat(), 'window_days': window,
+            'topics': rows, 'repeating': repeating}

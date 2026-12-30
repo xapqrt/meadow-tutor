@@ -874,3 +874,61 @@ class MockElapsed(unittest.TestCase):
         r = sf.mock_test_postmortem(self.SECTIONS, {"q1": 1}, 45, store=st)
         self.assertNotIn("elapsed_seconds", r)
         self.assertIsNone(sf.mock_test_history(st)["tests"][0]["elapsed_seconds"])
+
+
+class CardLeeches(unittest.TestCase):
+    def test_three_fails_in_last_five_is_a_leech(self):
+        out = sf.card_leeches([{'card': 'c1', 'ok': False}, {'card': 'c1', 'ok': True},
+                               {'card': 'c1', 'ok': True}, {'card': 'c1', 'ok': False},
+                               {'card': 'c1', 'ok': False}])
+        self.assertEqual(out['leeches'][0]['card'], 'c1')
+        self.assertEqual(out['leeches'][0]['last5_fails'], 3)
+
+    def test_old_fails_recovered_are_not_leeches(self):
+        out = sf.card_leeches([{'card': 'c2', 'ok': False}, {'card': 'c2', 'ok': False},
+                               {'card': 'c2', 'ok': True}, {'card': 'c2', 'ok': True},
+                               {'card': 'c2', 'ok': True}, {'card': 'c2', 'ok': True}])
+        self.assertEqual(out['leeches'], [])
+        self.assertEqual(out['clean'], 1)
+
+    def test_worst_leeched_first(self):
+        out = sf.card_leeches([{'card': 'a', 'ok': False}, {'card': 'a', 'ok': False},
+                               {'card': 'a', 'ok': False}, {'card': 'a', 'ok': False},
+                               {'card': 'b', 'ok': False}, {'card': 'b', 'ok': True},
+                               {'card': 'b', 'ok': False}, {'card': 'b', 'ok': False}])
+        self.assertEqual([l['card'] for l in out['leeches']], ['a', 'b'])
+
+    def test_bad_rows_skipped(self):
+        out = sf.card_leeches([{'card': 'c3', 'ok': False}, {'junk': 1}, {'card': 'c3', 'ok': False}])
+        self.assertEqual(out['checked'], 1)
+
+    def test_empty(self):
+        self.assertEqual(sf.card_leeches([]), {'leeches': [], 'checked': 0, 'clean': 0})
+
+
+class MistakeRecurrence(unittest.TestCase):
+    def test_two_in_window_is_repeating(self):
+        out = sf.mistake_recurrence([{'topic': 'chem', 'date': '2026-12-24'},
+                                     {'topic': 'chem', 'date': '2026-12-28'}], 7, '2026-12-30')
+        self.assertEqual(out['topics'][0]['verdict'], 'repeating')
+        self.assertEqual(out['repeating'], ['chem'])
+
+    def test_spread_out_mistakes_are_clear(self):
+        out = sf.mistake_recurrence([{'topic': 'phy', 'date': '2026-12-10'},
+                                     {'topic': 'phy', 'date': '2026-12-28'}], 7, '2026-12-30')
+        self.assertEqual(out['topics'][0]['verdict'], 'clear')
+
+    def test_worst_first_ordering(self):
+        out = sf.mistake_recurrence([{'topic': 'a', 'date': '2026-12-28'},
+                                     {'topic': 'a', 'date': '2026-12-29'},
+                                     {'topic': 'b', 'date': '2026-12-29'},
+                                     {'topic': 'b', 'date': '2026-12-28'}], 7, '2026-12-30')
+        self.assertEqual([r['topic'] for r in out['topics']][:2], ['a', 'b'])
+
+    def test_bad_rows_and_empty(self):
+        out = sf.mistake_recurrence([{'topic': 'x', 'date': 'nope'}, {'junk': 1}], 7, '2026-12-30')
+        self.assertEqual(out['topics'], [])
+        self.assertEqual(sf.mistake_recurrence([], 7, '2026-12-30')['repeating'], [])
+
+    def test_bad_today_is_error(self):
+        self.assertEqual(sf.mistake_recurrence([{'topic': 'x', 'date': '2026-12-28'}], 7, 'nope')['error'], 'bad today')

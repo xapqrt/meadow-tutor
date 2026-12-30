@@ -758,3 +758,24 @@ class VolatilityBody(BaseModel):
 @router.post('/volatility')
 def build_volatility(body: VolatilityBody):
     return sf.mock_volatility(body.scores)
+
+
+class CardLeechesBody(BaseModel):
+    reviews: list = []
+    threshold: int = 3
+
+
+@router.post('/card-leeches')
+def build_card_leeches(body: CardLeechesBody):
+    return sf.card_leeches(body.reviews, body.threshold)
+
+
+class MistakeRecurrenceBody(BaseModel):
+    mistakes: list = []
+    window_days: int = 7
+    today: str
+
+
+@router.post('/mistake-recurrence')
+def build_mistake_recurrence(body: MistakeRecurrenceBody):
+    return sf.mistake_recurrence(body.mistakes, body.window_days, body.today)

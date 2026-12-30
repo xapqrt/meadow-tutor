@@ -86,3 +86,14 @@ Built: 1 and 2.
    hook 4, verifiability 4, history fit 4 = 19.
 3. Streak-freeze forecast - names when the next 7-day freeze lands from the
    streak math. reach 3, novelty 3, hook 3, verifiability 4, history fit 4 = 17.
+
+# MT next-feature candidates, round 6 (overnight fire 23:30 IST Wed Dec 30, MT-5 standing rule)
+1. Card leech detector - flags cards failed on 3 or more of their last five reviews;
+   rewrite it or demote it. reach 4, novelty 4, hook 4, verifiability 5, history fit 4 = 21.
+2. Mistake recurrence tracker - same topic flagged twice inside a 7-day window means
+   the fix did not stick; per-topic counts, worst first. reach 4, novelty 3, hook 4,
+   verifiability 5, history fit 4 = 20.
+3. Target-gap planner - from the target score and the mock trajectory, per-subject
+   marks needed each week. reach 4, novelty 3, hook 3, verifiability 4, history fit 4 = 18.
+
+Built: 1 and 2.
