@@ -50,6 +50,20 @@ describe("composeSession", () => {
       expect(s.kind === "teach" ? s.minutes >= 2 : true).toBe(true)
     }
   })
+  it("reports where folded spare went so the composer can show it", () => {
+    const p = composeSession([row("Optics", 9), row("Easy topic", 1)], 40)
+    expect(p.spare).toBe(0)
+    expect(p.folded).toBeGreaterThan(0)
+    expect(p.folded_topic).toBe("Optics")
+    const sum = p.steps.reduce((a, s) => a + s.minutes, 0)
+    expect(sum).toBe(p.minutes)
+  })
+  it("leaves folded fields undefined on the review-only path", () => {
+    const p = composeSession([], 40, 12)
+    expect(p.spare).toBe(28)
+    expect(p.folded).toBeUndefined()
+    expect(p.folded_topic).toBeUndefined()
+  })
   it("dumps spare minutes onto the top step and reports no spare when fully spent", () => {
     const p = composeSession([row("A", 9), row("B", 1)], 25)
     expect(p.steps[0].minutes).toBeGreaterThan(p.steps[1].minutes)

@@ -5,10 +5,10 @@ import { normalizeHeatmap, type HeatRow } from "./SarvamHeatmap"
 /** Session composer: turns tonight's mistake heatmap into an ordered, time-budgeted
  *  plan. Due reviews come first (from /api/plan, the same source the desk planner
  *  uses), then weakest topic first with each topic rotating recall -> practice ->
- *  teach-back, and leftover minutes go to the top topic. Pure frontend, keyless. */
+ *  teach-back, and leftover minutes fold into the top topic with the plan reporting where they went. Pure frontend, keyless. */
 
 export type ComposerStep = { topic: string; kind: "recall" | "practice" | "teach" | "review"; minutes: number }
-export type ComposerPlan = { minutes: number; steps: ComposerStep[]; spare: number }
+export type ComposerPlan = { minutes: number; steps: ComposerStep[]; spare: number; folded?: number; folded_topic?: string }
 export type PlanStep = { kind: string; minutes: number; text?: string; ask?: string; doc_id?: number }
 
 /** Folds /api/plan's due-review step in front of the heatmap rotation, so a session
@@ -45,6 +45,7 @@ export function composeSession(rows: HeatRow[], minutes: number, reviewMinutes =
   if (spare > 0 && steps.length) {
     const top = steps.find((s) => s.kind !== "review") ?? steps[0]
     top.minutes += spare
+    return { minutes: total, steps, spare: 0, folded: spare, folded_topic: top.topic }
   }
   return { minutes: total, steps, spare: 0 }
 }
@@ -130,6 +131,11 @@ export function SarvamSessionComposer() {
           </div>
           {plan.spare > 0 ? (
             <p className="muted small">{plan.spare} min spare: only reviews are due right now, so the rest of the slot stays open until mistakes are logged.</p>
+          ) : null}
+          {typeof plan.folded === "number" && plan.folded > 0 && plan.folded_topic ? (
+            <p className="muted small">
+              {plan.minutes} min total: {plan.folded} min spare folded into {plan.folded_topic}, the weakest topic gets the extra time.
+            </p>
           ) : null}
           <p className="muted small">Review minutes come from the desk planner: they land first so due cards never wait behind new material.</p>
         </>
