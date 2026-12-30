@@ -128,6 +128,9 @@ export function SarvamSessionComposer() {
               </div>
             ))}
           </div>
+          {plan.spare > 0 ? (
+            <p className="muted small">{plan.spare} min spare: only reviews are due right now, so the rest of the slot stays open until mistakes are logged.</p>
+          ) : null}
           <p className="muted small">Review minutes come from the desk planner: they land first so due cards never wait behind new material.</p>
         </>
       ) : null}
