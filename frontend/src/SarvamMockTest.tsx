@@ -261,7 +261,9 @@ export function drillSubmittedAnswers(questions: { id: string; answer_index: num
 }
 
 export function podiumRowAria(r: MTPodiumRow): string {
-  return "#" + r.rank + " " + r.subject + ": " + r.score + "/" + r.max + " (" + r.pct + "%)" 
+  const base = "#" + r.rank + " " + r.subject + ": " + r.score + "/" + r.max + " (" + r.pct + "%)"
+  if (r.rank !== 1) return base
+  return "Best subject: " + r.subject + ", " + r.score + "/" + r.max + " (" + r.pct + "% accuracy)"
 }
 
 export type MTDiffRow = { id: string; subject: string; question: string; chosen: string | null; correct: string | null; why: string | null }

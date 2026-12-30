@@ -26,7 +26,7 @@ describe("mockPodiumRows", () => {
   it("null postmortem gives no rows; aria names rank, subject, score", () => {
     expect(mockPodiumRows(null)).toEqual([])
     const first = mockPodiumRows(pm)[0]
-    expect(podiumRowAria(first)).toContain("#1")
+    expect(podiumRowAria(first)).toContain("Best subject")
     expect(podiumRowAria(first)).toContain("Physics")
   })
 })
