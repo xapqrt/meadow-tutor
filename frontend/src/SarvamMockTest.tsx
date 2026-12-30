@@ -316,6 +316,16 @@ export function normalizeMockDrillHistory(data: unknown): MHDrillHistory | null 
 }
 
 
+/** Queue card (1315 fire): mock history rows show the delta_vs_prev arrow -
+ *  the backend computes it and the normalizer parses it, but the rows ignored
+ *  it. Pure so the arrow text stays testable; blank on rows without a
+ *  comparable previous attempt (null, zero, non-finite). */
+export function mockDeltaArrowText(t: { delta_vs_prev: number | null }): string | null {
+  const d = t && typeof t.delta_vs_prev === "number" && Number.isFinite(t.delta_vs_prev) ? t.delta_vs_prev : null
+  if (d === null || d === 0) return null
+  return (d > 0 ? "+" : "-") + Math.abs(d).toFixed(1) + " vs prev"
+}
+
 /** Card 98 (queue row: weakest-subject chip on mock history rows): a small
  *  grade-line naming the weakest subject beside each history score, so the
  *  next mock has a target. Pure. */
@@ -996,6 +1006,7 @@ export function SarvamMockTest() {
               {weakChip(t.weakest_subject) ? <span className="mock-weakest">{weakChip(t.weakest_subject)}</span> : null}
               {costliestMiss(t.missed) ? <span className="mock-costliest">{costliestMiss(t.missed)}</span> : null}
               {mockHistoryPaceText(t) ? <span className="mock-pace">{mockHistoryPaceText(t)}</span> : null}
+              {mockDeltaArrowText(t) ? <span className="mock-delta">{mockDeltaArrowText(t)}</span> : null}
               {t.date ? " \u00b7 " + t.date.slice(0, 10) : ""}
             </li>
           ))}
