@@ -11,3 +11,5 @@
 - [READY] [cpu] MT demo: postmortem share text gains accuracy + timing lines - extend mockResultText so Copy result reads the full story; verify-first: read mockResultText before editing
 - [READY] [cpu] MT demo: weakest-question tag in history rows - each logged mock names the question that cost the most; verify-first: missed_ids + detail rows already persist question text
 - [READY] [cpu] MT docs: FEATURES.md gains the streak-freeze forecast line so the judge one-pager matches the shipped card; verify-first: read the streak section before editing
+- [READY] README quickstart block for judges: one code block pointing at ./demo.sh + a 60-second "what this does" blurb (verify-first: read README head before writing, keep the block under 20 lines)
+- [READY] Deck picker polish: show mock accuracy chip on subject cards in the picker (verify-first: confirm the DeckPicker component and accuracy helper exist in src before touching anything)
