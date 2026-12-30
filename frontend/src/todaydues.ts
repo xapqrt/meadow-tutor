@@ -8,3 +8,13 @@ export function flowDues(data: { due_total: number; chapters: { due: number }[] 
   const flow = data.chapters.reduce((s, c) => s + c.due, 0)
   return { flow, deck: Math.max(0, data.due_total - flow) }
 }
+
+/** UP NEXT block headline (0415): counts only what the review flow serves,
+ *  the same rule as flowDues (0330); deck-only dues stay visible on Continue. Pure. */
+export function upNextTitle(total: number, flow: number, deck: number, next?: { chapter: string; next?: string | null } | null): string {
+  if (flow > 0) {
+    const tail = next?.next ? ` → ${next.chapter}: ${next.next}` : ""
+    return `Clear ${flow} due ${flow === 1 ? "review" : "reviews"}${deck > 0 ? ` (of ${total}, ${deck} on your deck)` : ""}${tail}`
+  }
+  return `Continue ${next?.chapter ?? ""}${next?.next ? `: ${next.next}` : ""}${deck > 0 ? ` · ${deck} deck reviews due` : ""}`
+}

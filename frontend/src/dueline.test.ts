@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { T } from './copy'
-import { flowDues } from './todaydues'
+import { flowDues, upNextTitle } from './todaydues'
 
 describe('dueLine deck split', () => {
   it('names the deck share when the review flow cannot clear it all', () => {
@@ -25,5 +25,14 @@ describe('flowDues', () => {
   it('never goes negative and handles null', () => {
     expect(flowDues({ due_total: 2, chapters: [{ due: 5 }] })).toEqual({ flow: 5, deck: 0 })
     expect(flowDues(null)).toEqual({ flow: 0, deck: 0 })
+  })
+})
+
+describe('upNextTitle scoping', () => {
+  it('counts only what the review flow serves and names the deck share', () => {
+    expect(upNextTitle(9, 3, 6, { chapter: 'Physics', next: 'Optics' })).toBe('Clear 3 due reviews (of 9, 6 on your deck) → Physics: Optics')
+    expect(upNextTitle(3, 3, 0, { chapter: 'Physics', next: 'Optics' })).toBe('Clear 3 due reviews → Physics: Optics')
+    expect(upNextTitle(6, 0, 6, { chapter: 'Optics', next: 'Lenses' })).toBe('Continue Optics: Lenses · 6 deck reviews due')
+    expect(upNextTitle(0, 0, 0, { chapter: 'Optics', next: null })).toBe('Continue Optics')
   })
 })

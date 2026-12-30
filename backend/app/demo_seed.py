@@ -127,7 +127,8 @@ def seed_mock_history() -> bool:
     if any(isinstance(e, dict) and e.get("per_subject") for e in exams):
         return False
     from datetime import datetime, timedelta, timezone
-    now = datetime.now(timezone.utc)
+    IST = timezone(timedelta(hours=5, minutes=30))  # no DST; fixed offset beats a tzdata dep (uv venvs lack it)
+    now = datetime.now(IST)
     rows = []
     for days_back, phy, chem, maths in ((2, 3, 1, 4), (1, 4, 2, 4), (0, 5, 2, 5)):
         rows.append({"name": "JEE Mock Test",

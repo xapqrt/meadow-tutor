@@ -78,7 +78,7 @@ const sarvamCards = [SarvamDemoTour, SarvamPhotoQuiz, SarvamLadder, SarvamStreak
 const MOCK_CARD_INDEX = sarvamCards.indexOf(SarvamMockTest)
 
 import { todayShortcuts, shortcutTitle } from './todayShortcuts'
-import { flowDues } from './todaydues'
+import { flowDues, upNextTitle } from './todaydues'
 import { ShortcutSheet } from './ShortcutSheet'
 import { JUMP_LABELS, jumpId, jumpTo, activeCardIndex } from './jumpnav'
 import type { Goal } from './types'
@@ -314,17 +314,16 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
       {(() => {
         const nextChap = data.chapters.find((c) => c.next) ?? data.chapters[0]
         if (!data.due_total && !nextChap) return null
-        const title = data.due_total > 0
-          ? `Clear ${data.due_total} due ${data.due_total === 1 ? 'review' : 'reviews'}${nextChap?.next ? ` → ${nextChap.chapter}: ${nextChap.next}` : ''}`
-          : `Continue ${nextChap.chapter}${nextChap.next ? `: ${nextChap.next}` : ''}`
+        const { flow: upFlow, deck: upDeck } = flowDues(data)
+        const title = upNextTitle(data.due_total, upFlow, upDeck, nextChap)
         return (
           <section className="nextblock">
             <div>
               <span className="nblabel">{T.upNextLabel}</span>
               <strong>{title}</strong>
             </div>
-            <button className="btn primary" onClick={() => (data.due_total > 0 ? onReview() : onOpen(nextChap.id))}>
-              {data.due_total > 0 ? <><Repeat aria-hidden="true" size={15} /> {T.startNow}</> : <>{T.openChapter} <ArrowRight aria-hidden="true" size={15} /></>}
+            <button className="btn primary" onClick={() => (upFlow > 0 ? onReview() : onOpen(nextChap.id))}>
+              {upFlow > 0 ? <><Repeat aria-hidden="true" size={15} /> {T.startNow}</> : <>{T.openChapter} <ArrowRight aria-hidden="true" size={15} /></>}
             </button>
           </section>
         )
