@@ -255,6 +255,13 @@ export function unansweredPaceNudge(count: number, armed: boolean, behindSec: nu
  *  keys 1-4 override the one-click sample default (first option) on every
  *  answerable question, so a fresh drill still submits when nothing was picked.
  *  Pure. */
+/** Reader-side loading wording for the mock answer round: names what is
+ *  happening while busy, goes quiet once the postmortem is on screen. */
+export function mockLoadingStatus(hasPaper: boolean, hasPostmortem: boolean): string {
+  if (hasPaper) return hasPostmortem ? "" : "Scoring your sample answers…"
+  return hasPostmortem ? "" : "Building your mock paper…"
+}
+
 export function drillSubmittedAnswers(questions: { id: string; answer_index: number | null }[], picks: Record<string, number> | null): Record<string, number> {
   const out: Record<string, number> = {}
   for (const q of questions) if (q.answer_index !== null) out[q.id] = 0
@@ -1038,6 +1045,9 @@ export function SarvamMockTest() {
           </button>
         ) : null}
       </div>
+        {busy && mockLoadingStatus(Boolean(p), pm !== null) ? (
+          <p className="muted small" role="status">{mockLoadingStatus(Boolean(p), pm !== null)}</p>
+        ) : null}
             {hist && mockHistoryEmptyState(hist.count) ? (
         <p className="muted small" role="status" aria-label={mockHistoryEmptyState(hist.count) || ""}>
           {mockHistoryEmptyState(hist.count)}
