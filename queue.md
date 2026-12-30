@@ -13,7 +13,7 @@
 
 - [DONE] [cpu] MT demo: postmortem header gains a minutes-used line (0945 fire, 0e49665: minutesUsedText helper + submit-time paceStart capture, omitted when absent; mockshare.test.ts 11 tests; pytest 438/0/0/0 /tmp/mt-0945.xml)
 - [DONE] [cpu] MT demo: postmortem share text gains accuracy + timing lines (0915 fire, 6dea163: mockResultText gains optional per-subject accuracy line + slowest-question line reusing timingBarRows; call site passes pm.per_subject/pm.per_question_seconds; mockshare.test.ts 8 tests; pytest 438/0/0/0 /tmp/mt-0915.xml)
-- [READY] [cpu] MT demo: weakest-question tag in history rows - each logged mock names the question that cost the most; verify-first: missed_ids + detail rows already persist question text
+- [DONE 1049 Dec 30, work-engine 1030 fire] [cpu] MT demo: weakest-question tag in history rows - each logged mock names the question that cost the most; verify-first: missed_ids + detail rows already persist question text
 - [READY] [cpu] MT docs: FEATURES.md gains the streak-freeze forecast line so the judge one-pager matches the shipped card; verify-first: read the streak section before editing
 - [DONE 0925 Dec 30] [cpu] MT README quickstart block - ALREADY SHIPPED, stale line: the 'Try it in one command' section (git clone + ./demo.sh, health smoke check, mock-data/no-signup line) was already on the README when this card was written (verified this fire)
 - [DONE 0925 Dec 30] [cpu] MT deck-picker accuracy chip - shipped this fire, rewritten per verify-first: no DeckPicker exists, so the chip went on the desk's chapter cards (Today.tsx pmeta) instead; subjectAccuracyChip helper in lastmock.ts matched case-insensitively off the mock-history subject_accuracy rows, 3 new vitest tests

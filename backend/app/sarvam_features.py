@@ -2028,7 +2028,7 @@ def mock_test_history(store, name_contains="Mock", kind="mock"):
     prev = None
     for e in rows:
         detail = e.get("detail") or []
-        missed = [{"id": str(r.get("id")), "subject": r.get("subject", ""),
+        missed = [{"id": str(r.get("id")), "subject": r.get("subject", ""), "marks": r.get("marks"),
                    "question": (r.get("question") or "")[:160]}
                   for r in detail if isinstance(r, dict) and r.get("right") is False
                   and r.get("id") is not None]

@@ -303,6 +303,20 @@ export function weakChip(weakest: string | null): string | null {
   return `weakest: ${weakest.trim()}`
 }
 
+/** Card (queue row: weakest-question tag in history rows): each logged mock
+ *  names the question that cost the most - the missed question with the
+ *  lowest marks (tie: first logged), so the history row points at a fixable
+ *  question, not just a subject. Pure. */
+export function costliestMiss(missed: MTMissedRow[] | null | undefined): string | null {
+  if (!Array.isArray(missed) || missed.length === 0) return null
+  let best = missed[0]
+  for (const m of missed) if ((m.marks ?? 4) < (best.marks ?? 4)) best = m
+  const q = best.question.trim()
+  if (!q) return null
+  const snippet = q.length > 60 ? q.slice(0, 57) + "..." : q
+  return "costliest miss: " + snippet + (best.subject ? " (" + best.subject + ")" : "")
+}
+
 /** Card 89 (queue row: mock streak-break chip): warn when an improving-mock
  *  streak just broke, saying what changed instead of silence (card 136's
  *  wording ask). Needs the last mock down AND at least two up-mocks before it.
@@ -410,7 +424,8 @@ export function accuracyLine(h: { subject_accuracy?: MTSubjectAcc[] | null } | n
   return rows.map((r) => r.subject + " " + r.pct.toFixed(0) + "%").join(" \u00b7 ")
 }
 
-export type MTHistory = { tests: { name: string | null; score: number | null; max: number | null; weakest_subject: string | null; delta_vs_prev: number | null; date: string | null }[]; count: number; chronic_weakest: string | null; trend: string ; subject_accuracy: MTSubjectAcc[] }
+export type MTMissedRow = { id: string; subject: string; question: string; marks: number | null }
+export type MTHistory = { tests: { name: string | null; score: number | null; max: number | null; weakest_subject: string | null; delta_vs_prev: number | null; date: string | null; missed: MTMissedRow[] }[]; count: number; chronic_weakest: string | null; trend: string ; subject_accuracy: MTSubjectAcc[] }
 
 export function normalizeMockHistory(data: unknown): MTHistory | null {
   if (!data || typeof data !== "object") return null
@@ -427,6 +442,13 @@ export function normalizeMockHistory(data: unknown): MTHistory | null {
       weakest_subject: typeof r.weakest_subject === "string" ? r.weakest_subject : null,
       delta_vs_prev: typeof r.delta_vs_prev === "number" && Number.isFinite(r.delta_vs_prev) ? r.delta_vs_prev : null,
       date: typeof r.date === "string" ? r.date : null,
+      missed: Array.isArray(r.missed)
+        ? (r.missed as unknown[]).flatMap((m: unknown) => {
+            if (!m || typeof m !== "object") return []
+            const q = m as Record<string, unknown>
+            return [{ id: typeof q.id === "string" ? q.id : "", subject: typeof q.subject === "string" ? q.subject : "", question: typeof q.question === "string" ? q.question : "", marks: typeof q.marks === "number" && Number.isFinite(q.marks) ? q.marks : null }]
+          })
+        : [],
     }]
   })
   return {
@@ -874,6 +896,7 @@ export function SarvamMockTest() {
             <li key={t.date || i} className="muted small">
               {t.name || "Mock"}: {t.score !== null ? t.score + "/" + (t.max ?? "?") : "no score"}
               {weakChip(t.weakest_subject) ? <span className="mock-weakest">{weakChip(t.weakest_subject)}</span> : null}
+              {costliestMiss(t.missed) ? <span className="mock-costliest">{costliestMiss(t.missed)}</span> : null}
               {t.date ? " \u00b7 " + t.date.slice(0, 10) : ""}
             </li>
           ))}
