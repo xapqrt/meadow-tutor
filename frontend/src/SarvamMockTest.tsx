@@ -87,6 +87,7 @@ export function mockResultText(
   elapsedSec?: number | null,
   budgetMin?: number | null,
   missedRows?: MTMissedRow[] | null,
+  missedSubjects?: Record<string, number> | null,
 ): string {
   const pct = max > 0 ? Math.round((score / max) * 100) : 0
   const parts = ["Mock result: " + score + "/" + max + " (" + pct + "%)"]
@@ -103,7 +104,12 @@ export function mockResultText(
   const goalLine = scoreGoalText(score, goal ?? null)
   if (goalLine) parts.push("Goal: " + goalLine)
   const cm = costliestMiss(missedRows ?? null)
-  if (cm) parts.push(cm)
+  if (cm) {
+    parts.push(cm)
+  } else {
+    const fb = missedSubjectsText({ missed_subjects: missedSubjects ?? null })
+    if (fb) parts.push("misses: " + fb)
+  }
   return parts.join(". ")
 }
 
@@ -764,7 +770,7 @@ export function SarvamMockTest() {
 
   async function copyResult() {
     if (!pm) return
-    const text = mockResultText(pm.score, pm.max, pm.weakest_subject, pm.drill_next, pm.per_subject, pm.per_question_seconds, goalNum, pmElapsedSec, pm.minutes, postmortemMissRows(pm, hist))
+    const text = mockResultText(pm.score, pm.max, pm.weakest_subject, pm.drill_next, pm.per_subject, pm.per_question_seconds, goalNum, pmElapsedSec, pm.minutes, postmortemMissRows(pm, hist), pm.missed_subjects ?? null)
     try {
       await navigator.clipboard.writeText(text)
     } catch {
