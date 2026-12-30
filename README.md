@@ -18,6 +18,8 @@ First run installs the dependencies (about a minute or two); later runs start in
 
 Then open http://127.0.0.1:8000 (demo.sh picks the next free port if 8000 is taken). Mock study data is included, there is no signup and no API key; every Sarvam feature runs keyless on the built-in mock provider until a real key is set.
 
+Once the desk is up, the mock-test card runs a timed mock built from the deck; the postmortem names your weakest subject and the drill cards chain from it, so the loop is take a mock, read what it flagged, drill that.
+
 ![What a fresh visitor sees: the guided desk tour opens on arrival, then the mock-test and formula-drill cards](docs/capture/stranger-tour.gif)
 *Fresh-profile capture (no sign-in, no setup) of a new visitor's first minute: the guided tour opens by itself, then the mock-test and formula-drill cards.*
 
