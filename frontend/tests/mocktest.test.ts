@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from "vitest"
 
 const SRC = fileURLToPath(new URL('../src', import.meta.url))
-import { normalizeMockPaper, normalizeMockPostmortem, normalizeMockDrill, postmortemSplitRows, splitRowAria, weaknessTopic } from "../src/SarvamMockTest"
+import { normalizeMockPaper, normalizeMockPostmortem, normalizeMockDrill, postmortemSplitRows, splitRowAria, weaknessTopic, scoreGoalText } from "../src/SarvamMockTest"
 
 // The mock-test adapter feeds the desk card: build a mixed paper, submit
 // sample answers, show the postmortem. Keyless on the mock provider.
@@ -177,5 +177,21 @@ describe("chronicChip (card 88: keeps-hurting badge)", () => {
   })
   it("returns null for a blank chronic weakest", () => {
     expect(chronicChip("   ")).toBeNull()
+  })
+})
+
+describe("scoreGoalText", () => {
+  it("returns null without a usable goal", () => {
+    expect(scoreGoalText(120, null)).toBeNull()
+    expect(scoreGoalText(120, 0)).toBeNull()
+    expect(scoreGoalText(120, -5)).toBeNull()
+  })
+  it("shows points to goal above the score", () => {
+    expect(scoreGoalText(120, 180)).toBe("60 points to goal")
+    expect(scoreGoalText(120, 121)).toBe("1 point to goal")
+  })
+  it("shows goal hit and past-goal states", () => {
+    expect(scoreGoalText(180, 180)).toBe("goal hit")
+    expect(scoreGoalText(185, 180)).toBe("past goal by 5")
   })
 })

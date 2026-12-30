@@ -78,6 +78,17 @@ export function mockResultText(score: number, max: number, weakest: string, dril
   return parts.join(". ")
 }
 
+
+/** Card 133 (queue row: postmortem score-goal line): the gap to the user's
+ *  target score in points, from a small no-persistence input. Pure. */
+export function scoreGoalText(score: number, goal: number | null): string | null {
+  if (goal === null || !Number.isFinite(goal) || goal <= 0) return null
+  const gap = Math.round((goal - score) * 10) / 10
+  if (gap > 0) return gap + (gap === 1 ? " point" : " points") + " to goal"
+  if (gap === 0) return "goal hit"
+  return "past goal by " + Math.abs(gap)
+}
+
 /** Card 48: per-subject split rows for the postmortem card, one bar per subject. */
 export function postmortemSplitRows(pm: MTPostmortem | null): MTSplitRow[] {
   if (!pm || !pm.per_subject) return []
@@ -484,6 +495,8 @@ export function SarvamMockTest() {
   const [p, setP] = useState<MTPaper | null>(null)
   const [pm, setPm] = useState<MTPostmortem | null>(null)
   const [copied, setCopied] = useState(false)
+  const [goalText, setGoalText] = useState("")
+  const goalNum = goalText.trim() !== "" && Number.isFinite(Number(goalText)) ? Number(goalText) : null
   const [busy, setBusy] = useState(false)
   const [unarmed, setUnarmed] = useState(false)
   const [err, setErr] = useState("")
@@ -836,6 +849,16 @@ export function SarvamMockTest() {
           {pm ? (
             <>
             <p className="muted small">Postmortem: score {pm.score}/{pm.max} · weakest: {pm.weakest_subject || "-"}{pm.drill_next ? " · next: " + pm.drill_next : ""}</p>
+            <p className="mock-goal-line muted small">
+              <label htmlFor="mt-goal-input">Score goal:</label>{" "}
+              <input id="mt-goal-input" type="number" min="0" step="any" inputMode="decimal" value={goalText}
+                onChange={(e) => setGoalText(e.target.value)}
+                placeholder="target marks" aria-label="Score goal target"
+                className="mock-goal-input" />
+              {goalNum !== null && scoreGoalText(pm.score, goalNum) ? (
+                <span aria-label={scoreGoalText(pm.score, goalNum) || ""}> · {scoreGoalText(pm.score, goalNum)}</span>
+              ) : null}
+            </p>
             {timingBarRows(pm.per_question_seconds).length > 0 ? (
               <div className="mock-timing-rows" role="list" aria-label="Per-question timing bars">
                 {timingBarRows(pm.per_question_seconds).map((r) => (
