@@ -1,3 +1,10 @@
+/** Queue card (1830 fire): the mic-denied hint names WHERE to allow the mic,
+ *  not just "in your browser" - the address-bar lock icon is the actual
+ *  place, so a stranger can self-serve in one look. Pure copy, exported for
+ *  tests. */
+export const MIC_DENIED_HINT =
+  "Microphone access was denied. Allow mic access from the lock icon in your browser address bar, then try the mic again."
+
 /**
  * React hook managing a live voice tutor session over WebSocket (`docs/voice-live-protocol.md`).
  * Supports:
@@ -822,7 +829,7 @@ export function useVoiceLive({ docId, onCue, onTurnEnd }: UseVoiceLiveOptions): 
         },
       })
     } catch {
-      setError('Microphone access was denied. Allow mic access in your browser to talk.')
+      setError(MIC_DENIED_HINT)
       return false
     }
 
