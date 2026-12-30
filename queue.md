@@ -17,7 +17,7 @@
 - [DONE 1329 Dec 30, work-engine 1315 fire] [cpu] MT docs: FEATURES.md streak-freeze forecast line - ALREADY SHIPPED, stale line: commit 05fecdc added the forecast + mercy math line (read back in done.md this fire)
 - [SHIPPED 1306 Dec 30] share text gains the minutes-used tag - e0ad281: mockResultText gains (elapsedSec,budgetMin) pacing tail reusing minutesUsedText, copyResult passes pmElapsedSec/pm.minutes, 4 new mocksharepace tests
 - [KILL 1329 Dec 30, work-engine 1315 fire] [cpu] MT demo: weekly digest gains the freeze mercy-math line - KILLED: SarvamWeeklyDigest was killed 1800 fire Dec 28 (cards that summarize the owners own history dont demo); this card maintained a killed feature. RULE held: refill cards must check the kill ledger before queueing work on a killed card
-- [READY] [cpu] MT demo: review misses chip names the top missed question text - backend already stores question[:160] on missed rows; verify-first: check what the chip renders now
+- [SHIPPED 1825 Dec 30] review misses chip names the top missed question text - 3551a9f: topMissedQuestion(postmortemMissRows(pm,hist)) pure helper, muted sub-line under the #/review chip names first joined missed row question[:80] + subject; 3 tests in mockmissjoin.test.ts
 - [READY] [cpu] MT demo: streak card names the chronically weakest subject - subject_accuracy already computed in mock_test_history; verify-first: check the streak fetch path before cross-wiring
 - [DONE 1329 Dec 30, work-engine 1315 fire] [cpu] MT demo: mock history rows show the delta_vs_prev arrow - SHIPPED: mockDeltaArrowText helper (+X.X/-X.X vs prev, blank on null/0/non-finite) + mock-delta span beside the pace tag on every history row, 3 vitest tests
 - [DONE 1329 Dec 30, work-engine 1315 fire] [cpu] MT demo: postmortem share text minutes-used tag - ALREADY SHIPPED, stale line: commit e0ad281 passes pmElapsedSec/pm.minutes into the share pacing tail (SHIPPED 1306 row above)
@@ -43,6 +43,11 @@
 - [SHIPPED 1521 Dec 30] README gains the one-tap result copy fallback line - 80101db: copy falls back to naming the missed subjects when no history row matches, mirroring the 1445 share ship
 - [READY] [cpu] MT demo: history rows with per_question_seconds show slowest+fastest tags inline (timingBarRows exists; verify-first: read the history row render fields before adding)
 - [SHIPPED 1612 Dec 30] mock-history row reads today for a same-day attempt - d101138: full date stays in the title, raw date untouched on other rows, pace/delta/weakest/costliest chips not duplicated
-- [READY] [cpu] MT demo: postmortem timing list carries a one-line aria summary 'N time sinks across M questions' (verify-first: mock-timing-rows role=list region; timingBarRows computes the rows, per-row timingBarAria exists; must NOT duplicate the per-row aria)
+- [SHIPPED 1812 Dec 30] postmortem timing list aria now reads "Per-question timing bars: N time sinks across M questions" (timingListSummary pure helper, timingsummary.test.ts 4 tests) - commit d000be1
 - [SHIPPED 1630 Dec 30] podium top row aria reads "Best subject: <subject>, score/max (pct% accuracy)" - 6484bdc: other rows keep the ranked text (no visible-text duplication), podium test updated to match
 - [DONE-STATE Dec 30 1800] postmortem Copied! auto-reset already exists (SarvamMockTest.tsx:789 setCopied(false) 2000ms) - card was stale, verify-first caught it
+- [READY] [cpu] MT demo: accuracy card names the delta vs the previous attempt (delta_vs_prev already in history rows; verify-first: read the accuracy card render before wiring)
+- [READY] [cpu] MT demo: flashcards desktop keyboard hints line (arrows flip, space next; verify-first: check Flashcards key handlers exist)
+- [READY] [cpu] MT demo: voice answer mic-denied hint names where to allow the mic (verify-first: read VoiceAnswer denied copy)
+- [READY] [cpu] MT demo: session composer length preset chips 10/20/30 min (verify-first: read composer duration controls)
+- [READY] [cpu] MT demo: exam-day chip shows hours-to-start when the exam is today (verify-first: read examday countdown fields first)
