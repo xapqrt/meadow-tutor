@@ -86,6 +86,7 @@ export function mockResultText(
   goal?: number | null,
   elapsedSec?: number | null,
   budgetMin?: number | null,
+  missedRows?: MTMissedRow[] | null,
 ): string {
   const pct = max > 0 ? Math.round((score / max) * 100) : 0
   const parts = ["Mock result: " + score + "/" + max + " (" + pct + "%)"]
@@ -101,6 +102,8 @@ export function mockResultText(
   if (pace) parts.push(pace)
   const goalLine = scoreGoalText(score, goal ?? null)
   if (goalLine) parts.push("Goal: " + goalLine)
+  const cm = costliestMiss(missedRows ?? null)
+  if (cm) parts.push(cm)
   return parts.join(". ")
 }
 
@@ -360,6 +363,32 @@ export function costliestMiss(missed: MTMissedRow[] | null | undefined): string 
   if (!q) return null
   const snippet = q.length > 60 ? q.slice(0, 57) + "..." : q
   return "costliest miss: " + snippet + (best.subject ? " (" + best.subject + ")" : "")
+}
+
+/** Queue card (1415 fire, re-scoped from the 1330 miss): the postmortem
+ *  carries only missed_ids, so the share text joins them against the logged
+ *  history rows - the history row with the most id overlap wins (the
+ *  just-finished mock is the newest logged attempt), unmatched ids skipped.
+ *  Pure. */
+export function postmortemMissRows(
+  pm: { missed_ids?: string[] } | null | undefined,
+  history: MTHistory | null | undefined,
+): MTMissedRow[] {
+  const ids = pm && Array.isArray(pm.missed_ids) ? pm.missed_ids : []
+  const tests = history && Array.isArray(history.tests) ? history.tests : []
+  if (ids.length === 0 || tests.length === 0) return []
+  let best: (typeof tests)[number] | null = null
+  let bestOverlap = 0
+  for (const t of tests) {
+    const have = new Set((t.missed || []).map((m) => m.id))
+    const overlap = ids.filter((i) => have.has(i)).length
+    if (overlap > bestOverlap) { bestOverlap = overlap; best = t }
+  }
+  if (!best || bestOverlap === 0) return []
+  const byId = new Map((best.missed || []).map((m) => [m.id, m]))
+  const rows: MTMissedRow[] = []
+  for (const id of ids) { const r = byId.get(id); if (r) rows.push(r) }
+  return rows
 }
 
 /** Card 89 (queue row: mock streak-break chip): warn when an improving-mock
@@ -735,7 +764,7 @@ export function SarvamMockTest() {
 
   async function copyResult() {
     if (!pm) return
-    const text = mockResultText(pm.score, pm.max, pm.weakest_subject, pm.drill_next, pm.per_subject, pm.per_question_seconds, goalNum, pmElapsedSec, pm.minutes)
+    const text = mockResultText(pm.score, pm.max, pm.weakest_subject, pm.drill_next, pm.per_subject, pm.per_question_seconds, goalNum, pmElapsedSec, pm.minutes, postmortemMissRows(pm, hist))
     try {
       await navigator.clipboard.writeText(text)
     } catch {
