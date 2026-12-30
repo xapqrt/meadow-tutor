@@ -1697,3 +1697,6 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [tabindex]
 .mock-timing-row { display: flex; align-items: center; gap: 6px; }
 .mock-timing-bar { flex: 1; height: 6px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 10%, transparent); overflow: hidden; }
 .mock-timing-fill { display: block; height: 100%; background: var(--ed-accent); border-radius: 999px; }
+
+/* ---------------- time-sink tag on slow questions (candidate-hunt round 6 #2) ---------------- */
+.mock-time-sink { color: var(--ed-accent); font-weight: 600; white-space: nowrap; }

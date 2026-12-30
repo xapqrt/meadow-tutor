@@ -263,18 +263,29 @@ export function mockStreakBreak(tests: { delta_vs_prev: number | null }[]): stri
 /** Card 91 (queue row: mock postmortem per-question timing bars): the backend
  *  already captures pick-to-submit seconds (timingSeconds, per_question_seconds
  *  on the postmortem), so these bars make that data visible. Pure. */
-export type MTTimingRow = { qid: string; seconds: number; pct: number }
+export type MTTimingRow = { qid: string; seconds: number; pct: number; timeSink?: boolean }
+export function medianSeconds(rows: { seconds: number }[]): number {
+  const v = rows.map((r) => r.seconds).sort((a, b) => a - b)
+  if (v.length === 0) return 0
+  const mid = Math.floor(v.length / 2)
+  return v.length % 2 ? v[mid] : (v[mid - 1] + v[mid]) / 2
+}
 export function timingBarRows(perQ: Record<string, number> | null | undefined): MTTimingRow[] {
   if (!perQ || typeof perQ !== "object") return []
   const entries = Object.entries(perQ).filter(([, v]) => typeof v === "number" && v >= 0)
   if (entries.length === 0) return []
   const max = Math.max(...entries.map(([, v]) => v as number), 0.1)
-  return entries
+  const rows = entries
     .sort((a, b) => (Number(a[0]) || 0) - (Number(b[0]) || 0))
     .map(([qid, v]) => ({ qid, seconds: v as number, pct: Math.max(6, Math.round(((v as number) / max) * 100)) }))
+  if (rows.length >= 3) {
+    const med = medianSeconds(rows)
+    for (const r of rows) if (r.seconds > 2 * med) r.timeSink = true
+  }
+  return rows
 }
 export function timingBarAria(r: MTTimingRow): string {
-  return "Question " + r.qid + " took " + r.seconds.toFixed(1) + " seconds"
+  return "Question " + r.qid + " took " + r.seconds.toFixed(1) + " seconds" + (r.timeSink ? ", a time sink" : "")
 }
 
 /** Card 129 (queue row: mock streak-best badge): best score across the logged
@@ -829,7 +840,7 @@ export function SarvamMockTest() {
               <div className="mock-timing-rows" role="list" aria-label="Per-question timing bars">
                 {timingBarRows(pm.per_question_seconds).map((r) => (
                   <span key={r.qid} className="mock-timing-row muted small" role="listitem" aria-label={timingBarAria(r)}>
-                    Q{r.qid}: {r.seconds.toFixed(1)}s
+                    Q{r.qid}: {r.seconds.toFixed(1)}s{r.timeSink ? <span className="mock-time-sink"> \u00b7 time sink</span> : null}
                     <span className="mock-timing-bar" aria-hidden="true"><span className="mock-timing-fill" style={{ width: r.pct + "%" }} /></span>
                   </span>
                 ))}
