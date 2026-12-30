@@ -47,7 +47,7 @@
 - [SHIPPED 1630 Dec 30] podium top row aria reads "Best subject: <subject>, score/max (pct% accuracy)" - 6484bdc: other rows keep the ranked text (no visible-text duplication), podium test updated to match
 - [DONE-STATE Dec 30 1800] postmortem Copied! auto-reset already exists (SarvamMockTest.tsx:789 setCopied(false) 2000ms) - card was stale, verify-first caught it
 - [READY] [cpu] MT demo: accuracy card names the delta vs the previous attempt (delta_vs_prev already in history rows; verify-first: read the accuracy card render before wiring)
-- [READY] [cpu] MT demo: flashcards desktop keyboard hints line (arrows flip, space next; verify-first: check Flashcards key handlers exist)
+- [SHIPPED b0057a9 Dec 30 1859] flashcards desktop keyboard hint: flashcardsKeyHint() pure helper + arrow-key open-card move listener (input guard), hint line under the deck; flashkeyhint.test.ts 3 tests; tsc clean, vitest 596 passed, build 2.76s
 - [READY] [cpu] MT demo: voice answer mic-denied hint names where to allow the mic (verify-first: read VoiceAnswer denied copy)
 - [READY] [cpu] MT demo: session composer length preset chips 10/20/30 min (verify-first: read composer duration controls)
 - [READY] [cpu] MT demo: exam-day chip shows hours-to-start when the exam is today (verify-first: read examday countdown fields first)
