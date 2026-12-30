@@ -59,3 +59,4 @@
 - [READY] [cpu] MT demo: exam-day panic plan names the weakest-subject drill first (verify-first: read the panic plan render first)
 - [READY] [cpu] MT demo: postmortem header names the mocks-logged-today count (verify-first: read the result header fields first)
 - [DONE-STATE 2037 Dec 30, work-engine 2030 fire] MT demo: share text names the slowest question's subject alongside its seconds - premise FALSE: per_question_seconds is a qid->seconds map with no subject info and timingBarRows carries question text only, so the subject cannot be joined frontend-side; folded into re-scoped row 44 (backend-first fastest/slowest qid summary, where the subject join can live)
+\n- [READY] [cpu] MT demo: streak grid tooltip names the longest streak alongside the current one (verify-first: read the streak grid title/aria first)\n

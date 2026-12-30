@@ -553,6 +553,17 @@ export function accuracyLine(h: { subject_accuracy?: MTSubjectAcc[] | null } | n
 }
 
 export type MTMissedRow = { id: string; subject: string; question: string; marks: number | null }
+
+/** Card (queue row: postmortem header names the mocks-logged-today count):
+ *  counts history rows dated today, using the same en-CA YYYY-MM-DD slice the
+ *  history rows' own "today" tag uses. Null-safe. Pure. */
+export function mocksLoggedToday(hist: MTHistory | null): number {
+  if (!hist || !Array.isArray(hist.tests)) return 0
+  const today = new Date().toLocaleDateString("en-CA")
+  let n = 0
+  for (const t of hist.tests) if (t.date && t.date.slice(0, 10) === today) n += 1
+  return n
+}
 export type MTHistory = { tests: { name: string | null; score: number | null; max: number | null; weakest_subject: string | null; delta_vs_prev: number | null; date: string | null; minutes: number | null; elapsed_seconds: number | null; missed: MTMissedRow[] }[]; count: number; chronic_weakest: string | null; trend: string ; subject_accuracy: MTSubjectAcc[] }
 
 export function normalizeMockHistory(data: unknown): MTHistory | null {
@@ -1111,7 +1122,7 @@ export function SarvamMockTest() {
           ) : null}
           {pm ? (
             <>
-            <p className="muted small">Postmortem: score {pm.score}/{pm.max} · weakest: {pm.weakest_subject || "-"}{pm.drill_next ? " · next: " + pm.drill_next : ""}</p>
+            <p className="muted small">Postmortem: score {pm.score}/{pm.max} · weakest: {pm.weakest_subject || "-"}{pm.drill_next ? " · next: " + pm.drill_next : ""}{mocksLoggedToday(hist) > 0 ? " · " + mocksLoggedToday(hist) + " logged today" : ""}</p>
             {minutesUsedText(pmElapsedSec, pm.minutes) ? (
               <p className="muted small" aria-label={minutesUsedText(pmElapsedSec, pm.minutes) || ""}>{minutesUsedText(pmElapsedSec, pm.minutes)}</p>
             ) : null}
