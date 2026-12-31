@@ -18,6 +18,25 @@ export function onWrong(s: BossState): BossState {
   return { score: s.score, combo: 0, lives: Math.max(0, s.lives - 1) }
 }
 
+/** 1215 fire (queue row 81): the weakest topic from the answers actually
+ *  given this round - the most-missed topic, ties broken by the latest miss,
+ *  null when nothing was missed. Derived, never invented. Pure. */
+export function weakestTopic(missed: string[]): { topic: string; misses: number } | null {
+  if (!missed.length) return null
+  const counts = new Map<string, { n: number; last: number }>()
+  missed.forEach((t, i) => {
+    const cur = counts.get(t)
+    counts.set(t, { n: (cur?.n ?? 0) + 1, last: i })
+  })
+  let best: { topic: string; misses: number; last: number } | null = null
+  for (const [topic, c] of counts) {
+    if (!best || c.n > best.misses || (c.n === best.misses && c.last > best.last)) {
+      best = { topic, misses: c.n, last: c.last }
+    }
+  }
+  return best ? { topic: best.topic, misses: best.misses } : null
+}
+
 const BOSS_STOP = new Set(["the", "a", "an", "is", "are", "of", "to", "in", "on", "for", "and", "or", "with", "by", "as", "at", "it", "its", "that", "this", "s", "over", "into", "be", "was", "were", "from", "which", "what", "how", "why"])
 
 export function shortHit(expected: string, said: string): boolean {
@@ -42,6 +61,7 @@ export function SarvamBossBattle() {
   const [typed, setTyped] = useState("")
   const [picked, setPicked] = useState<string | null>(null)
   const [fb, setFb] = useState<{ correct: boolean; gained: number } | null>(null)
+  const missedRef = useRef<string[]>([])
   const stRef = useRef(st)
   stRef.current = st
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
@@ -55,6 +75,7 @@ export function SarvamBossBattle() {
       if (!n || n.questions.length === 0) throw new Error("no questions")
       setQs(n.questions); setIdx(0); setSt({ score: 0, combo: 0, lives: 3 })
       setOver(false); setLeft(SECONDS); setTyped(""); setPicked(null); setFb(null)
+      missedRef.current = []
     } catch (e) {
       setErr(e instanceof Error ? e.message : "boss load failed")
     } finally {
@@ -79,6 +100,7 @@ export function SarvamBossBattle() {
 
   function settle(correct: boolean) {
     if (timerRef.current) clearInterval(timerRef.current)
+    if (!correct && q?.topic) missedRef.current.push(q.topic)
     const cur = stRef.current
     setFb({ correct, gained: correct ? Math.round(100 * bossMult(cur.combo)) : 0 })
     setSt((s) => {
@@ -96,6 +118,7 @@ export function SarvamBossBattle() {
       <div className="sarl-card boss-card">
         <div className="cheat-head"><Trophy aria-hidden="true" size={16} /><span className="cheat-sec-title">Boss battle</span></div>
         <p className="boss-big">{st.score}</p>
+        {(() => { const wt = weakestTopic(missedRef.current); return wt ? <p className="muted small boss-weakest" aria-live="polite">Weakest topic: {wt.topic} ({wt.misses} miss{wt.misses === 1 ? "" : "es"}).</p> : null })()}
         <p className="muted small">{asked} questions · {st.combo > 0 ? `combo ${st.combo}` : "no combo"} · {st.lives} lives left</p>
         <button onClick={load} disabled={busy} className="chip boss-retry">{busy ? <Loader2 aria-hidden="true" className="spin" size={12} /> : <RefreshCw aria-hidden="true" size={12} />} Run it again</button>
       </div>
