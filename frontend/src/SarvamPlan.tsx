@@ -47,6 +47,14 @@ export function normalizeStudyPlan(data: unknown): StudyPlan | null {
 
 const WDAY = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
 
+/** Card (0400 fire: day tooltip): each plan-day row's tooltip splits the day
+ *  total into its parts; the catch-up clause drops when there is none. Pure. */
+export function planDayTip(due: number, catchup: number, total: number): string {
+  return catchup > 0
+    ? `Due ${due} + catch-up ${catchup} = ${total} cards`
+    : `Due ${due} = ${total} cards`
+}
+
 /** Card (0145 fire): the heaviest day of the week by total load, derived
  *  from the plan payload totals only; tie keeps the first (earliest) day.
  *  Null-safe before the plan loads. Pure. */
@@ -105,7 +113,7 @@ export function SarvamPlan() {
             {p.days.map((day, i) => {
               const dt = new Date(day + "T00:00:00")
               return (
-                <li key={day} className="plan-day">
+                <li key={day} className="plan-day" title={planDayTip(p.due[i], p.catchup[i], p.total[i])}>
                   <span className="plan-day-date">{WDAY[dt.getDay()]} {day.slice(5)}</span>
                   <span className="plan-day-due">{p.due[i]} due</span>
                   {p.catchup[i] > 0 ? <span className="plan-catchup">+{p.catchup[i]} catch-up</span> : null}
