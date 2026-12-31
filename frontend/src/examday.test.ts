@@ -3,10 +3,10 @@ import { normalizeCram, examDayHeadline, weakestSubjectLine } from "./SarvamExam
 
 describe("normalizeCram", () => {
   it("keeps a real exam target", () => {
-    expect(normalizeCram({ exam: "Physics final", days_left: 3 })).toEqual({ exam: "Physics final", days_left: 3 })
+    expect(normalizeCram({ exam: "Physics final", days_left: 3 })).toEqual({ exam: "Physics final", days_left: 3, hours_left: null })
   })
   it("passes an exam with no date through", () => {
-    expect(normalizeCram({ exam: "Physics final", days_left: null })).toEqual({ exam: "Physics final", days_left: null })
+    expect(normalizeCram({ exam: "Physics final", days_left: null })).toEqual({ exam: "Physics final", days_left: null, hours_left: null })
   })
   it("rejects an empty readback", () => {
     expect(normalizeCram({ exam: null, days_left: null })).toBe(null)

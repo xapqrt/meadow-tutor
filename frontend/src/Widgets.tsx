@@ -69,6 +69,8 @@ export function SessionPill({ goal, streak, onGoal }: { goal: Goal | null; strea
   )
 }
 
+import { goalTapFill } from './goaltap'
+
 /* ---------- Daily goal ---------- */
 export function GoalPanel({ docId, goal, onChange, example }: { docId: number | null; goal: Goal | null; onChange: (g: Goal) => void; example: string }) {
   const [text, setText] = useState('')
@@ -97,6 +99,10 @@ export function GoalPanel({ docId, goal, onChange, example }: { docId: number | 
           <p className="gleft">{g.minutes_left === 0 ? 'Goal complete.' : <>About <b>{hm(g.minutes_left)}</b> left at your pace.</>}</p>
         </>
       ) : <p className="muted">{T.goalPrompt}</p>}
+      {!g && example ? (
+        <button type="button" className="chip" title="Tap to fill"
+          onClick={() => setText((t) => goalTapFill(t, example))}>{example}</button>
+      ) : null}
       <div className="goalin">
         <input value={text} placeholder={g ? 'Change today’s goal' : example}
           onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && submit()} />
