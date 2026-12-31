@@ -56,6 +56,14 @@ export function composeSession(rows: HeatRow[], minutes: number, reviewMinutes =
   return { minutes: total, steps, spare: 0 }
 }
 
+/** Card (1930 fire): the composer names the total it is composing when the
+ *  plan lands - one summary line with the minutes and the step count, so the
+ *  total no longer shows only in the folded-spare case. Pure. */
+export function composerSummaryLine(plan: { minutes: number; steps: { minutes: number }[] } | null): string | null {
+  if (!plan || !plan.steps.length) return null
+  return `Plan: ${plan.minutes} min across ${plan.steps.length} steps`
+}
+
 /** Returns the minutes /api/plan budgeted for due reviews, or 0 when none are due. */
 export function planReviewMinutes(planSteps: PlanStep[]): number {
   const s = planSteps.find((p) => p.kind === "review")
@@ -142,6 +150,7 @@ export function SarvamSessionComposer() {
               </div>
             ))}
           </div>
+          <p className="muted small composer-summary" aria-label={composerSummaryLine(plan) || ""}>{composerSummaryLine(plan)}</p>
           {plan.spare > 0 ? (
             <p className="muted small">{plan.spare} min spare: only reviews are due right now, so the rest of the slot stays open until mistakes are logged.</p>
           ) : null}
