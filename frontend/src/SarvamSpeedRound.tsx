@@ -41,6 +41,11 @@ type Phase = { kind: "idle" } | { kind: "running" } | { kind: "done" }
 
 const ROUND_SECONDS = 60
 
+/** 1100 fire (queue row 74): pure best-score rule so it stays testable. */
+export function sessionBestNext(prev: number, cur: number): number {
+  return Math.max(prev, cur)
+}
+
 export function SarvamSpeedRound() {
   const [topic, setTopic] = useState("")
   const [busy, setBusy] = useState(false)
@@ -59,6 +64,10 @@ export function SarvamSpeedRound() {
   const wrongRef = useRef<SpeedQuestion[]>([])
   const scoreRef = useRef(0)
   const endMeta = useRef<{ seen: number }>({ seen: 0 })
+  /** 1100 fire (queue row 74): best score across the rounds ACTUALLY played
+   *  this session, updated at both round-end paths. Derived from play, never
+   *  invented; persists across play-again within the component's life. */
+  const sessionBestRef = useRef(0)
 
   useEffect(() => () => { if (timer.current) clearInterval(timer.current) }, [])
 
@@ -66,6 +75,7 @@ export function SarvamSpeedRound() {
     if (timer.current) clearInterval(timer.current)
     timer.current = null
     endMeta.current = { seen: seenRef.current }
+    sessionBestRef.current = sessionBestNext(sessionBestRef.current, scoreRef.current)
     setPhase({ kind: "done" })
   }
 
@@ -88,7 +98,7 @@ export function SarvamSpeedRound() {
         setWrong([]); setPhase({ kind: "running" })
         endMeta.current = { seen: 0 }
         if (timer.current) clearInterval(timer.current)
-        const stop = () => { if (timer.current) clearInterval(timer.current); timer.current = null; endMeta.current = { seen: seenRef.current }; setPhase({ kind: "done" }) }
+        const stop = () => { if (timer.current) clearInterval(timer.current); timer.current = null; endMeta.current = { seen: seenRef.current }; sessionBestRef.current = sessionBestNext(sessionBestRef.current, scoreRef.current); setPhase({ kind: "done" }) }
         timer.current = setInterval(() => {
           setLeft((l) => {
             if (l <= 1) { stop(); return 0 }
@@ -163,7 +173,7 @@ export function SarvamSpeedRound() {
       {phase.kind === "done" ? (
         <div className="sround-result">
           <div className="myth-verdict">{score} / {endMeta.current.seen} in 60s ({accuracy}%)</div>
-          <div className="myth-why">Best streak: {best}. {wrong.length ? `${wrong.length} to revisit; skim those before the next round.` : "Clean round: nothing left to revisit."}</div>
+          <div className="myth-why">Best streak: {best}. Session best score: {sessionBestRef.current}. {wrong.length ? `${wrong.length} to revisit; skim those before the next round.` : "Clean round: nothing left to revisit."}</div>
           {wrong.slice(0, 3).map((w, i) => (<div key={i} className="myth-fix">Missed: {w.question}</div>))}
         </div>
       ) : null}
