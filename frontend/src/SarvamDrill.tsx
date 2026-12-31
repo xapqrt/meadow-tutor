@@ -66,6 +66,12 @@ export function drillStreakNext(current: number, got: boolean): number {
   return got ? current + 1 : 0
 }
 
+/** Card (2130 fire: got label): the got chip's aria-label names the topic
+ *  being marked got, symmetric with the miss chip. Pure. */
+export function drillGotLabel(topic: string): string {
+  return `Got it: ${topic}, mark correct, next card`
+}
+
 /** Card (2015 fire: miss label): the miss chip's aria-label names the topic
  *  being marked missed, so a screen-reader or voice user knows which card
  *  failed and not just that one did. Pure. */
@@ -324,7 +330,7 @@ export function SarvamDrill() {
                 </button>
               ) : (
                 <>
-                  <button onClick={() => { setStreak(drillStreakNext(streak, true)); setRecord((r) => { const nr = drillRecordNext(r, streak + 1); drillRecordSave(nr); return nr }); setRevisits((prev) => drillRevisitsNext(prev, cur, true)); setIdx((idx + 1) % d.cards.length); setOpen(false); setMissed(false) }} className="chip drc-got" aria-label="Got it: mark correct, next card">
+                  <button onClick={() => { setStreak(drillStreakNext(streak, true)); setRecord((r) => { const nr = drillRecordNext(r, streak + 1); drillRecordSave(nr); return nr }); setRevisits((prev) => drillRevisitsNext(prev, cur, true)); setIdx((idx + 1) % d.cards.length); setOpen(false); setMissed(false) }} className="chip drc-got" aria-label={cur ? drillGotLabel(cur.topic) : "Got it: mark correct, next card"}>
                     Got it
                   </button>
                   <button onClick={() => { setStreak(drillStreakNext(streak, false)); setRevisits((prev) => drillRevisitsNext(prev, cur, false)); setIdx((idx + 1) % d.cards.length); setOpen(false); setMissed(true) }} className="chip drc-miss" aria-label={cur ? drillMissLabel(cur.topic) : "Missed it: reset streak, next card"}>
