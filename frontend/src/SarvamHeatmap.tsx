@@ -25,6 +25,12 @@ export function heatBucket(risk: number, max: number): HeatBucket {
   return "cool"
 }
 
+/** Card (0430 fire: weakest chip): the weakest row's chip is visible to sighted
+ *  readers too; the aria-label already names it. Pure. */
+export function heatWeakestChip(isWeakest: boolean): string | null {
+  return isWeakest ? "Weakest" : null
+}
+
 /** aria-label for a heatmap row (0615): the weakest row names its score for
  *  screen readers; other rows stay unlabeled (their text is already readable). Pure. */
 export function heatRowLabel(topic: string, risk: number, isWeakest: boolean): string | undefined {
@@ -69,6 +75,7 @@ export function SarvamHeatmap() {
           {rows.map((r, i) => (
             <div key={r.topic} className="heat-row" aria-label={heatRowLabel(r.topic, r.risk, i === 0)}>
               <span className="heat-topic">{r.topic}</span>
+              {heatWeakestChip(i === 0) ? <span className="chip heat-weakest">{heatWeakestChip(i === 0)}</span> : null}
               <span className="heat-bar">
                 <span className={`heat-fill heat-${heatBucket(r.risk, max)}`} style={{ width: `${Math.max(8, Math.round((r.risk / max) * 100))}%` }} />
               </span>
