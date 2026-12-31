@@ -8,6 +8,7 @@ import { BarChart3, Loader2, RefreshCw } from "lucide-react"
 export type DeckStats = {
   total: number
   due: number
+  dueToday?: number | null
   learned: number
   fresh: number
   reviews: number
@@ -21,13 +22,14 @@ export function normalizeDeckStats(data: unknown): DeckStats | null {
   const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : null)
   const total = num(d.total)
   const due = num(d.due)
+  const dueToday = num(d.due_today)
   const learned = num(d.learned)
   const fresh = num(d.fresh)
   const reviews = num(d.reviews)
   const rate = num(d.again_rate)
   if (total === null || due === null || learned === null || fresh === null || reviews === null || rate === null) return null
   const nextDue = typeof d.next_due === "string" && d.next_due ? d.next_due : null
-  return { total, due, learned, fresh, reviews, againRate: rate, nextDue }
+  return { total, due, dueToday, learned, fresh, reviews, againRate: rate, nextDue }
 }
 
 /** Card 80 (queue row: deck progress meter): a graded X of N bar on the deck-stats
@@ -103,6 +105,13 @@ export function coverageRowAria(r: CoverageRow): string {
   return r.subject + ": " + r.covered + " of " + r.total + " chapters covered (" + r.pct + "%)" 
 }
 
+/** 1130 fire (queue row 76): names cards landing later today, derived from
+ *  the stats payload only. Optional field, so old cached payloads stay safe. */
+export function dueTodaySuffix(due: number, dueToday?: number | null): string | null {
+  if (typeof dueToday === "number" && dueToday > due) return ` \u00b7 ${dueToday - due} more land today`
+  return null
+}
+
 export function SarvamDeckStats() {
   const [stats, setStats] = useState<DeckStats | null>(null)
   const [checkedAt, setCheckedAt] = useState<number | null>(null)
@@ -156,7 +165,7 @@ export function SarvamDeckStats() {
           <p className="dstats-note">No cards yet. Build a deck below and this fills in.</p>
         ) : (
           <div className="dstats-rows">
-            <div className="dstats-row"><span>{stats.total} cards in the deck</span><strong>{stats.due} due now</strong></div>
+            <div className="dstats-row"><span>{stats.total} cards in the deck</span><strong>{stats.due} due now{dueTodaySuffix(stats.due, stats.dueToday)}</strong></div>
             <div className="dstats-row"><span>{stats.learned} on a schedule</span><span>{stats.fresh} not seen yet</span></div>
             <div className="dstats-row"><span>{stats.reviews} gradings so far</span><span>{stats.againRate}% landed on again</span></div>
             {stats.nextDue ? (

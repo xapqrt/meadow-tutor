@@ -874,8 +874,29 @@ def srs_stats(srs, now=None):
     reviews = len(grades)
     again_rate = round(100.0 * grades.count("again") / reviews) if reviews else 0
     next_due = min((c.get("due", "") for c in cards.values() if c.get("due", "") > now), default=None)
+    # 1130 fire (queue row 76): cards due TODAY, not yet due. due counts the
+    # past (due <= now); due_today counts due > now landing later the same
+    # IST day, parsed like study_streak does (+5:30). Malformed due strings
+    # are skipped, never invented.
+    from datetime import timedelta
+    try:
+        ist_today = (datetime.fromisoformat(now) + timedelta(hours=5, minutes=30)).date()
+    except ValueError:
+        ist_today = None
+    due_today = 0
+    if ist_today is not None:
+        for c in cards.values():
+            d = c.get("due", "")
+            if d <= now:
+                continue
+            try:
+                if (datetime.fromisoformat(d) + timedelta(hours=5, minutes=30)).date() == ist_today:
+                    due_today += 1
+            except ValueError:
+                continue
     return {"total": len(cards), "due": due, "learned": learned, "fresh": fresh,
-            "reviews": reviews, "again_rate": again_rate, "next_due": next_due}
+            "reviews": reviews, "again_rate": again_rate, "next_due": next_due,
+            "due_today": due_today}
 
 
 # --- study streak (Dec 27): consecutive graded days from review history, keyless ----
