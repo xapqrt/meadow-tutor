@@ -66,6 +66,15 @@ export function drillStreakNext(current: number, got: boolean): number {
   return got ? current + 1 : 0
 }
 
+/** Card (0015 fire: restart label): the restart chip's aria-label names the
+ *  deck it restarts; null-safe because the header renders before the load
+ *  lands. Pure. */
+export function drillRestartLabel(topic: string | null | undefined): string {
+  return topic
+    ? `Restart the ${topic} drill from the first card without reloading`
+    : "Restart the drill from the first card without reloading"
+}
+
 /** Card (2130 fire: got label): the got chip's aria-label names the topic
  *  being marked got, symmetric with the miss chip. Pure. */
 export function drillGotLabel(topic: string): string {
@@ -285,7 +294,7 @@ export function SarvamDrill() {
         <span className="cheat-sec-title">Drill</span>
         <span className="chip drc-mode" role="status" aria-label="The mode this drill is running in">{drillModeLabel(d?.cram, forced)}</span>
         <button onClick={() => setForced(!forced)} className="chip" aria-pressed={forced} aria-label="Toggle cram mode preview">{forced ? "Cram preview: on" : "Try cram mode"}</button>
-        <button onClick={() => { setIdx(0); setOpen(false); setMissed(false) }} disabled={busy} className="chip" aria-label="Restart the drill from the first card without reloading" title="Back to card 1, same drill, no refetch">Restart drill</button>
+        <button onClick={() => { setIdx(0); setOpen(false); setMissed(false) }} disabled={busy} className="chip" aria-label={drillRestartLabel(d?.topic)} title="Back to card 1, same drill, no refetch">Restart drill</button>
         <span className="muted small" style={{ alignSelf: "center" }}>same cards, no refetch</span>
         <button onClick={() => load()} disabled={busy} className="chip" aria-label="Reload drill" style={{ marginLeft: "auto" }}>
           {busy ? <Loader2 aria-hidden="true" className="spin" size={12} /> : <RefreshCw aria-hidden="true" size={12} />} Reload
