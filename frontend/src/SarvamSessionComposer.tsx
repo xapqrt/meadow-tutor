@@ -13,6 +13,12 @@ export type PlanStep = { kind: string; minutes: number; text?: string; ask?: str
 
 /** Folds /api/plan's due-review step in front of the heatmap rotation, so a session
  *  never starts on new material while FSRS cards are slipping. */
+/** 1045 fire (queue row 52): composer length preset chips. Verified first:
+ *  the composer already renders chips at 20/40/60, so this card's 10/20/30
+ *  ships as 10 and 30 ADDED, never replacing the existing presets. Pure
+ *  constant so the chip row and its tests read from one source. */
+export const COMPOSER_PRESETS = [10, 20, 30, 40, 60]
+
 export function composeSession(rows: HeatRow[], minutes: number, reviewMinutes = 0): ComposerPlan {
   const total = Math.max(10, Math.min(180, Math.round(minutes)))
   const sorted = [...rows].sort((a, b) => b.risk - a.risk)
@@ -108,7 +114,7 @@ export function SarvamSessionComposer() {
         <ClipboardList aria-hidden="true" size={16} />
         <span className="cheat-sec-title">Session composer</span>
         <span style={{ marginLeft: "auto", display: "flex", gap: 6 }}>
-          {[20, 40, 60].map((m) => (
+          {COMPOSER_PRESETS.map((m) => (
             <button key={m} disabled={busy} className={`chip action ${mins === m ? "primary" : ""}`} onClick={() => compose(m)}
               >{m} min</button>
           ))}
