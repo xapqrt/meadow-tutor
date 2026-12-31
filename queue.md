@@ -134,3 +134,8 @@
 - [CLOSED Fri Jan 1 0145 fire: premise-fail 0015 fire Jan 1] [cpu] MT demo: heatmap cell title names minutes on the topic beside the score (verify-first: read the heatmap cell render first): HeatRow = {topic, risk} only (verified in source), heatmap payload carries no minutes data; tooltip would need a backend schema change for near-zero demo value
 
 - [READY 0145 fire Jan 1] [cpu] MT demo: accuracy line names the biggest accuracy jump between consecutive mocks with the subject and delta (derived from stored rows only) (verify-first: read the accuracy line render first)
+- [READY 0145 fire Jan 1] [cpu] MT demo: plan card verdict line, when behind, names the single worst day (its due+catchup vs the target share) beside the pace numbers (verify-first: verdict line already names total shortfall)
+- [READY 0145 fire Jan 1] [cpu] MT demo: heatmap weakest row gains a visible Weakest chip for sighted readers (the aria-label already names it; verify-first: read the row render)
+- [READY 0145 fire Jan 1] [cpu] MT demo: plan day rows get a title tooltip splitting the day total into due vs catch-up (verify-first: both fields already render)
+- [READY 0145 fire Jan 1] [cpu] MT demo: drill streak line title tooltip explains how the streak counts active days (verify-first: read the streak line render)
+- [READY 0145 fire Jan 1] [cpu] MT demo: accuracy line, when two subjects tie for best, names the tie instead of silently picking one (verify-first: read accuracyLine tie handling)
