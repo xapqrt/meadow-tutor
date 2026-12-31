@@ -8,6 +8,14 @@ import { RefreshCw } from 'lucide-react'
 import { api, type FormulaDAGData, type TrapTwin } from './api'
 import { Tex } from './Tex'
 
+/** Card (1330 fire): the head names the formula count for the chapter it opens,
+ *  derived from the dag payload only; nothing loaded or zero formulas stays bare. Pure. */
+export function formulaDagCountSuffix(dag: FormulaDAGData | null | undefined): string | null {
+  if (!dag) return null
+  const n = dag.roots.length + dag.derived.length
+  return n > 0 ? ` · ${n} formulas` : null
+}
+
 export function FormulaDAGPanel({ docId, onClose }: { docId: number; onClose: () => void }) {
   const [dag, setDag] = useState<FormulaDAGData | null>(null)
   const [openId, setOpenId] = useState<string | null>(null)
@@ -74,7 +82,7 @@ export function FormulaDAGPanel({ docId, onClose }: { docId: number; onClose: ()
       <div className="ed-head">
         <div>
           <span className="ed-kicker">Formula collapse DAG · trap-twins</span>
-          <h2>{dag?.chapter || 'Compressing chapter to First Principles…'}</h2>
+          <h2>{dag?.chapter || 'Compressing chapter to First Principles…'}{(() => { const suf = formulaDagCountSuffix(dag); return suf ? <span className="ed-muted" data-testid="dag-count">{suf}</span> : null })()}</h2>
         </div>
         <div className="v2-head-actions">
           <button type="button" className="ed-ghost" onClick={() => load(true)} title="Rebuild DAG"><RefreshCw aria-hidden="true" size={13} /></button>
