@@ -658,6 +658,20 @@ export function normalizeMockHistory(data: unknown): MTHistory | null {
   }
 }
 
+/** Card (1500 fire): the trend line names the direction and size across the
+ *  last five scored mocks, derived from the stored rows only (pct points,
+ *  oldest vs newest of the five). Null under two scored rows so the bare
+ *  payload trend word stays the fallback. Pure. */
+export function mockTrendAcrossFive(tests: MTHistory["tests"]): string | null {
+  if (!Array.isArray(tests)) return null
+  const scored = tests.filter((t) => t.score !== null && t.max !== null && (t.max as number) > 0).slice(-5)
+  if (scored.length < 2) return null
+  const pct = (t: MTHistory["tests"][number]) => ((t.score as number) / (t.max as number)) * 100
+  const delta = pct(scored[scored.length - 1]) - pct(scored[0])
+  if (Math.abs(delta) < 0.05) return "flat"
+  return (delta > 0 ? "up " : "down ") + Math.abs(delta).toFixed(1) + " pts"
+}
+
 /** Card 106 (queue row: mock history empty state): the line a fresh desk sees
  *  when no mocks are logged yet, so the history block never goes silent.
  *  Pure so the empty branch stays testable. */
@@ -1106,7 +1120,7 @@ export function SarvamMockTest() {
       ) : null}
 {hist && hist.count > 0 && last ? (
         <p className="muted small">
-          Mock history: {hist.count} logged{hist.chronic_weakest ? ", chronic weakest " + hist.chronic_weakest : ""}, trend {hist.trend}
+          Mock history: {hist.count} logged{hist.chronic_weakest ? ", chronic weakest " + hist.chronic_weakest : ""}, trend {(() => { const tl = mockTrendAcrossFive(hist.tests); return tl ? tl + " across the last 5 mocks" : hist.trend })()}
           {bestMockPct(hist.tests) !== null ? (
             <span className="mock-best" title="Best mock score across every logged attempt">
               best {bestMockPct(hist.tests)}%
