@@ -1701,3 +1701,5 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [tabindex]
 
 /* ---------------- time-sink tag on slow questions (candidate-hunt round 6 #2) ---------------- */
 .mock-time-sink { color: var(--ed-accent); font-weight: 600; white-space: nowrap; }
+
+.jumpchip .chipdue { margin-left: 5px; background: #b3261e; color: #fff; border-radius: 999px; padding: 0 5px; font-size: 10px; font-weight: 700; line-height: 16px; display: inline-block; vertical-align: 1px; }

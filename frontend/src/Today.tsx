@@ -79,7 +79,7 @@ const MOCK_CARD_INDEX = sarvamCards.indexOf(SarvamMockTest)
 const FLASHCARDS_CARD_INDEX = sarvamCards.indexOf(SarvamFlashcards)
 
 import { todayShortcuts, shortcutTitle } from './todayShortcuts'
-import { deckReviewCta, flowDues, upNextTitle } from './todaydues'
+import { chipDueFlag, deckReviewCta, flowDues, upNextTitle } from './todaydues'
 import { ShortcutSheet } from './ShortcutSheet'
 import { JUMP_LABELS, jumpId, jumpTo, activeCardIndex } from './jumpnav'
 import type { Goal } from './types'
@@ -272,7 +272,7 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
       </div>
       <nav className={"jumpnav" + (navHidden ? " jumpnav-hidden" : "")} aria-label="Jump to a desk card">
         {sarvamCards.map((_card, i) => (
-          <button key={i} className={"jumpchip" + (activeChip === i ? " active" : "")} aria-current={activeChip === i ? 'true' : undefined} onClick={() => { suppressHide.current = Date.now() + 1200; jumpTo(i); setActiveChip(i) }} title={shortcutTitle(i)}>{JUMP_LABELS[i] ?? 'Card'}</button>
+          <button key={i} className={"jumpchip" + (activeChip === i ? " active" : "")} aria-current={activeChip === i ? 'true' : undefined} onClick={() => { suppressHide.current = Date.now() + 1200; jumpTo(i); setActiveChip(i) }} title={shortcutTitle(i)}>{JUMP_LABELS[i] ?? 'Card'}{chipDueFlag(JUMP_LABELS[i], deckDue) !== null && <span className="chipdue" aria-label={deckDue + ' flashcards due today'}>{deckDue}</span>}</button>
         ))}
       </nav>
       {firstVisit && !tourAuto && (

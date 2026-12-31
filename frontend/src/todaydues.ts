@@ -25,3 +25,10 @@ export function deckReviewCta(deck: number): string | null {
   if (deck <= 0) return null
   return `Review ${deck} deck ${deck === 1 ? "card" : "cards"}`
 }
+
+/** Jump-nav Flashcards chip due badge (1600 fire): the chip strip flags
+ *  flashcards due today without opening the deck. Pure. */
+export function chipDueFlag(label: string | undefined, deckDue: number): number | null {
+  if (label !== "Flashcards" || !(deckDue > 0)) return null
+  return deckDue
+}
