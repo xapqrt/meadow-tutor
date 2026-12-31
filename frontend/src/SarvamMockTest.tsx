@@ -524,6 +524,15 @@ export function drillCtaAria(chronic: string | null, count: number): string | nu
   return "Start the drill for " + c + ", the weakest subject across " + count + " logged mocks"
 }
 
+/** 1000 fire (queue row 77): the drill CTA sublabel names the drill's real
+ *  length, so a judge knows what opening it costs. Verified first: the drill
+ *  is a card-flip set with NO timer anywhere (SarvamDrill has no minutes; the
+ *  /api/sarvam/drill route returns up to 5 cards), so the sublabel names
+ *  cards, never invented minutes. Pure. */
+export function drillCtaSublabel(): string {
+  return "up to 5 cards, no timer"
+}
+
 /** Card 92: the retry-missed chip + its screen-reader line, so a judge knows
  *  the tap re-opens exactly the questions they missed on the last mock, with
  *  typed answers graded by the marking scheme. Pure so both stay testable. */
@@ -1143,6 +1152,7 @@ export function SarvamMockTest() {
               {drillCtaLabel(hist.chronic_weakest)} →
             </a>
           ) : null}
+          <span className="muted small mock-drill-sublabel">{drillCtaSublabel()}</span>
           <span className="muted small mock-drill-fallback-hint">No deck cards for that subject yet? The drill opens your weakest topic instead.</span>
         </p>
       ) : null}
