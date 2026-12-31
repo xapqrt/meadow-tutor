@@ -520,6 +520,20 @@ export function bestMockPct(tests: { score: number | null; max: number | null }[
   return pcts.length ? Math.round(Math.max(...pcts)) : null
 }
 
+/** Queue card (1800 refill: median completion minutes): the history names the
+ *  typical mock length in minutes, the median of stored elapsed seconds, from
+ *  stored rows only; rows without elapsed stay out. Pure. */
+export function medianMockMinutes(tests: { elapsed_seconds: number | null }[]): number | null {
+  const xs = tests
+    .map((t) => (typeof t.elapsed_seconds === "number" && t.elapsed_seconds > 0 ? t.elapsed_seconds : null))
+    .filter((x): x is number => x !== null)
+    .sort((a, b) => a - b)
+  if (!xs.length) return null
+  const mid = Math.floor(xs.length / 2)
+  const sec = xs.length % 2 ? xs[mid] : Math.round((xs[mid - 1] + xs[mid]) / 2)
+  return Math.round(sec / 60)
+}
+
 /** Cards 100+104 (queue rows): one pace line over the stored mock rows - the
  *  fastest and the slowest completed mocks by elapsed seconds, with minutes
  *  and the date each was taken, from stored rows only; rows without elapsed
@@ -1218,6 +1232,9 @@ export function SarvamMockTest() {
       ) : null}
       {hist && mockPaceLine(hist.tests) ? (
         <p className="muted small mock-pace-line" aria-label={mockPaceLine(hist.tests) || ""}>{mockPaceLine(hist.tests)}</p>
+      ) : null}
+      {hist && medianMockMinutes(hist.tests) !== null ? (
+        <p className="muted small mock-median-line">Typical mock: {medianMockMinutes(hist.tests)} min</p>
       ) : null}
       {hist && accuracyLine(hist) ? (
         <p className="muted small mock-acc-line" aria-label={"Per-subject accuracy across " + hist.count + " logged mocks: " + accuracyLine(hist)}>
