@@ -66,6 +66,13 @@ export function drillStreakNext(current: number, got: boolean): number {
   return got ? current + 1 : 0
 }
 
+/** Card (2015 fire: miss label): the miss chip's aria-label names the topic
+ *  being marked missed, so a screen-reader or voice user knows which card
+ *  failed and not just that one did. Pure. */
+export function drillMissLabel(topic: string): string {
+  return `Missed it: ${topic}, reset streak, next card`
+}
+
 /** Card (1900 fire: streak record): the best-ever run in this deck, persisted
  *  in localStorage so it survives reloads; drillRecordNext is the pure max the
  *  got-button applies. Load misses or storage errors stay silent. Pure. */
@@ -320,7 +327,7 @@ export function SarvamDrill() {
                   <button onClick={() => { setStreak(drillStreakNext(streak, true)); setRecord((r) => { const nr = drillRecordNext(r, streak + 1); drillRecordSave(nr); return nr }); setRevisits((prev) => drillRevisitsNext(prev, cur, true)); setIdx((idx + 1) % d.cards.length); setOpen(false); setMissed(false) }} className="chip drc-got" aria-label="Got it: mark correct, next card">
                     Got it
                   </button>
-                  <button onClick={() => { setStreak(drillStreakNext(streak, false)); setRevisits((prev) => drillRevisitsNext(prev, cur, false)); setIdx((idx + 1) % d.cards.length); setOpen(false); setMissed(true) }} className="chip drc-miss" aria-label="Missed it: reset streak, next card">
+                  <button onClick={() => { setStreak(drillStreakNext(streak, false)); setRevisits((prev) => drillRevisitsNext(prev, cur, false)); setIdx((idx + 1) % d.cards.length); setOpen(false); setMissed(true) }} className="chip drc-miss" aria-label={cur ? drillMissLabel(cur.topic) : "Missed it: reset streak, next card"}>
                     Missed
                   </button>
                   <span className="muted small drc-keyhint" aria-hidden="true">G = got, M = missed</span>
