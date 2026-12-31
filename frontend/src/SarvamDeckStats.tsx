@@ -105,6 +105,13 @@ export function coverageRowAria(r: CoverageRow): string {
   return r.subject + ": " + r.covered + " of " + r.total + " chapters covered (" + r.pct + "%)" 
 }
 
+/** 1200 fire (queue row 80): the review panel header names the due-card count
+ *  it is about to serve, derived from the stats payload only; nothing loaded
+ *  or zero due stays a bare title. Pure. */
+export function deckHeaderSuffix(due: number | null | undefined): string | null {
+  return typeof due === "number" && Number.isFinite(due) && due > 0 ? ` \u00b7 ${due} due` : null
+}
+
 /** 1130 fire (queue row 76): names cards landing later today, derived from
  *  the stats payload only. Optional field, so old cached payloads stay safe. */
 export function dueTodaySuffix(due: number, dueToday?: number | null): string | null {
@@ -154,6 +161,7 @@ export function SarvamDeckStats() {
       <div className="cheat-head">
         <BarChart3 aria-hidden="true" size={16} />
         <span className="cheat-sec-title">Deck stats</span>
+        {(() => { const suf = deckHeaderSuffix(stats?.due); return suf ? <span className="dstats-due" aria-live="polite">{suf}</span> : null })()}
         {fmtCheckedAt(checkedAt) ? <span className="dstats-checked" aria-live="polite">{fmtCheckedAt(checkedAt)}</span> : null}
         <button onClick={refresh} disabled={busy} className="chip" aria-label="Refresh deck stats" style={{ marginLeft: "auto" }}>
           {busy ? <Loader2 aria-hidden="true" className="spin" size={12} /> : <RefreshCw aria-hidden="true" size={12} />} Refresh
