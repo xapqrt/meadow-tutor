@@ -855,6 +855,32 @@ class MockTimings(unittest.TestCase):
         self.assertNotIn("fastest_qid", r)
         self.assertNotIn("slowest_qid", r)
 
+    class _HistStore:
+        def __init__(self):
+            self.d = {}
+        def read(self):
+            return self.d
+        def write(self, d):
+            self.d = d
+
+    def test_history_rows_carry_fastest_slowest(self):
+        """0945 fire (queue row: history rows carry a fastest/slowest qid
+        summary; no per_question_seconds in history rows)."""
+        st = self._HistStore()
+        sf.mock_test_postmortem(self.SECTIONS, {"q1": 1}, store=st, timings={"q1": 12.4})
+        rows = sf.mock_test_history(st)["tests"]
+        self.assertEqual(rows[0]["fastest_qid"], "q1")
+        self.assertEqual(rows[0]["fastest_seconds"], 12.4)
+        self.assertEqual(rows[0]["slowest_qid"], "q1")
+        self.assertNotIn("per_question_seconds", rows[0])
+
+    def test_history_rows_fastest_slowest_absent_for_old_rows(self):
+        st = self._HistStore()
+        sf.mock_test_postmortem(self.SECTIONS, {"q1": 1}, store=st)
+        rows = sf.mock_test_history(st)["tests"]
+        self.assertIsNone(rows[0]["fastest_qid"])
+        self.assertIsNone(rows[0]["slowest_seconds"])
+
     def test_postmortem_records_per_question_seconds(self):
         r = sf.mock_test_postmortem(self.SECTIONS, {"q1": 1}, timings={"q1": 12.4})
         self.assertEqual(r["per_question_seconds"], {"q1": 12.4})

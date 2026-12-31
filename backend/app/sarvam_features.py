@@ -2069,6 +2069,10 @@ def mock_test_history(store, name_contains="Mock", kind="mock"):
                "minutes": e.get("minutes"), "date": e.get("date"), "weakest_subject": e.get("weakest_subject"),
                "missed_ids": [m["id"] for m in missed], "missed": missed,
                "elapsed_seconds": e.get("elapsed_seconds"),
+               # 0945 fire (queue row: history rows carry a fastest/slowest qid
+               # summary; 1855 re-scope: history tests carry NO per_question_seconds)
+               "fastest_qid": e.get("fastest_qid"), "fastest_seconds": e.get("fastest_seconds"),
+               "slowest_qid": e.get("slowest_qid"), "slowest_seconds": e.get("slowest_seconds"),
                "delta_vs_prev": (round(e["score"] - prev, 1) if prev is not None and isinstance(e.get("score"), (int, float)) else None)}
         prev = e.get("score") if isinstance(e.get("score"), (int, float)) else prev
         out.append(row)

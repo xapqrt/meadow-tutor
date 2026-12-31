@@ -135,6 +135,19 @@ export function mockHistoryPaceText(t: { elapsed_seconds: number | null; minutes
   return minutesUsedText(t.elapsed_seconds, t.minutes)
 }
 
+/** 0945 fire (queue row: history rows render the fastest/slowest qid
+ *  summary): one compact tag per history row naming the quickest and slowest
+ *  answered question with their seconds; single-ended when only one side is
+ *  logged; null-safe. Pure. */
+export function mockQidTimingText(t: { fastest_qid: string | null; fastest_seconds: number | null; slowest_qid: string | null; slowest_seconds: number | null }): string | null {
+  const parts: string[] = []
+  if (t.fastest_qid && typeof t.fastest_seconds === "number" && Number.isFinite(t.fastest_seconds))
+    parts.push("fastest " + t.fastest_qid + " (" + t.fastest_seconds.toFixed(1) + "s)")
+  if (t.slowest_qid && typeof t.slowest_seconds === "number" && Number.isFinite(t.slowest_seconds))
+    parts.push("slowest " + t.slowest_qid + " (" + t.slowest_seconds.toFixed(1) + "s)")
+  return parts.length > 0 ? parts.join(" \u00b7 ") : null
+}
+
 /** Card (queue row: postmortem share text accuracy line). Subject split from
  *  the postmortem's per_subject rows as "Subj 4/5", skipped when empty. Pure. */
 export function subjectAccuracyLine(
@@ -596,7 +609,7 @@ export function mocksLoggedToday(hist: MTHistory | null): number {
   for (const t of hist.tests) if (t.date && t.date.slice(0, 10) === today) n += 1
   return n
 }
-export type MTHistory = { tests: { name: string | null; score: number | null; max: number | null; weakest_subject: string | null; delta_vs_prev: number | null; date: string | null; minutes: number | null; elapsed_seconds: number | null; missed: MTMissedRow[] }[]; count: number; chronic_weakest: string | null; trend: string ; subject_accuracy: MTSubjectAcc[] }
+export type MTHistory = { tests: { name: string | null; score: number | null; max: number | null; weakest_subject: string | null; delta_vs_prev: number | null; date: string | null; minutes: number | null; elapsed_seconds: number | null; fastest_qid: string | null; fastest_seconds: number | null; slowest_qid: string | null; slowest_seconds: number | null; missed: MTMissedRow[] }[]; count: number; chronic_weakest: string | null; trend: string ; subject_accuracy: MTSubjectAcc[] }
 
 export function normalizeMockHistory(data: unknown): MTHistory | null {
   if (!data || typeof data !== "object") return null
@@ -615,6 +628,10 @@ export function normalizeMockHistory(data: unknown): MTHistory | null {
       date: typeof r.date === "string" ? r.date : null,
       minutes: typeof r.minutes === "number" && Number.isFinite(r.minutes) && r.minutes > 0 ? r.minutes : null,
       elapsed_seconds: typeof r.elapsed_seconds === "number" && Number.isFinite(r.elapsed_seconds) && r.elapsed_seconds > 0 ? r.elapsed_seconds : null,
+      fastest_qid: typeof r.fastest_qid === "string" ? r.fastest_qid : null,
+      fastest_seconds: typeof r.fastest_seconds === "number" && Number.isFinite(r.fastest_seconds) ? r.fastest_seconds : null,
+      slowest_qid: typeof r.slowest_qid === "string" ? r.slowest_qid : null,
+      slowest_seconds: typeof r.slowest_seconds === "number" && Number.isFinite(r.slowest_seconds) ? r.slowest_seconds : null,
       missed: Array.isArray(r.missed)
         ? (r.missed as unknown[]).flatMap((m: unknown) => {
             if (!m || typeof m !== "object") return []
@@ -1137,6 +1154,7 @@ export function SarvamMockTest() {
               {weakChip(t.weakest_subject) ? <span className="mock-weakest">{weakChip(t.weakest_subject)}</span> : null}
               {costliestMiss(t.missed) ? <span className="mock-costliest">{costliestMiss(t.missed)}</span> : null}
               {mockHistoryPaceText(t) ? <span className="mock-pace">{mockHistoryPaceText(t)}</span> : null}
+              {mockQidTimingText(t) ? <span className="mock-qid-timing">{mockQidTimingText(t)}</span> : null}
               {mockDeltaArrowText(t) ? <span className="mock-delta">{mockDeltaArrowText(t)}</span> : null}
               {t.date
                 ? t.date.slice(0, 10) === new Date().toLocaleDateString("en-CA")

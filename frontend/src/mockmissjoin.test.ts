@@ -8,8 +8,8 @@ const rows: MTMissedRow[] = [
 
 const hist: MTHistory = {
   tests: [
-    { name: "Mock A", score: 12, max: 24, weakest_subject: "chemistry", delta_vs_prev: null, date: null, minutes: 30, elapsed_seconds: null, missed: rows },
-    { name: "Mock B", score: 10, max: 24, weakest_subject: "physics", delta_vs_prev: null, date: null, minutes: 30, elapsed_seconds: null, missed: [{ id: "q9", subject: "maths", question: "old row", marks: 1 }] },
+    { name: "Mock A", score: 12, max: 24, weakest_subject: "chemistry", delta_vs_prev: null, date: null, minutes: 30, elapsed_seconds: null, fastest_qid: null, fastest_seconds: null, slowest_qid: null, slowest_seconds: null, missed: rows },
+    { name: "Mock B", score: 10, max: 24, weakest_subject: "physics", delta_vs_prev: null, date: null, minutes: 30, elapsed_seconds: null, fastest_qid: null, fastest_seconds: null, slowest_qid: null, slowest_seconds: null, missed: [{ id: "q9", subject: "maths", question: "old row", marks: 1 }] },
   ],
   count: 2,
   chronic_weakest: null,
