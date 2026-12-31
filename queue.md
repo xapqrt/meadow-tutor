@@ -91,7 +91,7 @@
 - [READY 1530 fire Dec 31] [cpu] MT demo: review misses list gains the per-subject count line (postmortemMissRows -> subjects -> one muted line)
 - [DONE 1610 IST Dec 31] [cpu] MT demo: drill end screen names the cards to revisit with their topic - shipped drillRevisitsNext + drillRevisitLine (in-session miss log, Got clears), recap at loop point, 4 vitest, push b077154c
 - [READY 1545 fire Dec 31] [cpu] MT demo: readiness card names the topic with the most overdue cards today (verify-first: read the readiness payload first)
-- [READY 1145 fire Dec 31] [cpu] MT demo: desk chip strip flags flashcards due today without opening the deck (verify-first: read the chip strip render first)
+- [DONE Thu Dec 31 1600 fire] (was-READY) [cpu] MT demo: desk chip strip flags flashcards due today without opening the deck: SHIPPED push 0b85729 - jumpnav Flashcards chip shows a red due-count badge (chipdue span, aria-label N flashcards due today) when deckDue>0, derived from existing flowDues(data), no new API; helper chipDueFlag in todaydues.ts, 2 vitest (chipdue.test.ts, first run caught missing vitest import, fixed), gate 485 pytest pass, build green, dist rebuild pushed 5f34880, live 8917 serves index-CtKIqALV.js containing the marker
 - [READY 1200 fire Dec 31] [cpu] MT demo: retention card names the busiest grading day of the last week (derived from stored rows only) (verify-first: read the retention rows shape first)
 - [READY 1215 fire Dec 31] [cpu] MT demo: what-if preview names the verdict in days, not just the slider (verify-first: read the what-if render first)
 - [READY] [mixed] MT infra: deck stats card names the chapter with the most due cards today (verify-first: read the deck stats payload first)
