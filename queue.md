@@ -62,7 +62,7 @@
 \n- [READY] [cpu] MT demo: streak grid tooltip names the longest streak alongside the current one (verify-first: read the streak grid title/aria first)\n
 - [DUP 0047 Dec 31, work-engine 2345 fire] exam chip hours-to-start: duplicate of the exam-day chip row above; dropped
 - [READY] [cpu] MT demo: cram strip shows days-left wording for 1 day vs many (verify-first: read the cramstrip render first)
-- [READY] [cpu] MT demo: heatmap weakest row gets an aria-label naming its score (verify-first: read the heatmap row render first)
+- [DONE 0615 Dec 31] [cpu] MT demo: heatmap weakest row gets an aria-label naming its score | shipped heatRowLabel helper, weakest row (risk-sorted first) announces 'Weakest topic <t>, risk score <n>', 1 new test, gate green, pushed (verify-first: read the heatmap row render first)
 - [READY] [cpu] MT demo: today goal empty state offers a tap-to-fill sample goal (verify-first: read the goal form render first)
 - [SHIPPED 0100 fire 3c09485] [cpu] MT demo: composer footer names where folded spare went (N min total: M spare lands on the weakest topic) so spare is judge-visible even when folded (mutation of 2345 card: spare line invisible in demo state, logged 00:52)
 - [SHIPPED 0215 fire bcc83fc] [cpu] MT demo: vary the mock deck card prompts (live check 0100: deck-ready list shows three identical "Mock card 5: state the core definition in one line." rows - a judge flipping cards sees the same text three times; give each mock card its own prompt so flipping reads real)
