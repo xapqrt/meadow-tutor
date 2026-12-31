@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { subjectAccuracy, accuracyLine } from "./SarvamMockTest"
+import { subjectAccuracy, accuracyLine, accuracyParts } from "./SarvamMockTest"
 
 describe("subjectAccuracy", () => {
   it("renders nothing without data", () => {
@@ -15,5 +15,23 @@ describe("subjectAccuracy", () => {
     expect(accuracyLine({ subject_accuracy: [{ subject: "chemistry", total: 5, right: 2, pct: 40 }, { subject: "maths", total: 5, right: 5, pct: 100 }] })).toBe("chemistry 40% \u00b7 maths 100%")
     expect(accuracyLine({ subject_accuracy: [] })).toBeNull()
     expect(accuracyLine(null)).toBeNull()
+  })
+})
+describe("accuracyParts", () => {
+  it("flags the lowest-pct subject", () => {
+    expect(accuracyParts({ subject_accuracy: [{ subject: "chemistry", total: 5, right: 2, pct: 40 }, { subject: "maths", total: 5, right: 5, pct: 100 }] })).toEqual([
+      { subject: "chemistry", pct: 40, weakest: true },
+      { subject: "maths", pct: 100, weakest: false },
+    ])
+  })
+  it("marks only the first on a tie", () => {
+    expect(accuracyParts({ subject_accuracy: [{ subject: "a", total: 2, right: 1, pct: 50 }, { subject: "b", total: 2, right: 1, pct: 50 }] })).toEqual([
+      { subject: "a", pct: 50, weakest: true },
+      { subject: "b", pct: 50, weakest: false },
+    ])
+  })
+  it("null-safe", () => {
+    expect(accuracyParts({ subject_accuracy: [] })).toBeNull()
+    expect(accuracyParts(null)).toBeNull()
   })
 })

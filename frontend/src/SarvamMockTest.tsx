@@ -559,6 +559,23 @@ export function accuracyLine(h: { subject_accuracy?: MTSubjectAcc[] | null } | n
   return rows.map((r) => r.subject + " " + r.pct.toFixed(0) + "%").join(" \u00b7 ")
 }
 
+/** 0830 fire (queue row: accuracy line bolds the weakest subject): same rows
+ *  as accuracyLine, plus a weakest flag on the lowest-pct subject (ties mark
+ *  only the first). Pure. */
+export type MTAccPart = { subject: string; pct: number; weakest: boolean }
+export function accuracyParts(h: { subject_accuracy?: MTSubjectAcc[] | null } | null): MTAccPart[] | null {
+  const rows = h?.subject_accuracy ?? []
+  if (rows.length === 0) return null
+  let min = Infinity
+  for (const r of rows) if (r.pct < min) min = r.pct
+  let marked = false
+  return rows.map((r) => {
+    const weakest = r.pct === min && !marked
+    if (weakest) marked = true
+    return { subject: r.subject, pct: r.pct, weakest }
+  })
+}
+
 export type MTMissedRow = { id: string; subject: string; question: string; marks: number | null }
 
 /** Card (queue row: postmortem header names the mocks-logged-today count):
@@ -1079,7 +1096,12 @@ export function SarvamMockTest() {
       ) : null}
       {hist && accuracyLine(hist) ? (
         <p className="muted small mock-acc-line" aria-label={"Per-subject accuracy across " + hist.count + " logged mocks: " + accuracyLine(hist)}>
-          Accuracy: {accuracyLine(hist)}
+          Accuracy: {(accuracyParts(hist) ?? []).map((p, i) => (
+            <span key={p.subject + i}>
+              {i > 0 ? " \u00b7 " : ""}
+              {p.weakest ? <b className="acc-weak">{p.subject + " " + p.pct.toFixed(0) + "%"}</b> : p.subject + " " + p.pct.toFixed(0) + "%"}
+            </span>
+          ))}
         </p>
       ) : null}
       {hist && chronicChip(hist.chronic_weakest) ? (
