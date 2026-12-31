@@ -85,10 +85,11 @@
 - [READY 1315 fire Dec 31] [cpu] MT demo: study plan names the overdue-recall block it fronts, topic and mode live (verify-first: read the study-plan render first)
 - [DONE 1330 fire Thu Dec 31] (was-READY) [cpu] MT demo: formulas card names the formula count for the chapter it opens: SHIPPED - FormulaDAG head h2 gains "· N formulas" from the formula-dag payload only (roots+derived, formulaDagCountSuffix; bare when nothing loaded or 0), 3 vitest, gates green
 - [READY 1330 fire Dec 31] [cpu] MT demo: formula drill names how many formulas it drills, live (verify-first: read the drill render first)
-- [READY 1130 fire Dec 31] [cpu] MT demo: streak card says when the streak is frozen rather than showing a bare number (verify-first: read the streak freeze fields first)
+- [DONE 1445 Dec 31, work-engine 1130 fire Dec 31] [cpu] MT demo: streak card says when the streak is frozen rather than showing a bare number (verify-first: read the streak freeze fields first)
 - [READY 1130 fire Dec 31] [cpu] MT demo: mock history page names the trend across the last five mocks (up/down, derived from stored rows only) (verify-first: read the history rows shape first)
 - [READY 1145 fire Dec 31] [cpu] MT demo: mock review page names the section where most points were lost (derived from stored rows only) (verify-first: read the review rows shape first)
 - [READY 1145 fire Dec 31] [cpu] MT demo: drill end screen names the cards to revisit with their topic (verify-first: read the drill end render first)
 - [READY 1145 fire Dec 31] [cpu] MT demo: desk chip strip flags flashcards due today without opening the deck (verify-first: read the chip strip render first)
 - [READY 1200 fire Dec 31] [cpu] MT demo: retention card names the busiest grading day of the last week (derived from stored rows only) (verify-first: read the retention rows shape first)
 - [READY 1215 fire Dec 31] [cpu] MT demo: what-if preview names the verdict in days, not just the slider (verify-first: read the what-if render first)
+[READY] [mixed] MT infra: deck stats card names the chapter with the most due cards today (verify-first: read the deck stats payload first)
