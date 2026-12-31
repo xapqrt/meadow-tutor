@@ -32,6 +32,12 @@ export function normalizeMistakeReplay(data: unknown): MR | null {
   return { cards, total: Math.round(d.total), last_lapse: typeof d.last_lapse === "string" ? d.last_lapse : null }
 }
 
+/** Card (1300 fire): the header names the total missed from the payload only;
+ *  bare when nothing is loaded or no cards are shown. Pure, mirrors deckHeaderSuffix. */
+export function mistakeReplayHeaderSuffix(total: number | null | undefined): string | null {
+  return typeof total === "number" && Number.isFinite(total) && total > 0 ? ` · ${total} missed` : null
+}
+
 function day(iso: string | null): string {
   if (!iso) return ""
   const d = new Date(iso)
@@ -66,6 +72,7 @@ export function SarvamMistakeReplay() {
       <div className="cheat-head">
         <RotateCcw aria-hidden="true" size={16} />
         <span className="cheat-sec-title">Mistake replay</span>
+        {(() => { const suf = m && m.cards.length > 0 ? mistakeReplayHeaderSuffix(m.total) : null; return suf ? <span className="mr-count" aria-live="polite">{suf}</span> : null })()}
         <button onClick={load} disabled={busy} className="chip" aria-label="Reload mistakes" style={{ marginLeft: "auto" }}>
           {busy ? <Loader2 aria-hidden="true" className="spin" size={12} /> : <RefreshCw aria-hidden="true" size={12} />} Reload
         </button>
@@ -89,7 +96,7 @@ export function SarvamMistakeReplay() {
         </ul>
       ) : null}
       {m && m.cards.length > 0 ? (
-        <p className="mr-sum">{m.total} lapsed card{m.total === 1 ? "" : "s"}, newest first</p>
+        <p className="mr-sum">newest first</p>
       ) : null}
     </div>
   )
