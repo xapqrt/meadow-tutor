@@ -562,6 +562,24 @@ export function retryMissedLabel(count: number | undefined | null): string | nul
 /** Card 93: the review-misses deep link, so a postmortem walks the misses
  *  straight into the SRS review queue. Subject-level honesty: mock questions
  *  are generated per subject, not per card, so the chip names the subjects. */
+/** Card (1700 fire): the review-misses list names its per-subject counts in
+ *  one muted line, derived from the reconstructed missed rows only; no rows
+ *  stays bare. Pure. */
+export function missSubjectCountText(
+  rows: MTMissedRow[] | null | undefined,
+): string | null {
+  if (!rows || rows.length === 0) return null
+  const counts = new Map<string, number>()
+  for (const r of rows) {
+    if (!r.subject) continue
+    counts.set(r.subject, (counts.get(r.subject) || 0) + 1)
+  }
+  const bits = [...counts.entries()]
+    .sort(([a, ca], [b, cb]) => cb - ca || a.localeCompare(b))
+    .map(([s, n]) => s + " " + n)
+  return bits.length > 0 ? "by subject: " + bits.join(" \u00b7 ") : null
+}
+
 export function missedSubjectsText(pm: { missed_subjects?: Record<string, number> } | null | undefined): string | null {
   const rows = Object.entries(pm?.missed_subjects ?? {})
     .filter(([k, v]) => k !== "" && typeof v === "number" && v > 0)
@@ -1247,6 +1265,9 @@ export function SarvamMockTest() {
             ) : null}
             {topMissedQuestion(postmortemMissRows(pm, hist)) ? (
               <p className="muted small">{topMissedQuestion(postmortemMissRows(pm, hist))}</p>
+            ) : null}
+            {missSubjectCountText(postmortemMissRows(pm, hist)) ? (
+              <p className="muted small" aria-label={missSubjectCountText(postmortemMissRows(pm, hist)) || ""}>{missSubjectCountText(postmortemMissRows(pm, hist))}</p>
             ) : null}
             {timingBarRows(pm.per_question_seconds, pm.missed_ids).length > 0 ? (
               <div className="mock-timing-rows" role="list" aria-label={"Per-question timing bars: " + timingListSummary(timingBarRows(pm.per_question_seconds, pm.missed_ids))}>
