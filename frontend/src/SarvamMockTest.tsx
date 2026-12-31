@@ -576,6 +576,14 @@ export function accuracyParts(h: { subject_accuracy?: MTSubjectAcc[] | null } | 
   })
 }
 
+/** 0845 fire (queue row: accuracy rows gain a one-line legend naming what
+ *  the pct covers): one plain line for a judge who asks what the percentages
+ *  mean. Pure. */
+export function accuracyLegend(h: { subject_accuracy?: MTSubjectAcc[] | null } | null): string | null {
+  if (!accuracyParts(h)) return null
+  return "pct = correct \u00f7 answered per subject, across all logged mocks"
+}
+
 export type MTMissedRow = { id: string; subject: string; question: string; marks: number | null }
 
 /** Card (queue row: postmortem header names the mocks-logged-today count):
@@ -1103,6 +1111,9 @@ export function SarvamMockTest() {
             </span>
           ))}
         </p>
+      ) : null}
+      {hist && accuracyLegend(hist) ? (
+        <p className="muted small mock-acc-legend">{accuracyLegend(hist)}</p>
       ) : null}
       {hist && chronicChip(hist.chronic_weakest) ? (
         <p className="mock-chronic-line">

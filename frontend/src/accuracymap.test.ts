@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { subjectAccuracy, accuracyLine, accuracyParts } from "./SarvamMockTest"
+import { subjectAccuracy, accuracyLine, accuracyParts, accuracyLegend } from "./SarvamMockTest"
 
 describe("subjectAccuracy", () => {
   it("renders nothing without data", () => {
@@ -33,5 +33,15 @@ describe("accuracyParts", () => {
   it("null-safe", () => {
     expect(accuracyParts({ subject_accuracy: [] })).toBeNull()
     expect(accuracyParts(null)).toBeNull()
+  })
+})
+
+describe("accuracyLegend", () => {
+  it("names what the pct covers when rows exist", () => {
+    expect(accuracyLegend({ subject_accuracy: [{ subject: "chemistry", total: 5, right: 2, pct: 40 }] })).toBe("pct = correct \u00f7 answered per subject, across all logged mocks")
+  })
+  it("null-safe with no rows", () => {
+    expect(accuracyLegend({ subject_accuracy: [] })).toBeNull()
+    expect(accuracyLegend(null)).toBeNull()
   })
 })
