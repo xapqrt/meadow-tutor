@@ -56,6 +56,13 @@ export function planReviewMinutes(planSteps: PlanStep[]): number {
   return s ? Math.max(0, Math.round(s.minutes)) : 0
 }
 
+/** Days-left wording for the cram strip (0645): 0 means the exam is today,
+ *  1 is singular, anything else plural. Pure. */
+export function cramDaysPhrase(days: number): string {
+  if (days <= 0) return "today"
+  return `in ${days} day${days === 1 ? "" : "s"}`
+}
+
 export function SarvamSessionComposer() {
   const [, setRows] = useState<HeatRow[] | null>(null)
   const [plan, setPlan] = useState<ComposerPlan | null>(null)
@@ -110,7 +117,7 @@ export function SarvamSessionComposer() {
       {cram && typeof cram.days_left === "number" && cram.days_left >= 0 && cram.days_left < 7 ? (
         <div className="cramstrip">
           <strong>Cram mode</strong>
-          <p className="muted small">{cram.exam ?? "Your exam"} is in {cram.days_left} day{cram.days_left === 1 ? "" : "s"}: due reviews lead, then recall on your weakest topics first.</p>
+          <p className="muted small">{cram.exam ?? "Your exam"} is {cramDaysPhrase(cram.days_left)}: due reviews lead, then recall on your weakest topics first.</p>
         </div>
       ) : null}
       {err ? <p className="recall-err" aria-live="polite">{err}</p> : null}

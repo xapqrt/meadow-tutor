@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { composeSession, planReviewMinutes } from "../src/SarvamSessionComposer"
+import { composeSession, cramDaysPhrase, planReviewMinutes } from "../src/SarvamSessionComposer"
 import type { HeatRow } from "../src/SarvamHeatmap"
 
 const row = (topic: string, risk: number): HeatRow => ({ topic, risk })
@@ -69,5 +69,13 @@ describe("composeSession", () => {
     expect(p.steps[0].minutes).toBeGreaterThan(p.steps[1].minutes)
     const sum = p.steps.reduce((a, s) => a + s.minutes, 0)
     expect(sum).toBe(p.minutes)
+  })
+})
+
+describe("cramDaysPhrase", () => {
+  it("reads today, 1 day and many days correctly", () => {
+    expect(cramDaysPhrase(0)).toBe("today")
+    expect(cramDaysPhrase(1)).toBe("in 1 day")
+    expect(cramDaysPhrase(6)).toBe("in 6 days")
   })
 })
