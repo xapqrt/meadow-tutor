@@ -89,7 +89,8 @@
 - [DONE 1528 Dec 31, work-engine 1130 fire Dec 31] [cpu] MT demo: mock history page names the trend across the last five mocks (up/down, derived from stored rows only) (verify-first: read the history rows shape first)
 - [DONE 1542 IST Dec 31] [cpu] MT demo: mock review page names the section where most points were lost (derived from stored rows only) - shipped worstLostSection(pm) + pm-worst-lost line, 4 vitest, push c6d7f1f0
 - [READY 1530 fire Dec 31] [cpu] MT demo: review misses list gains the per-subject count line (postmortemMissRows -> subjects -> one muted line)
-- [READY 1145 fire Dec 31] [cpu] MT demo: drill end screen names the cards to revisit with their topic (verify-first: read the drill end render first)
+- [DONE 1610 IST Dec 31] [cpu] MT demo: drill end screen names the cards to revisit with their topic - shipped drillRevisitsNext + drillRevisitLine (in-session miss log, Got clears), recap at loop point, 4 vitest, push b077154c
+- [READY 1545 fire Dec 31] [cpu] MT demo: readiness card names the topic with the most overdue cards today (verify-first: read the readiness payload first)
 - [READY 1145 fire Dec 31] [cpu] MT demo: desk chip strip flags flashcards due today without opening the deck (verify-first: read the chip strip render first)
 - [READY 1200 fire Dec 31] [cpu] MT demo: retention card names the busiest grading day of the last week (derived from stored rows only) (verify-first: read the retention rows shape first)
 - [READY 1215 fire Dec 31] [cpu] MT demo: what-if preview names the verdict in days, not just the slider (verify-first: read the what-if render first)
