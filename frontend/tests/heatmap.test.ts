@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { heatBucket, normalizeHeatmap } from "../src/SarvamHeatmap"
+import { heatBucket, heatRowLabel, normalizeHeatmap } from "../src/SarvamHeatmap"
 
 // The heatmap adapter: {topic: risk} map in, worst-first rows out, junk dropped.
 describe("normalizeHeatmap", () => {
@@ -38,5 +38,12 @@ describe("heatBucket", () => {
     expect(heatBucket(5, 0)).toBe("cool")
     expect(heatBucket(-1, 3)).toBe("cool")
     expect(heatBucket(NaN, 3)).toBe("cool")
+  })
+})
+
+describe("heatRowLabel", () => {
+  it("names the score on the weakest row and stays silent elsewhere", () => {
+    expect(heatRowLabel("Thermodynamics", 3, true)).toBe("Weakest topic Thermodynamics, risk score 3")
+    expect(heatRowLabel("Optics", 2.5, false)).toBeUndefined()
   })
 })

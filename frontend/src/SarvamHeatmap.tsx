@@ -25,6 +25,12 @@ export function heatBucket(risk: number, max: number): HeatBucket {
   return "cool"
 }
 
+/** aria-label for a heatmap row (0615): the weakest row names its score for
+ *  screen readers; other rows stay unlabeled (their text is already readable). Pure. */
+export function heatRowLabel(topic: string, risk: number, isWeakest: boolean): string | undefined {
+  return isWeakest ? `Weakest topic ${topic}, risk score ${risk}` : undefined
+}
+
 export function SarvamHeatmap() {
   const [rows, setRows] = useState<HeatRow[] | null>(null)
   const [busy, setBusy] = useState(false)
@@ -60,8 +66,8 @@ export function SarvamHeatmap() {
       ) : null}
       {rows && rows.length ? (
         <div className="heat-rows">
-          {rows.map((r) => (
-            <div key={r.topic} className="heat-row">
+          {rows.map((r, i) => (
+            <div key={r.topic} className="heat-row" aria-label={heatRowLabel(r.topic, r.risk, i === 0)}>
               <span className="heat-topic">{r.topic}</span>
               <span className="heat-bar">
                 <span className={`heat-fill heat-${heatBucket(r.risk, max)}`} style={{ width: `${Math.max(8, Math.round((r.risk / max) * 100))}%` }} />
