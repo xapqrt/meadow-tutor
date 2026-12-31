@@ -86,7 +86,7 @@
 - [DONE 1330 fire Thu Dec 31] (was-READY) [cpu] MT demo: formulas card names the formula count for the chapter it opens: SHIPPED - FormulaDAG head h2 gains "· N formulas" from the formula-dag payload only (roots+derived, formulaDagCountSuffix; bare when nothing loaded or 0), 3 vitest, gates green
 - [READY 1330 fire Dec 31] [cpu] MT demo: formula drill names how many formulas it drills, live (verify-first: read the drill render first)
 - [DONE 1445 Dec 31, work-engine 1130 fire Dec 31] [cpu] MT demo: streak card says when the streak is frozen rather than showing a bare number (verify-first: read the streak freeze fields first)
-- [READY 1130 fire Dec 31] [cpu] MT demo: mock history page names the trend across the last five mocks (up/down, derived from stored rows only) (verify-first: read the history rows shape first)
+- [DONE 1528 Dec 31, work-engine 1130 fire Dec 31] [cpu] MT demo: mock history page names the trend across the last five mocks (up/down, derived from stored rows only) (verify-first: read the history rows shape first)
 - [READY 1145 fire Dec 31] [cpu] MT demo: mock review page names the section where most points were lost (derived from stored rows only) (verify-first: read the review rows shape first)
 - [READY 1145 fire Dec 31] [cpu] MT demo: drill end screen names the cards to revisit with their topic (verify-first: read the drill end render first)
 - [READY 1145 fire Dec 31] [cpu] MT demo: desk chip strip flags flashcards due today without opening the deck (verify-first: read the chip strip render first)
@@ -95,3 +95,4 @@
 [READY] [mixed] MT infra: deck stats card names the chapter with the most due cards today (verify-first: read the deck stats payload first)
 - [READY 1415 fire Dec 31] [cpu] MT demo: mock history names the best-scoring mock and when it was taken (derived from stored rows only) (verify-first: read the mock history rows shape first)
 - [READY 1430 fire Dec 31] [cpu] MT demo: plan card names the heaviest day of the week with its total load (derived from the plan payload totals only) (verify-first: totals exist in payload, read the render first)
+- [READY 1500 fire Dec 31] [cpu] MT demo: mock history pace line names the fastest mock with its minutes (derived from stored rows only) (verify-first: read the pace render first)
