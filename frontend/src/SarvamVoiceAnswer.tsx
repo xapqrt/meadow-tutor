@@ -1,3 +1,9 @@
+/** 1145 fire (queue row 56): only mic-flavored failures offer Try-again;
+ *  transcription or scoring errors get no retry because retrying cannot fix them. */
+export function isMicMessage(msg: string): boolean {
+  return msg === "microphone unavailable, type the answer instead" || msg === "could not start listening"
+}
+
 /** Pure so the drill-size line shows a judge-known run length without a DOM. */
 export function drillSizeLine(idx: number, n: number): string {
   return `card ${idx + 1} of ${n}`
@@ -76,6 +82,7 @@ export function SarvamVoiceAnswer() {
   const [cram, setCram] = useState(false)
   const [forced, setForced] = useState(false)
   const recRef = useRef<SRType | null>(null)
+  const retryRef = useRef<(() => void) | null>(null)
   const [recording, setRecording] = useState(false)
   const [mockNote, setMockNote] = useState("")
   const recRef2 = useRef<MediaRecorder | null>(null)
@@ -160,6 +167,7 @@ export function SarvamVoiceAnswer() {
       setRecording(true)
       window.setTimeout(() => { if (rec.state !== "inactive") rec.stop() }, 6000)
     } catch {
+      retryRef.current = () => { void recordAndTranscribe() }
       setErr("microphone unavailable, type the answer instead")
     }
   }
@@ -180,9 +188,23 @@ export function SarvamVoiceAnswer() {
       const t = e.results[0][0].transcript
       gradeSaid(t)
     }
-    rec.onerror = () => setErr("microphone unavailable, type the answer instead")
+    rec.onerror = () => {
+      retryRef.current = () => listen()
+      setErr("microphone unavailable, type the answer instead")
+    }
     rec.onend = () => setListening(false)
-    try { rec.start() } catch { setErr("could not start listening"); setListening(false) }
+    try {
+      rec.start()
+    } catch {
+      retryRef.current = () => listen()
+      setErr("could not start listening")
+      setListening(false)
+    }
+  }
+
+  function tryAgainMic() {
+    setErr("")
+    retryRef.current?.()
   }
 
   const verdictColor = grade ? (grade.verdict === "good" ? "#166534" : grade.verdict === "close" ? "#C2410C" : "#8b2f27") : ""
@@ -201,6 +223,9 @@ export function SarvamVoiceAnswer() {
         <p className="muted small vac-size">{drillSizeLine(idx, cards.length)}</p>
       ) : null}
       {err ? <p className="recall-err" aria-live="polite">{err}</p> : null}
+      {err && isMicMessage(err) ? (
+        <button onClick={tryAgainMic} className="chip" aria-label="Try the microphone again">Try again</button>
+      ) : null}
       {(cram || forced) && card ? (
         <div className="cramstrip">{cram ? "Cram mode: overdue cards first (exam inside 7 days)" : "Cram mode preview: overdue cards first (exam inside 7 days)"}</div>
       ) : null}
