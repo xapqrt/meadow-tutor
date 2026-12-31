@@ -94,6 +94,32 @@ export function drillMissFlagNext(got: boolean): boolean {
   return !got
 }
 
+/** Card (1545 fire): the drill tracks the cards a reader actually flunked
+ *  in this session, so the end-of-pass recap can name them with their topic.
+ *  drillRevisitsNext: a Missed adds the card, a later Got removes it (it was
+ *  re-learned), one entry per card id. Pure transition. */
+export type DrillRevisit = { id: string; topic: string }
+export function drillRevisitsNext(prev: DrillRevisit[], card: DrillCard | null | undefined, got: boolean): DrillRevisit[] {
+  if (!card || !card.id) return prev
+  const rest = prev.filter((r) => r.id !== card.id)
+  return got ? rest : [...rest, { id: card.id, topic: card.topic }]
+}
+
+/** Card (1545 fire): the end-of-pass line names the cards to revisit with
+ *  their topic, tallied first-seen (Optics (2), Kinematics (1)). Nothing
+ *  flunked -> null: no invented recap. Pure. */
+export function drillRevisitLine(missed: DrillRevisit[]): string | null {
+  if (!Array.isArray(missed) || missed.length === 0) return null
+  const order: string[] = []
+  const counts = new Map<string, number>()
+  for (const m of missed) {
+    const t = (m.topic || "unsorted").trim() || "unsorted"
+    if (!counts.has(t)) order.push(t)
+    counts.set(t, (counts.get(t) || 0) + 1)
+  }
+  return "Revisit after this pass: " + order.map((t) => t + " (" + counts.get(t) + ")").join(", ")
+}
+
 /** Card 142: topic chips for the drill card - the topics a judge can pick to
  *  drill, read off the heatmap keys (every topic holding cards). Pure: sorted,
  *  blank or oversized names dropped, capped at 8 so the row stays compact. */
@@ -115,6 +141,7 @@ export function SarvamDrill() {
   const [fallback, setFallback] = useState<string | null>(null)
   const [streak, setStreak] = useState(0)
   const [missed, setMissed] = useState(false)
+  const [revisits, setRevisits] = useState<DrillRevisit[]>([])
   const [topics, setTopics] = useState<string[]>([])
 
   async function load(topic?: string | null) {
@@ -137,7 +164,7 @@ export function SarvamDrill() {
       } else {
         setFallback(null)
       }
-      setD(n); setIdx(0); setOpen(false); setMissed(false)
+      setD(n); setIdx(0); setOpen(false); setMissed(false); setRevisits([])
     } catch (e) {
       setErr(e instanceof Error ? e.message : "drill failed")
     } finally {
@@ -190,6 +217,7 @@ export function SarvamDrill() {
       e.preventDefault()
       setStreak((prev) => drillStreakNext(prev, act === "got"))
       setMissed(act === "missed")
+      setRevisits((prev) => drillRevisitsNext(prev, cur, act === "got"))
       setIdx((prev) => (prev + 1) % d.cards.length)
       setOpen(false)
     }
@@ -251,10 +279,10 @@ export function SarvamDrill() {
                 </button>
               ) : (
                 <>
-                  <button onClick={() => { setStreak(drillStreakNext(streak, true)); setIdx((idx + 1) % d.cards.length); setOpen(false); setMissed(false) }} className="chip drc-got" aria-label="Got it: mark correct, next card">
+                  <button onClick={() => { setStreak(drillStreakNext(streak, true)); setRevisits((prev) => drillRevisitsNext(prev, cur, true)); setIdx((idx + 1) % d.cards.length); setOpen(false); setMissed(false) }} className="chip drc-got" aria-label="Got it: mark correct, next card">
                     Got it
                   </button>
-                  <button onClick={() => { setStreak(drillStreakNext(streak, false)); setIdx((idx + 1) % d.cards.length); setOpen(false); setMissed(true) }} className="chip drc-miss" aria-label="Missed it: reset streak, next card">
+                  <button onClick={() => { setStreak(drillStreakNext(streak, false)); setRevisits((prev) => drillRevisitsNext(prev, cur, false)); setIdx((idx + 1) % d.cards.length); setOpen(false); setMissed(true) }} className="chip drc-miss" aria-label="Missed it: reset streak, next card">
                     Missed
                   </button>
                   <span className="muted small drc-keyhint" aria-hidden="true">G = got, M = missed</span>
@@ -273,6 +301,7 @@ export function SarvamDrill() {
                 Missed one? Check the answer diff
               </button>
             ) : null}
+            {(() => { const rl = drillRevisitLine(revisits); return drillLoopReady(idx, d.cards.length, open) && rl ? <p className="muted small drc-revisit">{rl}</p> : null })()}
             {drillLoopReady(idx, d.cards.length, open) ? (
               <button
                 onClick={() => document.querySelector('[data-shot="mock-test"]')?.scrollIntoView({ block: "start" })}
