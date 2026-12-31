@@ -34,6 +34,25 @@ export function normalizeMistakeReplay(data: unknown): MR | null {
 
 /** Card (1300 fire): the header names the total missed from the payload only;
  *  bare when nothing is loaded or no cards are shown. Pure, mirrors deckHeaderSuffix. */
+/** Card (1415 fire): above the list, name the topic with the strictly-most
+ *  summed lapses among the served rows (payload cards are capped, so the line
+ *  is scoped to this list, never the whole deck). Tie or empty -> null: no
+ *  invented winner. Derived from payload rows only. Pure. */
+export function mistakeReplayTopicLine(cards: MRCard[]): string | null {
+  if (cards.length === 0) return null
+  const totals = new Map<string, number>()
+  for (const c of cards) totals.set(c.topic, (totals.get(c.topic) ?? 0) + c.lapses)
+  let bestTopic: string | null = null
+  let bestLapses = 0
+  let tie = false
+  for (const [topic, lapses] of totals) {
+    if (lapses > bestLapses) { bestTopic = topic; bestLapses = lapses; tie = false }
+    else if (lapses === bestLapses) tie = true
+  }
+  if (bestTopic === null || bestLapses === 0 || tie) return null
+  return "Most lapses on this list: " + bestTopic + " (" + bestLapses + (bestLapses === 1 ? " lap" : " laps") + ")"
+}
+
 export function mistakeReplayHeaderSuffix(total: number | null | undefined): string | null {
   return typeof total === "number" && Number.isFinite(total) && total > 0 ? ` · ${total} missed` : null
 }
@@ -73,6 +92,7 @@ export function SarvamMistakeReplay() {
         <RotateCcw aria-hidden="true" size={16} />
         <span className="cheat-sec-title">Mistake replay</span>
         {(() => { const suf = m && m.cards.length > 0 ? mistakeReplayHeaderSuffix(m.total) : null; return suf ? <span className="mr-count" aria-live="polite">{suf}</span> : null })()}
+        {(() => { const tl = m && m.cards.length > 0 ? mistakeReplayTopicLine(m.cards) : null; return tl ? <p className="mr-topicline">{tl}</p> : null })()}
         <button onClick={load} disabled={busy} className="chip" aria-label="Reload mistakes" style={{ marginLeft: "auto" }}>
           {busy ? <Loader2 aria-hidden="true" className="spin" size={12} /> : <RefreshCw aria-hidden="true" size={12} />} Reload
         </button>
