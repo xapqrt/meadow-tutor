@@ -213,6 +213,24 @@ export type MTPodiumRow = { rank: number; subject: string; score: number; max: n
 
 /** Card 72 (queue row: scoreboard podium): top-3 subjects by accuracy on the graded
  *  mock, strongest first. Pure: derived from the same per-subject splits the desk holds. */
+/** Card (1530 fire): the postmortem names the section where most POINTS
+ *  were lost, from the per-subject rows only (largest max - score). Tie,
+ *  empty rows, or nothing lost -> null: no invented winner. Pure. */
+export function worstLostSection(pm: MTPostmortem | null): string | null {
+  if (!pm || !pm.per_subject) return null
+  const rows = Object.entries(pm.per_subject)
+  let bestSubj: string | null = null
+  let bestLost = 0
+  let tie = false
+  for (const [subject, r] of rows) {
+    const lost = r.max - r.score
+    if (lost > bestLost) { bestSubj = subject; bestLost = lost; tie = false }
+    else if (lost === bestLost && lost > 0) tie = true
+  }
+  if (bestSubj === null || bestLost <= 0 || tie) return null
+  return "Most points lost: " + bestSubj + " (" + bestLost + " of " + (bestLost + (pm.per_subject[bestSubj]?.score ?? 0)) + ")"
+}
+
 export function mockPodiumRows(pm: MTPostmortem | null): MTPodiumRow[] {
   return postmortemSplitRows(pm)
     .slice()
@@ -1208,6 +1226,7 @@ export function SarvamMockTest() {
           {pm ? (
             <>
             <p className="muted small">Postmortem: score {pm.score}/{pm.max} · weakest: {pm.weakest_subject || "-"}{pm.drill_next ? " · next: " + pm.drill_next : ""}{mocksLoggedToday(hist) > 0 ? " · " + mocksLoggedToday(hist) + " logged today" : ""}</p>
+            {(() => { const wl = worstLostSection(pm); return wl ? <p className="muted small pm-worst-lost">{wl}</p> : null })()}
             {minutesUsedText(pmElapsedSec, pm.minutes) ? (
               <p className="muted small" aria-label={minutesUsedText(pmElapsedSec, pm.minutes) || ""}>{minutesUsedText(pmElapsedSec, pm.minutes)}</p>
             ) : null}
