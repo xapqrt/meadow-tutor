@@ -2412,3 +2412,72 @@ def mistake_recurrence(mistakes, window_days=7, today=None):
     rows.sort(key=lambda r: (-r['in_window'], r['last_date']))
     return {'today': today_d.isoformat(), 'window_days': window,
             'topics': rows, 'repeating': repeating}
+
+
+def topic_rust(entries, today, stale_days=5):
+    """Which topics are going rusty? No drill for stale_days means decay risk; the rust list is ordered worst-first by days idle, last verdict attached. Pure function, keyless and deterministic."""
+    from datetime import date
+    try:
+        today_d = date.fromisoformat(str(today))
+    except Exception:
+        return {'error': 'bad today', 'rusty': [], 'fresh': 0}
+    try:
+        stale = max(int(stale_days), 0)
+    except Exception:
+        stale = 5
+    topics = {}
+    for e in entries or []:
+        t = str(e.get('topic', '')) if isinstance(e, dict) else ''
+        try:
+            d = date.fromisoformat(str(e.get('date', '')))
+        except Exception:
+            continue
+        v = e.get('verdict', 'stuck')
+        if v not in ('improved', 'stuck', 'worse'):
+            v = 'stuck'
+        prev = topics.get(t)
+        if prev is None or d >= prev[0]:
+            topics[t] = (d, v)
+    rank = {'worse': 0, 'stuck': 1, 'improved': 2}
+    rusty, fresh = [], 0
+    for t, (d, v) in topics.items():
+        idle = (today_d - d).days
+        if idle >= stale:
+            rusty.append({'topic': t, 'last_date': d.isoformat(), 'idle_days': idle,
+                          'last_verdict': v})
+        else:
+            fresh += 1
+    rusty.sort(key=lambda r: (-r['idle_days'], rank[r['last_verdict']], r['topic']))
+    return {'today': today_d.isoformat(), 'stale_days': stale, 'rusty': rusty, 'fresh': fresh}
+
+def section_strategy(sections, minutes):
+    """In what order should the paper be attempted? Sections go by marks-per-minute, cheapest marks first; the clock running out mid-section marks it partial and names what is skipped with the marks forgone. Pure function, keyless and deterministic."""
+    budget = float(minutes)
+    rows = []
+    for s in sections or []:
+        if not isinstance(s, dict):
+            continue
+        name = str(s.get('name', ''))
+        marks = float(s.get('marks', 0))
+        mins = float(s.get('minutes', 0))
+        if not name or mins <= 0:
+            continue
+        rows.append({'name': name, 'marks': marks, 'minutes': mins, 'density': round(marks / mins, 2)})
+    rows.sort(key=lambda r: r['density'], reverse=True)
+    plan, skipped, used = [], [], 0.0
+    for i, r in enumerate(rows):
+        left = budget - used
+        if left <= 0:
+            skipped.append({'name': r['name'], 'marks_forgone': r['marks']})
+            continue
+        if r['minutes'] <= left + 1e-9:
+            plan.append({'name': r['name'], 'marks': r['marks'], 'minutes': r['minutes'], 'share': 1.0})
+            used = round(used + r['minutes'], 2)
+        else:
+            frac = round(left / r['minutes'], 2)
+            plan.append({'name': r['name'], 'marks': round(r['marks'] * frac, 1),
+                         'minutes': round(left, 2), 'share': frac, 'partial': True})
+            used = budget
+            skipped.extend({'name': x['name'], 'marks_forgone': x['marks']} for x in rows[i + 1:])
+            break
+    return {'minutes_budget': budget, 'minutes_used': used, 'plan': plan, 'skipped': skipped}

@@ -785,3 +785,24 @@ class MistakeRecurrenceBody(BaseModel):
 @router.post('/mistake-recurrence')
 def build_mistake_recurrence(body: MistakeRecurrenceBody):
     return sf.mistake_recurrence(body.mistakes, body.window_days, body.today)
+
+
+class TopicRustBody(BaseModel):
+    entries: list = []
+    today: str
+    stale_days: int = 5
+
+
+@router.post('/topic-rust')
+def build_topic_rust(body: TopicRustBody):
+    return sf.topic_rust(body.entries, body.today, body.stale_days)
+
+
+class SectionStrategyBody(BaseModel):
+    sections: list = []
+    minutes: float
+
+
+@router.post('/section-strategy')
+def build_section_strategy(body: SectionStrategyBody):
+    return sf.section_strategy(body.sections, body.minutes)

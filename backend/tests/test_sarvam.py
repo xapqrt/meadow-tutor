@@ -1001,3 +1001,59 @@ class MistakeRecurrence(unittest.TestCase):
 
     def test_bad_today_is_error(self):
         self.assertEqual(sf.mistake_recurrence([{'topic': 'x', 'date': '2026-12-28'}], 7, 'nope')['error'], 'bad today')
+
+
+class TopicRust(unittest.TestCase):
+    def test_stale_topic_flagged_with_idle_days(self):
+        out = sf.topic_rust([{'topic': 'chem', 'date': '2026-12-20', 'verdict': 'worse'}], '2026-12-31')
+        self.assertEqual(out['rusty'][0]['topic'], 'chem')
+        self.assertEqual(out['rusty'][0]['idle_days'], 11)
+
+    def test_fresh_topic_not_flagged(self):
+        out = sf.topic_rust([{'topic': 'phy', 'date': '2026-12-30'}], '2026-12-31')
+        self.assertEqual(out['rusty'], [])
+        self.assertEqual(out['fresh'], 1)
+
+    def test_worst_first_ordering(self):
+        out = sf.topic_rust([{'topic': 'a', 'date': '2026-12-25', 'verdict': 'stuck'},
+                             {'topic': 'b', 'date': '2026-12-25', 'verdict': 'worse'},
+                             {'topic': 'c', 'date': '2026-12-20', 'verdict': 'improved'}], '2026-12-31')
+        self.assertEqual([r['topic'] for r in out['rusty']], ['c', 'b', 'a'])
+
+    def test_bad_rows_skipped(self):
+        out = sf.topic_rust([{'topic': 'x', 'date': 'nope'}, {'junk': 1}], '2026-12-31')
+        self.assertEqual(out['rusty'], [])
+
+    def test_bad_today_is_error(self):
+        self.assertEqual(sf.topic_rust([{'topic': 'x', 'date': '2026-12-01'}], 'nope')['error'], 'bad today')
+
+
+class SectionStrategy(unittest.TestCase):
+    def test_densest_first(self):
+        out = sf.section_strategy([{'name': 'costly', 'marks': 30, 'minutes': 10},
+                                   {'name': 'cheap', 'marks': 40, 'minutes': 10}], 20)
+        self.assertEqual([p['name'] for p in out['plan']], ['cheap', 'costly'])
+
+    def test_partial_section_when_clock_runs_out(self):
+        out = sf.section_strategy([{'name': 'a', 'marks': 60, 'minutes': 10},
+                                   {'name': 'b', 'marks': 30, 'minutes': 10}], 15)
+        self.assertEqual(out['plan'][0]['name'], 'a')
+        self.assertEqual(out['plan'][1]['name'], 'b')
+        self.assertTrue(out['plan'][1]['partial'])
+        self.assertEqual(out['plan'][1]['share'], 0.5)
+        self.assertEqual(out['minutes_used'], 15.0)
+
+    def test_skipped_sections_named(self):
+        out = sf.section_strategy([{'name': 'a', 'marks': 60, 'minutes': 10},
+                                   {'name': 'b', 'marks': 30, 'minutes': 10}], 8)
+        self.assertTrue(out['plan'][0]['partial'])
+        self.assertEqual(out['skipped'], [{'name': 'b', 'marks_forgone': 30.0}])
+
+    def test_zero_minute_sections_ignored(self):
+        out = sf.section_strategy([{'name': 'z', 'marks': 50, 'minutes': 0},
+                                   {'name': 'w', 'marks': 20, 'minutes': 5}], 10)
+        self.assertEqual([p['name'] for p in out['plan']], ['w'])
+
+    def test_empty(self):
+        out = sf.section_strategy([], 20)
+        self.assertEqual(out, {'minutes_budget': 20.0, 'minutes_used': 0.0, 'plan': [], 'skipped': []})

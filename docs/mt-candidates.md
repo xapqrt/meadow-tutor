@@ -97,3 +97,16 @@ Built: 1 and 2.
    marks needed each week. reach 4, novelty 3, hook 3, verifiability 4, history fit 4 = 18.
 
 Built: 1 and 2.
+
+# MT next-feature candidates, round 7 (overnight fire 23:30 IST Thu Dec 31, MT-5 standing rule)
+1. Topic rust detector - flags topics with no drill for stale_days, ordered by days
+   idle, last verdict attached; the rust list. reach 5, novelty 3, hook 4,
+   verifiability 5, history fit 5 = 22.
+2. Section strategy simulator - paper attempt order by marks-per-minute, partial
+   credit when the clock runs out mid-section, skipped sections named with marks
+   forgone. reach 4, novelty 4, hook 4, verifiability 4, history fit 4 = 20.
+3. Syllabus coverage heatmap - drilled topics vs a static syllabus map, coverage per
+   subject and the gap list. reach 4, novelty 3, hook 4, verifiability 4, history
+   fit 4 = 19.
+
+Built: 1 and 2.
