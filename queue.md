@@ -137,5 +137,7 @@
 - [READY 0145 fire Jan 1] [cpu] MT demo: plan card verdict line, when behind, names the single worst day (its due+catchup vs the target share) beside the pace numbers (verify-first: verdict line already names total shortfall)
 - [READY 0145 fire Jan 1] [cpu] MT demo: heatmap weakest row gains a visible Weakest chip for sighted readers (the aria-label already names it; verify-first: read the row render)
 - [READY 0145 fire Jan 1] [cpu] MT demo: plan day rows get a title tooltip splitting the day total into due vs catch-up (verify-first: both fields already render)
-- [READY 0145 fire Jan 1] [cpu] MT demo: drill streak line title tooltip explains how the streak counts active days (verify-first: read the streak line render)
+- [DONE Fri Jan 1 0300 fire] (was-READY 0145 fire Jan 1] [cpu] MT demo: drill streak line title tooltip explains how the streak counts active days (verify-first: read the streak line render): SHIPPED push b659fad - drillStreakTip title on the drc-streak line ("Correct answers in a row this drill; a miss resets the count" + record sentence when one exists), 2 vitest; gate 495/0/0/0, build green; dist 49949c3, live 8917 index-C_VC86Ks + marker
 - [READY 0145 fire Jan 1] [cpu] MT demo: accuracy line, when two subjects tie for best, names the tie instead of silently picking one (verify-first: read accuracyLine tie handling)
+
+- [READY 0300 fire Jan 1] [cpu] MT demo: mock history line names the chronic weakest subject with its repeat count when >=2 mocks logged (chronic_weakest already in the history payload, verify-first: read the history line render)
