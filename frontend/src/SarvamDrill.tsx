@@ -45,6 +45,16 @@ export function drillFallbackNote(topic: string, n: Drill | null): string | null
   return `No "${topic}" cards in your deck yet. Drilling your weakest topic instead.`
 }
 
+/** Card 105 (queue row): the drill header names the mode it is actually
+ *  running in, live - cram when the payload says cram, cram preview when the
+ *  preview toggle is forced, normal otherwise - matching the cramstrip
+ *  wording. Pure label decision. */
+export function drillModeLabel(cram: boolean | undefined, forced: boolean): string {
+  if (cram) return "Cram mode"
+  if (forced) return "Cram preview"
+  return "Normal mode"
+}
+
 /** Card 81: the drill closes the loop it opened - once the last card of the
  *  practice set is revealed, offer the fresh mock so the reader can check the
  *  drill actually moved their weakest topic. Pure visibility decision. */
@@ -233,6 +243,7 @@ export function SarvamDrill() {
       <div className="cheat-head">
         <Crosshair aria-hidden="true" size={16} />
         <span className="cheat-sec-title">Drill</span>
+        <span className="chip drc-mode" role="status" aria-label="The mode this drill is running in">{drillModeLabel(d?.cram, forced)}</span>
         <button onClick={() => setForced(!forced)} className="chip" aria-pressed={forced} aria-label="Toggle cram mode preview">{forced ? "Cram preview: on" : "Try cram mode"}</button>
         <button onClick={() => { setIdx(0); setOpen(false); setMissed(false) }} disabled={busy} className="chip" aria-label="Restart the drill from the first card without reloading" title="Back to card 1, same drill, no refetch">Restart drill</button>
         <span className="muted small" style={{ alignSelf: "center" }}>same cards, no refetch</span>
