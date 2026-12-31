@@ -520,6 +520,24 @@ export function bestMockPct(tests: { score: number | null; max: number | null }[
   return pcts.length ? Math.round(Math.max(...pcts)) : null
 }
 
+/** Cards 100+104 (queue rows): one pace line over the stored mock rows - the
+ *  fastest and the slowest completed mocks by elapsed seconds, with minutes
+ *  and the date each was taken, from stored rows only; rows without elapsed
+ *  stay out, and a single completed row has no pace story. Pure. */
+export function mockPaceLine(tests: { date: string | null; minutes: number | null; elapsed_seconds: number | null }[]): string | null {
+  let fast: { elapsed: number; date: string | null; minutes: number | null } | null = null
+  let slow: { elapsed: number; date: string | null; minutes: number | null } | null = null
+  for (const t of tests) {
+    if (typeof t.elapsed_seconds !== "number" || !(t.elapsed_seconds > 0)) continue
+    if (!fast || t.elapsed_seconds < fast.elapsed) fast = { elapsed: t.elapsed_seconds, date: t.date, minutes: t.minutes }
+    if (!slow || t.elapsed_seconds > slow.elapsed) slow = { elapsed: t.elapsed_seconds, date: t.date, minutes: t.minutes }
+  }
+  if (!fast || !slow || fast === slow || fast.elapsed === slow.elapsed) return null
+  const fmt = (x: { elapsed: number; date: string | null }) =>
+    Math.round(x.elapsed / 60) + " min" + (x.date ? " (" + new Date(x.date).toLocaleDateString("en-US", { month: "short", day: "numeric" }) + ")" : "")
+  return `Pace: fastest mock ${fmt(fast)}, slowest ${fmt(slow)}`
+}
+
 /** Card 98 (1730 fire): the history names the best-scoring mock, its score
  *  and when it was taken, from stored rows only; pct ties go to the later
  *  date; no scorable row stays bare. Pure. */
@@ -1197,6 +1215,9 @@ export function SarvamMockTest() {
       ) : null}
       {hist && bestMockLine(hist.tests) ? (
         <p className="muted small mock-best-line" aria-label={bestMockLine(hist.tests) || ""}>{bestMockLine(hist.tests)}</p>
+      ) : null}
+      {hist && mockPaceLine(hist.tests) ? (
+        <p className="muted small mock-pace-line" aria-label={mockPaceLine(hist.tests) || ""}>{mockPaceLine(hist.tests)}</p>
       ) : null}
       {hist && accuracyLine(hist) ? (
         <p className="muted small mock-acc-line" aria-label={"Per-subject accuracy across " + hist.count + " logged mocks: " + accuracyLine(hist)}>
