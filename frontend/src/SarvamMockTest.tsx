@@ -520,6 +520,23 @@ export function bestMockPct(tests: { score: number | null; max: number | null }[
   return pcts.length ? Math.round(Math.max(...pcts)) : null
 }
 
+/** Card 98 (1730 fire): the history names the best-scoring mock, its score
+ *  and when it was taken, from stored rows only; pct ties go to the later
+ *  date; no scorable row stays bare. Pure. */
+export function bestMockLine(tests: { name: string | null; score: number | null; max: number | null; date: string | null }[]): string | null {
+  let best: { name: string | null; pct: number; score: number; max: number; date: string | null } | null = null
+  for (const t of tests) {
+    if (typeof t.score !== "number" || typeof t.max !== "number" || t.max <= 0) continue
+    const pct = (t.score / t.max) * 100
+    if (!best || pct > best.pct || (pct === best.pct && (t.date || "") > (best.date || "")))
+      best = { name: t.name, pct, score: t.score, max: t.max, date: t.date }
+  }
+  if (!best) return null
+  const name = best.name && best.name.trim() ? best.name.trim() : "unnamed mock"
+  const when = best.date ? new Date(best.date).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : null
+  return `Best mock: ${name} ${best.score}/${best.max} (${Math.round(best.pct)}%)${when ? ", taken " + when : ""}`
+}
+
 /** Card 88 (queue row: chronic weakest-subject chip on the mock card): the
  *  subject that keeps hurting across every logged mock, as one badge line.
  *  Pure. */
@@ -1177,6 +1194,9 @@ export function SarvamMockTest() {
           {best !== null ? ", best " + best : ""}
           <MockSpark tests={hist.tests} />
         </p>
+      ) : null}
+      {hist && bestMockLine(hist.tests) ? (
+        <p className="muted small mock-best-line" aria-label={bestMockLine(hist.tests) || ""}>{bestMockLine(hist.tests)}</p>
       ) : null}
       {hist && accuracyLine(hist) ? (
         <p className="muted small mock-acc-line" aria-label={"Per-subject accuracy across " + hist.count + " logged mocks: " + accuracyLine(hist)}>
