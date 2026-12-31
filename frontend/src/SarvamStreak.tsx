@@ -92,6 +92,18 @@ export function freezeMercyLine(s: StudyStreak): string | null {
   return left === null ? base : base + ', ' + left + ' left'
 }
 
+/** Card (1400 fire): when the current chain is frozen - a missed day was
+ *  bridged by a freeze (freezes_used > 0) - the card names that instead of
+ *  showing a bare "N days in a row". Count comes from the payload only; never
+ *  a date (the backend does not name the bridged day). Hidden on a dead streak,
+ *  zero used, or an older backend with no freeze fields. Pure. */
+export function streakFrozenLine(s: StudyStreak): string | null {
+  if (s.current === 0 || s.current === null) return null
+  const used = s.freezesUsed
+  if (used === null || used === undefined || used <= 0) return null
+  return used === 1 ? "1 missed day bridged by a freeze" : used + " missed days bridged by freezes"
+}
+
 export function mockBloomPct(score: number, max: number): number | null {
   if (max <= 0) return null
   return Math.round((score / max) * 100)
@@ -160,6 +172,7 @@ export function SarvamStreak() {
   const bloomAriaStr = bloomAria(bloomPct)
   const freezeLine = s ? streakFreezeLine(s) : null
   const mercyLine = s ? freezeMercyLine(s) : null
+  const frozenLine = s ? streakFrozenLine(s) : null
 
   return (
     <div className="streakcard">
@@ -179,6 +192,7 @@ export function SarvamStreak() {
             {s.lastActive ? <div className="streakcard-row"><span>last graded</span><span>{s.lastActive}</span></div> : null}
             {freezeLine ? <div className='streakcard-row'><span>freeze forecast</span><span>{freezeLine}</span></div> : null}
             {mercyLine ? <div className='streakcard-row'><span>mercy math</span><span>{mercyLine}</span></div> : null}
+            {frozenLine ? <div className='streakcard-row'><span>streak state</span><span>{frozenLine}</span></div> : null}
           </div>
         ) : (
           <p className="streakcard-note">No graded reviews yet. Grade a card in Review due and the streak starts.</p>
