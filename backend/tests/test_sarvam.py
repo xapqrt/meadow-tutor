@@ -827,6 +827,34 @@ class MockMissed(unittest.TestCase):
 class MockTimings(unittest.TestCase):
     SECTIONS = [{"subject": "physics", "questions": [{"id": "q1", "question": "What is 2+2?", "answer_index": 1, "options": ["3", "4"]}]}]
 
+    def test_postmortem_fastest_slowest_answered_ids(self):
+        """0915 fire (queue row: postmortem JSON gains fastest/slowest answered
+        question ids): min/max by seconds over answered+timed rows only."""
+        secs = [{"subject": "physics", "questions": [
+            {"id": "q1", "question": "slow one?", "answer_index": 1, "options": ["3", "4"]},
+            {"id": "q2", "question": "fast one?", "answer_index": 0, "options": ["3", "4"]}]}]
+        r = sf.mock_test_postmortem(secs, {"q1": 1, "q2": 0},
+                                    timings={"q1": 40.0, "q2": 5.5})
+        self.assertEqual(r["fastest_qid"], "q2")
+        self.assertEqual(r["fastest_seconds"], 5.5)
+        self.assertEqual(r["slowest_qid"], "q1")
+        self.assertEqual(r["slowest_seconds"], 40.0)
+
+    def test_postmortem_fastest_slowest_skip_unanswered(self):
+        secs = [{"subject": "physics", "questions": [
+            {"id": "q1", "question": "answered?", "answer_index": 1, "options": ["3", "4"]},
+            {"id": "q2", "question": "blank?", "answer_index": 0, "options": ["3", "4"]}]}]
+        r = sf.mock_test_postmortem(secs, {"q1": 1},
+                                    timings={"q1": 12.4, "q2": 3.0})
+        self.assertEqual(r["fastest_qid"], "q1")
+        self.assertEqual(r["slowest_qid"], "q1")
+        self.assertNotIn("q2", (r["fastest_qid"], r["slowest_qid"]))
+
+    def test_postmortem_fastest_slowest_absent_without_timings(self):
+        r = sf.mock_test_postmortem(self.SECTIONS, {"q1": 1})
+        self.assertNotIn("fastest_qid", r)
+        self.assertNotIn("slowest_qid", r)
+
     def test_postmortem_records_per_question_seconds(self):
         r = sf.mock_test_postmortem(self.SECTIONS, {"q1": 1}, timings={"q1": 12.4})
         self.assertEqual(r["per_question_seconds"], {"q1": 12.4})

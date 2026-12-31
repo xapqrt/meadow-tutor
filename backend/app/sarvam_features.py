@@ -2029,6 +2029,17 @@ def mock_test_postmortem(sections, answers=None, minutes=45, store=None, name="J
             s = str(r.get("subject") or "general")
             missed_subjects[s] = missed_subjects.get(s, 0) + 1
     result["missed_subjects"] = missed_subjects
+    # 0915 fire (queue row: postmortem JSON gains fastest/slowest answered
+    # question ids): answered + timed rows only, min/max by seconds; omitted
+    # when no timing data so old rows stay compatible. Pure addition.
+    answered_timed = [(str(r["id"]), r["seconds"]) for r in detail
+                      if r.get("seconds") is not None and r.get("given") is not None
+                      and r.get("id") is not None]
+    if answered_timed:
+        fastest = min(answered_timed, key=lambda t: t[1])
+        slowest = max(answered_timed, key=lambda t: t[1])
+        result["fastest_qid"], result["fastest_seconds"] = fastest
+        result["slowest_qid"], result["slowest_seconds"] = slowest
     if timings:
         result["per_question_seconds"] = {str(k): round(float(v), 1) for k, v in timings.items()}
     if elapsed_seconds and float(elapsed_seconds) > 0:
