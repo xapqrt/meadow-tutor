@@ -145,3 +145,4 @@
 - [READY 0400 fire Jan 1] [cpu] MT demo: plan verdict line, when ahead, names the best day alongside the pace numbers (verify-first: verdict line already shows ahead totals)
 - [READY 0400 fire Jan 1] [cpu] MT demo: heatmap row tooltip names that row's share of total volume (verify-first: row totals already render)
 - [READY 0400 fire Jan 1] [cpu] MT demo: drill topic chip title shows the topic's accuracy from history when logged (verify-first: read chip render)
+- [READY 0430 fire Jan 1] [cpu] MT demo: mock history line names the score trend across mocks when >=2 scored logs (verify-first: read the history trend render)
