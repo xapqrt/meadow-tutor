@@ -92,7 +92,7 @@
 - [READY 1145 fire Dec 31] [cpu] MT demo: desk chip strip flags flashcards due today without opening the deck (verify-first: read the chip strip render first)
 - [READY 1200 fire Dec 31] [cpu] MT demo: retention card names the busiest grading day of the last week (derived from stored rows only) (verify-first: read the retention rows shape first)
 - [READY 1215 fire Dec 31] [cpu] MT demo: what-if preview names the verdict in days, not just the slider (verify-first: read the what-if render first)
-[READY] [mixed] MT infra: deck stats card names the chapter with the most due cards today (verify-first: read the deck stats payload first)
+[DONE 1012 Dec 31] [mixed] MT infra: deck stats card names the chapter with the most due cards today (verify-first: read the deck stats payload first)
 - [READY 1415 fire Dec 31] [cpu] MT demo: mock history names the best-scoring mock and when it was taken (derived from stored rows only) (verify-first: read the mock history rows shape first)
 - [READY 1430 fire Dec 31] [cpu] MT demo: plan card names the heaviest day of the week with its total load (derived from the plan payload totals only) (verify-first: totals exist in payload, read the render first)
 - [READY 1500 fire Dec 31] [cpu] MT demo: mock history pace line names the fastest mock with its minutes (derived from stored rows only) (verify-first: read the pace render first)
