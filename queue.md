@@ -109,3 +109,4 @@
 - [READY 1800 fire Dec 31] [cpu] MT demo: accuracy line names the subject with the biggest swing since the first logged mock (derived from stored rows only) (verify-first: read the accuracy line render first)
 
 - [READY 1830 fire Dec 31] [cpu] MT demo: drill card body names the total question count in its progress line, live (verify-first: read the drc-body render first)
+- [READY 1830 fire Dec 31] [cpu] MT demo: drill streak line names the milestone it just passed (5 or 10 in a row) beside the count (verify-first: read the streak milestone render first)
