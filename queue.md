@@ -123,7 +123,10 @@
 - [READY 1930 fire Dec 31] [cpu] MT demo: heatmap cell title names minutes on the topic beside the score (verify-first: read the heatmap cell render first)
 
 - [DONE Thu Dec 31 2130 fire] (was-READY 2015 fire Dec 31] [cpu] MT demo: drill got chip aria-label names the topic being marked got, matching the miss chip's label (verify-first: read the got chip first): SHIPPED push 356bf44 - drillGotLabel names the topic graded ("Got it: <topic>, mark correct, next card"), cur-null-guard at edit time; 2 vitest incl. symmetry check with drillMissLabel; gate 485 pytest pass, build green, dist pushed 2c623de, live 8917 index-bZxM9xhF with the marker in the Drill chunk
-- [READY 2015 fire Dec 31] [cpu] MT demo: mock history line names the median score beside the trend when 2+ rows are logged (verify-first: read the trend render first)
+- [DONE Fri Jan 1 2245 fire Dec 31] (was-READY 2015 fire Dec 31] [cpu] MT demo: mock history line names the median score beside the trend when 2+ rows are logged (verify-first: read the trend render first): SHIPPED push 14128ad - mockMedianScore median pct of stored scored rows (null under 2 scored), "median N%" chip with title in the history line beside best/last; 2 vitest; gate on rebased head 495 pytest pass (remote gained 81ca5ea topic-rust/section-strategy from another session, rebased clean), build green, dist pushed 31197b6
 
 - [READY 2130 fire Dec 31] [cpu] MT demo: drill restart chip aria-label names the topic it restarts (verify-first: read the restart chip first)
 - [READY 2130 fire Dec 31] [cpu] MT demo: heatmap cell title names minutes on the topic beside the score (verify-first: read the heatmap cell render first)
+
+- [READY 2245 fire Dec 31] [cpu] MT demo: heatmap cell title names minutes on the topic beside the score (verify-first: read the heatmap cell render first)
+- [READY 2245 fire Dec 31] [cpu] MT demo: drill restart chip aria-label names the topic it restarts (verify-first: read the restart chip first)
