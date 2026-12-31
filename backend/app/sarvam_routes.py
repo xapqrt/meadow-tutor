@@ -239,7 +239,13 @@ def countdown_get():
         return {"exam": None, "days_left": None}
     if target.tzinfo is None:
         target = target.replace(tzinfo=timezone.utc)
-    return {"exam": name, "days_left": (target - datetime.now(timezone.utc)).days}
+    now = datetime.now(timezone.utc)
+    days = (target - now).days
+    out = {"exam": name, "days_left": days}
+    if days == 0:
+        secs = (target - now).total_seconds()
+        out["hours_left"] = max(1, -(-int(secs) // 3600))  # ceil, never 0
+    return out
 
 
 @router.post("/mistakes")

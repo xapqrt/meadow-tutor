@@ -7,7 +7,7 @@ import { subjectAccuracy, type MTSubjectAcc } from "./SarvamMockTest"
  *  one card, auto-loaded on open so a judge sees it with no clicks. Keyless in mock.
  *  Round-6 #3 (0640 fire): also pulls mock-test history so the weakest subject by
  *  accuracy shows right on the exam screen. History failure degrades to no chip. */
-export type Cram = { exam: string | null; days_left: number | null }
+export type Cram = { exam: string | null; days_left: number | null; hours_left?: number | null }
 
 export function normalizeCram(data: unknown): Cram | null {
   if (!data || typeof data !== "object") return null
@@ -15,8 +15,9 @@ export function normalizeCram(data: unknown): Cram | null {
   const exam = typeof d.exam === "string" && d.exam ? d.exam : null
   if (typeof d.days_left === "number" && d.days_left < 0) return null
   const days = typeof d.days_left === "number" && d.days_left >= 0 ? d.days_left : null
+  const hours_left = typeof d.hours_left === "number" ? d.hours_left : null
   if (exam === null && days === null) return null
-  return { exam, days_left: days }
+  return { exam, days_left: days, hours_left }
 }
 
 /** Weakest subject by accuracy across logged mocks, for the exam-day chip.
@@ -31,7 +32,11 @@ export function weakestSubjectLine(rows: MTSubjectAcc[]): string | null {
 export function examDayHeadline(c: Cram): string {
   const name = c.exam ?? "Your exam"
   if (c.days_left === null) return `${name}: no date set yet`
-  if (c.days_left === 0) return `${name}: today`
+  if (c.days_left === 0) {
+    if (typeof c.hours_left === "number" && c.hours_left > 0)
+      return `${name}: today, starts in ~${c.hours_left}h`
+    return `${name}: today`
+  }
   return `${name} is in ${c.days_left} day${c.days_left === 1 ? "" : "s"}`
 }
 

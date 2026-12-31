@@ -177,6 +177,13 @@ class DiaryHeatmapExam(unittest.TestCase):
         self.assertGreater(out["days_left"], 0)
         self.assertEqual(out["exam"], "JEE")
 
+    def test_exam_countdown_hours_when_today(self):
+        from datetime import datetime, timedelta, timezone
+        t = (datetime.now(timezone.utc) + timedelta(hours=5)).isoformat()
+        out = sf.exam_countdown(self.store, t)
+        self.assertEqual(out["days_left"], 0)
+        self.assertTrue(4 <= out["hours_left"] <= 6)
+
     def test_exam_countdown_bad_date(self):
         with self.assertRaises(ValueError):
             sf.exam_countdown(self.store, "May 23")

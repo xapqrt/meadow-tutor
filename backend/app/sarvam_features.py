@@ -300,8 +300,13 @@ def exam_countdown(store, target_date, exam_name="JEE"):
         raise ValueError("target_date must be ISO, e.g. 2027-05-23") from ex
     if target.tzinfo is None:
         target = target.replace(tzinfo=timezone.utc)  # a bare date counts as UTC midnight
-    days = (target - datetime.now(timezone.utc)).days
-    return {"exam": exam_name, "days_left": days}
+    now = datetime.now(timezone.utc)
+    days = (target - now).days
+    out = {"exam": exam_name, "days_left": days}
+    if days == 0:
+        secs = (target - now).total_seconds()
+        out["hours_left"] = max(1, -(-int(secs) // 3600))  # ceil, never 0
+    return out
 
 
 # --- JEE exam mode (keyless runner) --------------------------------------------------

@@ -25,6 +25,8 @@ describe("examDayHeadline", () => {
   })
   it("says today on exam day", () => {
     expect(examDayHeadline({ exam: "Physics final", days_left: 0 })).toBe("Physics final: today")
+    expect(examDayHeadline({ exam: "Physics final", days_left: 0, hours_left: 5 }))
+      .toBe("Physics final: today, starts in ~5h")
   })
   it("flags a missing date", () => {
     expect(examDayHeadline({ exam: null, days_left: null })).toBe("Your exam: no date set yet")
@@ -38,5 +40,18 @@ describe("weakestSubjectLine", () => {
   it("is null with no accuracy rows", () => {
     expect(weakestSubjectLine([])).toBeNull()
     expect(weakestSubjectLine([{ subject: "physics", total: 4, right: 4, pct: 100 }])).toBe("Weakest: physics 100%")
+  })
+})
+
+describe("normalizeCram hours_left", () => {
+  it("passes hours through when the exam is today", () => {
+    const n = normalizeCram({ exam: "JEE", days_left: 0, hours_left: 7 })
+    expect(n?.days_left).toBe(0)
+    expect(n?.hours_left).toBe(7)
+  })
+  it("omits hours when the backend does not send them", () => {
+    const n = normalizeCram({ exam: "JEE", days_left: 3 })
+    expect(n?.days_left).toBe(3)
+    expect(n?.hours_left ?? null).toBeNull()
   })
 })

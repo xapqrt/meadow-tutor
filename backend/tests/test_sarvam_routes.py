@@ -79,6 +79,15 @@ def test_countdown_get_readonly(client):
     assert j["exam"] == "JEE" and j["days_left"] >= 140
 
 
+def test_countdown_hours_when_today(client):
+    from datetime import datetime, timedelta, timezone
+    t = (datetime.now(timezone.utc) + timedelta(hours=5)).isoformat()
+    r = client.post("/api/sarvam/countdown", json={"target_date": t})
+    assert r.status_code == 200 and r.json()["days_left"] == 0
+    j = client.get("/api/sarvam/countdown").json()
+    assert j["days_left"] == 0 and 4 <= j["hours_left"] <= 6
+
+
 def test_countdown_and_bad_date(client):
     r = client.post("/api/sarvam/countdown", json={"target_date": "2027-05-23"})
     assert r.status_code == 200 and r.json()["days_left"] > 0
