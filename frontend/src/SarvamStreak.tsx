@@ -102,6 +102,27 @@ export function bloomAria(pct: number | null): string | null {
   return "Garden in bloom, last mock scored " + pct + " percent"
 }
 
+/** 1030 fire (queue row 62): the streak grid names its own longest active
+ *  run, computed from the grid cells themselves (the backend grid endpoint
+ *  carries no streak fields - derived, never invented), alongside the
+ *  current streak when the streak card loaded. Window-honest. Pure. */
+export function longestRunFromCells(cells: { active: boolean }[]): number {
+  let best = 0
+  let run = 0
+  for (const c of cells) {
+    run = c.active ? run + 1 : 0
+    if (run > best) best = run
+  }
+  return best
+}
+
+export function streakGridCap(activeCells: number, longestRun: number, current: number | null): string {
+  let out = "Last 28 days: " + activeCells + " active"
+  if (longestRun > 0) out += ", longest run " + longestRun + (longestRun === 1 ? " day" : " days")
+  if (current !== null && current > 0) out += ", now " + current + " in a row"
+  return out
+}
+
 export function SarvamStreak() {
   const [s, setS] = useState<StudyStreak | null>(null)
   const [g, setG] = useState<StreakGrid | null>(null)
@@ -165,8 +186,8 @@ export function SarvamStreak() {
       ) : null}
       {g ? (
         <>
-        <p className="muted small streakgrid-cap">Last 28 days: {g.activeCells} active</p>
-        <div className="streakgrid" role="img" aria-label={"last 28 days, " + g.activeCells + " active"}>
+        <p className="muted small streakgrid-cap">{streakGridCap(g.activeCells, longestRunFromCells(g.cells), s ? s.current : null)}</p>
+        <div className="streakgrid" role="img" aria-label={streakGridCap(g.activeCells, longestRunFromCells(g.cells), s ? s.current : null)}>
           {g.cells.map((c) => (
             <span key={c.date} title={c.active ? c.date + ": " + c.count + (c.count === 1 ? " review" : " reviews") : c.date} className={"streakgrid-cell" + (c.active ? " active" : "")} />
           ))}
