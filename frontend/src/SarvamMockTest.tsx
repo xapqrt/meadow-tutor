@@ -513,6 +513,20 @@ export function timingListSummary(rows: MTTimingRow[]): string {
 
 /** Card 129 (queue row: mock streak-best badge): best score across the logged
  *  mocks, as a percent. Pure so the badge and its test share one source. */
+/** Card (2245 fire: median score): the history line gains the median mock
+ *  score so a judge reads typical performance beside best/last; derived from
+ *  stored scored rows only, null under 2 scored rows. Pure. */
+export function mockMedianScore(tests: { score: number | null; max: number | null }[]): number | null {
+  const pcts = tests
+    .filter((t) => t.score !== null && t.max !== null && (t.max as number) > 0)
+    .map((t) => ((t.score as number) / (t.max as number)) * 100)
+    .sort((a, b) => a - b)
+  if (pcts.length < 2) return null
+  const mid = Math.floor(pcts.length / 2)
+  const med = pcts.length % 2 ? pcts[mid] : (pcts[mid - 1] + pcts[mid]) / 2
+  return Math.round(med * 10) / 10
+}
+
 export function bestMockPct(tests: { score: number | null; max: number | null }[]): number | null {
   const pcts = tests
     .map((t) => (typeof t.score === "number" && typeof t.max === "number" && t.max > 0 ? (t.score / t.max) * 100 : null))
@@ -1209,6 +1223,11 @@ export function SarvamMockTest() {
           {bestMockPct(hist.tests) !== null ? (
             <span className="mock-best" title="Best mock score across every logged attempt">
               best {bestMockPct(hist.tests)}%
+            </span>
+          ) : null}
+          {mockMedianScore(hist.tests) !== null ? (
+            <span className="mock-med-score" title="Median mock score across every logged attempt">
+              median {mockMedianScore(hist.tests)}%
             </span>
           ) : null}
           {last.score !== null ? ". Last: " + last.score + "/" + (last.max ?? "?") : ""}
