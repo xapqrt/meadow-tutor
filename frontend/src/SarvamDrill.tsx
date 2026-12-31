@@ -66,6 +66,32 @@ export function drillStreakNext(current: number, got: boolean): number {
   return got ? current + 1 : 0
 }
 
+/** Card (1900 fire: streak record): the best-ever run in this deck, persisted
+ *  in localStorage so it survives reloads; drillRecordNext is the pure max the
+ *  got-button applies. Load misses or storage errors stay silent. Pure. */
+export function drillRecordNext(record: number, streak: number): number {
+  return Math.max(record, streak)
+}
+
+const DRILL_RECORD_KEY = "mt-drill-record"
+
+export function drillRecordLoad(): number {
+  try {
+    const v = Number(window.localStorage.getItem(DRILL_RECORD_KEY))
+    return Number.isFinite(v) && v > 0 ? Math.floor(v) : 0
+  } catch {
+    return 0
+  }
+}
+
+export function drillRecordSave(record: number): void {
+  try {
+    window.localStorage.setItem(DRILL_RECORD_KEY, String(record))
+  } catch {
+    /* storage unavailable: the record stays session-only */
+  }
+}
+
 /** Card 133: streak milestone - at 5 and 10 in a row the drill celebrates
  *  with a small accent chip beside the streak line. Pure label decision. */
 export function drillStreakMilestone(streak: number): string | null {
@@ -150,6 +176,7 @@ export function SarvamDrill() {
   const [forced, setForced] = useState(false)
   const [fallback, setFallback] = useState<string | null>(null)
   const [streak, setStreak] = useState(0)
+  const [record, setRecord] = useState(() => drillRecordLoad())
   const [missed, setMissed] = useState(false)
   const [revisits, setRevisits] = useState<DrillRevisit[]>([])
   const [topics, setTopics] = useState<string[]>([])
@@ -277,7 +304,7 @@ export function SarvamDrill() {
         ) : (
           <div className="drc-body">
             <p className="muted small">Weakest topic: {cur?.topic} ({idx + 1} of {d.cards.length})</p>
-            {streak > 0 ? <p className="drc-streak" aria-live="polite">{streak} in a row</p> : null}
+            {streak > 0 ? <p className="drc-streak" aria-live="polite">{streak} in a row{record > 1 ? <span className="drc-record"> · record {record}</span> : ""}</p> : null}
             {milestone ? (
               <span className="chip drc-milestone" role="status">{milestone}</span>
             ) : null}
@@ -290,7 +317,7 @@ export function SarvamDrill() {
                 </button>
               ) : (
                 <>
-                  <button onClick={() => { setStreak(drillStreakNext(streak, true)); setRevisits((prev) => drillRevisitsNext(prev, cur, true)); setIdx((idx + 1) % d.cards.length); setOpen(false); setMissed(false) }} className="chip drc-got" aria-label="Got it: mark correct, next card">
+                  <button onClick={() => { setStreak(drillStreakNext(streak, true)); setRecord((r) => { const nr = drillRecordNext(r, streak + 1); drillRecordSave(nr); return nr }); setRevisits((prev) => drillRevisitsNext(prev, cur, true)); setIdx((idx + 1) % d.cards.length); setOpen(false); setMissed(false) }} className="chip drc-got" aria-label="Got it: mark correct, next card">
                     Got it
                   </button>
                   <button onClick={() => { setStreak(drillStreakNext(streak, false)); setRevisits((prev) => drillRevisitsNext(prev, cur, false)); setIdx((idx + 1) % d.cards.length); setOpen(false); setMissed(true) }} className="chip drc-miss" aria-label="Missed it: reset streak, next card">
