@@ -118,6 +118,9 @@
 - [READY 1900 fire Dec 31] [cpu] MT demo: drill restart chip confirms the reset in its aria-label with the topic it restarts (verify-first: read the restart chip first)
 - [DONE Thu Dec 31 1930 fire, stale] (was-READY 1900 fire Dec 31] [cpu] MT demo: flashcards deck head names the review rate it is showing (verify-first: read the deck head render first): already met - the deck head renders "Deck ready: N cards on <topic> - X due for review" (SarvamFlashcards.tsx line 101, verified this fire); a separate review-rate line would be invented data
 
-- [READY 1930 fire Dec 31] [cpu] MT demo: mock history table names its row count so a judge reads the sample size at a glance (verify-first: read the history table render first)
+- [DONE Thu Dec 31 2015 fire, stale] (was-READY 1930 fire Dec 31] [cpu] MT demo: mock history table names its row count so a judge reads the sample size at a glance (verify-first: read the history table render first): already met - the history render opens "Mock history: {hist.count} logged" (SarvamMockTest.tsx line 1208, verified this fire); the sample size is the first thing a judge reads
 - [READY 1930 fire Dec 31] [cpu] MT demo: drill miss chip aria-label names the topic being marked missed (verify-first: read the miss chip first)
 - [READY 1930 fire Dec 31] [cpu] MT demo: heatmap cell title names minutes on the topic beside the score (verify-first: read the heatmap cell render first)
+
+- [READY 2015 fire Dec 31] [cpu] MT demo: drill got chip aria-label names the topic being marked got, matching the miss chip's label (verify-first: read the got chip first)
+- [READY 2015 fire Dec 31] [cpu] MT demo: mock history line names the median score beside the trend when 2+ rows are logged (verify-first: read the trend render first)
