@@ -37,6 +37,16 @@ export function normalizeWhatIf(data: unknown): WhatIf | null {
   return { key: d.key, current: { interval_days: iv, ease, reps }, previews }
 }
 
+
+/** The verdict in days (1630 fire): each rating line names when the card
+ *  would next come due, not just the raw interval. Pure. */
+export function whatIfDueText(intervalDays: number, today: Date = new Date()): string {
+  if (!(intervalDays > 0)) return "due today"
+  if (intervalDays === 1) return "due tomorrow"
+  const due = new Date(today.getTime() + intervalDays * 86400000)
+  return `due in ${intervalDays} days, ${due.toLocaleDateString("en-US", { month: "short", day: "numeric" })}`
+}
+
 const RATINGS = ["again", "hard", "good", "easy"] as const
 
 export function SarvamWhatIf() {
@@ -98,6 +108,7 @@ export function SarvamWhatIf() {
               <div className="wif-line" key={r}>
                 <span className="wif-rating">{r}</span>
                 <span className="wif-iv">{p.interval_days === 0 ? "today again" : `${p.interval_days}d`}</span>
+                {p.interval_days > 0 && <span className="wif-due">{whatIfDueText(p.interval_days)}</span>}
                 <span className="wif-meta">ease {p.ease}{p.relearn ? " · relearn" : ""}</span>
               </div>
             )
