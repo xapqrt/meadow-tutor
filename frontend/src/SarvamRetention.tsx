@@ -28,6 +28,19 @@ export function normalizeRetention(data: unknown): Retention | null {
   return { days, reviews: Math.round(d.reviews) }
 }
 
+
+/** Busiest grading day of the last week (1615 fire): the day with the most
+ *  gradings in the stored retention rows; ties take the earliest day, and a
+ *  week with no gradings names nothing. Pure. */
+export function busiestGradingDay(days: RetentionDay[]): RetentionDay | null {
+  let best: RetentionDay | null = null
+  for (const d of days) {
+    if (d.reviews <= 0) continue
+    if (!best || d.reviews > best.reviews) best = d
+  }
+  return best
+}
+
 const WDAY = ["S", "M", "T", "W", "T", "F", "S"]
 
 export function SarvamRetention() {
@@ -80,6 +93,11 @@ export function SarvamRetention() {
               })}
             </div>
             <p className="muted small">{t.reviews} review{t.reviews === 1 ? "" : "s"} graded in the last 7 days, again counts as a lapse.</p>
+            {(() => { const b = busiestGradingDay(t.days); return b ? (
+              <p className="muted small" aria-label="Busiest grading day">
+                Busiest: {new Date(b.date + "T12:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}, {b.reviews} grading{b.reviews === 1 ? "" : "s"}.
+              </p>
+            ) : null })()}
           </div>
         )
       ) : null}
