@@ -47,8 +47,22 @@ export function normalizeStudyPlan(data: unknown): StudyPlan | null {
 
 const WDAY = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
 
+/** Card (0145 fire): the heaviest day of the week by total load, derived
+ *  from the plan payload totals only; tie keeps the first (earliest) day.
+ *  Null-safe before the plan loads. Pure. */
+export function planHeaviestDay(pl: StudyPlan | null): { label: string; total: number } | null {
+  if (!pl || pl.days.length === 0 || pl.total.length !== pl.days.length) return null
+  let best = 0
+  for (let i = 1; i < pl.days.length; i++) {
+    if (pl.total[i] > pl.total[best]) best = i
+  }
+  const dt = new Date(pl.days[best] + "T00:00:00")
+  return { label: WDAY[dt.getDay()] + " " + pl.days[best].slice(5), total: pl.total[best] }
+}
+
 export function SarvamPlan() {
   const [p, setP] = useState<StudyPlan | null>(null)
+  const heaviest = planHeaviestDay(p)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState("")
 
@@ -100,6 +114,9 @@ export function SarvamPlan() {
               )
             })}
           </ul>
+          {heaviest ? (
+            <p className="plan-heavy" aria-label="Heaviest day of the week by total load">Heaviest day: {heaviest.label}, {heaviest.total} cards</p>
+          ) : null}
           <p className="plan-note">{p.note}</p>
         </div>
       ) : !err ? (
