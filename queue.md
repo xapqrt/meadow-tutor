@@ -136,8 +136,12 @@
 - [READY 0145 fire Jan 1] [cpu] MT demo: accuracy line names the biggest accuracy jump between consecutive mocks with the subject and delta (derived from stored rows only) (verify-first: read the accuracy line render first)
 - [READY 0145 fire Jan 1] [cpu] MT demo: plan card verdict line, when behind, names the single worst day (its due+catchup vs the target share) beside the pace numbers (verify-first: verdict line already names total shortfall)
 - [READY 0145 fire Jan 1] [cpu] MT demo: heatmap weakest row gains a visible Weakest chip for sighted readers (the aria-label already names it; verify-first: read the row render)
-- [READY 0145 fire Jan 1] [cpu] MT demo: plan day rows get a title tooltip splitting the day total into due vs catch-up (verify-first: both fields already render)
+- [DONE 0400 fire Jan 1] [cpu] MT demo: plan day rows tooltip - SHIPPED 6c9c212: planDayTip(due,catchup,total) helper, title on .plan-day li (catch-up clause drops at 0), 2 vitest, live 8917 DOM-verified 7 rows (fresh session: "Due 17 = 17 cards" on Fri; record-branch only in vitest)
 - [DONE Fri Jan 1 0300 fire] (was-READY 0145 fire Jan 1] [cpu] MT demo: drill streak line title tooltip explains how the streak counts active days (verify-first: read the streak line render): SHIPPED push b659fad - drillStreakTip title on the drc-streak line ("Correct answers in a row this drill; a miss resets the count" + record sentence when one exists), 2 vitest; gate 495/0/0/0, build green; dist 49949c3, live 8917 index-C_VC86Ks + marker
 - [READY 0145 fire Jan 1] [cpu] MT demo: accuracy line, when two subjects tie for best, names the tie instead of silently picking one (verify-first: read accuracyLine tie handling)
 
 - [READY 0300 fire Jan 1] [cpu] MT demo: mock history line names the chronic weakest subject with its repeat count when >=2 mocks logged (chronic_weakest already in the history payload, verify-first: read the history line render)
+
+- [READY 0400 fire Jan 1] [cpu] MT demo: plan verdict line, when ahead, names the best day alongside the pace numbers (verify-first: verdict line already shows ahead totals)
+- [READY 0400 fire Jan 1] [cpu] MT demo: heatmap row tooltip names that row's share of total volume (verify-first: row totals already render)
+- [READY 0400 fire Jan 1] [cpu] MT demo: drill topic chip title shows the topic's accuracy from history when logged (verify-first: read chip render)
