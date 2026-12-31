@@ -114,6 +114,13 @@ export function drillRecordSave(record: number): void {
   }
 }
 
+/** Card (0300 fire: streak tip): a title tooltip explaining what the streak
+ *  count means to a first-time judge. Pure. */
+export function drillStreakTip(record: number): string {
+  return "Correct answers in a row this drill; a miss resets the count." +
+    (record > 1 ? " Record: best run ever, saved on this device." : "")
+}
+
 /** Card 133: streak milestone - at 5 and 10 in a row the drill celebrates
  *  with a small accent chip beside the streak line. Pure label decision. */
 export function drillStreakMilestone(streak: number): string | null {
@@ -326,7 +333,7 @@ export function SarvamDrill() {
         ) : (
           <div className="drc-body">
             <p className="muted small">Weakest topic: {cur?.topic} ({idx + 1} of {d.cards.length})</p>
-            {streak > 0 ? <p className="drc-streak" aria-live="polite">{streak} in a row{record > 1 ? <span className="drc-record"> · record {record}</span> : ""}</p> : null}
+            {streak > 0 ? <p className="drc-streak" aria-live="polite" title={drillStreakTip(record)}>{streak} in a row{record > 1 ? <span className="drc-record"> · record {record}</span> : ""}</p> : null}
             {milestone ? (
               <span className="chip drc-milestone" role="status">{milestone}</span>
             ) : null}
