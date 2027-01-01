@@ -32,7 +32,7 @@ describe("mockHistorySummaryLine", () => {
     expect(line).toMatch(/, median \d+(\.\d+)?%/)
     expect(line).toMatch(/\. Last: 12\/24/)
     expect(line).toMatch(/, up 1\.0 from prev/)
-    expect(line).toMatch(/, Biggest (drop|rise): [+-]?\d/)
+    expect(line).toMatch(/, Biggest jump: \+3 pts, Mock D vs Mock C/)
     expect(line).toMatch(/, worst on Wednesdays: \d+% vs \d+% average/)
     expect(line!.endsWith(", best 12")).toBe(true)
   })

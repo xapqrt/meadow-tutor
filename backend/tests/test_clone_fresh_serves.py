@@ -11,6 +11,7 @@ import re
 import socket
 import subprocess
 import sys
+import shutil
 import tempfile
 import time
 import urllib.request
@@ -90,3 +91,5 @@ def test_fresh_clone_of_head_serves_a_judgeable_desk():
             proc.wait(timeout=10)
         except subprocess.TimeoutExpired:
             proc.kill()
+        # MT-2213-01 (Muse-approved): the scratch dir dies with the test process
+        shutil.rmtree(tmp, ignore_errors=True)
