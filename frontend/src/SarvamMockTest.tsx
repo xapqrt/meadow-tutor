@@ -816,6 +816,27 @@ export function accuracyLegend(h: { subject_accuracy?: MTSubjectAcc[] | null } |
   return "pct = correct \u00f7 answered per subject, across all logged mocks"
 }
 
+/** 1045 fire (card 115): the accuracy line names the biggest per-subject
+ *  accuracy jump between consecutive logged mocks, with the subject and the
+ *  delta, derived from the stored rows only (backend rows carry subject_acc
+ *  per mock). Only positive jumps count; drops are not jumps up. Pure. */
+export function accuracyJumpLine(tests: MTHistory["tests"] | null): string | null {
+  if (!Array.isArray(tests) || tests.length < 2) return null
+  let best: { subject: string; delta: number; from: string | null; to: string | null } | null = null
+  for (let i = 1; i < tests.length; i++) {
+    const prev = new Map<string, number>()
+    for (const s of tests[i - 1].subject_acc ?? []) prev.set(s.subject, s.pct)
+    for (const s of tests[i].subject_acc ?? []) {
+      const p = prev.get(s.subject)
+      if (p === undefined) continue
+      const d = s.pct - p
+      if (d > 0 && (!best || d > best.delta)) best = { subject: s.subject, delta: d, from: tests[i - 1].name, to: tests[i].name }
+    }
+  }
+  if (!best) return null
+  return "Biggest accuracy jump: " + best.subject + " +" + best.delta.toFixed(1) + " pct pts (" + (best.from ?? "?") + " -> " + (best.to ?? "?") + ")"
+}
+
 export type MTMissedRow = { id: string; subject: string; question: string; marks: number | null }
 
 /** Card (queue row: postmortem header names the mocks-logged-today count):
@@ -828,7 +849,8 @@ export function mocksLoggedToday(hist: MTHistory | null): number {
   for (const t of hist.tests) if (t.date && t.date.slice(0, 10) === today) n += 1
   return n
 }
-export type MTHistory = { tests: { name: string | null; score: number | null; max: number | null; weakest_subject: string | null; delta_vs_prev: number | null; date: string | null; minutes: number | null; elapsed_seconds: number | null; fastest_qid: string | null; fastest_seconds: number | null; slowest_qid: string | null; slowest_seconds: number | null; missed: MTMissedRow[] }[]; count: number; chronic_weakest: string | null; chronic_weakest_count: number | null; trend: string ; subject_accuracy: MTSubjectAcc[] }
+export type MTAccSnapshot = { subject: string; pct: number }
+export type MTHistory = { tests: { name: string | null; score: number | null; max: number | null; weakest_subject: string | null; delta_vs_prev: number | null; date: string | null; minutes: number | null; elapsed_seconds: number | null; fastest_qid: string | null; fastest_seconds: number | null; slowest_qid: string | null; slowest_seconds: number | null; missed: MTMissedRow[]; subject_acc: MTAccSnapshot[] }[]; count: number; chronic_weakest: string | null; chronic_weakest_count: number | null; trend: string ; subject_accuracy: MTSubjectAcc[] }
 
 export function normalizeMockHistory(data: unknown): MTHistory | null {
   if (!data || typeof data !== "object") return null
@@ -856,6 +878,13 @@ export function normalizeMockHistory(data: unknown): MTHistory | null {
             if (!m || typeof m !== "object") return []
             const q = m as Record<string, unknown>
             return [{ id: typeof q.id === "string" ? q.id : "", subject: typeof q.subject === "string" ? q.subject : "", question: typeof q.question === "string" ? q.question : "", marks: typeof q.marks === "number" && Number.isFinite(q.marks) ? q.marks : null }]
+          })
+        : [],
+      subject_acc: Array.isArray(r.subject_acc)
+        ? (r.subject_acc as unknown[]).flatMap((s: unknown) => {
+            if (!s || typeof s !== "object") return []
+            const a = s as Record<string, unknown>
+            return typeof a.subject === "string" && typeof a.pct === "number" && Number.isFinite(a.pct) ? [{ subject: a.subject, pct: a.pct }] : []
           })
         : [],
     }]
@@ -1384,6 +1413,9 @@ export function SarvamMockTest() {
       ) : null}
       {hist && accuracyLegend(hist) ? (
         <p className="muted small mock-acc-legend">{accuracyLegend(hist)}</p>
+      ) : null}
+      {hist && accuracyJumpLine(hist.tests) ? (
+        <p className="muted small mock-accjump-line" aria-label={accuracyJumpLine(hist.tests) || ""}>{accuracyJumpLine(hist.tests)}</p>
       ) : null}
       {hist && chronicChip(hist.chronic_weakest) ? (
         <p className="mock-chronic-line">

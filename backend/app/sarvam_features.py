@@ -2086,9 +2086,23 @@ def mock_test_history(store, name_contains="Mock", kind="mock"):
                    "question": (r.get("question") or "")[:160]}
                   for r in detail if isinstance(r, dict) and r.get("right") is False
                   and r.get("id") is not None]
+        # 1045 fire (card 115): per-test subject accuracy derived from the
+        # stored detail rows, so the frontend can name the biggest accuracy
+        # jump between consecutive mocks (derived from stored rows only).
+        t_acc: dict = {}
+        for r in (e.get("detail") or []):
+            if not isinstance(r, dict) or not r.get("subject"):
+                continue
+            a = t_acc.setdefault(r["subject"], {"total": 0, "right": 0})
+            a["total"] += 1
+            if r.get("right") is True:
+                a["right"] += 1
+        t_subject_acc = [{"subject": s, "pct": round(100.0 * a["right"] / max(a["total"], 1), 1)}
+                         for s, a in sorted(t_acc.items(), key=lambda kv: 100.0 * kv[1]["right"] / max(kv[1]["total"], 1))]
         row = {"name": e.get("name"), "score": e.get("score"), "max": e.get("max"),
                "minutes": e.get("minutes"), "date": e.get("date"), "weakest_subject": e.get("weakest_subject"),
                "missed_ids": [m["id"] for m in missed], "missed": missed,
+               "subject_acc": t_subject_acc,
                "elapsed_seconds": e.get("elapsed_seconds"),
                # 0945 fire (queue row: history rows carry a fastest/slowest qid
                # summary; 1855 re-scope: history tests carry NO per_question_seconds)

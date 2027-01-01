@@ -224,6 +224,14 @@ def test_mock_test_history_subject_accuracy(client):
     for row in acc:
         assert 0.0 <= row["pct"] <= 100.0
         assert row["total"] >= row["right"] >= 0
+    # 1045 fire (card 115): every history row carries a per-mock subject_acc
+    # snapshot derived from the stored detail rows, so the frontend can name
+    # the biggest accuracy jump between consecutive mocks.
+    for trow in hist["tests"]:
+        assert isinstance(trow["subject_acc"], list)
+        for s in trow["subject_acc"]:
+            assert isinstance(s["subject"], str) and s["subject"]
+            assert 0.0 <= s["pct"] <= 100.0
 
 
 def test_mock_test_drill(client):
