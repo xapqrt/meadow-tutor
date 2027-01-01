@@ -2102,6 +2102,7 @@ def mock_test_history(store, name_contains="Mock", kind="mock"):
         if row["weakest_subject"]:
             weakest_counts[row["weakest_subject"]] = weakest_counts.get(row["weakest_subject"], 0) + 1
     chronic_weakest = max(weakest_counts, key=weakest_counts.get) if weakest_counts else None
+    chronic_weakest_count = weakest_counts.get(chronic_weakest, 0) if chronic_weakest else 0
     acc: dict = {}
     for e in rows:
         for r in (e.get("detail") or []):
@@ -2115,6 +2116,7 @@ def mock_test_history(store, name_contains="Mock", kind="mock"):
                          "pct": round(100.0 * a["right"] / max(a["total"], 1), 1)}
                         for s, a in sorted(acc.items(), key=lambda kv: 100.0 * kv[1]["right"] / max(kv[1]["total"], 1))]
     return {"tests": out, "count": len(out), "chronic_weakest": chronic_weakest,
+            "chronic_weakest_count": chronic_weakest_count,
             "trend": ("up" if len(out) > 1 and out[-1]["score"] > out[0]["score"]
                        else "down" if len(out) > 1 and out[-1]["score"] < out[0]["score"] else "flat"),
             "subject_accuracy": subject_accuracy}

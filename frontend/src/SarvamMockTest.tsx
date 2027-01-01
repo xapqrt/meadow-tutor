@@ -599,6 +599,13 @@ export function bestMockLine(tests: { name: string | null; score: number | null;
   return `Best mock: ${name} ${best.score}/${best.max} (${Math.round(best.pct)}%)${when ? ", taken " + when : ""}`
 }
 
+/** Card (0615 fire: chronic count): the history line's chronic-weakest mention
+ *  carries its repeat count. Pure. */
+export function chronicCountText(chronicCount: number | null, total: number): string {
+  if (!chronicCount || total <= 0) return ""
+  return ` (${chronicCount} of ${total} mocks)`
+}
+
 /** Card 88 (queue row: chronic weakest-subject chip on the mock card): the
  *  subject that keeps hurting across every logged mock, as one badge line.
  *  Pure. */
@@ -733,7 +740,7 @@ export function mocksLoggedToday(hist: MTHistory | null): number {
   for (const t of hist.tests) if (t.date && t.date.slice(0, 10) === today) n += 1
   return n
 }
-export type MTHistory = { tests: { name: string | null; score: number | null; max: number | null; weakest_subject: string | null; delta_vs_prev: number | null; date: string | null; minutes: number | null; elapsed_seconds: number | null; fastest_qid: string | null; fastest_seconds: number | null; slowest_qid: string | null; slowest_seconds: number | null; missed: MTMissedRow[] }[]; count: number; chronic_weakest: string | null; trend: string ; subject_accuracy: MTSubjectAcc[] }
+export type MTHistory = { tests: { name: string | null; score: number | null; max: number | null; weakest_subject: string | null; delta_vs_prev: number | null; date: string | null; minutes: number | null; elapsed_seconds: number | null; fastest_qid: string | null; fastest_seconds: number | null; slowest_qid: string | null; slowest_seconds: number | null; missed: MTMissedRow[] }[]; count: number; chronic_weakest: string | null; chronic_weakest_count: number | null; trend: string ; subject_accuracy: MTSubjectAcc[] }
 
 export function normalizeMockHistory(data: unknown): MTHistory | null {
   if (!data || typeof data !== "object") return null
@@ -768,6 +775,7 @@ export function normalizeMockHistory(data: unknown): MTHistory | null {
   return {
     tests, count: Math.round(d.count),
     chronic_weakest: typeof d.chronic_weakest === "string" ? d.chronic_weakest : null,
+    chronic_weakest_count: typeof d.chronic_weakest_count === "number" && Number.isFinite(d.chronic_weakest_count) ? d.chronic_weakest_count : null,
     subject_accuracy: subjectAccuracy(d.subject_accuracy),
     trend: typeof d.trend === "string" ? d.trend : "flat",
   }
@@ -1235,7 +1243,7 @@ export function SarvamMockTest() {
       ) : null}
 {hist && hist.count > 0 && last ? (
         <p className="muted small">
-          Mock history: {hist.count} logged{hist.chronic_weakest ? ", chronic weakest " + hist.chronic_weakest : ""}, trend {(() => { const tl = mockTrendAcrossFive(hist.tests); return tl ? tl + " across the last 5 mocks" : hist.trend })()}
+          Mock history: {hist.count} logged{hist.chronic_weakest ? ", chronic weakest " + hist.chronic_weakest + chronicCountText(hist.chronic_weakest_count, hist.count) : ""}, trend {(() => { const tl = mockTrendAcrossFive(hist.tests); return tl ? tl + " across the last 5 mocks" : hist.trend })()}
           {bestMockPct(hist.tests) !== null ? (
             <span className="mock-best" title="Best mock score across every logged attempt">
               best {bestMockPct(hist.tests)}%

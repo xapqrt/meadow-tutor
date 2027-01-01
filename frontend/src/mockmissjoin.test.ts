@@ -13,6 +13,7 @@ const hist: MTHistory = {
   ],
   count: 2,
   chronic_weakest: null,
+  chronic_weakest_count: null,
   trend: "",
   subject_accuracy: [],
 }
