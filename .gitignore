@@ -31,3 +31,4 @@ voice/sample_*.wav
 
 # local junit outputs from fire test runs
 mt-*.xml
+dist/
