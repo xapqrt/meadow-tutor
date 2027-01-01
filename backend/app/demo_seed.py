@@ -112,6 +112,38 @@ def seed_if_empty() -> bool:
     return True
 
 
+_QID_TIMING = (("q3", 11.0, "q7", 94.0), ("q5", 9.0, "q2", 108.0), ("q2", 12.0, "q8", 88.0))
+
+
+def _demo_qid_timing(i: int) -> dict:
+    """Deterministic fastest/slowest per-question summary for the demo mocks
+    (0800 fire): the qid-timing chip needs data to render, so planted rows and
+    previously planted stores both carry it."""
+    fq, fs, sq, ss = _QID_TIMING[i % len(_QID_TIMING)]
+    return {"fastest_qid": fq, "fastest_seconds": fs,
+            "slowest_qid": sq, "slowest_seconds": ss}
+
+
+def _backfill_demo_qid_timing(store, data) -> bool:
+    """A demo store planted by the pre-0800 seed lacks the qid-timing fields;
+    stamp them onto planted-style rows (no elapsed_seconds, so never a real
+    submission) and the chip renders on the live demo without a fresh boot."""
+    exams = data.get("exams") or []
+    changed = False
+    i = 0
+    for e in exams:
+        if (isinstance(e, dict) and e.get("per_subject")
+                and e.get("name", "").startswith("JEE Mock Test")
+                and e.get("elapsed_seconds") is None
+                and e.get("fastest_qid") is None):
+            e.update(_demo_qid_timing(i))
+            i += 1
+            changed = True
+    if changed:
+        store.write(data)
+    return changed
+
+
 def seed_mock_history() -> bool:
     """Fresh stranger demo: when the exam store has no mock rows, plant three
     dated mock tests (streak ends today, trend up) so the greeting chips show
@@ -125,18 +157,19 @@ def seed_mock_history() -> bool:
     data = store.read()
     exams = data.get("exams") or []
     if any(isinstance(e, dict) and e.get("per_subject") for e in exams):
-        return False
+        return _backfill_demo_qid_timing(store, data)
     from datetime import datetime, timedelta, timezone
     IST = timezone(timedelta(hours=5, minutes=30))  # no DST; fixed offset beats a tzdata dep (uv venvs lack it)
     now = datetime.now(IST)
     rows = []
-    for days_back, phy, chem, maths in ((2, 3, 1, 4), (1, 4, 2, 4), (0, 5, 2, 5)):
+    for i, (days_back, phy, chem, maths) in enumerate(((2, 3, 1, 4), (1, 4, 2, 4), (0, 5, 2, 5))):
         rows.append({"name": "JEE Mock Test",
                      "date": (now - timedelta(days=days_back)).isoformat(),
                      "score": phy + chem + maths, "max": 24, "minutes": 45,
                      "per_subject": {"physics": {"score": phy, "max": 8},
                                      "chemistry": {"score": chem, "max": 8},
-                                     "maths": {"score": maths, "max": 8}}})
+                                     "maths": {"score": maths, "max": 8}},
+                     **_demo_qid_timing(i)})
     data["exams"] = exams + rows
     if not data.get("targets"):
         data["targets"] = {"JEE": {"date": (now + timedelta(days=60)).date().isoformat()}}
