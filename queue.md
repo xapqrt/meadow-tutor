@@ -143,6 +143,7 @@
 - [READY 0300 fire Jan 1] [cpu] MT demo: mock history line names the chronic weakest subject with its repeat count when >=2 mocks logged (chronic_weakest already in the history payload, verify-first: read the history line render)
 
 - [READY 0400 fire Jan 1] [cpu] MT demo: plan verdict line, when ahead, names the best day alongside the pace numbers (verify-first: verdict line already shows ahead totals)
-- [READY 0400 fire Jan 1] [cpu] MT demo: heatmap row tooltip names that row's share of total volume (verify-first: row totals already render)
+- [DONE 0545 fire Jan 1] [cpu] MT demo: heatmap row tooltip - SHIPPED 7e986c4: heatRowTip(risk,total) helper, title on .heat-row ("37 pts, 86% of tracked risk"), 2 vitest, live 8917 DOM-verified (10 rows, Optics 86%, Kinematics 5%)
 - [READY 0400 fire Jan 1] [cpu] MT demo: drill topic chip title shows the topic's accuracy from history when logged (verify-first: read chip render)
 - [READY 0430 fire Jan 1] [cpu] MT demo: mock history line names the score trend across mocks when >=2 scored logs (verify-first: read the history trend render)
+- [READY 0545 fire Jan 1] [cpu] MT demo: chronic weakest line names the repeat count (backend mock_test_history exposes weakest_counts max; verify-first: read the render + payload)
