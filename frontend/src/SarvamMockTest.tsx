@@ -1402,17 +1402,17 @@ export function SarvamMockTest() {
           {delta !== null ? (delta >= 0 ? ", up " : ", down ") + Math.abs(delta).toFixed(1) + " from prev" : ""}
           {hist && mockStreakBreak(hist.tests) ? (
             <span className="mock-streak-break" title="Your improving-mock streak was just broken" aria-label={mockStreakBreak(hist.tests) || ""}>
-              {mockStreakBreak(hist.tests)}
+              {", " + mockStreakBreak(hist.tests)}
             </span>
           ) : null}
           {hist && mockSwingText(hist.tests) ? (
             <span className="mock-swing" title="Biggest score swing between consecutive mocks">
-              {mockSwingText(hist.tests)}
+              {", " + mockSwingText(hist.tests)}
             </span>
           ) : null}
           {bestWeekdayLine(hist.tests) ? (
             <span className="mock-weekday" title="Accuracy by weekday across logged mocks">
-              {bestWeekdayLine(hist.tests)}
+              {", " + bestWeekdayLine(hist.tests)}
             </span>
           ) : null}
           {best !== null ? ", best " + best : ""}
