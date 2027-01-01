@@ -34,6 +34,7 @@ def test_fresh_rows_carry_qid_timing(tmp_path, monkeypatch):
     assert t["fastest_qid"] and isinstance(t["fastest_seconds"], (int, float))
     assert t["slowest_qid"] and isinstance(t["slowest_seconds"], (int, float))
     # second call stays a no-op once the fields are on (backfill finds nothing)
+    assert t["elapsed_seconds"] and isinstance(t["elapsed_seconds"], (int, float))  # pace-delta chip has data
     assert demo_seed.seed_mock_history() is False
 
 
@@ -56,6 +57,7 @@ def test_pre0800_planted_store_gets_qid_backfill(tmp_path, monkeypatch):
     assert demo_seed.seed_mock_history() is True  # backfill path fires
     row = sf.mock_test_history(_exam_store())["tests"][0]
     assert row["fastest_qid"] and row["slowest_qid"] and row["slowest_seconds"]
+    assert row["elapsed_seconds"] and isinstance(row["elapsed_seconds"], (int, float))  # backfill stamps pace too
     # a timed real submission is never stamped
     data = store.read()
     data["exams"].append({"name": "JEE Mock Test", "score": 9, "max": 24,
@@ -67,3 +69,4 @@ def test_pre0800_planted_store_gets_qid_backfill(tmp_path, monkeypatch):
     assert demo_seed.seed_mock_history() is False
     rows = sf.mock_test_history(_exam_store())["tests"]
     assert rows[-1]["fastest_qid"] is None
+    assert rows[-1]["elapsed_seconds"] == 1200.0  # a timed real submission is never restamped

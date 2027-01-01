@@ -124,6 +124,17 @@ def _demo_qid_timing(i: int) -> dict:
             "slowest_qid": sq, "slowest_seconds": ss}
 
 
+_DEMO_ELAPSED = (2520.0, 2340.0, 2280.0)  # 42/39/38 min: improving pace across the three planted mocks
+
+
+def _demo_elapsed(i: int) -> dict:
+    """0945 fire (queue card 154): the pace-delta chip needs consecutive rows
+    with submit-time elapsed captures to render on the demo, so planted rows
+    carry them (decreasing times = improving pace). Demo plants only: a row
+    that already has an elapsed_seconds is a real submission and never stamped."""
+    return {"elapsed_seconds": _DEMO_ELAPSED[i % len(_DEMO_ELAPSED)]}
+
+
 def _backfill_demo_qid_timing(store, data) -> bool:
     """A demo store planted by the pre-0800 seed lacks the qid-timing fields;
     stamp them onto planted-style rows (no elapsed_seconds, so never a real
@@ -136,7 +147,7 @@ def _backfill_demo_qid_timing(store, data) -> bool:
                 and e.get("name", "").startswith("JEE Mock Test")
                 and e.get("elapsed_seconds") is None
                 and e.get("fastest_qid") is None):
-            e.update(_demo_qid_timing(i))
+            e.update({**_demo_qid_timing(i), **_demo_elapsed(i)})
             i += 1
             changed = True
     if changed:
@@ -169,7 +180,7 @@ def seed_mock_history() -> bool:
                      "per_subject": {"physics": {"score": phy, "max": 8},
                                      "chemistry": {"score": chem, "max": 8},
                                      "maths": {"score": maths, "max": 8}},
-                     **_demo_qid_timing(i)})
+                     **_demo_qid_timing(i), **_demo_elapsed(i)})
     data["exams"] = exams + rows
     if not data.get("targets"):
         data["targets"] = {"JEE": {"date": (now + timedelta(days=60)).date().isoformat()}}
