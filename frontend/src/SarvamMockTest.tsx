@@ -135,6 +135,18 @@ export function mockHistoryPaceText(t: { elapsed_seconds: number | null; minutes
   return minutesUsedText(t.elapsed_seconds, t.minutes)
 }
 
+/** 0945 fire (queue card 154): history rows show the pace delta vs the
+ *  adjacent previous attempt when both carry a submit-time elapsed capture,
+ *  so a judge sees whether the student is speeding up or slowing down across
+ *  mocks. Signed minutes to one decimal; "same time as prev" at zero; null
+ *  when either capture is missing or there is no previous row. Pure. */
+export function paceDeltaText(t: { elapsed_seconds: number | null } | null | undefined, prevT: { elapsed_seconds: number | null } | null | undefined): string | null {
+  if (!t || !t.elapsed_seconds || !prevT || !prevT.elapsed_seconds) return null
+  const d = Math.round(((t.elapsed_seconds - prevT.elapsed_seconds) / 60) * 10) / 10
+  if (d === 0) return "same time as prev"
+  return (d > 0 ? "+" : "") + d + " min vs prev"
+}
+
 /** 0730 fire: the pace chip gets a title tooltip explaining its window - the
  *  mock's own time budget vs the submit-time elapsed capture, with the used
  *  percent, so a judge hovering the chip knows what the numbers are. Pure. */
@@ -1395,12 +1407,13 @@ export function SarvamMockTest() {
       ) : null}
       {hist && hist.count > 0 && last ? (
         <ul className="mock-hist-rows" aria-label="Mock test history">
-          {hist.tests.slice(-10).map((t, i) => (
+          {hist.tests.slice(-10).map((t, i, rows) => (
             <li key={t.date || i} className="muted small">
               {t.name || "Mock"}: {t.score !== null ? t.score + "/" + (t.max ?? "?") : "no score"}
               {weakChip(t.weakest_subject) ? <span className="mock-weakest" title={weakChipTitle(t, hist.chronic_weakest, hist.chronic_weakest_count, hist.count) || undefined}>{weakChip(t.weakest_subject)}</span> : null}
               {costliestMiss(t.missed) ? <span className="mock-costliest" title={costliestMissTitle(t.missed, t.name) || undefined}>{costliestMiss(t.missed)}</span> : null}
               {mockHistoryPaceText(t) ? <span className="mock-pace" title={paceChipTitle(t) || undefined}>{mockHistoryPaceText(t)}</span> : null}
+              {paceDeltaText(t, rows[i - 1]) ? <span className="mock-pacedelta" title="Time difference vs the previous mock's pace (submit-time captures)">{paceDeltaText(t, rows[i - 1])}</span> : null}
               {mockQidTimingText(t) ? <span className="mock-qid-timing" title={qidTimingChipTitle(t) || undefined}>{mockQidTimingText(t)}</span> : null}
               {mockDeltaArrowText(t) ? <span className="mock-delta" title={deltaChipTitle(t) || undefined}>{mockDeltaArrowText(t)}</span> : null}
               {t.date
