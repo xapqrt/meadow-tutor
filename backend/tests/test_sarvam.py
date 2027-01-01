@@ -1064,3 +1064,62 @@ class SectionStrategy(unittest.TestCase):
     def test_empty(self):
         out = sf.section_strategy([], 20)
         self.assertEqual(out, {'minutes_budget': 20.0, 'minutes_used': 0.0, 'plan': [], 'skipped': []})
+
+
+class ScoreProjection(unittest.TestCase):
+    def test_rising_trend_projects_higher(self):
+        out = sf.score_projection([{'date': '2026-12-29', 'score': 100},
+                                   {'date': '2026-12-30', 'score': 110}], '2027-01-01', '2026-12-30')
+        self.assertEqual(out['trend'], 'up')
+        self.assertEqual(out['exam_projection'], 130.0)
+
+    def test_flat_trend_projects_the_mean(self):
+        out = sf.score_projection([{'date': '2026-12-29', 'score': 150},
+                                   {'date': '2026-12-30', 'score': 150},
+                                   {'date': '2026-12-31', 'score': 150}], '2027-01-05', '2026-12-31')
+        self.assertEqual(out['trend'], 'flat')
+        self.assertEqual(out['exam_projection'], 150.0)
+
+    def test_falling_trend(self):
+        out = sf.score_projection([{'date': '2026-12-29', 'score': 180},
+                                   {'date': '2026-12-30', 'score': 170}], '2027-01-01', '2026-12-30')
+        self.assertEqual(out['trend'], 'down')
+
+    def test_bad_rows_skipped_and_empty(self):
+        out = sf.score_projection([{'date': 'nope', 'score': 10}, {'junk': 1}, 7], '2027-01-01', '2026-12-30')
+        self.assertEqual(out['error'], 'no scores')
+        self.assertEqual(sf.score_projection([], '2027-01-01', '2026-12-30')['n'], 0)
+
+    def test_deterministic(self):
+        a = sf.score_projection([{'date': '2026-12-29', 'score': 100},
+                                 {'date': '2026-12-30', 'score': 110}], '2027-01-01', '2026-12-30')
+        b = sf.score_projection([{'date': '2026-12-29', 'score': 100},
+                                 {'date': '2026-12-30', 'score': 110}], '2027-01-01', '2026-12-30')
+        self.assertEqual(a, b)
+
+
+class ConfidenceCrosscheck(unittest.TestCase):
+    def test_confident_but_worse_is_flagged(self):
+        out = sf.confidence_crosscheck([{'topic': 'chem', 'confidence': 5, 'result': 'worse'}])
+        self.assertEqual(out['overconfident'][0]['topic'], 'chem')
+        self.assertEqual(out['overconfident'][0]['gap'], 4.0)
+
+    def test_improved_topics_count_aligned(self):
+        out = sf.confidence_crosscheck([{'topic': 'phy', 'confidence': 5, 'result': 'improved'}])
+        self.assertEqual(out['overconfident'], [])
+        self.assertEqual(out['aligned'], 1)
+
+    def test_small_gap_not_flagged(self):
+        out = sf.confidence_crosscheck([{'topic': 'math', 'confidence': 3, 'result': 'stuck'}])
+        self.assertEqual(out['overconfident'], [])
+        self.assertEqual(out['aligned'], 1)
+
+    def test_biggest_gap_first(self):
+        out = sf.confidence_crosscheck([{'topic': 'a', 'confidence': 4, 'result': 'worse'},
+                                        {'topic': 'b', 'confidence': 5, 'result': 'worse'}])
+        self.assertEqual([r['topic'] for r in out['overconfident']], ['b', 'a'])
+
+    def test_bad_rows_and_empty(self):
+        out = sf.confidence_crosscheck([{'topic': 'x', 'confidence': 5, 'result': 'meh'}, {'junk': 1}])
+        self.assertEqual(out['overconfident'], [])
+        self.assertEqual(sf.confidence_crosscheck([])['overconfident'], [])

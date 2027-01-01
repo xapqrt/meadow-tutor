@@ -110,3 +110,15 @@ Built: 1 and 2.
    fit 4 = 19.
 
 Built: 1 and 2.
+
+# MT next-feature candidates, round 8 (overnight fire 23:30 IST Fri Jan 1, MT-5 standing rule)
+1. Score trend projector - least-squares line over dated mock history projected to
+   exam day, slope named, up/flat/down verdict. reach 5, novelty 3, hook 5,
+   verifiability 4, history fit 4 = 21.
+2. Confidence crosscheck - topics rated confident whose drills still went badly;
+   the overconfidence list, biggest gap first. reach 4, novelty 3, hook 5,
+   verifiability 4, history fit 3 = 19.
+3. Session-length optimizer - accuracy vs minutes-in-session curve, best session
+   length named. reach 3, novelty 3, hook 4, verifiability 4, history fit 4 = 18.
+
+Built: 1 and 2.

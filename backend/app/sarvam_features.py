@@ -2497,3 +2497,75 @@ def section_strategy(sections, minutes):
             skipped.extend({'name': x['name'], 'marks_forgone': x['marks']} for x in rows[i + 1:])
             break
     return {'minutes_budget': budget, 'minutes_used': used, 'plan': plan, 'skipped': skipped}
+
+
+def score_projection(scores, exam_date, today):
+    """Where does the mock trend land on exam day? Least-squares line over the dated mock history, projected to the exam date, slope named. Pure function, keyless and deterministic."""
+    from datetime import date
+    try:
+        exam_d = date.fromisoformat(str(exam_date))
+        today_d = date.fromisoformat(str(today))
+    except Exception:
+        return {'error': 'bad date', 'projection': None}
+    pts = []
+    for s in scores or []:
+        if not isinstance(s, dict):
+            continue
+        try:
+            d = date.fromisoformat(str(s.get('date', '')))
+            v = float(s.get('score'))
+        except (TypeError, ValueError):
+            continue
+        pts.append((d, v))
+    if not pts:
+        return {'error': 'no scores', 'n': 0, 'projection': None}
+    pts.sort(key=lambda p: p[0])
+    x0 = pts[0][0].toordinal()
+    xs = [d.toordinal() - x0 for d, _ in pts]
+    ys = [v for _, v in pts]
+    n = len(pts)
+    mean_x = sum(xs) / n
+    mean_y = sum(ys) / n
+    if n >= 2 and any(x != mean_x for x in xs):
+        slope = sum((x - mean_x) * (y - mean_y) for x, y in zip(xs, ys)) / sum((x - mean_x) ** 2 for x in xs)
+        intercept = mean_y - slope * mean_x
+    else:
+        slope, intercept = 0.0, mean_y
+    exam_x = exam_d.toordinal() - x0
+    today_x = today_d.toordinal() - x0
+    projection = intercept + slope * exam_x
+    trend = 'up' if slope >= 0.1 else ('down' if slope <= -0.1 else 'flat')
+    return {'n': n, 'slope_per_day': round(slope, 3), 'trend': trend,
+            'current_estimate': round(intercept + slope * today_x, 1),
+            'exam_projection': round(projection, 1),
+            'exam_days_left': exam_x - today_x}
+
+def confidence_crosscheck(entries, gap=2.0):
+    """Where does confidence outrun results? Topics rated confident whose drills still went badly: the overconfidence list, biggest gap first. Pure function, keyless and deterministic."""
+    result_scores = {'improved': 5.0, 'stuck': 2.5, 'worse': 1.0}
+    try:
+        min_gap = float(gap)
+    except Exception:
+        min_gap = 2.0
+    rows, aligned = [], 0
+    for e in entries or []:
+        if not isinstance(e, dict):
+            continue
+        t = str(e.get('topic', ''))
+        result = e.get('result', 'stuck')
+        if result not in result_scores or not t:
+            continue
+        try:
+            conf = float(e.get('confidence', 3))
+        except (TypeError, ValueError):
+            continue
+        conf = max(1.0, min(5.0, conf))
+        g = round(conf - result_scores[result], 1)
+        if result == 'improved':
+            aligned += 1
+        elif g >= min_gap:
+            rows.append({'topic': t, 'confidence': conf, 'result': result, 'gap': g})
+        else:
+            aligned += 1
+    rows.sort(key=lambda r: (-r['gap'], r['topic']))
+    return {'gap_threshold': min_gap, 'overconfident': rows, 'aligned': aligned}

@@ -806,3 +806,24 @@ class SectionStrategyBody(BaseModel):
 @router.post('/section-strategy')
 def build_section_strategy(body: SectionStrategyBody):
     return sf.section_strategy(body.sections, body.minutes)
+
+
+class ScoreProjectionBody(BaseModel):
+    scores: list = []
+    exam_date: str
+    today: str
+
+
+@router.post('/score-projection')
+def build_score_projection(body: ScoreProjectionBody):
+    return sf.score_projection(body.scores, body.exam_date, body.today)
+
+
+class ConfidenceCrosscheckBody(BaseModel):
+    entries: list = []
+    gap: float = 2.0
+
+
+@router.post('/confidence-crosscheck')
+def build_confidence_crosscheck(body: ConfidenceCrosscheckBody):
+    return sf.confidence_crosscheck(body.entries, body.gap)
