@@ -1377,6 +1377,9 @@ export function SarvamMockTest() {
         {busy && mockLoadingStatus(Boolean(p), pm !== null) ? (
           <p className="muted small" role="status">{mockLoadingStatus(Boolean(p), pm !== null)}</p>
         ) : null}
+            {hist ? (
+        <h3 className="mock-hist-heading">Mock history</h3>
+      ) : null}
             {hist && mockHistoryEmptyState(hist.count) ? (
         <p className="muted small" role="status" aria-label={mockHistoryEmptyState(hist.count) || ""}>
           {mockHistoryEmptyState(hist.count)}
