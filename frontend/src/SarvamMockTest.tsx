@@ -1468,16 +1468,16 @@ export function SarvamMockTest() {
           {hist.tests.slice(-10).map((t, i, rows) => (
             <li key={t.date || i} className="muted small">
               {t.name || "Mock"}: {t.score !== null ? t.score + "/" + (t.max ?? "?") : "no score"}
-              {weakChip(t.weakest_subject) ? <span className="mock-weakest" title={weakChipTitle(t, hist.chronic_weakest, hist.chronic_weakest_count, hist.count) || undefined} aria-label={weakChipTitle(t, hist.chronic_weakest, hist.chronic_weakest_count, hist.count) || undefined}>{weakChip(t.weakest_subject)}</span> : null}
-              {costliestMiss(t.missed) ? <span className="mock-costliest" title={costliestMissTitle(t.missed, t.name) || undefined} aria-label={costliestMissTitle(t.missed, t.name) || undefined}>{costliestMiss(t.missed)}</span> : null}
-              {mockHistoryPaceText(t) ? <span className="mock-pace" title={paceChipTitle(t) || undefined} aria-label={paceChipTitle(t) || undefined}>{mockHistoryPaceText(t)}</span> : null}
-              {paceDeltaText(t, rows[i - 1]) ? <span className="mock-pacedelta" aria-label="Time difference vs the previous mock's pace (submit-time captures)">{paceDeltaText(t, rows[i - 1])}</span> : null}
-              {mockQidTimingText(t) ? <span className="mock-qid-timing" title={qidTimingChipTitle(t) || undefined} aria-label={qidTimingChipTitle(t) || undefined}>{mockQidTimingText(t)}</span> : null}
-              {mockDeltaArrowText(t) ? <span className="mock-delta" title={deltaChipTitle(t) || undefined} aria-label={deltaChipTitle(t) || undefined}>{mockDeltaArrowText(t)}</span> : null}
+              {weakChip(t.weakest_subject) ? <span className="mock-weakest" title={weakChipTitle(t, hist.chronic_weakest, hist.chronic_weakest_count, hist.count) || undefined} aria-label={weakChipTitle(t, hist.chronic_weakest, hist.chronic_weakest_count, hist.count) || undefined}>{", " + weakChip(t.weakest_subject)}</span> : null}
+              {costliestMiss(t.missed) ? <span className="mock-costliest" title={costliestMissTitle(t.missed, t.name) || undefined} aria-label={costliestMissTitle(t.missed, t.name) || undefined}>{", " + costliestMiss(t.missed)}</span> : null}
+              {mockHistoryPaceText(t) ? <span className="mock-pace" title={paceChipTitle(t) || undefined} aria-label={paceChipTitle(t) || undefined}>{", " + mockHistoryPaceText(t)}</span> : null}
+              {paceDeltaText(t, rows[i - 1]) ? <span className="mock-pacedelta" aria-label="Time difference vs the previous mock's pace (submit-time captures)">{", " + paceDeltaText(t, rows[i - 1])}</span> : null}
+              {mockQidTimingText(t) ? <span className="mock-qid-timing" title={qidTimingChipTitle(t) || undefined} aria-label={qidTimingChipTitle(t) || undefined}>{", " + mockQidTimingText(t)}</span> : null}
+              {mockDeltaArrowText(t) ? <span className="mock-delta" title={deltaChipTitle(t) || undefined} aria-label={deltaChipTitle(t) || undefined}>{", " + mockDeltaArrowText(t)}</span> : null}
               {t.date
                 ? t.date.slice(0, 10) === new Date().toLocaleDateString("en-CA")
                   ? <span title={t.date.slice(0, 10)}> \u00b7 today</span>
-                  : "\u00b7" + t.date.slice(0, 10)
+                  : " \u00b7 " + t.date.slice(0, 10)
                 : ""}
             </li>
           ))}
