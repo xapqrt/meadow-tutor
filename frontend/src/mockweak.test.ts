@@ -22,3 +22,16 @@ describe("weakChipTitle names the per-test weakest subject (0715 fire)", () => {
     expect(weakChipTitle(null)).toBeNull()
   })
 })
+
+describe("weakChipTitle chronic repeat count (0900 fire, queue 156)", () => {
+  const row = { name: "JEE Mock Test", date: null, weakest_subject: "chemistry" }
+  it("adds the repeat count when the row weakest matches the chronic subject", () => {
+    expect(weakChipTitle(row, "chemistry", 26, 31)).toBe("Weakest subject in JEE Mock Test: chemistry; also the weakest in 26 of 31 logged mocks")
+  })
+  it("stays at the base line when the subjects differ", () => {
+    expect(weakChipTitle(row, "physics", 26, 31)).toBe("Weakest subject in JEE Mock Test: chemistry")
+  })
+  it("needs at least 2 chronic repeats", () => {
+    expect(weakChipTitle(row, "chemistry", 1, 31)).toBe("Weakest subject in JEE Mock Test: chemistry")
+  })
+})

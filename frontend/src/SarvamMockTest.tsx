@@ -453,11 +453,15 @@ export function weakChip(weakest: string | null): string | null {
  *  test, so a judge hovering a history row reads which mock it is from and
  *  what was weakest in it. Names the test by its name, falls back to its
  *  date, then "that mock". Null on blank or missing weakest subject. Pure. */
-export function weakChipTitle(t: { name?: string | null; date?: string | null; weakest_subject?: string | null } | null | undefined): string | null {
+export function weakChipTitle(t: { name?: string | null; date?: string | null; weakest_subject?: string | null } | null | undefined, chronic?: string | null, chronicCount?: number | null, totalCount?: number | null): string | null {
   if (!t || !t.weakest_subject || !t.weakest_subject.trim()) return null
   const subj = t.weakest_subject.trim()
   const when = (t.name && t.name.trim()) || (t.date && t.date.trim()) || "that mock"
-  return "Weakest subject in " + when + ": " + subj
+  const base = "Weakest subject in " + when + ": " + subj
+  if (chronic && chronic.trim() && chronic.trim() === subj && chronicCount && chronicCount >= 2 && totalCount && totalCount >= chronicCount) {
+    return base + "; also the weakest in " + chronicCount + " of " + totalCount + " logged mocks"
+  }
+  return base
 }
 
 /** Card (queue row: weakest-question tag in history rows): each logged mock
@@ -1378,7 +1382,7 @@ export function SarvamMockTest() {
           {hist.tests.slice(-10).map((t, i) => (
             <li key={t.date || i} className="muted small">
               {t.name || "Mock"}: {t.score !== null ? t.score + "/" + (t.max ?? "?") : "no score"}
-              {weakChip(t.weakest_subject) ? <span className="mock-weakest" title={weakChipTitle(t) || undefined}>{weakChip(t.weakest_subject)}</span> : null}
+              {weakChip(t.weakest_subject) ? <span className="mock-weakest" title={weakChipTitle(t, hist.chronic_weakest, hist.chronic_weakest_count, hist.count) || undefined}>{weakChip(t.weakest_subject)}</span> : null}
               {costliestMiss(t.missed) ? <span className="mock-costliest" title={costliestMissTitle(t.missed, t.name) || undefined}>{costliestMiss(t.missed)}</span> : null}
               {mockHistoryPaceText(t) ? <span className="mock-pace" title={paceChipTitle(t) || undefined}>{mockHistoryPaceText(t)}</span> : null}
               {mockQidTimingText(t) ? <span className="mock-qid-timing" title={qidTimingChipTitle(t) || undefined}>{mockQidTimingText(t)}</span> : null}
