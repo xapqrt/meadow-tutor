@@ -68,6 +68,31 @@ export function planHeaviestDay(pl: StudyPlan | null): { label: string; total: n
   return { label: WDAY[dt.getDay()] + " " + pl.days[best].slice(5), total: pl.total[best] }
 }
 
+/** Card (1000 fire: ahead verdict names the best day): when the plan is on
+ *  track and strictly ahead of the required pace, the verdict line shows both
+ *  pace numbers and names the lightest day of the week (the day with the most
+ *  slack); tie keeps the first (earliest) day. Null when behind, on pace, or
+ *  the target is unknown, so the bare line keeps its old shape. Pure. */
+export function planLightestDay(pl: StudyPlan | null): { label: string; total: number } | null {
+  if (!pl || pl.days.length === 0 || pl.total.length !== pl.days.length) return null
+  let best = 0
+  for (let i = 1; i < pl.days.length; i++) {
+    if (pl.total[i] < pl.total[best]) best = i
+  }
+  const dt = new Date(pl.days[best] + "T00:00:00")
+  return { label: WDAY[dt.getDay()] + " " + pl.days[best].slice(5), total: pl.total[best] }
+}
+
+export function planAheadLine(pl: StudyPlan | null): string | null {
+  if (!pl || pl.verdict !== "on track" || pl.required_daily === null) return null
+  if (!(pl.current_daily > pl.required_daily)) return null
+  const base = `Pace ${pl.current_daily}/day vs required ${pl.required_daily}/day, ahead`
+  const lightest = planLightestDay(pl)
+  return lightest
+    ? `${base} · lightest day: ${lightest.label}, ${lightest.total} cards`
+    : base
+}
+
 export function SarvamPlan() {
   const [p, setP] = useState<StudyPlan | null>(null)
   const heaviest = planHeaviestDay(p)
@@ -107,7 +132,7 @@ export function SarvamPlan() {
           <p className="plan-verdict" aria-live="polite">
             {p.verdict === "behind"
               ? `Pace ${p.current_daily}/day vs required ${p.required_daily}/day, ${p.shortfall} cards short`
-              : "Pace meets the target"}
+              : planAheadLine(p) || "Pace meets the target"}
           </p>
           <ul className="plan-rows">
             {p.days.map((day, i) => {
