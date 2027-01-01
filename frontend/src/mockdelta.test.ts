@@ -1,22 +1,16 @@
-import { describe, it, expect } from "vitest"
-import { mockDeltaArrowText } from "./SarvamMockTest"
+import { describe, expect, it } from "vitest"
+import { deltaChipTitle } from "./SarvamMockTest"
 
-describe("mockDeltaArrowText", () => {
-  it("shows + when the score went up", () => {
-    expect(mockDeltaArrowText({ delta_vs_prev: 1.5 })).toBe("+1.5 vs prev")
+describe("deltaChipTitle explains the delta basis (0815 fire)", () => {
+  it("names the mock by name", () => {
+    expect(deltaChipTitle({ name: "JEE Mock Test", delta_vs_prev: 1.5 })).toBe("Score change vs the previous mock in JEE Mock Test")
   })
-
-  it("shows - when it went down", () => {
-    expect(mockDeltaArrowText({ delta_vs_prev: -2 })).toBe("-2.0 vs prev")
+  it("falls back to that mock when unnamed", () => {
+    expect(deltaChipTitle({ name: null, delta_vs_prev: -2 })).toBe("Score change vs the previous mock in that mock")
   })
-
-  it("reads a dead-even zero as no change, not a fake +/-", () => {
-    expect(mockDeltaArrowText({ delta_vs_prev: 0 })).toBe("no change vs prev")
-  })
-
-  it("stays blank on rows without a comparable prev", () => {
-    expect(mockDeltaArrowText({ delta_vs_prev: null })).toBeNull()
-    expect(mockDeltaArrowText({ delta_vs_prev: 0 })).toBe("no change vs prev")
-    expect(mockDeltaArrowText({ delta_vs_prev: Number.NaN })).toBeNull()
+  it("null on rows without a delta", () => {
+    expect(deltaChipTitle({ name: "x", delta_vs_prev: null })).toBeNull()
+    expect(deltaChipTitle(null)).toBeNull()
+    expect(deltaChipTitle({ delta_vs_prev: NaN })).toBeNull()
   })
 })

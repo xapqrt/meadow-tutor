@@ -424,6 +424,17 @@ export function mockSwingText(tests: { score: number | null; name: string | null
  *  it. Pure so the arrow text stays testable; blank on rows without a
  *  comparable previous attempt (null, non-finite); a dead-even zero reads
  *  "no change vs prev" instead of a fake +/- (1530 fire card). */
+/** 0815 fire (queue row: delta chip tooltip explains its basis): the delta
+ *  chip reads "+1.5 vs prev" with no context of what it compares. The title
+ *  names the mock (name, then date, then "that mock") and states the basis,
+ *  so a judge knows the arrow measures score change vs the previous mock.
+ *  Null on rows with no delta - nothing to explain. Pure. */
+export function deltaChipTitle(t: { name?: string | null; date?: string | null; delta_vs_prev: number | null } | null | undefined): string | null {
+  if (!t || !(typeof t.delta_vs_prev === "number" && Number.isFinite(t.delta_vs_prev))) return null
+  const when = (t.name && t.name.trim()) || (t.date && t.date.trim()) || "that mock"
+  return "Score change vs the previous mock in " + when
+}
+
 export function mockDeltaArrowText(t: { delta_vs_prev: number | null }): string | null {
   const d = t && typeof t.delta_vs_prev === "number" && Number.isFinite(t.delta_vs_prev) ? t.delta_vs_prev : null
   if (d === null) return null
@@ -1362,7 +1373,7 @@ export function SarvamMockTest() {
               {costliestMiss(t.missed) ? <span className="mock-costliest">{costliestMiss(t.missed)}</span> : null}
               {mockHistoryPaceText(t) ? <span className="mock-pace" title={paceChipTitle(t) || undefined}>{mockHistoryPaceText(t)}</span> : null}
               {mockQidTimingText(t) ? <span className="mock-qid-timing" title={qidTimingChipTitle(t) || undefined}>{mockQidTimingText(t)}</span> : null}
-              {mockDeltaArrowText(t) ? <span className="mock-delta">{mockDeltaArrowText(t)}</span> : null}
+              {mockDeltaArrowText(t) ? <span className="mock-delta" title={deltaChipTitle(t) || undefined}>{mockDeltaArrowText(t)}</span> : null}
               {t.date
                 ? t.date.slice(0, 10) === new Date().toLocaleDateString("en-CA")
                   ? <span title={t.date.slice(0, 10)}> \u00b7 today</span>
