@@ -93,6 +93,21 @@ export function planAheadLine(pl: StudyPlan | null): string | null {
     : base
 }
 
+/** Card (1015 fire: behind verdict names the worst day): when the plan is
+ *  behind and the target is known, the verdict line keeps the pace numbers
+ *  and shortfall and names the heaviest day with its load against the daily
+ *  target, so the worst day is a fact beside the pace, not buried in rows.
+ *  Null when the target is unknown (exam-day-reached case keeps the old
+ *  bare render). Pure. */
+export function planBehindLine(pl: StudyPlan | null): string | null {
+  if (!pl || pl.verdict !== "behind" || pl.required_daily === null) return null
+  const base = `Pace ${pl.current_daily}/day vs required ${pl.required_daily}/day, ${pl.shortfall} cards short`
+  const heaviest = planHeaviestDay(pl)
+  return heaviest
+    ? `${base} - worst day: ${heaviest.label}, ${heaviest.total} cards vs ${pl.required_daily}/day target`
+    : base
+}
+
 export function SarvamPlan() {
   const [p, setP] = useState<StudyPlan | null>(null)
   const heaviest = planHeaviestDay(p)
@@ -131,7 +146,7 @@ export function SarvamPlan() {
         <div className="plan-body">
           <p className="plan-verdict" aria-live="polite">
             {p.verdict === "behind"
-              ? `Pace ${p.current_daily}/day vs required ${p.required_daily}/day, ${p.shortfall} cards short`
+              ? planBehindLine(p) || `Pace ${p.current_daily}/day vs required ${p.required_daily}/day, ${p.shortfall} cards short`
               : planAheadLine(p) || "Pace meets the target"}
           </p>
           <ul className="plan-rows">
