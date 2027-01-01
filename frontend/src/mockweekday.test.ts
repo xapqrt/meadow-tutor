@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest"
 import { bestWeekdayLine } from "./SarvamMockTest"
 
-type Row = { name: string | null; score: number | null; max: number | null; weakest_subject: string | null; delta_vs_prev: number | null; date: string | null; minutes: number | null; elapsed_seconds: number | null; missed: never[] ; fastest_qid: string | null; fastest_seconds: number | null; slowest_qid: string | null; slowest_seconds: number | null }
-const row = (score: number, max: number, date: string): Row => ({ name: "JEE Mock Test", score, max, weakest_subject: null, delta_vs_prev: null, date, minutes: null, elapsed_seconds: null, fastest_qid: null, fastest_seconds: null, slowest_qid: null, slowest_seconds: null, missed: [] })
+type Row = { name: string | null; score: number | null; max: number | null; weakest_subject: string | null; delta_vs_prev: number | null; date: string | null; minutes: number | null; elapsed_seconds: number | null; missed: never[] ; fastest_qid: string | null; fastest_seconds: number | null; slowest_qid: string | null; slowest_seconds: number | null; subject_acc: never[] }
+const row = (score: number, max: number, date: string): Row => ({ name: "JEE Mock Test", score, max, weakest_subject: null, delta_vs_prev: null, date, minutes: null, elapsed_seconds: null, fastest_qid: null, fastest_seconds: null, slowest_qid: null, slowest_seconds: null, missed: [], subject_acc: [] })
 
 describe("bestWeekdayLine (queue row: best-weekday line)", () => {
   it("names the worst weekday when it has two mocks and sits well below the mean", () => {
