@@ -146,4 +146,5 @@
 - [DONE 0545 fire Jan 1] [cpu] MT demo: heatmap row tooltip - SHIPPED 7e986c4: heatRowTip(risk,total) helper, title on .heat-row ("37 pts, 86% of tracked risk"), 2 vitest, live 8917 DOM-verified (10 rows, Optics 86%, Kinematics 5%)
 - [READY 0400 fire Jan 1] [cpu] MT demo: drill topic chip title shows the topic's accuracy from history when logged (verify-first: read chip render)
 - [READY 0430 fire Jan 1] [cpu] MT demo: mock history line names the score trend across mocks when >=2 scored logs (verify-first: read the history trend render)
-- [READY 0545 fire Jan 1] [cpu] MT demo: chronic weakest line names the repeat count (backend mock_test_history exposes weakest_counts max; verify-first: read the render + payload)
+- [DONE 0615 fire Jan 1] [cpu] MT demo: chronic weakest repeat count - SHIPPED e967cee: backend chronic_weakest_count (max of weakest_counts, 1 pytest assert), frontend chronicCountText + normalize passthrough (2 vitest, mockmissjoin fixture fixed), live 8917 DOM-verified after service restart ("chronic weakest chemistry (26 of 31 mocks)")
+- [READY 0615 fire Jan 1] [cpu] MT demo: chronic weakest chip aria carries the repeat count too (badge at SarvamMockTest ~1294; verify-first: read the chip aria)
