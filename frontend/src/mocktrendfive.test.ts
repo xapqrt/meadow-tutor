@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import { mockTrendAcrossFive } from "./SarvamMockTest"
 
 function t(score: number, max: number) {
-  return { name: null, score, max, weakest_subject: null, delta_vs_prev: null, date: null, minutes: null, elapsed_seconds: null, fastest_qid: null, fastest_seconds: null, slowest_qid: null, slowest_seconds: null, missed: [] }
+  return { name: null, score, max, weakest_subject: null, delta_vs_prev: null, date: null, minutes: null, elapsed_seconds: null, fastest_qid: null, fastest_seconds: null, slowest_qid: null, slowest_seconds: null, missed: [], subject_acc: [] }
 }
 
 describe("mockTrendAcrossFive", () => {
