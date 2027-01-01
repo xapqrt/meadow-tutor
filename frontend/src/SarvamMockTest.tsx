@@ -854,6 +854,9 @@ export function accuracySwingLine(tests: MTHistory["tests"] | null): string | nu
     if (!best || Math.abs(d) > Math.abs(best.delta)) best = { subject: s.subject, delta: d }
   }
   if (!best) return null
+  // 1145 fire (card 1 of 1130 refill): a zero swing is not a swing to name.
+  // Hide when the displayed swing would read +0.0 / -0.0 (abs delta < 0.05 rounds to 0.0).
+  if (Math.abs(best.delta) < 0.05) return null
   const sign = best.delta >= 0 ? "+" : ""
   return "Biggest swing since the first logged mock: " + best.subject + " " + sign + best.delta.toFixed(1) + " pct pts (" + (first.name ?? "?") + " -> " + (last.name ?? "?") + ")"
 }

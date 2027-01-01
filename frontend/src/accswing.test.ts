@@ -19,6 +19,21 @@ describe("accuracySwingLine", () => {
     ]
     expect(accuracySwingLine(tests)).toBe("Biggest swing since the first logged mock: physics -35.0 pct pts (Mock 1 -> Mock 2)")
   })
+  it("hides when every first-to-last swing is 0 (a zero swing is not a swing to name)", () => {
+    const tests = [
+      t("Mock 1", [{ subject: "maths", pct: 40 }, { subject: "chemistry", pct: 50 }]),
+      t("Mock 2", [{ subject: "maths", pct: 52 }, { subject: "chemistry", pct: 44 }]),
+      t("Mock 3", [{ subject: "maths", pct: 40 }, { subject: "chemistry", pct: 50 }]),
+    ]
+    expect(accuracySwingLine(tests)).toBeNull()
+  })
+  it("hides a swing that would display as +0.0 (abs delta < 0.05)", () => {
+    const tests = [
+      t("Mock 1", [{ subject: "maths", pct: 40 }]),
+      t("Mock 2", [{ subject: "maths", pct: 40.04 }]),
+    ]
+    expect(accuracySwingLine(tests)).toBeNull()
+  })
   it("null under two mocks, no overlap, or missing accuracy rows", () => {
     expect(accuracySwingLine(null)).toBeNull()
     expect(accuracySwingLine([t("Only", [{ subject: "maths", pct: 40 }])])).toBeNull()
