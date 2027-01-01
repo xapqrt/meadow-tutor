@@ -944,6 +944,60 @@ export function mockHistoryEmptyState(count: number | null | undefined): string 
   return "No mocks logged yet - take the demo paper and your history starts here."
 }
 
+/** Card (queue READY 1645: summary glue): the mock-history one-line summary as
+ *  ordered fragments. The JSX used to inline each fragment as a bare text node
+ *  or a span, and JSX strips newline-only whitespace between adjacent
+ *  expressions, so the best/median pct spans glued to the trend fragment
+ *  ("...last 5 mocksbest 100%median 33.3%" on the live desk). Fragments now
+ *  carry their own separators and mockHistorySummaryLine joins them in order.
+ *  Pure, so a fixture test can assert the ", " separators. */
+export interface MockSummaryFrag {
+  text: string
+  cls?: string
+  title?: string
+  aria?: string
+}
+
+export function mockHistorySummaryFrags(
+  hist: MTHistory | null | undefined,
+  last: { score: number | null; max: number | null } | null,
+  delta: number | null,
+  best: number | null
+): MockSummaryFrag[] {
+  if (!hist || !(hist.count > 0) || !last) return []
+  const frags: MockSummaryFrag[] = []
+  const tl = mockTrendAcrossFive(hist.tests)
+  let head = "Mock history: " + hist.count + " logged"
+  if (hist.chronic_weakest) head += ", chronic weakest " + hist.chronic_weakest + chronicCountText(hist.chronic_weakest_count, hist.count)
+  head += ", trend " + (tl ? tl + " across the last 5 mocks" : hist.trend ?? "")
+  frags.push({ text: head })
+  const bp = bestMockPct(hist.tests)
+  if (bp !== null) frags.push({ text: ", best " + bp + "%", cls: "mock-best", title: "Best mock score across every logged attempt" })
+  const ms = mockMedianScore(hist.tests)
+  if (ms !== null) frags.push({ text: ", median " + ms + "%", cls: "mock-med-score", title: "Median mock score across every logged attempt" })
+  if (last.score !== null) frags.push({ text: ". Last: " + last.score + "/" + (last.max ?? "?") })
+  if (delta !== null) frags.push({ text: (delta >= 0 ? ", up " : ", down ") + Math.abs(delta).toFixed(1) + " from prev" })
+  const sb = mockStreakBreak(hist.tests)
+  if (sb) frags.push({ text: ", " + sb, cls: "mock-streak-break", title: "Your improving-mock streak was just broken", aria: sb })
+  const sw = mockSwingText(hist.tests)
+  if (sw) frags.push({ text: ", " + sw, cls: "mock-swing", title: "Biggest score swing between consecutive mocks" })
+  const wd = bestWeekdayLine(hist.tests)
+  if (wd) frags.push({ text: ", " + wd, cls: "mock-weekday", title: "Accuracy by weekday across logged mocks" })
+  if (best !== null) frags.push({ text: ", best " + best })
+  return frags
+}
+
+/** The whole one-line summary, fragments joined in order. Pure. */
+export function mockHistorySummaryLine(
+  hist: MTHistory | null | undefined,
+  last: { score: number | null; max: number | null } | null,
+  delta: number | null,
+  best: number | null
+): string | null {
+  const frags = mockHistorySummaryFrags(hist, last, delta, best)
+  return frags.length ? frags.map((f) => f.text).join("") : null
+}
+
 /** Card 65 (queue row 57): tiny SVG sparkline of the last N mock scores, newest rightmost. */
 /** Card (queue row: best-weekday line): accuracy by weekday across logged
  *  mocks - when one weekday reliably hurts (at least two mocks on it, at
@@ -1386,36 +1440,12 @@ export function SarvamMockTest() {
         </p>
       ) : null}
 {hist && hist.count > 0 && last ? (
-        <p className="muted small">
-          Mock history: {hist.count} logged{hist.chronic_weakest ? ", chronic weakest " + hist.chronic_weakest + chronicCountText(hist.chronic_weakest_count, hist.count) : ""}, trend {(() => { const tl = mockTrendAcrossFive(hist.tests); return tl ? tl + " across the last 5 mocks" : hist.trend })()}
-          {bestMockPct(hist.tests) !== null ? (
-            <span className="mock-best" title="Best mock score across every logged attempt">
-              best {bestMockPct(hist.tests)}%
+        <p className="muted small" aria-label={mockHistorySummaryLine(hist, last, delta, best) || ""}>
+          {mockHistorySummaryFrags(hist, last, delta, best).map((f, i) => (
+            <span key={i} className={f.cls} title={f.title} aria-label={f.aria}>
+              {f.text}
             </span>
-          ) : null}
-          {mockMedianScore(hist.tests) !== null ? (
-            <span className="mock-med-score" title="Median mock score across every logged attempt">
-              median {mockMedianScore(hist.tests)}%
-            </span>
-          ) : null}
-          {last.score !== null ? ". Last: " + last.score + "/" + (last.max ?? "?") : ""}
-          {delta !== null ? (delta >= 0 ? ", up " : ", down ") + Math.abs(delta).toFixed(1) + " from prev" : ""}
-          {hist && mockStreakBreak(hist.tests) ? (
-            <span className="mock-streak-break" title="Your improving-mock streak was just broken" aria-label={mockStreakBreak(hist.tests) || ""}>
-              {", " + mockStreakBreak(hist.tests)}
-            </span>
-          ) : null}
-          {hist && mockSwingText(hist.tests) ? (
-            <span className="mock-swing" title="Biggest score swing between consecutive mocks">
-              {", " + mockSwingText(hist.tests)}
-            </span>
-          ) : null}
-          {bestWeekdayLine(hist.tests) ? (
-            <span className="mock-weekday" title="Accuracy by weekday across logged mocks">
-              {", " + bestWeekdayLine(hist.tests)}
-            </span>
-          ) : null}
-          {best !== null ? ", best " + best : ""}
+          ))}
           <MockSpark tests={hist.tests} />
         </p>
       ) : null}
