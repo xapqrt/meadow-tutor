@@ -381,6 +381,22 @@ export function normalizeMockDrillHistory(data: unknown): MHDrillHistory | null 
 }
 
 
+/** Card (0500 fire: biggest swing): the history line names the biggest score
+ *  swing between consecutive mocks, up or down. Pure. */
+export function mockSwingText(tests: { score: number | null; name: string | null }[]): string | null {
+  const scored = tests.filter((t) => t.score !== null && t.name)
+  if (scored.length < 2) return null
+  let bestI = -1
+  let bestMag = 0
+  for (let i = 1; i < scored.length; i++) {
+    const d = Math.abs((scored[i].score as number) - (scored[i - 1].score as number))
+    if (d > bestMag) { bestMag = d; bestI = i }
+  }
+  if (bestI < 0 || bestMag === 0) return null
+  const up = (scored[bestI].score as number) > (scored[bestI - 1].score as number)
+  return `${up ? "Biggest jump" : "Biggest drop"}: ${up ? "+" : "-"}${bestMag} pts, ${scored[bestI].name} vs ${scored[bestI - 1].name}`
+}
+
 /** Queue card (1315 fire): mock history rows show the delta_vs_prev arrow -
  *  the backend computes it and the normalizer parses it, but the rows ignored
  *  it. Pure so the arrow text stays testable; blank on rows without a
@@ -1235,6 +1251,11 @@ export function SarvamMockTest() {
           {hist && mockStreakBreak(hist.tests) ? (
             <span className="mock-streak-break" title="Your improving-mock streak was just broken" aria-label={mockStreakBreak(hist.tests) || ""}>
               {mockStreakBreak(hist.tests)}
+            </span>
+          ) : null}
+          {hist && mockSwingText(hist.tests) ? (
+            <span className="mock-swing" title="Biggest score swing between consecutive mocks">
+              {mockSwingText(hist.tests)}
             </span>
           ) : null}
           {bestWeekdayLine(hist.tests) ? (
