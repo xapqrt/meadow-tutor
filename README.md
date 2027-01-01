@@ -42,7 +42,7 @@ The study desk is one scroll of cards. The jump chips up top, keys 1-9, or backt
 | **Photo quiz**<br>![Upload a photo of a problem, the tutor reads it and quizzes you on it](docs/screenshots/desk-photo-quiz.png) | **Study streak**<br>![Daily streak with per-day right-answer bars](docs/screenshots/desk-streak.png) |
 | **Confused topics**<br>![Pairs of topics that keep tripping you, with the contrast note](docs/screenshots/desk-confused-topics.png) | **Mock test**<br>![Take a mock, get graded, see your weakest subject](docs/screenshots/desk-mock-test.png) |
 | **Teach back**<br>![Explain a topic in your own words and get checked](docs/screenshots/desk-teach-back.png) | **3D topic tree**<br>![Your chapter as a 3D tree, weak spots highlighted](docs/screenshots/desk-topic-tree.png) |
-| **Mock history**<br>Every logged attempt on the mock card: score, pacing tag (finished in X of Y min), the up-or-down arrow vs the previous attempt, and the weakest-first accuracy line. | |
+| **Mock history**<br>Every logged attempt on the mock card, under a bold Mock history heading: score, pacing tag (finished in X of Y min), the up-or-down arrow vs the previous attempt, the weakest-first accuracy line, and figure chips that speak their titles to screen readers. | |
 
 ## Share a desk card
 
@@ -344,11 +344,13 @@ cd frontend && npm run build                         # the server serves fronten
 
 ### Accessibility invariants (tested)
 
-`frontend/tests/arialabels.test.ts` enforces three rules across every Sarval card:
+`frontend/tests/arialabels.test.ts` enforces three rules across every Sarvam card:
 
 - Every `input`, `textarea` and `select` carries `aria-label`, `aria-labelledby`, or a wrapping `<label>`.
 - Every `<button>` has a programmatic name: an open-tag `aria-label`/`aria-labelledby`/`title`, visible text, a JSX string literal, or a variable render expression. Icon-only buttons need an explicit `aria-label`.
 - Any component that sets a busy state and awaits a fetch must render its status line with `aria-live="polite"`.
+
+A fourth guard, `frontend/src/rowchiparia.test.ts`, keeps the mock-history figure chips' aria-labels non-empty, so every number in the history rows announces what it measures.
 
 Status lines use one pattern: async busy and error text renders inside an `aria-live="polite"` element (`.recall-err` for errors), so screen readers announce state changes without a full re-render. Errors clear on the next successful action. Add new cards by copying one that already passes; the guard test fails the build on an unnamed button, an unlabeled control, or a missing live region.
 
