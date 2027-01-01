@@ -24,3 +24,13 @@ describe("drillCtaSublabel", () => {
     expect(drillCtaSublabel()).toBe(drillCtaSublabel())
   })
 })
+
+describe("drillCtaSublabel names the weakest subject (0700 fire)", () => {
+  it("prepends the subject when one is set, keeps the real length", () => {
+    expect(drillCtaSublabel("chemistry")).toBe("targets chemistry, up to 5 cards, no timer")
+  })
+  it("falls back to the static length on blank or missing subject", () => {
+    expect(drillCtaSublabel(null)).toBe("up to 5 cards, no timer")
+    expect(drillCtaSublabel("  ")).toBe("up to 5 cards, no timer")
+  })
+})

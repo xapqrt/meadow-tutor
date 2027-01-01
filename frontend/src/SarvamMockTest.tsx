@@ -639,9 +639,11 @@ export function drillCtaAria(chronic: string | null, count: number): string | nu
  *  length, so a judge knows what opening it costs. Verified first: the drill
  *  is a card-flip set with NO timer anywhere (SarvamDrill has no minutes; the
  *  /api/sarvam/drill route returns up to 5 cards), so the sublabel names
- *  cards, never invented minutes. Pure. */
-export function drillCtaSublabel(): string {
-  return "up to 5 cards, no timer"
+ *  cards, never invented minutes. Pure. 0700 fire: also names the weakest
+ *  subject when one is set, so the sublabel under the CTA reads what it drills. */
+export function drillCtaSublabel(chronic?: string | null): string {
+  const c = chronic && chronic.trim() ? chronic.trim() : null
+  return (c ? "targets " + c + ", " : "") + "up to 5 cards, no timer"
 }
 
 /** Card 92: the retry-missed chip + its screen-reader line, so a judge knows
@@ -1315,7 +1317,7 @@ export function SarvamMockTest() {
               {drillCtaLabel(hist.chronic_weakest)} →
             </a>
           ) : null}
-          <span className="muted small mock-drill-sublabel">{drillCtaSublabel()}</span>
+          <span className="muted small mock-drill-sublabel">{drillCtaSublabel(hist.chronic_weakest)}</span>
           <span className="muted small mock-drill-fallback-hint">No deck cards for that subject yet? The drill opens your weakest topic instead.</span>
         </p>
       ) : null}
