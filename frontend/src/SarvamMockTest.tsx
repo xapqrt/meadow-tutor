@@ -1459,7 +1459,7 @@ export function SarvamMockTest() {
               {drillCtaLabel(hist.chronic_weakest)} →
             </a>
           ) : null}
-          <span className="muted small mock-drill-sublabel">{drillCtaSublabel(hist.chronic_weakest)}</span>
+          <span className="muted small mock-drill-sublabel">{drillCtaSublabel(hist.chronic_weakest)}</span>{" "}
           <span className="muted small mock-drill-fallback-hint">No deck cards for that subject yet? The drill opens your weakest topic instead.</span>
         </p>
       ) : null}
