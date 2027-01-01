@@ -38,6 +38,15 @@ def test_fresh_clone_of_head_serves_a_judgeable_desk():
     subprocess.run(["git", "clone", "--quiet", "--depth", "1", str(ROOT), str(clone)], check=True)
     boot_log = tmp / "boot.log"
     env = {"JEE_DB": str(tmp / "fresh.db"), "PATH": "/usr/bin:/bin:/usr/local/bin"}
+    # dist is untracked since 766c437 (repo hygiene), so a fresh clone
+    # builds the desk UI on demand, exactly the way demo.sh does
+    fe = clone / "frontend"
+    build_log = tmp / "build.log"
+    subprocess.run(
+        ["bash", "-c",
+         "if [ ! -d node_modules ]; then npm ci --silent 2>/dev/null || npm install --silent; fi && npm run build"],
+        cwd=fe, check=True, env=env,
+        stdout=open(build_log, "w"), stderr=subprocess.STDOUT)
     port = _free_port()
     proc = subprocess.Popen(
         [sys.executable, "-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", str(port)],
