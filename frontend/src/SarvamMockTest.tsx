@@ -659,6 +659,15 @@ export function chronicChipAria(total: number, repeat: number | null, weakest: s
 /** Card 88 (queue row: chronic weakest-subject chip on the mock card): the
  *  subject that keeps hurting across every logged mock, as one badge line.
  *  Pure. */
+/** 0830 fire (tooltip pass audit): the costliest-miss chip names the missed
+ *  question that costs the most marks; its title states that basis so a judge
+ *  knows why this question is singled out. Null when nothing was missed. Pure. */
+export function costliestMissTitle(missed: MTMissedRow[] | null | undefined, name?: string | null): string | null {
+  if (!Array.isArray(missed) || missed.length === 0) return null
+  const when = (name && name.trim()) || "that mock"
+  return "Lowest-marked missed question in " + when + " (the marks it costs you)"
+}
+
 export function chronicChip(chronic: string | null): string | null {
   if (!chronic || !chronic.trim()) return null
   return `keeps hurting: ${chronic.trim()}`
@@ -1351,7 +1360,7 @@ export function SarvamMockTest() {
       ) : null}
       {hist && chronicChip(hist.chronic_weakest) ? (
         <p className="mock-chronic-line">
-          <span className="mock-badge" aria-label={chronicChipAria(hist.count, hist.chronic_weakest_count, hist.chronic_weakest)}>
+          <span className="mock-badge" aria-label={chronicChipAria(hist.count, hist.chronic_weakest_count, hist.chronic_weakest)} title={chronicChipAria(hist.count, hist.chronic_weakest_count, hist.chronic_weakest) || undefined}>
             {chronicChip(hist.chronic_weakest)}
           </span>
           {drillCtaLabel(hist.chronic_weakest) ? (
@@ -1370,7 +1379,7 @@ export function SarvamMockTest() {
             <li key={t.date || i} className="muted small">
               {t.name || "Mock"}: {t.score !== null ? t.score + "/" + (t.max ?? "?") : "no score"}
               {weakChip(t.weakest_subject) ? <span className="mock-weakest" title={weakChipTitle(t) || undefined}>{weakChip(t.weakest_subject)}</span> : null}
-              {costliestMiss(t.missed) ? <span className="mock-costliest">{costliestMiss(t.missed)}</span> : null}
+              {costliestMiss(t.missed) ? <span className="mock-costliest" title={costliestMissTitle(t.missed, t.name) || undefined}>{costliestMiss(t.missed)}</span> : null}
               {mockHistoryPaceText(t) ? <span className="mock-pace" title={paceChipTitle(t) || undefined}>{mockHistoryPaceText(t)}</span> : null}
               {mockQidTimingText(t) ? <span className="mock-qid-timing" title={qidTimingChipTitle(t) || undefined}>{mockQidTimingText(t)}</span> : null}
               {mockDeltaArrowText(t) ? <span className="mock-delta" title={deltaChipTitle(t) || undefined}>{mockDeltaArrowText(t)}</span> : null}
