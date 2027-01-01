@@ -135,6 +135,16 @@ export function mockHistoryPaceText(t: { elapsed_seconds: number | null; minutes
   return minutesUsedText(t.elapsed_seconds, t.minutes)
 }
 
+/** 0730 fire: the pace chip gets a title tooltip explaining its window - the
+ *  mock's own time budget vs the submit-time elapsed capture, with the used
+ *  percent, so a judge hovering the chip knows what the numbers are. Pure. */
+export function paceChipTitle(t: { elapsed_seconds: number | null; minutes: number | null }): string | null {
+  if (!t.elapsed_seconds || !t.minutes) return null
+  const used = Math.max(1, Math.round(t.elapsed_seconds / 60))
+  const pct = Math.min(100, Math.round((t.elapsed_seconds / 60 / t.minutes) * 100))
+  return "Used " + used + " of the " + t.minutes + " min budget (" + pct + "%), timed from that mock own submit capture"
+}
+
 /** 0945 fire (queue row: history rows render the fastest/slowest qid
  *  summary): one compact tag per history row naming the quickest and slowest
  *  answered question with their seconds; single-ended when only one side is
@@ -1338,7 +1348,7 @@ export function SarvamMockTest() {
               {t.name || "Mock"}: {t.score !== null ? t.score + "/" + (t.max ?? "?") : "no score"}
               {weakChip(t.weakest_subject) ? <span className="mock-weakest" title={weakChipTitle(t) || undefined}>{weakChip(t.weakest_subject)}</span> : null}
               {costliestMiss(t.missed) ? <span className="mock-costliest">{costliestMiss(t.missed)}</span> : null}
-              {mockHistoryPaceText(t) ? <span className="mock-pace">{mockHistoryPaceText(t)}</span> : null}
+              {mockHistoryPaceText(t) ? <span className="mock-pace" title={paceChipTitle(t) || undefined}>{mockHistoryPaceText(t)}</span> : null}
               {mockQidTimingText(t) ? <span className="mock-qid-timing">{mockQidTimingText(t)}</span> : null}
               {mockDeltaArrowText(t) ? <span className="mock-delta">{mockDeltaArrowText(t)}</span> : null}
               {t.date
