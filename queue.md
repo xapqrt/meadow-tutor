@@ -147,4 +147,5 @@
 - [READY 0400 fire Jan 1] [cpu] MT demo: drill topic chip title shows the topic's accuracy from history when logged (verify-first: read chip render)
 - [READY 0430 fire Jan 1] [cpu] MT demo: mock history line names the score trend across mocks when >=2 scored logs (verify-first: read the history trend render)
 - [DONE 0615 fire Jan 1] [cpu] MT demo: chronic weakest repeat count - SHIPPED e967cee: backend chronic_weakest_count (max of weakest_counts, 1 pytest assert), frontend chronicCountText + normalize passthrough (2 vitest, mockmissjoin fixture fixed), live 8917 DOM-verified after service restart ("chronic weakest chemistry (26 of 31 mocks)")
-- [READY 0615 fire Jan 1] [cpu] MT demo: chronic weakest chip aria carries the repeat count too (badge at SarvamMockTest ~1294; verify-first: read the chip aria)
+- [DONE 0645 fire Jan 1] [cpu] MT demo: chronic weakest chip aria repeat count - SHIPPED d8d849f: chronicChipAria(total,repeat,weakest) helper on the .mock-chronic-line badge aria (2 vitest), live 8917 DOM-verified "Chronic weakest subject across 31 logged mocks, weakest in 26 of them: chemistry"
+- [READY 0645 fire Jan 1] [cpu] MT demo: mock drill CTA sublabel names the weakest subject too (drillCtaSublabel is static today; verify-first: read its signature and call sites)
