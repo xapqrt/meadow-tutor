@@ -154,6 +154,9 @@
 - [DONE 0745 Jan 1 0730 Jan 1] [cpu] MT demo: mock history pace text explains its window (verify-first: read mockHistoryPaceText render) - SHIPPED a06a2ea: paceChipTitle(t) helper (used X of Y min budget (Z%), from that mock's own submit capture), title attr on .mock-pace span, 2 vitest (mockhistpace 6/6); gate backend 477/0/0/0
 - [READY 0730 Jan 1] [cpu] MT demo: weakest chip title carries the repeat count too when the subject is chronic (verify-first: weakChipTitle + chronic_weakest join)
 - [READY 0730 Jan 1] [cpu] MT drill CTA aria label mirrors the sublabel subject so screen readers get the target too (verify-first: read drillCtaAria call sites)
-- [READY 0745 Jan 1] [cpu] MT demo: mock-qid-timing chip gets a title tooltip explaining fastest/slowest naming (verify-first: read mockQidTimingText render)
+- [DONE 0800 Jan 1 0745 Jan 1] [cpu] MT demo: mock-qid-timing chip gets a title tooltip explaining fastest/slowest naming (verify-first: read mockQidTimingText render) - SHIPPED b8534cd: qidTimingChipTitle(t) helper (Time per question from that mock's own answers: q2 was answered quickest; q1 took the longest), title attr on .mock-qid-timing span, 2 vitest (mockqidtiming 5/5); gate backend 477/0/0/0
 - [READY 0745 Jan 1] [cpu] MT demo: mock costliest-miss chip title names the marks it cost (verify-first: read costliestMiss render)
 - [READY 0745 Jan 1] [cpu] MT demo: mock delta chip title explains delta_vs_prev basis (verify-first: read mockDeltaArrowText render)
+- [READY 0800 Jan 1] [cpu] MT demo: mock delta chip title explains delta_vs_prev basis (verify-first: read mockDeltaArrowText render)
+- [READY 0800 Jan 1] [cpu] MT demo: mock costliest-miss chip title names the marks it cost (verify-first: read costliestMiss render)
+- [READY 0800 Jan 1] [cpu] MT demo: tooltip pass audit - list every chip on a mock history row, confirm each has or deliberately skips a title (one audit line in queue.md)
