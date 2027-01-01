@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { drillCtaLabel, drillCtaAria, drillHashFor, drillCtaSublabel } from "./SarvamMockTest"
+import { drillCtaLabel, drillCtaAria, drillHashFor, drillCtaSublabel, drillTopicAccuracyTitle } from "./SarvamMockTest"
 
 describe("drillCtaLabel / drillCtaAria (card 99 weakest-subject drill CTA)", () => {
   it("names the chronic weakest subject", () => {
@@ -32,5 +32,19 @@ describe("drillCtaSublabel names the weakest subject (0700 fire)", () => {
   it("falls back to the static length on blank or missing subject", () => {
     expect(drillCtaSublabel(null)).toBe("up to 5 cards, no timer")
     expect(drillCtaSublabel("  ")).toBe("up to 5 cards, no timer")
+  })
+})
+
+describe("drillTopicAccuracyTitle shows the topic accuracy (0915 fire, queue 148)", () => {
+  const acc = [{ subject: "Chemistry", total: 55, right: 23, pct: 42 }]
+  it("names the subject, its pct and the count basis", () => {
+    expect(drillTopicAccuracyTitle("chemistry", acc, 31)).toBe("Chemistry: 42% right across 31 logged mocks (23 of 55 right)")
+  })
+  it("matches case-insensitively", () => {
+    expect(drillTopicAccuracyTitle("CHEMISTRY", acc, null)).toBe("Chemistry: 42% right (23 of 55 right)")
+  })
+  it("null when the subject has no accuracy row", () => {
+    expect(drillTopicAccuracyTitle("physics", acc, 31)).toBeNull()
+    expect(drillTopicAccuracyTitle("physics", [], 31)).toBeNull()
   })
 })

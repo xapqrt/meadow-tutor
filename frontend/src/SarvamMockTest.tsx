@@ -697,6 +697,21 @@ export function drillCtaAria(chronic: string | null, count: number): string | nu
  *  /api/sarvam/drill route returns up to 5 cards), so the sublabel names
  *  cards, never invented minutes. Pure. 0700 fire: also names the weakest
  *  subject when one is set, so the sublabel under the CTA reads what it drills. */
+/** 0915 fire (queue card 148): the drill CTA topic chip's title shows the
+ *  chronic subject's accuracy from the logged history, so a judge hovering it
+ *  sees how strong that topic actually is before drilling it. Null when the
+ *  subject has no accuracy row yet. Pure. */
+export function drillTopicAccuracyTitle(chronic: string | null | undefined, accuracy: MTSubjectAcc[] | null | undefined, count?: number | null): string | null {
+  const c = chronic && chronic.trim() ? chronic.trim().toLowerCase() : null
+  if (!c || !Array.isArray(accuracy)) return null
+  const row = accuracy.find(a => a && a.subject && a.subject.trim().toLowerCase() === c)
+  if (!row || !Number.isFinite(row.pct)) return null
+  const label = row.subject.trim()
+  const when = count && count > 0 ? " across " + count + " logged mocks" : ""
+  const detail = Number.isFinite(row.right) && Number.isFinite(row.total) ? " (" + row.right + " of " + row.total + " right)" : ""
+  return label + ": " + row.pct + "% right" + when + detail
+}
+
 export function drillCtaSublabel(chronic?: string | null): string {
   const c = chronic && chronic.trim() ? chronic.trim() : null
   return (c ? "targets " + c + ", " : "") + "up to 5 cards, no timer"
@@ -1369,7 +1384,8 @@ export function SarvamMockTest() {
           </span>
           {drillCtaLabel(hist.chronic_weakest) ? (
             <a href={drillHashFor(hist.chronic_weakest || "")} className="chip" role="button"
-               aria-label={drillCtaAria(hist.chronic_weakest, hist.count) || ""}>
+               aria-label={drillCtaAria(hist.chronic_weakest, hist.count) || ""}
+               title={drillTopicAccuracyTitle(hist.chronic_weakest, hist.subject_accuracy, hist.count) || undefined}>
               {drillCtaLabel(hist.chronic_weakest)} →
             </a>
           ) : null}
