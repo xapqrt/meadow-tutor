@@ -97,6 +97,13 @@ class MockProvider(unittest.TestCase):
         out = self.p.translate("hello", "en-IN", "ta-IN")
         self.assertTrue(out["text"].startswith("[ta-IN]"))
 
+    def test_translate_deterministic_keyless(self):
+        # Mayura (mayura:v1) mock fallback: same input, same output, no key, no network.
+        a = self.p.translate("photosynthesis ka matlab", "en-IN", "hi-IN")
+        b = self.p.translate("photosynthesis ka matlab", "en-IN", "hi-IN")
+        self.assertEqual(a, b)
+        self.assertTrue(a["text"].startswith("[hi-IN]"))
+
     def test_extract_json_skips_prose(self):
         text = 'Sure! Here it is: {"a": 1} hope that helps {"b": [2,3]}'
         self.assertEqual(sarvam.extract_json(text), {"b": [2, 3]})
