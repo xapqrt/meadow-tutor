@@ -416,6 +416,16 @@ export function weakChip(weakest: string | null): string | null {
   if (!weakest || !weakest.trim()) return null
   return `weakest: ${weakest.trim()}`
 }
+/** 0715 fire: the per-test weakest chip gets a title tooltip naming THAT
+ *  test, so a judge hovering a history row reads which mock it is from and
+ *  what was weakest in it. Names the test by its name, falls back to its
+ *  date, then "that mock". Null on blank or missing weakest subject. Pure. */
+export function weakChipTitle(t: { name?: string | null; date?: string | null; weakest_subject?: string | null } | null | undefined): string | null {
+  if (!t || !t.weakest_subject || !t.weakest_subject.trim()) return null
+  const subj = t.weakest_subject.trim()
+  const when = (t.name && t.name.trim()) || (t.date && t.date.trim()) || "that mock"
+  return "Weakest subject in " + when + ": " + subj
+}
 
 /** Card (queue row: weakest-question tag in history rows): each logged mock
  *  names the question that cost the most - the missed question with the
@@ -1326,7 +1336,7 @@ export function SarvamMockTest() {
           {hist.tests.slice(-10).map((t, i) => (
             <li key={t.date || i} className="muted small">
               {t.name || "Mock"}: {t.score !== null ? t.score + "/" + (t.max ?? "?") : "no score"}
-              {weakChip(t.weakest_subject) ? <span className="mock-weakest">{weakChip(t.weakest_subject)}</span> : null}
+              {weakChip(t.weakest_subject) ? <span className="mock-weakest" title={weakChipTitle(t) || undefined}>{weakChip(t.weakest_subject)}</span> : null}
               {costliestMiss(t.missed) ? <span className="mock-costliest">{costliestMiss(t.missed)}</span> : null}
               {mockHistoryPaceText(t) ? <span className="mock-pace">{mockHistoryPaceText(t)}</span> : null}
               {mockQidTimingText(t) ? <span className="mock-qid-timing">{mockQidTimingText(t)}</span> : null}
