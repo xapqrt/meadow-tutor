@@ -12,6 +12,7 @@ import { Md } from './Md'
 import { normalizeLastMock, lastMockText, subjectAccuracyChip } from './lastmock'
 import { normalizeMockStreak, mockStreakText } from './mockstreak'
 import { normalizeMockTrend, mockTrendText } from './trendarrow'
+import { headerPlanLine } from './headerplan'
 const SarvamPhotoQuiz = lazy(() => import("./SarvamPhotoQuiz").then(m => ({ default: m.SarvamPhotoQuiz })))
 const SarvamLadder = lazy(() => import("./SarvamLadder").then(m => ({ default: m.SarvamLadder })))
 const SarvamBrainDump = lazy(() => import("./SarvamBrainDump").then(m => ({ default: m.SarvamBrainDump })))
@@ -216,6 +217,8 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
     ).catch(() => null)
     return () => { alive = false }
   }, [])
+  const [headerPlan, setHeaderPlan] = useState<SessionPlan | null>(null)
+  useEffect(() => { api.plan(40).then((p) => setHeaderPlan(p)).catch(() => {}) }, [])
   if (!data) return <div className="today"><p className="muted">{T.loadingDesk}</p></div>
   const hello = T.hello()
   const max = Math.max(1, ...data.week.map((w) => w.right))
@@ -227,6 +230,7 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
     setBusy(false); onUploaded()
   }
   const { flow: flowDue, deck: deckDue } = flowDues(data)
+  const planChip = headerPlanLine(headerPlan)
   return (
     <div className="today">
       <header className="thead">
@@ -249,6 +253,11 @@ export function Today({ data, goal, onGoal, onOpen, onAsk, onExam, onUploaded, o
             {mockStreak ? <span className="mock-streak" aria-live="polite" title="Consecutive days with a mock test">{mockStreak}</span> : null}
             {mockTrend ? <span className="mock-trend" aria-live="polite" title="Mock score trend since the first attempt">{mockTrend}</span> : null}
           </div>
+          {planChip ? (
+            <button className="mock-badge plan-line" title="Jump to the full plan" aria-label={planChip} onClick={() => document.getElementById("planner")?.scrollIntoView({ behavior: "smooth" })}>
+              {planChip}
+            </button>
+          ) : null}
         </div>
         <div className="tactions">
         <button className="theme-btn" aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} title={theme === "dark" ? "Light mode" : "Dark mode"} onClick={() => { const next = toggleTheme(theme); setTheme(next); applyTheme(next) }}>
@@ -445,7 +454,7 @@ function Planner({ onReview, onAsk }: { onReview: () => void; onAsk: (docId: num
   const [plan, setPlan] = useState<SessionPlan | null>(null)
   const [done, setDone] = useState<number[]>([])
   return (
-    <section className="planner">
+    <section id="planner" className="planner">
       <div className="ch2"><Clock aria-hidden="true" size={16} /><h3>{T.planTitle}</h3><span className="muted small">{T.planHint}</span>
         {[20, 40, 60, 90].map((m) => <button key={m} className={`btn ${plan?.minutes === m ? 'primary' : ''}`} onClick={() => { setDone([]); api.plan(m).then(setPlan).catch(() => {}) }}>{m} min</button>)}
       </div>
