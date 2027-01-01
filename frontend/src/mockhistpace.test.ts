@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest"
 import { mockHistoryPaceText, normalizeMockHistory, paceChipTitle } from "./SarvamMockTest"
 
 const hist = (extra: Record<string, unknown>) =>
-  normalizeMockHistory({ count: 1, tests: [{ name: "JEE Mock Test", score: 12, max: 24, weakest_subject: null, delta_vs_prev: null, date: "2026-12-30T10:00:00+00:00", missed: [], minutes: 45, elapsed_seconds: 600, ...extra }] })!
+  normalizeMockHistory({ count: 1, tests: [{ name: "JEE Mock Test", score: 12, max: 24, weakest_subject: null, delta_vs_prev: null, date: "2026-12-30T10:00:00+00:00", missed: [], subject_acc: [], minutes: 45, elapsed_seconds: 600, ...extra }] })!
 
 describe("mockHistoryPaceText", () => {
   it("shows the minutes-used tag when elapsed is stored", () => {
