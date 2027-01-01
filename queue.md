@@ -151,6 +151,9 @@
 - [DONE 0700 fire Jan 1] [cpu] MT demo: mock drill CTA sublabel names the weakest subject - SHIPPED d27c7a6: drillCtaSublabel(chronic?) prepends the subject when set ("targets chemistry, up to 5 cards, no timer"), static fallback on blank/null (2 new vitest, file 7/7 green), gate 477 backend + 18 voice = 495/0/0/0, pushed main a6ea36d..d27c7a6 ls-remote verified
 - [DONE 0730 Jan 1 0700 fire Jan 1] [cpu] MT demo: mock weakest-per-test chip title names that tests weakest topic when logged (verify-first: read weakChip render) - SHIPPED 595e38c: weakChipTitle(t) helper, title attr on .mock-weakest span, 2 vitest; DOM-verified live 8917: title 'Weakest subject in JEE Mock Test: chemistry'
 - [READY 0700 fire Jan 1] [cpu] MT demo: mock history rows show the pace delta vs the previous attempt when both logged (verify-first: read mockHistoryPaceText)
-- [READY 0730 Jan 1] [cpu] MT demo: mock history pace text explains its window (verify-first: read mockHistoryPaceText render)
+- [DONE 0745 Jan 1 0730 Jan 1] [cpu] MT demo: mock history pace text explains its window (verify-first: read mockHistoryPaceText render) - SHIPPED a06a2ea: paceChipTitle(t) helper (used X of Y min budget (Z%), from that mock's own submit capture), title attr on .mock-pace span, 2 vitest (mockhistpace 6/6); gate backend 477/0/0/0
 - [READY 0730 Jan 1] [cpu] MT demo: weakest chip title carries the repeat count too when the subject is chronic (verify-first: weakChipTitle + chronic_weakest join)
 - [READY 0730 Jan 1] [cpu] MT drill CTA aria label mirrors the sublabel subject so screen readers get the target too (verify-first: read drillCtaAria call sites)
+- [READY 0745 Jan 1] [cpu] MT demo: mock-qid-timing chip gets a title tooltip explaining fastest/slowest naming (verify-first: read mockQidTimingText render)
+- [READY 0745 Jan 1] [cpu] MT demo: mock costliest-miss chip title names the marks it cost (verify-first: read costliestMiss render)
+- [READY 0745 Jan 1] [cpu] MT demo: mock delta chip title explains delta_vs_prev basis (verify-first: read mockDeltaArrowText render)
