@@ -796,20 +796,16 @@ export function accuracyLine(h: { subject_accuracy?: MTSubjectAcc[] | null } | n
 }
 
 /** 0830 fire (queue row: accuracy line bolds the weakest subject): same rows
- *  as accuracyLine, plus a weakest flag on the lowest-pct subject (ties mark
- *  only the first). Pure. */
+ *  as accuracyLine, plus a weakest flag on the lowest-pct subject. 1030 fire
+ *  (card 142): subjects tied at the minimum ALL carry the flag, so the line
+ *  names the tie instead of silently marking one. Pure. */
 export type MTAccPart = { subject: string; pct: number; weakest: boolean }
 export function accuracyParts(h: { subject_accuracy?: MTSubjectAcc[] | null } | null): MTAccPart[] | null {
   const rows = h?.subject_accuracy ?? []
   if (rows.length === 0) return null
   let min = Infinity
   for (const r of rows) if (r.pct < min) min = r.pct
-  let marked = false
-  return rows.map((r) => {
-    const weakest = r.pct === min && !marked
-    if (weakest) marked = true
-    return { subject: r.subject, pct: r.pct, weakest }
-  })
+  return rows.map((r) => ({ subject: r.subject, pct: r.pct, weakest: r.pct === min }))
 }
 
 /** 0845 fire (queue row: accuracy rows gain a one-line legend naming what

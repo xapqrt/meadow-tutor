@@ -24,10 +24,17 @@ describe("accuracyParts", () => {
       { subject: "maths", pct: 100, weakest: false },
     ])
   })
-  it("marks only the first on a tie", () => {
+  it("marks every subject tied at the minimum, so the line names the tie", () => {
     expect(accuracyParts({ subject_accuracy: [{ subject: "a", total: 2, right: 1, pct: 50 }, { subject: "b", total: 2, right: 1, pct: 50 }] })).toEqual([
       { subject: "a", pct: 50, weakest: true },
-      { subject: "b", pct: 50, weakest: false },
+      { subject: "b", pct: 50, weakest: true },
+    ])
+  })
+  it("marks all three on a three-way tie", () => {
+    expect(accuracyParts({ subject_accuracy: [{ subject: "a", total: 2, right: 1, pct: 50 }, { subject: "b", total: 2, right: 1, pct: 50 }, { subject: "c", total: 2, right: 1, pct: 50 }] })).toEqual([
+      { subject: "a", pct: 50, weakest: true },
+      { subject: "b", pct: 50, weakest: true },
+      { subject: "c", pct: 50, weakest: true },
     ])
   })
   it("null-safe", () => {
