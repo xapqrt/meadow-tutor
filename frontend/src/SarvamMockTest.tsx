@@ -145,6 +145,18 @@ export function paceChipTitle(t: { elapsed_seconds: number | null; minutes: numb
   return "Used " + used + " of the " + t.minutes + " min budget (" + pct + "%), timed from that mock own submit capture"
 }
 
+/** 0745 fire: the qid-timing chip gets a title tooltip explaining what the
+ *  fastest/slowest naming means - seconds spent per question, captured from
+ *  that mock's own answers. Single-sided when one end is missing, null when
+ *  neither is logged. Pure. */
+export function qidTimingChipTitle(t: { fastest_qid: string | null; slowest_qid: string | null }): string | null {
+  const bits: string[] = []
+  if (t.fastest_qid) bits.push(t.fastest_qid + " was answered quickest")
+  if (t.slowest_qid) bits.push(t.slowest_qid + " took the longest")
+  if (bits.length === 0) return null
+  return "Time per question from that mock own answers: " + bits.join("; ")
+}
+
 /** 0945 fire (queue row: history rows render the fastest/slowest qid
  *  summary): one compact tag per history row naming the quickest and slowest
  *  answered question with their seconds; single-ended when only one side is
@@ -1349,7 +1361,7 @@ export function SarvamMockTest() {
               {weakChip(t.weakest_subject) ? <span className="mock-weakest" title={weakChipTitle(t) || undefined}>{weakChip(t.weakest_subject)}</span> : null}
               {costliestMiss(t.missed) ? <span className="mock-costliest">{costliestMiss(t.missed)}</span> : null}
               {mockHistoryPaceText(t) ? <span className="mock-pace" title={paceChipTitle(t) || undefined}>{mockHistoryPaceText(t)}</span> : null}
-              {mockQidTimingText(t) ? <span className="mock-qid-timing">{mockQidTimingText(t)}</span> : null}
+              {mockQidTimingText(t) ? <span className="mock-qid-timing" title={qidTimingChipTitle(t) || undefined}>{mockQidTimingText(t)}</span> : null}
               {mockDeltaArrowText(t) ? <span className="mock-delta">{mockDeltaArrowText(t)}</span> : null}
               {t.date
                 ? t.date.slice(0, 10) === new Date().toLocaleDateString("en-CA")
