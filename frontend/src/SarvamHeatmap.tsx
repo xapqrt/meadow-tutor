@@ -25,6 +25,13 @@ export function heatBucket(risk: number, max: number): HeatBucket {
   return "cool"
 }
 
+/** Card (0545 fire: row tooltip): each row's tooltip names its share of the
+ *  tracked risk total. Pure. */
+export function heatRowTip(risk: number, total: number): string {
+  const pct = total > 0 ? Math.round((risk / total) * 100) : 0
+  return `${risk} pts, ${pct}% of tracked risk`
+}
+
 /** Card (0430 fire: weakest chip): the weakest row's chip is visible to sighted
  *  readers too; the aria-label already names it. Pure. */
 export function heatWeakestChip(isWeakest: boolean): string | null {
@@ -57,6 +64,7 @@ export function SarvamHeatmap() {
   useEffect(load, [])
 
   const max = rows && rows.length ? rows[0].risk : 1
+  const total = rows ? rows.reduce((a, r) => a + r.risk, 0) : 0
   return (
     <div className="heatmap">
       <div className="cheat-head">
@@ -73,7 +81,7 @@ export function SarvamHeatmap() {
       {rows && rows.length ? (
         <div className="heat-rows">
           {rows.map((r, i) => (
-            <div key={r.topic} className="heat-row" aria-label={heatRowLabel(r.topic, r.risk, i === 0)}>
+            <div key={r.topic} className="heat-row" title={heatRowTip(r.risk, total)} aria-label={heatRowLabel(r.topic, r.risk, i === 0)}>
               <span className="heat-topic">{r.topic}</span>
               {heatWeakestChip(i === 0) ? <span className="chip heat-weakest">{heatWeakestChip(i === 0)}</span> : null}
               <span className="heat-bar">
