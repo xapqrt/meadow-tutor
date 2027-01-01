@@ -145,9 +145,12 @@ def _backfill_demo_qid_timing(store, data) -> bool:
     for e in exams:
         if (isinstance(e, dict) and e.get("per_subject")
                 and e.get("name", "").startswith("JEE Mock Test")
-                and e.get("elapsed_seconds") is None
-                and e.get("fastest_qid") is None):
-            e.update({**_demo_qid_timing(i), **_demo_elapsed(i)})
+                and e.get("elapsed_seconds") is None):
+            stamp = {}
+            if e.get("fastest_qid") is None:
+                stamp.update(_demo_qid_timing(i))
+            stamp.update(_demo_elapsed(i))
+            e.update(stamp)
             i += 1
             changed = True
     if changed:
