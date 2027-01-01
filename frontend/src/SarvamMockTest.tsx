@@ -837,6 +837,27 @@ export function accuracyJumpLine(tests: MTHistory["tests"] | null): string | nul
   return "Biggest accuracy jump: " + best.subject + " +" + best.delta.toFixed(1) + " pct pts (" + (best.from ?? "?") + " -> " + (best.to ?? "?") + ")"
 }
 
+/** 1115 fire (card 110): the accuracy line names the subject with the biggest
+ *  per-subject swing since the FIRST logged mock (latest mock pct minus first
+ *  mock pct, same subject present in both), derived from the stored subject_acc
+ *  rows only. Pure. */
+export function accuracySwingLine(tests: MTHistory["tests"] | null): string | null {
+  if (!Array.isArray(tests) || tests.length < 2) return null
+  const first = tests[0], last = tests[tests.length - 1]
+  const base = new Map<string, number>()
+  for (const s of first.subject_acc ?? []) base.set(s.subject, s.pct)
+  let best: { subject: string; delta: number } | null = null
+  for (const s of last.subject_acc ?? []) {
+    const b = base.get(s.subject)
+    if (b === undefined) continue
+    const d = s.pct - b
+    if (!best || Math.abs(d) > Math.abs(best.delta)) best = { subject: s.subject, delta: d }
+  }
+  if (!best) return null
+  const sign = best.delta >= 0 ? "+" : ""
+  return "Biggest swing since the first logged mock: " + best.subject + " " + sign + best.delta.toFixed(1) + " pct pts (" + (first.name ?? "?") + " -> " + (last.name ?? "?") + ")"
+}
+
 export type MTMissedRow = { id: string; subject: string; question: string; marks: number | null }
 
 /** Card (queue row: postmortem header names the mocks-logged-today count):
@@ -1416,6 +1437,9 @@ export function SarvamMockTest() {
       ) : null}
       {hist && accuracyJumpLine(hist.tests) ? (
         <p className="muted small mock-accjump-line" aria-label={accuracyJumpLine(hist.tests) || ""}>{accuracyJumpLine(hist.tests)}</p>
+      ) : null}
+      {hist && accuracySwingLine(hist.tests) ? (
+        <p className="muted small mock-accswing-line" aria-label={accuracySwingLine(hist.tests) || ""}>{accuracySwingLine(hist.tests)}</p>
       ) : null}
       {hist && chronicChip(hist.chronic_weakest) ? (
         <p className="mock-chronic-line">
