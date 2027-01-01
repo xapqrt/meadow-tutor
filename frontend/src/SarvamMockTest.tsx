@@ -606,6 +606,13 @@ export function chronicCountText(chronicCount: number | null, total: number): st
   return ` (${chronicCount} of ${total} mocks)`
 }
 
+/** Card (0645 fire: chip aria): the chronic-weakest badge's aria carries the
+ *  repeat count too. Pure. */
+export function chronicChipAria(total: number, repeat: number | null, weakest: string | null): string {
+  const rep = repeat && total > 0 ? ", weakest in " + repeat + " of them" : ""
+  return "Chronic weakest subject across " + total + " logged mocks" + rep + ": " + weakest
+}
+
 /** Card 88 (queue row: chronic weakest-subject chip on the mock card): the
  *  subject that keeps hurting across every logged mock, as one badge line.
  *  Pure. */
@@ -1299,7 +1306,7 @@ export function SarvamMockTest() {
       ) : null}
       {hist && chronicChip(hist.chronic_weakest) ? (
         <p className="mock-chronic-line">
-          <span className="mock-badge" aria-label={"Chronic weakest subject across " + hist.count + " logged mocks: " + hist.chronic_weakest}>
+          <span className="mock-badge" aria-label={chronicChipAria(hist.count, hist.chronic_weakest_count, hist.chronic_weakest)}>
             {chronicChip(hist.chronic_weakest)}
           </span>
           {drillCtaLabel(hist.chronic_weakest) ? (
